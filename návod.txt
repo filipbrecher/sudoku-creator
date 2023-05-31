@@ -1,0 +1,4 @@
+po sobě, jak vytvářet sudoku
+
+new Sudoku(dimensions)
+updateFullBinary(possible values for cells) - setting which cells are used
