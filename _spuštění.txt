@@ -1,3 +1,0 @@
-Otevřeš terminal
-
-tsc.cmd -w
