@@ -6,6 +6,21 @@ class BinaryUtils {
         return ((binary + (binary >>> 4) & 0xF0F0F0F) * 0x1010101) >>> 24;
     }
 
+    // add up all 1s - 1 in all binaries, if a binary has zero 1s then return -1
+    public static countExtraBits32(binaries: (number | null)[]): number {
+        let extraBitCount = 0;
+        for (let i = 0; i < binaries.length; i++) {
+            if (binaries[i] === null) {
+                continue;
+            }
+            if (binaries[i] === 0) {
+                return -1;
+            }
+            extraBitCount += BinaryUtils.countBits32(binaries[i]!) - 1;
+        }
+        return extraBitCount;
+    }
+
     // bits have incremented values by 1, starting from 1 from the least important bit
     public static binary32ToNumbers(binary: number): number[] {
         let numbers = [];
@@ -21,18 +36,47 @@ class BinaryUtils {
     }
 
     // converts a value n of 1-32 to a 1 shifted to the left n-1 times
-    public static valuesToBinary32(values: number[]): number {
+    public static numbersToBinary32(numbers: number[]): number {
         let binary = 0;
-        for (let i = 0; i < values.length; i++) {
-            let value = values[i];
-            if (value < 1 || value > 32) {
-                throw "Only values from 1 to 32 can be converted to binary representation";
+        for (let i = 0; i < numbers.length; i++) {
+            let number = numbers[i];
+            if (number < 1 || number > 32) {
+                throw "Only an array with numbers from 1 to 32 can be converted to binary representation";
             }
-            binary |= 1 << (value - 1);
+            binary |= 1 << (number - 1);
         }
         return binary;
     }
 
+    // return the index of a binary with the least amount of 1s but more than one 1.
+    public static getBinaryWithLeastValues(binaries: (number | null)[]): number {
+        let leastOnes = 33;
+        let index = -1;
 
+        for (let i = 0; i < binaries.length; i++) {
+            if (binaries[i] === null) {
+                continue;
+            }
+            let bitCount = BinaryUtils.countBits32(binaries[i]!);
+            if (bitCount < leastOnes && bitCount > 1) {
+                leastOnes = bitCount;
+                index = i;
+            }
+        }
+        return index;
+    }
+
+    public static getRandomBit(binary: number): number {
+        let bitCount = BinaryUtils.countBits32(binary);
+        let chosen = Math.floor(Math.random() * bitCount) + 1
+        let index = -1;
+        while (chosen > 0) {
+            index++;
+            if (((1 << index) & binary) !== 0) {
+                chosen--;
+            }
+        }
+        return 1 << index;
+    }
 }
 

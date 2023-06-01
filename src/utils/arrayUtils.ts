@@ -34,11 +34,12 @@ class ArrayUtils {
         return array;
     }
 
+    // copies all arrays in an array recursively, but stops at non-array elements
     public static deepcopy(array: any): any {
         if (Array.isArray(array)) {
             let copy = [];
             for (let i = 0; i < array.length; i++) {
-                copy.push(array[i]);
+                copy.push(ArrayUtils.deepcopy(array[i]));
             }
             return copy;
         } else {
