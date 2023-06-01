@@ -22,6 +22,14 @@ class State {
         }
     }
 
+    public setEmptySquares(binaries: boolean[]): void {
+        for (let i = 0; i < binaries.length; i++) {
+            if (binaries[i]) {
+                this.board[i] = this.fullBinary[i];
+            }
+        }
+    }
+
     public deepcopy(): State {
         let newClues = [];
         for (let i = 0; i < this.clues.length; i++) {

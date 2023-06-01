@@ -68,15 +68,16 @@ class BinaryUtils {
 
     public static getRandomBit(binary: number): number {
         let bitCount = BinaryUtils.countBits32(binary);
-        let chosen = Math.floor(Math.random() * bitCount) + 1
-        let index = -1;
-        while (chosen > 0) {
-            index++;
-            if (((1 << index) & binary) !== 0) {
-                chosen--;
+        let chosen = Math.floor(Math.random() * bitCount);
+        let nextBit;
+        while (true) {
+            nextBit = ~(binary - 1) & binary
+            if (chosen === 0) {
+                return nextBit;
             }
+            binary -= nextBit;
+            chosen--;
         }
-        return 1 << index;
     }
 }
 

@@ -7,12 +7,14 @@ class Builder {
         setBoard(sudoku: Sudoku): void {
             sudoku.solution.updateBoard(sudoku.board.fullBinary);
             sudoku.solution.updateBoard(sudoku.board.defaults.solution);
-            return;
         },
 
         setClues(sudoku: Sudoku): void {
-            // todo
-            return;
+            for (let i = 0; i < sudoku.clues.length; i++) {
+                if (sudoku.clues[i].isDefault) {
+                    sudoku.solution.clues.push(sudoku.clues[i].deepcopy());
+                }
+            }
         },
 
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
@@ -35,8 +37,35 @@ class Builder {
     }
 
     public static task = {
+        setBoard(sudoku: Sudoku): void {
+            // delete binaries according to sudoku.board.defaults.task
+            sudoku.task.setEmptySquares(sudoku.board.defaults.task.map(
+                (value: number) => { return value === 0; }
+            ));
+        },
+
+        setClues(sudoku: Sudoku): void {
+            // add all non-default clues
+            for (let i = 0; i < sudoku.clues.length; i++) {
+                if ( !sudoku.clues[i].isDefault) {
+                    sudoku.task.clues.push(sudoku.clues[i].deepcopy());
+                }
+            }
+            // solve ALL clues (calculate their hint values) - non-default ones could have multiple default hintValues
+            Solver.solveOnce(sudoku.task);
+        },
+
         tryToCreate(sudoku: Sudoku): boolean {
-            // TODO
+
+            sudoku.task = sudoku.solution.deepcopy();
+            Builder.task.setBoard(sudoku);
+            Builder.task.setClues(sudoku);
+
+
+            // TODO - shuffle optional binaries with multiple values to be then removed (sudoku.board.defaults.task[i] === -1]
+            //  - shuffle all isForced === false clues to be then removed (removed randomly with binaries)
+            //  - gradually try to remove optional binaries and clues and always call solver to check for multiple solutions
+
             return false;
         }
     }

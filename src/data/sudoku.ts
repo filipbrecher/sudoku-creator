@@ -2,7 +2,7 @@ class Sudoku {
     public readonly height: number;
     public readonly width: number;
 
-    private clues: Clue[] = [];
+    public clues: Clue[] = [];
 
     public hasSolution: boolean = false;
     public hasTask: boolean = false;

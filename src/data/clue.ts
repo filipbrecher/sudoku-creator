@@ -25,7 +25,7 @@ class Clue {
         region: number[], // positions of the binaries
         hasHint: boolean = false,
         hintPos: (number | null) = null, // if the hint is saved as binary on the board
-        defaultObjectHint: number[] | null = null // hint values that are saved if the hint is saved in this object
+        defaultObjectHint: number[] | null = null // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
     ) {
         this.rule.solve = solve;
 
@@ -36,25 +36,32 @@ class Clue {
 
         this.hasHint = hasHint;
         this.hintPos = hintPos;
-        if (defaultObjectHint !== null) {
-            if (this.hasHint && this.hintPos === null) {
-                this.setObjectHint(defaultObjectHint);
+        if ( !this.hasHint && this.hintPos !== null) { // this isn't technically needed
+            throw "UnexpectedValue: Clue without a hint can not have a hintPos.";
+        }
+        if (this.isDefault && this.hasHint && this.hintPos === null) {
+            if (defaultObjectHint === null) { // this isn't technically needed as this clue just wouldn't help during the making of the solution
+                throw "MissingArgument: Default Clue with a hint that is saved in the object must have a defaultObjectHint.";
             }
+            this.setObjectHint(defaultObjectHint);
+        }
+        if ( !this.isDefault && this.hasHint && this.hintPos !== null) {
+            throw "UnexpectedValue: Non-default Clue can not have a hint saved as a binary.";
         }
     }
 
-    public getHintValues(board: number[]): number[] | null { // array of possible hint values, if null then there is an infinite amount of hint values
+    public getHintValues(board: (number | null)[]): number[] | null { // array of possible hint values, if null then there is an infinite amount of hint values
         if ( !this.hasHint) {
-            throw "Unexpected Call, can't get hintValues of a Clue with no hints.";
+            throw "UnexpectedCall: can't get hintValues of a Clue with no hints.";
         }
         if (this.hintPos === null) {
             return this.hintValues;
         } else {
-            return BinaryUtils.binary32ToNumbers(board[this.hintPos]);
+            return BinaryUtils.binary32ToNumbers(board[this.hintPos]!);
         }
     }
 
-    public getHintCount(board: number[]): number { // count of possible hint values saved in this object
+    public getHintCount(board: (number | null)[]): number { // count of possible hint values saved in this object
         if ( !this.hasHint || this.hintPos !== null) {
             return 0;
         }
@@ -64,7 +71,7 @@ class Clue {
         return this.hintValues.length;
     }
 
-    public setBoardHint(board: number[], values: number[]): void {
+    public setBoardHint(board: (number | null)[], values: number[]): void {
         if ( !this.hasHint || this.hintPos === null) {
             return;
         }
@@ -78,10 +85,10 @@ class Clue {
         this.hintValues = values;
     }
 
-    public solve(board: number[]): void {
+    public solve(board: (number | null)[]): void {
         let binaries = [];
         for (let i = 0; i < this.region.length; i++) {
-            binaries.push(board[this.region[i]]);
+            binaries.push(board[this.region[i]]!);
         }
 
         // binaries get changed within the solve function
