@@ -4,7 +4,7 @@ class State {
     public board: (number | null)[]; // instance of binaries
     public readonly fullBinary: (number | null)[]; // extent of values for each cell (empty cell values for each cell)
 
-    public clues: Clue[] = []; // TODO - also add to deepcopy
+    public clues: Clue[] = [];
 
     constructor(sudoku: Sudoku, board: (number | null)[], clues: Clue[]) {
         this.sudoku = sudoku;
@@ -16,8 +16,8 @@ class State {
     // null values are ignored
     public updateBoard(binaries: (number | null)[]): void {
         for (let i = 0; i < binaries.length; i++) {
-            if (binaries[i] !== null) {
-                this.board[i] = binaries[i];
+            if (binaries[i] !== null && this.fullBinary[i] !== null) {
+                this.board[i] = this.fullBinary[i]! & binaries[i]!;
             }
         }
     }

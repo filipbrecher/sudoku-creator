@@ -1,4 +1,9 @@
+type ruleSolve =
+    ((binaries: number[], maxBinary: number, hint: number[] | null) => number[] | null) |
+    ((binaries: number[], maxBinary: number) => void);
+
 class Clue {
+
     public static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
 
     public readonly isDefault: boolean;
@@ -6,20 +11,18 @@ class Clue {
 
     private readonly region: number[]; // indexes of board cells
 
-    private readonly hasHint: boolean;
+    public readonly hasHint: boolean;
     private hintValues: number[] | null = null; // null means that there can be any hint ([] means no hint is possible with values in the region)
     private readonly hintPos: number | null; // if this is set, hintValues is null and the hint is saved as binary in the board at this position
 
     private rule: {
-        solve: ((binaries: number[], hint: number[] | null) => number[] | null) // returns hint - if there are too many hints, it can return a null
-            |
-            ((binaries: number[]) => void),
+        solve: ruleSolve,
     } = {
-        solve: (binaries: number[], hint: number[] | null): number[] | null => { return hint; },
+        solve: (binaries: number[], maxBinary: number, hint: number[] | null): number[] | null => { return hint; },
     };
 
     constructor(
-        solve: ((binaries: number[], hint: number[] | null) => number[] | null) | ((binaries: number[]) => void),
+        solve: ruleSolve,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
         isForced: boolean, // must be a clue in the final task
         region: number[], // positions of the binaries
@@ -85,22 +88,24 @@ class Clue {
         this.hintValues = values;
     }
 
-    public solve(board: (number | null)[]): void {
+    public solve(board: (number | null)[], fullBinary: (number | null)[]): void {
         let binaries = [];
+        let maxBinary = 0;
         for (let i = 0; i < this.region.length; i++) {
             binaries.push(board[this.region[i]]!);
+            maxBinary |= fullBinary[this.region[i]]!;
         }
 
         // binaries get changed within the solve function
         if (this.hasHint) {
-            let hintValues = this.rule.solve(binaries, ArrayUtils.deepcopy(this.getHintValues(board)));
+            let hintValues = this.rule.solve(binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)));
             if (this.hintPos === null) {
                 this.setObjectHint(hintValues!);
             } else {
                 this.setBoardHint(board, hintValues!);
             }
         } else {
-            this.rule.solve(binaries, null); // the second parameter should be non-existent
+            this.rule.solve(binaries, maxBinary, null); // the third parameter should be non-existent
         }
 
         for (let i = 0; i < this.region.length; i++) {

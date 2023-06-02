@@ -16,7 +16,7 @@ class Solver {
 
     public static solveOnce(state: State): void {
         for (let i = 0; i < state.clues.length; i++) {
-            state.clues[i].solve(state.board);
+            state.clues[i].solve(state.board, state.fullBinary);
         }
     }
 

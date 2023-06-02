@@ -6,6 +6,10 @@ class BinaryUtils {
         return ((binary + (binary >>> 4) & 0xF0F0F0F) * 0x1010101) >>> 24;
     }
 
+    public static has1Bit32(binary: number): boolean {
+        return ((binary & (binary - 1)) === 0) && (binary !== 0);
+    }
+
     // add up all 1s - 1 in all binaries, if a binary has zero 1s then return -1
     public static countExtraBits32(binaries: (number | null)[]): number {
         let extraBitCount = 0;
@@ -48,6 +52,13 @@ class BinaryUtils {
         return binary;
     }
 
+    // 1 => 1, 2 => 2, 3 => 4, 4 => 8, 5 => 16, and so on
+    public static numbersToBinaries32(numbers: number[]): number[] {
+        return numbers.map(
+            (value: number) => { return 1 << (value - 1); }
+        );
+    }
+
     // return the index of a binary with the least amount of 1s but more than one 1.
     public static getBinaryWithLeastValues(binaries: (number | null)[]): number {
         let leastOnes = 33;
@@ -64,6 +75,14 @@ class BinaryUtils {
             }
         }
         return index;
+    }
+
+    public static getMaxBinary(binaries: number[]): number {
+        let max = 0;
+        for (let i = 0; i < binaries.length; i++) {
+            max |= binaries[i];
+        }
+        return max;
     }
 
     public static getRandomBit(binary: number): number {

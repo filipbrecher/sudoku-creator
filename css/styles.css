@@ -1,4 +1,7 @@
 
+table { border-collapse: collapse; }
 
+tr.td { width: 0; height: 0; padding: 5px; }
+td.cell { width: 50px; height: 50px; border: 1px black solid; font-size: 30px; text-align: center; }
 
 

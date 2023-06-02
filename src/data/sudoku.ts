@@ -18,6 +18,34 @@ class Sudoku {
         }
     };
 
+    public givens: { // how many binaries and clues must be given in the final task - isDefault === true don't count
+        binaries: {
+            min: number | null,
+            max: number | null,
+        },
+        cluesWithHints: {
+            min: number | null,
+            max: number | null,
+        },
+        cluesWithoutHints: {
+            min: number | null,
+            max: number | null,
+        },
+    } = {
+        binaries: {
+            min: null,
+            max: null,
+        },
+        cluesWithHints: {
+            min: null,
+            max: null,
+        },
+        cluesWithoutHints: {
+            min: null,
+            max: null,
+        }
+    }
+
     constructor(height: number, width: number) {
         this.height = height;
         this.width = width;
@@ -57,6 +85,62 @@ class Sudoku {
         }
         for (let i = 0; i < indexes.length; i++) {
             array[indexes[i]] = typeof binary === "number" ? binary : binary[i];
+        }
+    }
+
+    public updateGivenBinaries(min: number | null, max: number | null): void {
+        this.givens.binaries.min = min;
+        this.givens.binaries.max = min;
+    }
+    public updateGivenCluesWithHints(min: number | null, max: number | null): void {
+        this.givens.cluesWithHints.min = min;
+        this.givens.cluesWithHints.max = min;
+    }
+    public updateGivenCluesWithoutHints(min: number | null, max: number | null): void {
+        this.givens.cluesWithoutHints.min = min;
+        this.givens.cluesWithoutHints.max = min;
+    }
+
+    public addClue(
+        solve: ruleSolve,
+        isDefault: boolean,
+        isForced: boolean,
+        region: number[],
+        hasHint: boolean = false,
+        hintPos: (number | null) = null,
+        defaultObjectHint: number[] | null = null
+    ): void {
+        let clue = new Clue(solve, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
+        this.clues.push(clue);
+    }
+
+    public addSameCluesDiffRegions(
+        count: number,
+        solve: ruleSolve,
+        isDefault: boolean,
+        isForced: boolean,
+        regions: number[][],
+        hasHint: boolean = false,
+        hintPos: (number | null) = null,
+        defaultObjectHint: number[] | null = null
+    ): void {
+        for (let i = 0; i < count; i++) {
+            this.addClue(solve, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint);
+        }
+    }
+
+    public addClues(
+        count: number,
+        solves: ruleSolve[],
+        areDefault: boolean[],
+        areForced: boolean[],
+        regions: number[][],
+        haveHint: boolean[], // = false[]
+        hintPoss: (number | null)[], // = null[]
+        defaultObjectHints: (number[] | null)[], // = null[]
+    ): void {
+        for (let i = 0; i < count; i++) {
+            this.addClue(solves[i], areDefault[i], areForced[i], regions[i], haveHint[i], hintPoss[i], defaultObjectHints[i]);
         }
     }
 }

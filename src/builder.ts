@@ -1,6 +1,6 @@
 class Builder {
 
-    public static SOLUTION_TRIES: number = 5;
+    public static SOLUTION_TRIES: number = 1;
     public static TASK_TRIES_PER_SOLUTION: number = 100;
 
     public static solution = {
@@ -18,16 +18,21 @@ class Builder {
         },
 
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
+            sudoku.solution = new State(sudoku, ArrayUtils.deepcopy(sudoku.board.fullBinary), []);
             Builder.solution.setBoard(sudoku);
             Builder.solution.setClues(sudoku);
 
             let extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
+            let chosenCell;
 
             while (extraBits > 0) {
-                let chosenCell = BinaryUtils.getBinaryWithLeastValues(sudoku.solution.board);
-                sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
-
                 Solver.solve(sudoku.solution);
+                Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.solution.board, sudoku.width));
+
+                chosenCell = BinaryUtils.getBinaryWithLeastValues(sudoku.solution.board);
+                if (chosenCell !== -1) {
+                    sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
+                }
 
                 extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
             }
@@ -61,10 +66,10 @@ class Builder {
             Builder.task.setBoard(sudoku);
             Builder.task.setClues(sudoku);
 
-
             // TODO - shuffle optional binaries with multiple values to be then removed (sudoku.board.defaults.task[i] === -1]
             //  - shuffle all isForced === false clues to be then removed (removed randomly with binaries)
             //  - gradually try to remove optional binaries and clues and always call solver to check for multiple solutions
+            //     - take in account sudoku.givens
 
             return false;
         }
@@ -80,16 +85,21 @@ class Builder {
 
         while (solutionTries <= this.SOLUTION_TRIES && !sudoku.hasTask) {
             if (taskTriesPerSolution === this.TASK_TRIES_PER_SOLUTION) {
-                sudoku.hasSolution = false;
                 taskTriesPerSolution = 0;
-            }
-            if ( !sudoku.hasSolution) {
-                sudoku.hasSolution = Builder.solution.tryToCreate(sudoku);
-                solutionTries++;
+                sudoku.hasSolution = false;
             }
             if (sudoku.hasSolution) {
                 sudoku.hasTask = Builder.task.tryToCreate(sudoku);
+                console.log("new task try");
                 taskTriesPerSolution++;
+            }
+            if ( !sudoku.hasSolution) {
+                if (solutionTries === this.SOLUTION_TRIES) {
+                    break;
+                }
+                sudoku.hasSolution = Builder.solution.tryToCreate(sudoku);
+                console.log("new solution try");
+                solutionTries++;
             }
         }
     }
