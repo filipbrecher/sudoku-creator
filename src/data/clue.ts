@@ -1,7 +1,3 @@
-type ruleSolve =
-    ((binaries: number[], maxBinary: number, hint: number[] | null) => number[] | null) |
-    ((binaries: number[], maxBinary: number) => void);
-
 class Clue {
 
     public static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
@@ -16,13 +12,13 @@ class Clue {
     private readonly hintPos: number | null; // if this is set, hintValues is null and the hint is saved as binary in the board at this position
 
     private rule: {
-        solve: ruleSolve,
+        solve: ClueRuleSolve,
     } = {
         solve: (binaries: number[], maxBinary: number, hint: number[] | null): number[] | null => { return hint; },
     };
 
     constructor(
-        solve: ruleSolve,
+        solve: ClueRuleSolve,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
         isForced: boolean, // must be a clue in the final task
         region: number[], // positions of the binaries

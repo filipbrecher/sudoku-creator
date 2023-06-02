@@ -1,6 +1,6 @@
 class Builder {
 
-    public static SOLUTION_TRIES: number = 1;
+    public static SOLUTION_TRIES: number = 10;
     public static TASK_TRIES_PER_SOLUTION: number = 100;
 
     public static solution = {
@@ -71,7 +71,7 @@ class Builder {
             //  - gradually try to remove optional binaries and clues and always call solver to check for multiple solutions
             //     - take in account sudoku.givens
 
-            return false;
+            return true;
         }
     }
 

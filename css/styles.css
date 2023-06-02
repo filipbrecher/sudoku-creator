@@ -1,7 +1,28 @@
 
 table { border-collapse: collapse; }
 
-tr.td { width: 0; height: 0; padding: 5px; }
-td.cell { width: 50px; height: 50px; border: 1px black solid; font-size: 30px; text-align: center; }
+tr {}
 
+td {
+    width: 50px; height: 50px; padding: 0;
+}
+
+div {
+    --margin-top: 0; --margin-left: 0;
+}
+div.cell {
+    width: 50px; height: 50px; font-size: 30px; padding: 0; border: 1px black solid;
+    display: flex; align-items: center; justify-content: center;
+}
+
+div.hints {
+    --grid-template-columns: "auto auto auto"; --grid-template-rows: "auto auto auto";
+    display: grid; width: 50px; height: 50px; gap: 0;
+    margin-top: var(--margin-top); margin-left: var(--margin-left);
+    grid-template-columns: var(--grid-template-columns); grid-template-rows: var(--grid-template-rows); }
+div.hint {
+    --grid-column-min: 1; --grid-column-max: 2; --grid-row-min: 1; --grid-row-max: 2; --font-size: 30px;
+    color: grey; text-align: center; font-size: var(--font-size); display: flex; align-items: center; justify-content: center;
+    grid-column: var(--grid-column-min) / var(--grid-column-max); grid-row: var(--grid-row-min) / var(--grid-row-max);
+}
 

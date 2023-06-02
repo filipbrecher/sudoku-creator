@@ -65,7 +65,7 @@ class Sudoku {
     }
 
     // can not update with null
-    public updateBoardPreset(type: string, indexes: number[], binary: number[] | number): void {
+    public updateBoardPreset(type: "fullBinary" | "solution" | "task", indexes: number[], binary: number[] | number): void {
         if (typeof binary !== "number" && binary.length !== indexes.length) {
             throw "Unexpected value: indexes and binary arrays are not the same length.";
         }
@@ -88,21 +88,27 @@ class Sudoku {
         }
     }
 
-    public updateGivenBinaries(min: number | null, max: number | null): void {
-        this.givens.binaries.min = min;
-        this.givens.binaries.max = min;
-    }
-    public updateGivenCluesWithHints(min: number | null, max: number | null): void {
-        this.givens.cluesWithHints.min = min;
-        this.givens.cluesWithHints.max = min;
-    }
-    public updateGivenCluesWithoutHints(min: number | null, max: number | null): void {
-        this.givens.cluesWithoutHints.min = min;
-        this.givens.cluesWithoutHints.max = min;
+    public updateGivens(type: "binaries" | "cluesWithHints" | "cluesWithoutHints", min: number | null, max: number | null): void {
+        switch (type) {
+            case "binaries":
+                this.givens.binaries.min = min;
+                this.givens.binaries.max = max;
+                break;
+            case "cluesWithHints":
+                this.givens.cluesWithHints.min = min;
+                this.givens.cluesWithHints.max = max;
+                break;
+            case "cluesWithoutHints":
+                this.givens.cluesWithoutHints.min = min;
+                this.givens.cluesWithoutHints.max = max;
+                break;
+            default:
+                throw "Invalid givens type: " + type;
+        }
     }
 
     public addClue(
-        solve: ruleSolve,
+        solve: ClueRuleSolve,
         isDefault: boolean,
         isForced: boolean,
         region: number[],
@@ -115,8 +121,7 @@ class Sudoku {
     }
 
     public addSameCluesDiffRegions(
-        count: number,
-        solve: ruleSolve,
+        solve: ClueRuleSolve,
         isDefault: boolean,
         isForced: boolean,
         regions: number[][],
@@ -124,14 +129,14 @@ class Sudoku {
         hintPos: (number | null) = null,
         defaultObjectHint: number[] | null = null
     ): void {
-        for (let i = 0; i < count; i++) {
+        for (let i = 0; i < regions.length; i++) {
             this.addClue(solve, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint);
         }
     }
 
     public addClues(
         count: number,
-        solves: ruleSolve[],
+        solves: ClueRuleSolve[],
         areDefault: boolean[],
         areForced: boolean[],
         regions: number[][],
