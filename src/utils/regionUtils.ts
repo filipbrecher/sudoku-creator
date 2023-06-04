@@ -1,36 +1,17 @@
 class RegionUtils {
 
-    public static getRegionSudokuRegionsForCellIds(ids: number[], masterWidth: number, height: number, width: number): number[][] {
-        return RegionUtils.getRegionsForSubrectangle(ids, height, width).concat(RegionUtils.getGridlinesForCellIds(ids, masterWidth));
-    }
-
-    // input: sortedIds, height: height of each Subregion, width: width of each Subregion
-    public static getRegionsForSubrectangle(ids: number[], height: number, width: number): number[][] {
-        let masterWidth = height * width;
-        if (ids.length !== masterWidth**2) {
-            return [];
+    // get indexes of a rectangle within a larger rectangle(of certain width with the starting index of 0)
+    public static getSubrectangle(from: number | [y: number ,x: number], height: number, width: number, masterWidth: number): number[] {
+        if (typeof from !== "number") {
+            from = from[0] * masterWidth + from[1];
         }
-        let regions: number[][] = [];
-        for (let i = 0; i < height * width; i++) {
-            regions.push([]);
+        let array = [];
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                array.push(from + y * masterWidth + x);
+            }
         }
-        for (let i = 0; i < masterWidth**2; i++) {
-            let y = Math.floor(i / masterWidth);
-            let x = i % masterWidth;
-            let regY = Math.floor(y / height);
-            let regX = Math.floor(x / width);
-            regions[regY * height + regX].push(ids[i]);
-        }
-        return regions;
-    }
-
-    // return indexes for each column's and row's cells in a specified region (doesn't have to be a rectangle, but why
-    // would you call this function otherwise?)
-    public static getGridlinesForCellIds(ids: number[], masterWidth: number): number[][] {
-        if (ids.length === 0) {
-            return [];
-        }
-        return RegionUtils.getRowsForCellIds(ids, masterWidth).concat(RegionUtils.getColumnsForCellIds(ids, masterWidth));
+        return array;
     }
 
     public static getRowsForCellIds(ids: number[], masterWidth: number): number[][] {
@@ -73,6 +54,40 @@ class RegionUtils {
             }
         }
         return columns;
+    }
+
+    // return indexes for each column's and row's cells in a specified region (doesn't have to be a rectangle, but why
+    // would you call this function otherwise?)
+    public static getGridlinesForCellIds(ids: number[], masterWidth: number): number[][] {
+        if (ids.length === 0) {
+            return [];
+        }
+        return RegionUtils.getRowsForCellIds(ids, masterWidth).concat(RegionUtils.getColumnsForCellIds(ids, masterWidth));
+    }
+
+    // input: sortedIds, height: height of each Subregion, width: width of each Subregion
+    public static getRegionsForSubrectangle(ids: number[], height: number, width: number): number[][] {
+        let masterWidth = height * width;
+        if (ids.length !== masterWidth**2) {
+            return [];
+        }
+        let regions: number[][] = [];
+        for (let i = 0; i < height * width; i++) {
+            regions.push([]);
+        }
+        for (let i = 0; i < masterWidth**2; i++) {
+            let y = Math.floor(i / masterWidth);
+            let x = i % masterWidth;
+            let regY = Math.floor(y / height);
+            let regX = Math.floor(x / width);
+            regions[regY * height + regX].push(ids[i]);
+        }
+        return regions;
+    }
+
+    // for a sudoku with regions
+    public static getRegionSudokuRegionsForCellIds(ids: number[], masterWidth: number, height: number, width: number): number[][] {
+        return RegionUtils.getRegionsForSubrectangle(ids, height, width).concat(RegionUtils.getGridlinesForCellIds(ids, masterWidth));
     }
 
 }

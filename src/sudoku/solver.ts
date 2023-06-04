@@ -8,8 +8,8 @@ class Solver {
 
     public static countSolutionsSolved(state: State): number {
         switch (BinaryUtils.countExtraBits32(state.board)) {
-            case -1: return -1;
-            case 0 : return 0;
+            case -1: return 0;
+            case 0 : return 1;
             default: return 2;
         }
     }

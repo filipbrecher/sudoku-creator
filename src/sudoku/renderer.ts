@@ -40,6 +40,8 @@ class Renderer {
                     // column.style.setProperty("line-height", this.cellSize.toString() + "px");
 
                     column.appendChild(cell);
+                } else {
+                    column.style.setProperty("border", "none");
                 }
 
                 row.appendChild(column);
@@ -56,8 +58,8 @@ class Renderer {
 
         let hints = document.createElement("div");
         hints.classList.add("hints");
-        // let gridTemplate = (this.cellSize / gridSize + "px").toString().repeat(gridSize);
-        let gridTemplate = "auto ".repeat(gridSize);
+        let gridTemplate = (this.cellSize / gridSize + "px ").toString().repeat(gridSize);
+        // let gridTemplate = "auto ".repeat(gridSize);
         hints.style.setProperty("--grid-template-columns", gridTemplate);
         hints.style.setProperty("--grid-template-rows", gridTemplate);
 

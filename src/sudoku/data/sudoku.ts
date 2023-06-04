@@ -18,7 +18,7 @@ class Sudoku {
         }
     };
 
-    public givens: { // how many binaries and clues must be given in the final task - isDefault === true don't count
+    public givens: { // how many of what must be in the final task -- board.defaults.task === 1 AND isForced === true DO NOT count
         binaries: {
             min: number | null,
             max: number | null,
@@ -64,7 +64,7 @@ class Sudoku {
         this.task = this.solution.deepcopy();
     }
 
-    // can not update with null
+    // can not update with null, only overwritten
     public updateBoardPreset(type: "fullBinary" | "solution" | "task", indexes: number[], binary: number[] | number): void {
         if (typeof binary !== "number" && binary.length !== indexes.length) {
             throw "Unexpected value: indexes and binary arrays are not the same length.";

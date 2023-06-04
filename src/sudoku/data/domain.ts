@@ -1,0 +1,10 @@
+class Domain {
+
+    
+
+    constructor() {
+
+    }
+
+}
+

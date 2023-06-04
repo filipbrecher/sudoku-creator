@@ -77,6 +77,20 @@ class BinaryUtils {
         return index;
     }
 
+    public static diagonallyReflectBits32Array1d(binaries: number[]): void {
+        let reflection = ArrayUtils.createArray1d(binaries.length, 0);
+        for (let i = 0; i < binaries.length; i++) {
+            for (let j = 0; j < binaries.length; j++) {
+                if ((1 << j) & binaries[i]) {
+                    reflection[j] |= 1 << i;
+                }
+            }
+        }
+        for (let i = 0; i < binaries.length; i++) {
+            binaries[i] = reflection[i];
+        }
+    }
+
     public static getMaxBinary(binaries: number[]): number {
         let max = 0;
         for (let i = 0; i < binaries.length; i++) {
@@ -97,6 +111,10 @@ class BinaryUtils {
             binary -= nextBit;
             chosen--;
         }
+    }
+
+    public static getFirstBit(binary: number): number {
+        return ~(binary - 1) & binary;
     }
 }
 
