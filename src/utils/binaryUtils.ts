@@ -116,5 +116,14 @@ class BinaryUtils {
     public static getFirstBit(binary: number): number {
         return ~(binary - 1) & binary;
     }
+
+    public static getLastBit(binary: number): number {
+        for (let i = 31; i > -1; i--) {
+            if (((1 << i) & binary) !== 0) {
+                return 1 << i;
+            }
+        }
+        return 0;
+    }
 }
 

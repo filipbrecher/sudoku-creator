@@ -1,24 +1,26 @@
 class Clue {
 
-    public static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
-
-    public readonly isDefault: boolean;
-    public readonly isForced: boolean;
-
-    private readonly region: number[]; // indexes of board cells
-
-    public readonly hasHint: boolean;
-    private hintValues: number[] | null = null; // null means that there can be any hint ([] means no hint is possible with values in the region)
-    private readonly hintPos: number | null; // if this is set, hintValues is null and the hint is saved as binary in the board at this position
+    private static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
 
     private rule: {
         solve: ClueRuleSolve,
     } = {
-        solve: (binaries: number[], maxBinary: number, hint: number[] | null): number[] | null => { return hint; },
+        solve: (flags: number, binaries: number[], maxBinary: number, hint: number[] | null): number[] | null => { return null; },
     };
+    private flags: number;
+
+    public readonly isDefault: boolean;
+    public readonly isForced: boolean;
+
+    public readonly region: number[]; // indexes of board cells
+
+    public readonly hasHint: boolean;
+    private hintValues: number[] | null = null; // null means that there can be any hint ([] means no hint is possible with values in the region)
+    public readonly hintPos: number | null; // if this is set, hintValues is null and the hint is saved as binary in the board at this position
 
     constructor(
         solve: ClueRuleSolve,
+        flags: number,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
         isForced: boolean, // must be a clue in the final task
         region: number[], // positions of the binaries
@@ -27,6 +29,7 @@ class Clue {
         defaultObjectHint: number[] | null = null // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
     ) {
         this.rule.solve = solve;
+        this.flags = flags;
 
         this.isDefault = isDefault;
         this.isForced = isForced;
@@ -35,17 +38,32 @@ class Clue {
 
         this.hasHint = hasHint;
         this.hintPos = hintPos;
-        if ( !this.hasHint && this.hintPos !== null) { // this isn't technically needed
-            throw "UnexpectedValue: Clue without a hint can not have a hintPos.";
-        }
-        if (this.isDefault && this.hasHint && this.hintPos === null) {
-            if (defaultObjectHint === null) { // this isn't technically needed as this clue just wouldn't help during the making of the solution
-                throw "MissingArgument: Default Clue with a hint that is saved in the object must have a defaultObjectHint.";
+
+        if ( !this.hasHint) {
+            if ( !this.isDefault) {
+                throw "ClueConstructorError: A region Clue (with no hints) must be default.";
+            } else if (defaultObjectHint !== null || this.hintPos !== null) { // && this.isDefault
+                throw "ClueConstructorError: A default region Clue (with no hints) can not have a hintPos or a defaultObjectHint";
             }
-            this.setObjectHint(defaultObjectHint);
-        }
-        if ( !this.isDefault && this.hasHint && this.hintPos !== null) {
-            throw "UnexpectedValue: Non-default Clue can not have a hint saved as a binary.";
+        } else { // this.hasHint
+            if ( !this.isDefault) {
+                if (defaultObjectHint !== null) {
+                    throw "ClueConstructorError: A non-default Clue a with hint can not have a defaultObjectHint";
+                }
+            } else { // this.isDefault
+                if (this.hintPos === null) { // hint is saved in this object
+                    if (defaultObjectHint === null) { // VERY IMPORTANT
+                        throw "ClueConstructorError: A default Clue with a hint saved in the object must have a defaultObjectHint." +
+                        "Because then this Clue would be redundant and could just be set to non-default.";
+                    }
+                    this.setObjectHint(defaultObjectHint);
+                } else { // hint is saved as binary
+                    if (defaultObjectHint !== null) {
+                        throw "ClueConstructorError: A default Clue with a hint saved as binary can not have a defaultObjectHint." +
+                        "To set a default value, set it in sudoku.board.fullBinary[hintPos]";
+                    }
+                }
+            }
         }
     }
 
@@ -78,7 +96,7 @@ class Clue {
     }
 
     public setObjectHint(values: number[] | null): void { // can't call on a clue with hints saved on the board
-        if ( !this.hasHint || this.hintPos !== null) {
+        if ( !this.hasHint || this.hintPos !== null) { // redundant
             return;
         }
         this.hintValues = values;
@@ -93,15 +111,24 @@ class Clue {
         }
 
         // binaries get changed within the solve function
+        let hintValues: number[] | null;
         if (this.hasHint) {
-            let hintValues = this.rule.solve(binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)));
-            if (this.hintPos === null) {
-                this.setObjectHint(hintValues!);
+            let solveType = Rule.clue.getSolveType(binaries, maxBinary, this.getHintValues(board));
+            if (solveType === Rule.IMPOSSIBLE) {
+                binaries[0] = 0;
+                hintValues = [];
             } else {
-                this.setBoardHint(board, hintValues!);
+                hintValues = this.rule.solve(this.flags, binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)), solveType)!;
             }
-        } else {
-            this.rule.solve(binaries, maxBinary, null); // the third parameter should be non-existent
+            if (hintValues !== null) {
+                if (this.hintPos === null) {
+                    this.setObjectHint(hintValues);
+                } else {
+                    this.setBoardHint(board, hintValues);
+                }
+            }
+        } else { // !this.hasHint
+            this.rule.solve(this.flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
         }
 
         for (let i = 0; i < this.region.length; i++) {
@@ -112,6 +139,7 @@ class Clue {
     public deepcopy(): Clue {
         let clue = new Clue(
             this.rule.solve,
+            this.flags,
             this.isDefault,
             this.isForced,
             this.region,

@@ -26,8 +26,8 @@ class Builder {
             let chosenCell;
 
             while (extraBits > 0) {
-                Solver.solve(sudoku.solution);
                 // Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.solution.board, sudoku.width));
+                Solver.solve(sudoku.solution);
 
                 chosenCell = BinaryUtils.getBinaryWithLeastValues(sudoku.solution.board);
                 // console.log(chosenCell);
@@ -64,7 +64,7 @@ class Builder {
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
             let optionals = [];
             for (let i = 0; i < sudoku.width * sudoku.height; i++) {
-                if (sudoku.solution.board[i] !== null && sudoku.board.defaults.task[i] === -1) {
+                if (sudoku.task.board[i] !== null && sudoku.board.defaults.task[i] === -1) {
                     optionals.push(i);
                 }
             }
@@ -74,8 +74,8 @@ class Builder {
         getOptionalClues(sudoku: Sudoku): [number[] ,number[]] { // [withHintIndex[], withoutHintIndex[]]
             let withH = [];
             let withoutH = [];
-            for (let i = 0; i < sudoku.solution.clues.length; i++) {
-                let clue = sudoku.solution.clues[i];
+            for (let i = 0; i < sudoku.task.clues.length; i++) {
+                let clue = sudoku.task.clues[i];
                 if ( !clue.isForced) {
                     if ( clue.hasHint) {
                         withH.push(i);

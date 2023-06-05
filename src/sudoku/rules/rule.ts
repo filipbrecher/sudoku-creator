@@ -1,13 +1,210 @@
 class Rule {
 
-    // can return null, but only if the hints count is bigger than 32
-    // can receive hint as null, but that means there is a large amount of possible hints
-    // return hintValues or null
+    // CLUE
+    public static IMPOSSIBLE = -1; // no possible solution
+    private static VERIFY = 0; // is already solved
+    private static GET_HINT = 1; // binaries are all known and there are no hint restrictions
+    private static SOLVE_HINT = 2; // binaries are all known, and we have multiple hint values
+    private static SOLVE_BINARIES = 3; // we know the hint and want to solve binaries
+    private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
+
+    public static flags = {
+        BASIC_STRATEGY: 0,
+        NORMAL_DOUBLE: 1,
+        NORMAL_TRIPLE: 1 << 1,
+        SKYSCRAPER_WITHOUT_REGION: 1 << 2,
+    }
+
+    // returning null means that no hint values changed
     public static clue = {
+        getSolveType(binaries: number[], fullBinary: number, hint: number[] | null): number {
+            // todo - only works with N binaries with the possible values of 1-N
+            let binariesAreKnown = true;
+            for (let i = 0; i < binaries.length; i++) {
+                let bitCount = BinaryUtils.countBits32(binaries[i])
+                if (bitCount === 0) {
+                    return Rule.IMPOSSIBLE;
+                }
+                binariesAreKnown = bitCount === 1 ? binariesAreKnown : false;
+            }
+            if (hint !== null && hint.length === 0) { // no possible hint
+                return Rule.IMPOSSIBLE;
+            }
+
+            if (hint === null) { // if hint is null, then binaries must be known (clue is non-default with hints saved in object)
+                if ( !binariesAreKnown) {
+                    throw "UnreachableStateError: Binaries are not all known and hint === null, calling to solve." +
+                    "By the time we call a non-default clue with a hint saved in the object, all binaries should be solved(solution found).";
+                }
+                return Rule.GET_HINT;
+            } else if (binariesAreKnown) {
+                if (hint.length > 1) { // get a hint
+                    return Rule.SOLVE_HINT;
+                }
+            } else { // !binariesAreKnown
+                if (hint.length === 1) { // we know the hint but no binaries
+                    return Rule.SOLVE_BINARIES;
+                } else { // hint.length > 1 - we know some hints and some binaries
+                    return Rule.SOLVE_ALL;
+                }
+            }
+            return Rule.VERIFY;
+        },
+
         skyscraper: {
-            solve(binaries: number[], hint: number[] | null): number[] | null {
+            getHint(binaries: number[]): number {
+                let highest = -1;
+                let hint = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    if (binaries[i] > highest) {
+                        highest = binaries[i];
+                        hint += 1;
+                    }
+                }
                 return hint;
-                // todo
+            },
+
+            solveBruteforce(binaries: number[], hintValue: number, flags: number): number[] { // bruteforce until we find a solution
+                let copy = ArrayUtils.deepcopy(binaries);
+
+                let extraBitCount = BinaryUtils.countExtraBits32(copy);
+                if ((flags & Rule.flags.SKYSCRAPER_WITHOUT_REGION) === 0) { // solve
+                    // console.log("before solve", copy);
+                    let previousBitCount = null;
+                    while (previousBitCount !== extraBitCount) {
+                        Rule.region.normal.solveNakedSingle(copy);
+                        Rule.region.normal.solveHiddenSingle(copy, null);
+                        if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
+                            Rule.region.normal.solveHiddenDouble(binaries);
+                            Rule.region.normal.solveNakedDouble(binaries);
+                        }
+                        if ((flags & (Rule.flags.NORMAL_TRIPLE)) !== 0) {
+                            Rule.region.normal.solveHiddenTriple(binaries);
+                            Rule.region.normal.solveNakedTriple(binaries);
+                        }
+                        previousBitCount = extraBitCount;
+                        extraBitCount = BinaryUtils.countExtraBits32(copy);
+                    }
+                    // console.log("after solve", copy, extraBitCount);
+                }
+                if (extraBitCount === -1) {
+                    return [0]
+                } else if (extraBitCount === 0) {
+                    if (Rule.clue.skyscraper.getHint(copy) === hintValue) {
+                        return copy;
+                    } else {
+                        return [0];
+                    }
+                } else {
+                    let choice = BinaryUtils.getBinaryWithLeastValues(copy);
+                    let before = copy[choice];
+                    let bitCount = BinaryUtils.countBits32(copy[choice]);
+                    for (let i = 0; bitCount > 0; i++) {
+                        if ((copy[choice] & 1 << i) !== 0) {
+                            copy[choice] = 1 << i;
+
+                            // console.log("   copy", copy[choice], choice);
+                            let solution = Rule.clue.skyscraper.solveBruteforce(copy, hintValue, flags);
+                            // console.log(" return")
+                            if (solution[0] !== 0) {
+                                return solution;
+                            }
+
+                            copy[choice] = before;
+                            bitCount -= 1;
+                        }
+                    }
+                }
+
+                return [0];
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, flags: number): void {
+                let possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                // console.log("before", hintValue, ArrayUtils.deepcopy(binaries));
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        // console.log("tChB", toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        // console.log("tChA", toCheck[i], possible, i);
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            // console.log(copy, binaries, "i", i, "next", nextBit);
+                            let solution = Rule.clue.skyscraper.solveBruteforce(copy, hintValue, flags);
+                            // console.log(" hmmmmmm", solution);
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        // console.log("    after >:(", hintValue, ArrayUtils.deepcopy(binaries));
+                        return;
+                    }
+                }
+                // console.log("    after", hintValue, ArrayUtils.deepcopy(binaries));
+            },
+
+            solveAll(binaries: number[], hint: number[], flags: number): void {
+                // todo - possibly not allow to solve this if there are too many hintValues
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.clue.skyscraper.solveBinaries(copy, hint[i], flags);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                // update binaries
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                // console.log("BEFORE", hint);
+                // update hintValues
+                let length = hint.length;
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+                // console.log("   AFTER", hint);
+            },
+
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                let _this = Rule.clue.skyscraper;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) { // correct hint doesn't match possible hint values
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], flags);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, hint!, flags);
+                        return hint;
+                    default: // should never happen
+                        return null;
+                }
             }
 
         }
@@ -39,7 +236,7 @@ class Rule {
                 }
             },
 
-            solveHiddenSingle(binaries: number[], fullBinary: number): void {
+            solveHiddenSingle(binaries: number[], fullBinary: number | null): void {
                 let once = 0;
                 let multiple = 0;
                 for (let i = 0; i < binaries.length; i++) {
@@ -61,7 +258,7 @@ class Rule {
                 }
 
                 // check, if a number can't be anywhere
-                if ((fullBinary & ~once) !== 0) {
+                if (fullBinary !== null && (fullBinary & ~once) !== 0) {
                     binaries[0] = 0;
                 }
             },
@@ -110,36 +307,27 @@ class Rule {
 
             // assumes that naked single and double have been solved
             solveNakedTriple(binaries: number[]): void {
-                // TODO - try if it is faster to go through all possible combinations of three (of bitCount === 2 || 3)
                 let once = new Set<number>();
-                let twice = new Set<number>();
-                let thrice = new Set<number>();
                 let multiple = false;
+                let important = [];
                 for (let i = 0; i < binaries.length; i++) {
-                    let bitCount = BinaryUtils.countBits32(binaries[i]);
-                    if (bitCount === 2 || bitCount === 3) {
-                        thrice.forEach(
-                            (value: number) => {
-                                if (BinaryUtils.countBits32(value | binaries[i]) === 3) {
+                    if (BinaryUtils.countBits32(binaries[i]) === (2 || 3)) {
+                        important.push(binaries[i]);
+                    }
+                }
+                for (let i = 0; i < important.length; i++) {
+                    for (let j = i + 1; j < important.length; j++) {
+                        for (let k = j + 1; k < important.length; k++) {
+                            let mask = important[i] | important[j] | important[k];
+                            let bitCount = BinaryUtils.countBits32(mask);
+                            if (bitCount === 3) {
+                                if (once.has(mask)) {
                                     multiple = true;
+                                } else {
+                                    once.add(mask);
                                 }
                             }
-                        );
-                        twice.forEach(
-                            (value: number) => {
-                                if (BinaryUtils.countBits32(value | binaries[i]) === 3) {
-                                    thrice.add(value);
-                                }
-                            }
-                        );
-                        once.forEach(
-                            (value: number) => {
-                                if (BinaryUtils.countBits32(value | binaries[i]) === 3) {
-                                    twice.add(value | binaries[i]);
-                                }
-                            }
-                        );
-                        once.add(binaries[i]);
+                        }
                     }
                 }
 
@@ -150,7 +338,7 @@ class Rule {
                     return;
                 }
 
-                thrice.forEach(
+                once.forEach(
                     (value: number) => {
                         for (let i = 0; i < binaries.length; i++) {
                             if (BinaryUtils.countBits32(value | binaries[i]) !== 3) {
@@ -167,7 +355,7 @@ class Rule {
                 BinaryUtils.diagonallyReflectBits32Array1d(binaries);
             },
 
-            solve(binaries: number[], fullBinary: number): void {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
                 let bitCount = BinaryUtils.countBits32(fullBinary);
 
                 let _this = Rule.region.normal;
@@ -178,10 +366,14 @@ class Rule {
                 } else { // normal case
                     _this.solveHiddenSingle(binaries, fullBinary);
                     _this.solveNakedSingle(binaries);
-                    _this.solveHiddenDouble(binaries);
-                    _this.solveNakedDouble(binaries);
-                    _this.solveHiddenTriple(binaries);
-                    _this.solveNakedTriple(binaries);
+                    if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
+                        _this.solveHiddenDouble(binaries);
+                        _this.solveNakedDouble(binaries);
+                    }
+                    if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
+                        _this.solveHiddenTriple(binaries);
+                        _this.solveNakedTriple(binaries);
+                    }
                 }
             }
         },
@@ -209,7 +401,7 @@ class Rule {
                 return second;
             },
 
-            solve(binaries: number[], fullBinary: number): void {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
                 let first = binaries[0];
                 let second = binaries[1];
 
@@ -223,18 +415,9 @@ class Rule {
                         wasDifferent = false;
                     }
                 }
-                // let bef = false;
-                // if (binaries[0] !== first || binaries[1] !== second) {
-                //     console.log("BEFORE");
-                //     console.log(BinaryUtils.binary32ToNumbers(binaries[0]), BinaryUtils.binary32ToNumbers(binaries[1]));
-                //     bef = true;
-                // }
+
                 binaries[0] = first;
                 binaries[1] = second;
-                // if (bef) {
-                //     console.log("after");
-                //     console.log(BinaryUtils.binary32ToNumbers(binaries[0]), BinaryUtils.binary32ToNumbers(binaries[1]));
-                // }
             }
         },
     }

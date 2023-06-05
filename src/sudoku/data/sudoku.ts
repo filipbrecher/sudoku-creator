@@ -109,6 +109,7 @@ class Sudoku {
 
     public addClue(
         solve: ClueRuleSolve,
+        flags: number,
         isDefault: boolean,
         isForced: boolean,
         region: number[],
@@ -116,12 +117,13 @@ class Sudoku {
         hintPos: (number | null) = null,
         defaultObjectHint: number[] | null = null
     ): void {
-        let clue = new Clue(solve, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
+        let clue = new Clue(solve, flags, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
         this.clues.push(clue);
     }
 
     public addSameCluesDiffRegions(
         solve: ClueRuleSolve,
+        flags: number,
         isDefault: boolean,
         isForced: boolean,
         regions: number[][],
@@ -130,22 +132,41 @@ class Sudoku {
         defaultObjectHint: number[] | null = null
     ): void {
         for (let i = 0; i < regions.length; i++) {
-            this.addClue(solve, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint);
+            this.addClue(solve, flags, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint);
         }
     }
 
     public addClues(
         count: number,
-        solves: ClueRuleSolve[],
-        areDefault: boolean[],
-        areForced: boolean[],
-        regions: number[][],
-        haveHint: boolean[], // = false[]
-        hintPoss: (number | null)[], // = null[]
-        defaultObjectHints: (number[] | null)[], // = null[]
+        inputTypes: [(1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2)],
+        solves: ClueRuleSolve[] | ClueRuleSolve,
+        flagss: number[] | number,
+        areDefault: boolean[] | boolean,
+        areForced: boolean[] | boolean,
+        regions: number[][] | number[],
+        haveHint: boolean[] | boolean = false,
+        hintPoss: (number | null)[] | (number | null) = null,
+        defaultObjectHints: (number[] | null)[] | (number | null) = null
     ): void {
         for (let i = 0; i < count; i++) {
-            this.addClue(solves[i], areDefault[i], areForced[i], regions[i], haveHint[i], hintPoss[i], defaultObjectHints[i]);
+            // @ts-ignore
+            let solve = inputTypes[0] === 1 ? solves : solves[i];
+            // @ts-ignore
+            let flags = inputTypes[1] === 1 ? flagss : flagss[i];
+            // @ts-ignore
+            let isDefault = inputTypes[2] === 1 ? areDefault : areDefault[i];
+            // @ts-ignore
+            let isForced = inputTypes[3] === 1 ? areForced : areForced[i];
+            // @ts-ignore
+            let region = inputTypes[4] === 1 ? regions : regions[i];
+            // @ts-ignore
+            let hasHint = inputTypes[5] === 1 ? haveHint : haveHint[i];
+            // @ts-ignore
+            let hintPos = inputTypes[6] === 1 ? hintPoss : hintPoss[i];
+            // @ts-ignore
+            let defaultObjectHint = inputTypes[7] === 1 ? defaultObjectHints : defaultObjectHints[i];
+            // @ts-ignore
+            this.addClue(solve, flags, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
         }
     }
 }
