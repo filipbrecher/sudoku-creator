@@ -1,6 +1,6 @@
 class Builder {
 
-    public static SOLUTION_TRIES: number = 10;
+    public static SOLUTION_TRIES: number = 100;
     public static TASK_TRIES_PER_SOLUTION: number = 100;
 
     public static solution = {

@@ -1,7 +1,24 @@
 class RegionUtils {
 
+    public static UP = 1;
+    public static RIGHT = RegionUtils.UP << 1;
+    public static DOWN = RegionUtils.RIGHT << 1;
+    public static LEFT = RegionUtils.DOWN << 1;
+    public static ALL_DIRS = this.UP | this.RIGHT | this.DOWN | this.LEFT;
+
+    // CELL IDS - id's of cells in a 1d array
+    // RECTANGLE - id's of cells in a 1d array that would make a rectangle in a 2d array with the width of masterWidth
+    //              - can be an area
+    // GRIDLINE - a row and a column / a row or a column
+    // REGION - an array of cell ids
+    // REGIONS - an array of arrays of a region ( number[][] === REGION[] )
+    // AREA - an array of cell ids - usually meaning that there are regions inside
+    //      - although it doesn't have to be a connected graph
+    // REGION SUDOKU - sudoku with rows, columns and regions(as in normal sudoku) - all of those are called SUDOKU REGIONS
+
+
     // get indexes of a rectangle within a larger rectangle(of certain width with the starting index of 0)
-    public static getSubrectangle(from: number | [y: number ,x: number], height: number, width: number, masterWidth: number): number[] {
+    public static getRectangle(from: number | [y: number ,x: number], height: number, width: number, masterWidth: number): number[] {
         if (typeof from !== "number") {
             from = from[0] * masterWidth + from[1];
         }
@@ -14,8 +31,10 @@ class RegionUtils {
         return array;
     }
 
-    public static getRowsForCellIds(ids: number[], masterWidth: number): number[][] {
-        if (ids.length === 0) {
+    // GRIDLINES
+
+    private static getRowsForArea(ids: number[], masterWidth: number, direction: number = RegionUtils.RIGHT): number[][] {
+        if (ids.length === 0 || (direction & (RegionUtils.RIGHT | RegionUtils.LEFT)) === 0) {
             return [];
         }
         let sortedIds = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(ids));
@@ -33,11 +52,16 @@ class RegionUtils {
             newRow.push(sortedIds[i]);
         }
         rows.push(newRow);
+        if (direction === RegionUtils.LEFT) {
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].reverse();
+            }
+        }
         return rows;
     }
 
-    public static getColumnsForCellIds(ids: number[], masterWidth: number): number[][] {
-        if (ids.length === 0) {
+    private static getColumnsForArea(ids: number[], masterWidth: number, direction: number = RegionUtils.DOWN): number[][] {
+        if (ids.length === 0 || (direction & (RegionUtils.UP | RegionUtils.DOWN)) === 0) {
             return [];
         }
         let allColumns: number[][] = [];
@@ -51,43 +75,121 @@ class RegionUtils {
         for (let i = 0; i < masterWidth; i++) {
             if (allColumns[i].length !== 0) {
                 columns.push(allColumns[i]);
+                if (direction === RegionUtils.UP) {
+                    columns[columns.length - 1].reverse();
+                }
             }
         }
         return columns;
     }
 
-    // return indexes for each column's and row's cells in a specified region (doesn't have to be a rectangle, but why
-    // would you call this function otherwise?)
-    public static getGridlinesForCellIds(ids: number[], masterWidth: number): number[][] {
+    // return indexes for each gridline in specified directions
+    public static getGridlinesForArea(ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN): number[][] {
         if (ids.length === 0) {
             return [];
         }
-        return RegionUtils.getRowsForCellIds(ids, masterWidth).concat(RegionUtils.getColumnsForCellIds(ids, masterWidth));
+        let gridlines: number[][] = [];
+        while (directions !== 0) {
+            let direction = BinaryUtils.getFirstBit(directions);
+            directions &= ~direction;
+            switch (direction) {
+                case RegionUtils.UP:
+                case RegionUtils.DOWN:
+                    gridlines = gridlines.concat(RegionUtils.getColumnsForArea(ids, masterWidth, direction));
+                    break;
+                case RegionUtils.RIGHT:
+                case RegionUtils.LEFT:
+                    gridlines = gridlines.concat(RegionUtils.getRowsForArea(ids, masterWidth, direction));
+            }
+        }
+        return gridlines;
     }
 
-    // input: sortedIds, height: height of each Subregion, width: width of each Subregion
-    public static getRegionsForSubrectangle(ids: number[], height: number, width: number): number[][] {
-        let masterWidth = height * width;
+    // input: sortedIds
+    public static getRegionsForRectangle(ids: number[], subHeight: number, subWidth: number): number[][] {
+        let masterWidth = subHeight * subWidth;
         if (ids.length !== masterWidth**2) {
             return [];
         }
         let regions: number[][] = [];
-        for (let i = 0; i < height * width; i++) {
+        for (let i = 0; i < subHeight * subWidth; i++) {
             regions.push([]);
         }
         for (let i = 0; i < masterWidth**2; i++) {
             let y = Math.floor(i / masterWidth);
             let x = i % masterWidth;
-            let regY = Math.floor(y / height);
-            let regX = Math.floor(x / width);
-            regions[regY * height + regX].push(ids[i]);
+            let regY = Math.floor(y / subHeight);
+            let regX = Math.floor(x / subWidth);
+            regions[regY * subHeight + regX].push(ids[i]);
         }
         return regions;
     }
 
     // for a sudoku with regions
-    public static getRegionSudokuRegionsForCellIds(ids: number[], masterWidth: number, height: number, width: number): number[][] {
-        return RegionUtils.getRegionsForSubrectangle(ids, height, width).concat(RegionUtils.getGridlinesForCellIds(ids, masterWidth));
+    public static getRegionSudokuRegionsForRectangle(ids: number[], masterWidth: number, subHeight: number, subWidth: number): number[][] {
+        return RegionUtils.getRegionsForRectangle(ids, subHeight, subWidth).concat(RegionUtils.getGridlinesForArea(ids, masterWidth));
+    }
+
+    // ORTHOGONAL
+
+    private static getOrthogonalPairsByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
+        let spacing: number;
+        let sign: (-1 | 1);
+        switch (direction) {
+            case RegionUtils.UP:
+                spacing = masterWidth * -1; sign = -1; break;
+            case RegionUtils.RIGHT:
+                spacing = 1; sign = 1; break;
+            case RegionUtils.DOWN:
+                spacing = masterWidth; sign = 1; break;
+            case RegionUtils.LEFT:
+                spacing = -1; sign = -1; break;
+            default: return [];
+        }
+
+        let pairs: number[][] = [];
+        let sortedIds = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(ids));
+        for (let i = 0; i < sortedIds.length; i++) {
+            let index = sortedIds[i]
+            if (direction === RegionUtils.RIGHT && index % masterWidth === masterWidth - 1) {
+                continue;
+            } else if (direction === RegionUtils.LEFT && index % masterWidth === 0) {
+                continue;
+            }
+            for (let j = i + 1 * sign; j * sign <= (i + spacing) * sign ; j += 1 * sign) {
+                if (j < 0 || j > sortedIds.length) {
+                    break;
+                }
+                if (sortedIds[j] - sortedIds[i] === spacing) {
+                    pairs.push([sortedIds[i], sortedIds[j]]);
+                    break;
+                }
+            }
+        }
+        return pairs;
+    }
+
+    // get pairs of all adjacent cells
+    public static getOrthogonalPairsForArea(
+        ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
+    ): number[][] {
+        let pairs: number[][] = [];
+        while (directions !== 0) {
+            let direction = BinaryUtils.getFirstBit(directions);
+            directions &= ~direction;
+            pairs = pairs.concat(RegionUtils.getOrthogonalPairsByDirection(ids, masterWidth, direction));
+        }
+        return pairs;
+    }
+
+    public static getOrthogonalPairsForRegions(
+        regions: number[][], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
+    ): number[][] {
+        let pairs: number[][] = [];
+        for (let i = 0; i < regions.length; i++) {
+            pairs = pairs.concat(RegionUtils.getOrthogonalPairsForArea(regions[i], masterWidth, directions));
+        }
+        return pairs;
     }
 
 }

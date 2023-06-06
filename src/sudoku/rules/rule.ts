@@ -16,6 +16,7 @@ class Rule {
     }
 
     // returning null means that no hint values changed
+    // has a hint
     public static clue = {
         getSolveType(binaries: number[], fullBinary: number, hint: number[] | null): number {
             // todo - only works with N binaries with the possible values of 1-N
@@ -51,6 +52,7 @@ class Rule {
             return Rule.VERIFY;
         },
 
+        // region - first one is the closest to the hint, the last one is the furthest
         skyscraper: {
             getHint(binaries: number[]): number {
                 let highest = -1;
@@ -65,6 +67,8 @@ class Rule {
             },
 
             solveBruteforce(binaries: number[], hintValue: number, flags: number): number[] { // bruteforce until we find a solution
+
+                // TODO - improve / make faster - make checks for skyscraper height in advance and so on
                 let copy = ArrayUtils.deepcopy(binaries);
 
                 let extraBitCount = BinaryUtils.countExtraBits32(copy);
@@ -87,6 +91,7 @@ class Rule {
                     }
                     // console.log("after solve", copy, extraBitCount);
                 }
+
                 if (extraBitCount === -1) {
                     return [0]
                 } else if (extraBitCount === 0) {
@@ -210,7 +215,9 @@ class Rule {
         }
     }
 
+    // no hint
     public static region = {
+        // region - cells can be in any order
         normal: {
             solveNakedSingle(binaries: number[]): void {
                 let once = 0;
@@ -377,7 +384,11 @@ class Rule {
                 }
             }
         },
+    }
 
+    // no hint
+    public static orthogonal = {
+        // region - always a pair of two adjacent cells
         nonconsecutive: {
             solveOneWay(first: number ,second: number): number {
                 let bitCount = BinaryUtils.countBits32(first);
@@ -405,12 +416,13 @@ class Rule {
                 let first = binaries[0];
                 let second = binaries[1];
 
+                let _this = Rule.orthogonal.nonconsecutive;
                 let wasDifferent = true;
                 while (wasDifferent) {
                     let oldFirst = first;
                     let oldSecond = second;
-                    second = Rule.region.nonconsecutive.solveOneWay(oldFirst, oldSecond);
-                    first = Rule.region.nonconsecutive.solveOneWay(second, oldFirst);
+                    second = _this.solveOneWay(oldFirst, oldSecond);
+                    first = _this.solveOneWay(second, oldFirst);
                     if (oldFirst === first && oldSecond === second) {
                         wasDifferent = false;
                     }
