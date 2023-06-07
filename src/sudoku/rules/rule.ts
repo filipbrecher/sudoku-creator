@@ -61,9 +61,52 @@ class Rule {
                     if (binaries[i] > highest) {
                         highest = binaries[i];
                         hint += 1;
+                    } else if (binaries[i] === 1 << 31) {
+                        return hint + 1;
                     }
                 }
                 return hint;
+            },
+
+            // returns the least and most amount of skyscrapers that could be seen
+            getHintLimit(binaries: number[]): [number ,number] {
+                let forcedSeen = 0;
+                let highestViewed = 0;
+                let lastLowest = 0;
+
+                let possibleSeen = 0;
+                let lastLowestPossible = 0;
+
+                // should be compatible with 1 << 31
+                for (let i = 0; i < binaries.length; i++) {
+                    let lowest = BinaryUtils.getFirstBit(binaries[i]);
+                    let highest = BinaryUtils.getLastBit(binaries[i]);
+                    let lowestIs31 = lowest === 1 << 31;
+                    let highestIs31 = highest === 1 << 31;
+
+                    if (highestViewed !== 1 << 31 && (lowest > highestViewed || lowestIs31)) {
+                        forcedSeen++;
+                    }
+                    if (lowest > lastLowest || lowestIs31) {
+                        lastLowest = lowest;
+                    }
+                    if (highestViewed !== 1 << 31 && (highest > highestViewed || highestIs31)) {
+                        highestViewed = highest;
+                    }
+
+                    if (lastLowestPossible !== 1 << 31 && (lowest > lastLowestPossible || lowestIs31)) {
+                        lastLowestPossible = lowest;
+                        possibleSeen++;
+                    } else if (lastLowestPossible !== 31 && (highest > lastLowestPossible || highestIs31)) {
+                        lastLowestPossible <<= 1;
+                        possibleSeen++;
+                    }
+
+                    if (lowestIs31) {
+                        break;
+                    }
+                }
+                return [forcedSeen, possibleSeen];
             },
 
             solveBruteforce(binaries: number[], hintValue: number, flags: number): number[] { // bruteforce until we find a solution
@@ -73,25 +116,17 @@ class Rule {
 
                 let extraBitCount = BinaryUtils.countExtraBits32(copy);
                 if ((flags & Rule.flags.SKYSCRAPER_WITHOUT_REGION) === 0) { // solve
-                    // console.log("before solve", copy);
                     let previousBitCount = null;
                     while (previousBitCount !== extraBitCount) {
                         Rule.region.normal.solveNakedSingle(copy);
-                        Rule.region.normal.solveHiddenSingle(copy, null);
-                        if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
-                            Rule.region.normal.solveHiddenDouble(binaries);
-                            Rule.region.normal.solveNakedDouble(binaries);
-                        }
-                        if ((flags & (Rule.flags.NORMAL_TRIPLE)) !== 0) {
-                            Rule.region.normal.solveHiddenTriple(binaries);
-                            Rule.region.normal.solveNakedTriple(binaries);
-                        }
+                        // Rule.region.normal.solveHiddenSingle(copy, null); // Feels like this makes it a bit slower
                         previousBitCount = extraBitCount;
                         extraBitCount = BinaryUtils.countExtraBits32(copy);
                     }
-                    // console.log("after solve", copy, extraBitCount);
                 }
 
+                let minHint: number;
+                let maxHint: number;
                 if (extraBitCount === -1) {
                     return [0]
                 } else if (extraBitCount === 0) {
@@ -101,6 +136,11 @@ class Rule {
                         return [0];
                     }
                 } else {
+                    [minHint, maxHint] = Rule.clue.skyscraper.getHintLimit(copy);
+                    if (hintValue < minHint || hintValue > maxHint) {
+                        return [0];
+                    }
+
                     let choice = BinaryUtils.getBinaryWithLeastValues(copy);
                     let before = copy[choice];
                     let bitCount = BinaryUtils.countBits32(copy[choice]);

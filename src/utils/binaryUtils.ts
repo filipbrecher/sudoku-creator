@@ -118,12 +118,12 @@ class BinaryUtils {
     }
 
     public static getLastBit(binary: number): number {
-        for (let i = 31; i > -1; i--) {
-            if (((1 << i) & binary) !== 0) {
-                return 1 << i;
-            }
-        }
-        return 0;
+        binary |= binary >> 1;
+        binary |= binary >> 2;
+        binary |= binary >> 4;
+        binary |= binary >> 8;
+        binary |= binary >> 16;
+        return ((binary + 1) >> 1) | (binary & (1 << 31));
     }
 }
 

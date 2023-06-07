@@ -445,6 +445,8 @@ class Main {
     }
 
     public static main() {
+        let then = new Date().getTime();
+
         // this.createSamurai99999();
         // this.createSamurai99699();
         // this.createSamurai66666region23();
@@ -455,8 +457,12 @@ class Main {
         // this.createNonconsecutiveSkyscraper66region23()
         // this.createSkyscraper99region33();
         // this.createSkyscraperNonconsecutiveHints66region23();
-        // this.createSkyscraperRecursion66region23();
+        this.createSkyscraperRecursion66region23();
 
         // this.testing();
+
+        let now = new Date().getTime();
+        console.log("");
+        console.log("TOTAL TIME", `${(now- then) / 1000} s`);
     }
 }
