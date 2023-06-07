@@ -406,7 +406,7 @@ class Main {
         let binary;
         for (let i = 0; i < 1000; i++) {
             arr = [];
-            for (let i = 0; i < 25; i++) {
+            for (let j = 0; j < 25; j++) {
                 binary = 1 << Math.floor(Math.random() * 25);
                 binary |= 1 << Math.floor(Math.random() * 25);
                 if (Math.random() < 0.5) {
@@ -414,12 +414,12 @@ class Main {
                 }
                 arr.push(binary);
             }
-            // arr[0] = 3;
-            // arr[1] = 5;
-            // arr[2] = 6;
-            // arr[3] = 24;
-            // arr[4] = 40;
-            // arr[5] = 48;
+            arr[0] = 3;
+            arr[1] = 5;
+            arr[2] = 6;
+            arr[3] = 24;
+            arr[4] = 40;
+            arr[5] = 48;
             arrs.push(arr);
         }
 
@@ -436,7 +436,6 @@ class Main {
         then = new Date().getTime();
         for (let i = 0; i < 1000; i++) {
             deep = ArrayUtils.deepcopy(arrs[i]);
-
         }
         now = new Date().getTime();
         console.log("bef", arrs[999]);
@@ -452,7 +451,7 @@ class Main {
         // this.create99region33();
         // this.createNonconsecutiveRows99region33();
         // this.createNonconsecutive66region23();
-        this.createNonconsecutiveRegions66region23();
+        // this.createNonconsecutiveRegions66region23();
         // this.createNonconsecutiveSkyscraper66region23()
         // this.createSkyscraper99region33();
         // this.createSkyscraperNonconsecutiveHints66region23();

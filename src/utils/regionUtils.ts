@@ -156,7 +156,7 @@ class RegionUtils {
             } else if (direction === RegionUtils.LEFT && index % masterWidth === 0) {
                 continue;
             }
-            for (let j = i + 1 * sign; j * sign <= (i + spacing) * sign ; j += 1 * sign) {
+            for (let j = i + sign; j * sign <= (i + spacing) * sign; j += sign) {
                 if (j < 0 || j > sortedIds.length) {
                     break;
                 }

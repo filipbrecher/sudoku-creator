@@ -313,28 +313,35 @@ class Rule {
             },
 
             // assumes that naked single and double have been solved
-            solveNakedTriple(binaries: number[]): void {
-                let once = new Set<number>();
+            solveNakedTriple(binaries: number[]): void {let once = new Set<number>();
+                let twice = new Set<number>();
+                let thrice = new Set<number>();
                 let multiple = false;
-                let important = [];
                 for (let i = 0; i < binaries.length; i++) {
-                    if (BinaryUtils.countBits32(binaries[i]) === (2 || 3)) {
-                        important.push(binaries[i]);
-                    }
-                }
-                for (let i = 0; i < important.length; i++) {
-                    for (let j = i + 1; j < important.length; j++) {
-                        for (let k = j + 1; k < important.length; k++) {
-                            let mask = important[i] | important[j] | important[k];
-                            let bitCount = BinaryUtils.countBits32(mask);
-                            if (bitCount === 3) {
-                                if (once.has(mask)) {
+                    let bitCount = BinaryUtils.countBits32(binaries[i]);
+                    if (bitCount === 2 || bitCount === 3) {
+                        thrice.forEach(
+                            (value: number) => {
+                                if (BinaryUtils.countBits32(value | binaries[i]) === 3) {
                                     multiple = true;
-                                } else {
-                                    once.add(mask);
                                 }
                             }
-                        }
+                        );
+                        twice.forEach(
+                            (value: number) => {
+                                if (BinaryUtils.countBits32(value | binaries[i]) === 3) {
+                                    thrice.add(value);
+                                }
+                            }
+                        );
+                        once.forEach(
+                            (value: number) => {
+                                if (BinaryUtils.countBits32(value | binaries[i]) === 3) {
+                                    twice.add(value | binaries[i]);
+                                }
+                            }
+                        );
+                        once.add(binaries[i]);
                     }
                 }
 
@@ -345,7 +352,7 @@ class Rule {
                     return;
                 }
 
-                once.forEach(
+                thrice.forEach(
                     (value: number) => {
                         for (let i = 0; i < binaries.length; i++) {
                             if (BinaryUtils.countBits32(value | binaries[i]) !== 3) {
