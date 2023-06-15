@@ -27,7 +27,7 @@ class Builder {
 
             while (extraBits > 0) {
                 Solver.solve(sudoku.solution);
-                // Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.solution.board, sudoku.width));
+                // Renderer.render(sudoku.solution);
                 // console.log("extraBits", extraBits);
 
                 chosenCell = BinaryUtils.getBinaryWithLeastValues(sudoku.solution.board);
@@ -193,7 +193,7 @@ class Builder {
                         case 1: withHCount -= 1; break;
                         case 2: withoutHCount -= 1; break;
                     }
-                    // Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.task.board, sudoku.width));
+                    // Renderer.render(sudoku.task);
                 }
             }
 

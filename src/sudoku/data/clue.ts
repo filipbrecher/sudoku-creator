@@ -2,12 +2,9 @@ class Clue {
 
     private static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
 
-    private rule: {
-        solve: ClueRuleSolve,
-    } = {
-        solve: (flags: number, binaries: number[], maxBinary: number, hint: number[] | null): number[] | null => { return null; },
-    };
+    private _solve: ClueRuleSolve = Rule.doNothing;
     private flags: number;
+    private _display: CustomDisplay = Display.none;
 
     public readonly isDefault: boolean;
     public readonly isForced: boolean;
@@ -21,6 +18,7 @@ class Clue {
     constructor(
         solve: ClueRuleSolve,
         flags: number,
+        display: CustomDisplay | null,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
         isForced: boolean, // must be a clue in the final task
         region: number[], // positions of the binaries
@@ -28,8 +26,11 @@ class Clue {
         hintPos: (number | null) = null, // if the hint is saved as binary on the board
         defaultObjectHint: number[] | null = null // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
     ) {
-        this.rule.solve = solve;
+        this._solve = solve;
         this.flags = flags;
+        if (display !== null) {
+            this._display = display;
+        }
 
         this.isDefault = isDefault;
         this.isForced = isForced;
@@ -118,7 +119,7 @@ class Clue {
                 binaries[0] = 0;
                 hintValues = [];
             } else {
-                hintValues = this.rule.solve(this.flags, binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)), solveType)!;
+                hintValues = this._solve(this.flags, binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)), solveType)!;
             }
             if (hintValues !== null) {
                 if (this.hintPos === null) {
@@ -128,7 +129,7 @@ class Clue {
                 }
             }
         } else { // !this.hasHint
-            this.rule.solve(this.flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
+            this._solve(this.flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
         }
 
         for (let i = 0; i < this.region.length; i++) {
@@ -136,10 +137,32 @@ class Clue {
         }
     }
 
+    public display(frame: Frame): void {
+        let region: [number, number][] = [];
+        for (let i = 0; i < this.region.length; i++) {
+            let id = this.region[i];
+            let y = Math.floor(id / frame.sudokuWidth);
+            let x = id % frame.sudokuWidth;
+            region.push([y , x]);
+        }
+        let hintPos: [number, number] | null;
+        if (this.hintPos !== null) {
+            let hintY = Math.floor(this.hintPos / frame.sudokuWidth);
+            let hintX = this.hintPos % frame.sudokuWidth;
+            hintPos = [hintY, hintX];
+        } else {
+            hintPos = null;
+        }
+
+        this._display(frame, region, hintPos);
+    }
+
+
     public deepcopy(): Clue {
         let clue = new Clue(
-            this.rule.solve,
+            this._solve,
             this.flags,
+            this._display,
             this.isDefault,
             this.isForced,
             this.region,

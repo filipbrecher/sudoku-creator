@@ -15,6 +15,10 @@ class Rule {
         SKYSCRAPER_WITHOUT_REGION: 1 << 2,
     }
 
+    public static doNothing(flags: number, binaries: number[], maxBinary: number, hint: number[] | null = null): null {
+        return null;
+    }
+
     // returning null means that no hint values changed
     // has a hint
     public static clue = {
@@ -441,8 +445,8 @@ class Rule {
     }
 
     // no hint
+    // region - always a pair of two adjacent cells
     public static orthogonal = {
-        // region - always a pair of two adjacent cells
         nonconsecutive: {
             solveOneWay(first: number ,second: number): number {
                 let bitCount = BinaryUtils.countBits32(first);

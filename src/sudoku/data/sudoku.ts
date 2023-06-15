@@ -46,6 +46,8 @@ class Sudoku {
         }
     }
 
+
+
     constructor(height: number, width: number) {
         this.height = height;
         this.width = width;
@@ -110,6 +112,7 @@ class Sudoku {
     public addClue(
         solve: ClueRuleSolve,
         flags: number,
+        display: CustomDisplay | null,
         isDefault: boolean,
         isForced: boolean,
         region: number[],
@@ -117,13 +120,14 @@ class Sudoku {
         hintPos: (number | null) = null,
         defaultObjectHint: number[] | null = null
     ): void {
-        let clue = new Clue(solve, flags, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
+        let clue = new Clue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
         this.clues.push(clue);
     }
 
     public addSameCluesDiffRegions(
         solve: ClueRuleSolve,
         flags: number,
+        display: CustomDisplay | null,
         isDefault: boolean,
         isForced: boolean,
         regions: number[][],
@@ -132,15 +136,16 @@ class Sudoku {
         defaultObjectHint: number[] | null = null
     ): void {
         for (let i = 0; i < regions.length; i++) {
-            this.addClue(solve, flags, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint);
+            this.addClue(solve, flags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint);
         }
     }
 
     public addClues(
         count: number,
-        inputTypes: [(1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2)],
+        inputTypes: [(1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2)],
         solves: ClueRuleSolve[] | ClueRuleSolve,
         flagss: number[] | number,
+        displays: (CustomDisplay | null)[] | CustomDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
         regions: number[][] | number[],
@@ -154,19 +159,21 @@ class Sudoku {
             // @ts-ignore
             let flags = inputTypes[1] === 1 ? flagss : flagss[i];
             // @ts-ignore
-            let isDefault = inputTypes[2] === 1 ? areDefault : areDefault[i];
+            let display = inputTypes[2] === 1 ? displays: displays[i];
             // @ts-ignore
-            let isForced = inputTypes[3] === 1 ? areForced : areForced[i];
+            let isDefault = inputTypes[3] === 1 ? areDefault : areDefault[i];
             // @ts-ignore
-            let region = inputTypes[4] === 1 ? regions : regions[i];
+            let isForced = inputTypes[4] === 1 ? areForced : areForced[i];
             // @ts-ignore
-            let hasHint = inputTypes[5] === 1 ? haveHint : haveHint[i];
+            let region = inputTypes[5] === 1 ? regions : regions[i];
             // @ts-ignore
-            let hintPos = inputTypes[6] === 1 ? hintPoss : hintPoss[i];
+            let hasHint = inputTypes[6] === 1 ? haveHint : haveHint[i];
             // @ts-ignore
-            let defaultObjectHint = inputTypes[7] === 1 ? defaultObjectHints : defaultObjectHints[i];
+            let hintPos = inputTypes[7] === 1 ? hintPoss : hintPoss[i];
             // @ts-ignore
-            this.addClue(solve, flags, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
+            let defaultObjectHint = inputTypes[8] === 1 ? defaultObjectHints : defaultObjectHints[i];
+            // @ts-ignore
+            this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
         }
     }
 }

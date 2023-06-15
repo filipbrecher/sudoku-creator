@@ -1,6 +1,8 @@
 class Main {
 
     public static printImportant(sudoku: Sudoku): void {
+        // Renderer.render(sudoku.solution);
+        // Renderer.render(sudoku.task);
         Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.solution.board, sudoku.width));
         Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.task.board, sudoku.width));
 
@@ -272,6 +274,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
+            Display.region.normal,
             true,
             true,
             regions
@@ -282,6 +285,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.orthogonal.nonconsecutive.solve,
             Rule.flags.BASIC_STRATEGY,
+            null,
             true,
             true,
             nonconsecRegs
@@ -787,7 +791,7 @@ class Main {
         // this.create1616region44();
         // this.createNonconsecutiveRows99region33();
         // this.createNonconsecutive66region23();
-        // this.createNonconsecutiveRegions66region23();
+        this.createNonconsecutiveRegions66region23();
         // this.createNonconsecutiveSkyscraper66region23()
         // this.createSkyscraper99region33();
         // this.createSkyscraper1616region44();
@@ -796,7 +800,7 @@ class Main {
         // this.createSkyscraperRecursionQuadruple99region33();
         // this.createSkyscraperRecursionQuadruple66region23();
         // this.createSkyscraperRecursionQuadruple44region22();
-        this.createSkyscraperMiddleQuadruple99region33();
+        // this.createSkyscraperMiddleQuadruple99region33();
 
         // this.testing();
 

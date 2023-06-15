@@ -10,3 +10,6 @@ type ClueRuleSolve =
     // => number[] are values of possible hints. If it returns null, then nothing changed
     ((flags: number, binaries: number[], maxBinary: number, hint: number[] | null, solveType: number) => number[] | null) |
     ((flags: number, binaries: number[], maxBinary: number) => void);
+
+// Clue.rule.render and custom sudoku renders
+type CustomDisplay = (frame: Frame, region: [number, number][], hintPos: [number, number] | null) => void;
