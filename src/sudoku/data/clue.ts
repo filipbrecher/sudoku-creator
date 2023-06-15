@@ -54,13 +54,13 @@ class Clue {
                 if (this.hintPos === null) { // hint is saved in this object
                     if (defaultObjectHint === null) { // VERY IMPORTANT
                         throw "ClueConstructorError: A default Clue with a hint saved in the object must have a defaultObjectHint." +
-                        "Because then this Clue would be redundant and could just be set to non-default.";
+                        " Because then this Clue would be redundant and could just be set to non-default.";
                     }
                     this.setObjectHint(defaultObjectHint);
                 } else { // hint is saved as binary
                     if (defaultObjectHint !== null) {
                         throw "ClueConstructorError: A default Clue with a hint saved as binary can not have a defaultObjectHint." +
-                        "To set a default value, set it in sudoku.board.fullBinary[hintPos]";
+                        " To set a default value, set it in sudoku.board.fullBinary[hintPos]";
                     }
                 }
             }

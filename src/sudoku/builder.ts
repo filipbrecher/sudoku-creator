@@ -1,6 +1,6 @@
 class Builder {
 
-    public static SOLUTION_TRIES: number = 100;
+    public static SOLUTION_TRIES: number = 50;
     public static TASK_TRIES_PER_SOLUTION: number = 100;
 
     public static solution = {
@@ -26,8 +26,9 @@ class Builder {
             let chosenCell;
 
             while (extraBits > 0) {
-                // Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.solution.board, sudoku.width));
                 Solver.solve(sudoku.solution);
+                // Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.solution.board, sudoku.width));
+                // console.log("extraBits", extraBits);
 
                 chosenCell = BinaryUtils.getBinaryWithLeastValues(sudoku.solution.board);
                 // console.log(chosenCell);

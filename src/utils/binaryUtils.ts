@@ -39,6 +39,10 @@ class BinaryUtils {
         return numbers;
     }
 
+    public static numberToBinary32(number: number): number {
+        return 1 << (number - 1);
+    }
+
     // converts a value n of 1-32 to a 1 shifted to the left n-1 times
     public static numbersToBinary32(numbers: number[]): number {
         let binary = 0;

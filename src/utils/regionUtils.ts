@@ -192,4 +192,22 @@ class RegionUtils {
         return pairs;
     }
 
+    // HINTS
+
+    // for example a skyscraper hint, also this assumes that the hint fits on the board
+    public static getHintPosForDirectionalRegion(region: number[]): number {
+        if (region.length < 2) {
+            throw "Cannot find out a hintPos for a region of size smaller than 2.";
+        }
+        return 2 * region[0] - region[1];
+    }
+
+    public static getHintPosForDirectionalRegions(regions: number[][]): number[] {
+        let hintPoss = [];
+        for (let i = 0; i < regions.length; i++) {
+            hintPoss.push(RegionUtils.getHintPosForDirectionalRegion(regions[i]));
+        }
+        return hintPoss;
+    }
+
 }

@@ -72,7 +72,7 @@ class Rule {
             getHintLimit(binaries: number[]): [number ,number] {
                 let forcedSeen = 0;
                 let highestViewed = 0;
-                let lastLowest = 0;
+                let highestForced = 0;
 
                 let possibleSeen = 0;
                 let lastLowestPossible = 0;
@@ -84,14 +84,12 @@ class Rule {
                     let lowestIs31 = lowest === 1 << 31;
                     let highestIs31 = highest === 1 << 31;
 
-                    if (highestViewed !== 1 << 31 && (lowest > highestViewed || lowestIs31)) {
-                        forcedSeen++;
-                    }
-                    if (lowest > lastLowest || lowestIs31) {
-                        lastLowest = lowest;
-                    }
                     if (highestViewed !== 1 << 31 && (highest > highestViewed || highestIs31)) {
                         highestViewed = highest;
+                    }
+                    if (highestForced !== 1 << 31 && (lowest > highestForced || lowestIs31)) {
+                        highestForced = highestViewed;
+                        forcedSeen++;
                     }
 
                     if (lastLowestPossible !== 1 << 31 && (lowest > lastLowestPossible || lowestIs31)) {
@@ -164,22 +162,30 @@ class Rule {
                 return [0];
             },
 
-            solveBinaries(binaries: number[], hintValue: number, flags: number): void {
-                let possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+            solveBinaries(binaries: number[], hintValue: number, flags: number, possible: number[] | null = null): void {
+                if (possible === null) {
+                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+                } else {
+                    // check if the hint has any solution
+                    let solution = Rule.clue.skyscraper.solveBruteforce(binaries, hintValue, flags);
+                    if (solution[0] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else {
+                        for (let i = 0; i < solution.length; i++) {
+                            possible[i] |= solution[i];
+                        }
+                    }
+                }
                 let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-                // console.log("before", hintValue, ArrayUtils.deepcopy(binaries));
                 for (let i = 0; i < toCheck.length; i++) {
                     while (toCheck[i] !== 0) {
                         let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                        // console.log("tChB", toCheck[i]);
                         toCheck[i] &= ~nextBit;
-                        // console.log("tChA", toCheck[i], possible, i);
                         if ((possible[i] & nextBit) === 0) {
                             let copy = ArrayUtils.deepcopy(binaries);
                             copy[i] = nextBit;
-                            // console.log(copy, binaries, "i", i, "next", nextBit);
                             let solution = Rule.clue.skyscraper.solveBruteforce(copy, hintValue, flags);
-                            // console.log(" hmmmmmm", solution);
                             if (solution[0] === 0) { // unsuccessful
                                 binaries[i] &= ~nextBit;
                             } else { // successful
@@ -191,20 +197,21 @@ class Rule {
                     }
                     if (binaries[i] === 0) {
                         binaries[0] = 0;
-                        // console.log("    after >:(", hintValue, ArrayUtils.deepcopy(binaries));
                         return;
                     }
                 }
-                // console.log("    after", hintValue, ArrayUtils.deepcopy(binaries));
             },
 
             solveAll(binaries: number[], hint: number[], flags: number): void {
                 // todo - possibly not allow to solve this if there are too many hintValues
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
+                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 for (let i = 0; i < hint.length; i++) {
                     let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.clue.skyscraper.solveBinaries(copy, hint[i], flags);
+
+                    // get all possible binaries for a hint;
+                    Rule.clue.skyscraper.solveBinaries(copy, hint[i], flags, commonPossibleBinaries);
                     if (copy[0] !== 0) { // if the hint is possible
                         newHint.push(hint[i])
                         for (let j = 0; j < copy.length; j++) {
