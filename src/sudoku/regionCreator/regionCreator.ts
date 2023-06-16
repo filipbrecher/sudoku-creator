@@ -33,7 +33,7 @@ class RegionCreator {
 
     // region conditions
     private strictness: number = 0;  // how much do the random sizes not deviate from width and/or height - 0(max) to 1(min deviation)
-    private smallerRegionChance: number = 0.5;  // desired percentage of regions smaller than the avgRegionSize, must be between 0 and 1
+    private smallerRegionChance: number = 0.5;  // desired percentage of regionCreator smaller than the avgRegionSize, must be between 0 and 1
     private includeAvgRegionSize: boolean = true;  // if false, then avgRegionSize must not be equal to min and max RegionSize
     private avgRegionSize: number = 1;  // must be integer between 1 and (cellCount - sum of baseRegionSizes) (including) and must be between min and max RegionSize
     private minRegionSize: number = 1;  // must be integer between 1 and (cellCount - sum of baseRegionSizes) (including) and must be smaller or equal to maxRegionSize

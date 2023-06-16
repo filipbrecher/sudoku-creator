@@ -47,6 +47,10 @@ class ArrayUtils {
         return newArr;
     }
 
+    public static isInArray2d(height: number, width: number, y: number, x: number): boolean {
+        return y > -1 && y < height && x > -1 && x < width;
+    }
+
     public static sortNumbers(array: number[], asc: boolean = true): number[] {
         array.sort(
             (a: number ,b: number) => { return asc ? a - b : b - a; }

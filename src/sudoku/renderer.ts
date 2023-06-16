@@ -24,7 +24,7 @@ class Renderer {
 
         // TODO
         //  -render binaries
-        //  -render custom
+        //  -render custom - and make a custom one for rendering area - strong border around and normal border in-between cells
         //  -render clues
     }
 

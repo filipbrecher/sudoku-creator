@@ -154,7 +154,7 @@ class Clue {
             hintPos = null;
         }
 
-        this._display(frame, region, hintPos);
+        this._display(frame, region, this.hintValues, hintPos);
     }
 
 

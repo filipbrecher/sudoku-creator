@@ -1,10 +1,10 @@
 class RegionUtils {
 
-    public static UP = 1;
-    public static RIGHT = RegionUtils.UP << 1;
-    public static DOWN = RegionUtils.RIGHT << 1;
-    public static LEFT = RegionUtils.DOWN << 1;
-    public static ALL_DIRS = this.UP | this.RIGHT | this.DOWN | this.LEFT;
+    public static readonly UP = 1;
+    public static readonly RIGHT = RegionUtils.UP << 1;
+    public static readonly DOWN = RegionUtils.RIGHT << 1;
+    public static readonly LEFT = RegionUtils.DOWN << 1;
+    public static readonly ALL_DIRS = this.UP | this.RIGHT | this.DOWN | this.LEFT;
 
     // CELL IDS - id's of cells in a 1d array
     // RECTANGLE - id's of cells in a 1d array that would make a rectangle in a 2d array with the width of masterWidth
@@ -12,9 +12,9 @@ class RegionUtils {
     // GRIDLINE - a row and a column / a row or a column
     // REGION - an array of cell ids
     // REGIONS - an array of arrays of a region ( number[][] === REGION[] )
-    // AREA - an array of cell ids - usually meaning that there are regions inside
+    // AREA - an array of cell ids - usually meaning that there are regionCreator inside
     //      - although it doesn't have to be a connected graph
-    // REGION SUDOKU - sudoku with rows, columns and regions(as in normal sudoku) - all of those are called SUDOKU REGIONS
+    // REGION SUDOKU - sudoku with rows, columns and regionCreator(as in normal sudoku) - all of those are called SUDOKU REGIONS
 
 
     // get indexes of a rectangle within a larger rectangle(of certain width with the starting index of 0)
@@ -125,7 +125,7 @@ class RegionUtils {
         return regions;
     }
 
-    // for a sudoku with regions
+    // for a sudoku with regionCreator
     public static getRegionSudokuRegionsForRectangle(ids: number[], masterWidth: number, subHeight: number, subWidth: number): number[][] {
         return RegionUtils.getRegionsForRectangle(ids, subHeight, subWidth).concat(RegionUtils.getGridlinesForArea(ids, masterWidth));
     }

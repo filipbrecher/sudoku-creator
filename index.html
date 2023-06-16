@@ -23,12 +23,13 @@
 
     <script src="src/sudoku/rules/rule.js"></script>
 
-    <script src="src/sudoku/regions/regionCreator.js"></script>
-    <script src="src/sudoku/regions/regionCreatorUtils.js"></script>
+    <script src="src/sudoku/regionCreator/regionCreator.js"></script>
+    <script src="src/sudoku/regionCreator/regionCreatorUtils.js"></script>
 
     <script src="src/sudoku/rendering/frame.js"></script>
-    <script src="src/sudoku/rendering/cell.js"></script>
+    <script src="src/sudoku/rendering/square.js"></script>
     <script src="src/sudoku/rendering/style.js"></script>
+    <script src="src/sudoku/rendering/display.js"></script>
 
     <script src="src/utils/regionUtils.js"></script>
     <script src="src/utils/arrayUtils.js"></script>
@@ -38,6 +39,83 @@
 
 <body id="body">
 
+<table>
+    <tr>
+        <td class="border-bottom-normal" style="background-color: #ff33cc;">
+            <div class="cell">
+                <div class="text-wrapper"><div>1</div></div>
+            </div>
+        </td>
+        <td style="background-color: sienna;">
+            <div class="cell">
+                <div class="text-wrapper"><div>2</div></div>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td style="background-color: #cc1acc;">
+            <div class="cell">
+                <div class="text-wrapper"><div>3</div></div>
+            </div>
+        </td>
+        <td style="background-color: forestgreen;">
+            <div class="cell">
+                <div class="text-wrapper"><div>4</div></div>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td style="background-color: #9900cc;">
+            <div class="cell">
+                <div class="text-wrapper"><div>5</div></div>
+            </div>
+        </td>
+        <td style="background-color: lawngreen;">
+            <div class="cell">
+                <div class="text-wrapper"><div>6</div></div>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td style="background-color: #6e0093;">
+            <div class="cell">
+                <div class="text-wrapper"><div>7</div></div>
+            </div>
+        </td>
+        <td style="background-color: lime;">
+            <div class="cell">
+                <div class="text-wrapper"><div>8</div></div>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<table>
+    <tr>
+        <td class="border-bottom-normal">
+            <div class="cell">
+                <div class="text-wrapper"><div>5</div></div>
+            </div>
+        </td>
+        <td>
+            <div class="cell">
+                <div class="text-wrapper"><div>6</div></div>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <div class="cell">
+                <div class="text-wrapper"><div>7</div></div>
+            </div>
+        </td>
+        <td>
+            <div class="cell">
+                <div class="text-wrapper"><div>8</div></div>
+            </div>
+        </td>
+    </tr>
+</table>
 
 </body>
 

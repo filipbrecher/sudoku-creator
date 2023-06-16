@@ -1,6 +1,6 @@
 
 @import "border.css";
-@import "div.css";
+@import "cell.css";
 
 body { display: flex; flex-wrap: wrap; align-items: start; }
 
@@ -8,10 +8,11 @@ table { box-sizing: border-box; border-collapse: collapse; margin: 3px; }
 
 tr {  }
 
-td { padding: 0; border: none }
+td { padding: 0; }
+div { padding: 0; }
 
 @media print {
-    table.puzzle { page-break-inside: avoid; display: inline-block; }
+    table { page-break-inside: avoid; display: inline-block; }
 }
 
 
