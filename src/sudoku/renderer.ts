@@ -76,44 +76,4 @@ class Renderer {
     //     }
     //     body!.appendChild(document.createElement("br"));
     // }
-    //
-    // private static addHints(binary: number, cell: HTMLElement) {
-    //     let numbers = BinaryUtils.binary32ToNumbers(binary);
-    //     let gridSize = Math.ceil(Math.sqrt(numbers.length));
-    //
-    //     let hints = document.createElement("div");
-    //     hints.classList.add("hints");
-    //     let gridTemplate = (this.cellSize / gridSize + "px ").toString().repeat(gridSize);
-    //     // let gridTemplate = "auto ".repeat(gridSize);
-    //     hints.style.setProperty("--grid-template-columns", gridTemplate);
-    //     hints.style.setProperty("--grid-template-rows", gridTemplate);
-    //
-    //     for (let i = 0; i < numbers.length; i++) {
-    //         let hint = document.createElement("div");
-    //         hint.classList.add("hint");
-    //         hint.textContent = numbers[i].toString();
-    //
-    //         let colMin = i % gridSize + 1;
-    //         let rowMin = Math.floor(i / gridSize) + 1;
-    //         hint.style.setProperty("--grid-column-min", colMin.toString());
-    //         hint.style.setProperty("--grid-column-max", (colMin + 1).toString());
-    //         hint.style.setProperty("--grid-row-min", rowMin.toString());
-    //         hint.style.setProperty("--grid-row-max", (rowMin + 1).toString());
-    //         hint.style.setProperty("--font-size", (this.cellSize / gridSize / 2 + 1).toString() + "px");
-    //         // hint.style.setProperty("font-size", (this.cellSize / gridSize).toString() + "px");
-    //         // e.style.setProperty("--margin-top", offset.toString() + "px");
-    //         // e.style.setProperty("--margin-left", offset.toString() + "px");
-    //
-    //         hints.appendChild(hint);
-    //     }
-    //
-    //     cell.appendChild(hints);
-    // }
-    //
-    // private static binaryToText(binary: number, hasOneValue: boolean): string {
-    //     if (hasOneValue) {
-    //         return BinaryUtils.binary32ToNumbers(binary)[0].toString();
-    //     }
-    //     return binary.toString();
-    // }
 }

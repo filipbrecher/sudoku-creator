@@ -117,6 +117,15 @@ class BinaryUtils {
         }
     }
 
+    public static getFirstBitShift(binary: number): number {
+        let shift = 0;
+        while ((binary & 1) !== 1) {
+            binary >>>= 1;
+            shift++;
+        }
+        return shift;
+    }
+
     public static getFirstBit(binary: number): number {
         return ~(binary - 1) & binary;
     }

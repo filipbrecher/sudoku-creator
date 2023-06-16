@@ -1,9 +1,9 @@
 class Style {
     public static readonly DEFAULT_CELL_SIZE = 50;
 
-    public static readonly UP = 0;
+    public static readonly TOP = 0;
     public static readonly RIGHT = 1;
-    public static readonly DOWN = 2;
+    public static readonly BOTTOM = 2;
     public static readonly LEFT = 3;
     public static XY_DIRS = [
         {y: -1, x: 0},
@@ -11,6 +11,14 @@ class Style {
         {y: 1, x: 0},
         {y: 0, x: -1}
     ];
+    public static DIRS_4 = [
+        "top",
+        "right",
+        "bottom",
+        "left"
+    ];
+
+    public static PREVIOUS = null;
 
     public static color = {
         white: "white",
@@ -44,12 +52,6 @@ class Style {
     }
 
     public static border = {
-        direction: [
-            "up",
-            "right",
-            "down",
-            "left"
-        ],
         width: {
             none: 0,
             normal: 1,
@@ -62,8 +64,35 @@ class Style {
             dotted: "dotted",
             double: "double"
         },
-        color: Style.color,
+        color: Style.color
     }
 
-    // returns a div to be inserted into masterDiv
+    public static text = {
+        fontWeight: {
+            normal: "normal",
+            bold: "bold",
+        },
+        decoration: { // binary offset
+            underline: 1,
+            overline: 2,
+            lineThrough: 4,
+        },
+        decorationDecoding: [
+            "underline",
+            "overline",
+            "line-through"
+        ],
+        color: Style.color
+    }
+
+    // DEFAULTS
+
+    public static default = {
+        border: {
+            width: Style.border.width.normal,
+            style: Style.border.style.solid,
+            color: Style.border.color.black
+        },
+    }
+
 }

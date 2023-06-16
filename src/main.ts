@@ -1,8 +1,17 @@
 class Main {
 
     public static printImportant(sudoku: Sudoku): void {
+        Renderer.render(sudoku.solution);
+        Renderer.render(sudoku.solution, 50);
+        Renderer.render(sudoku.solution, 700);
+        Renderer.render(sudoku.solution, 300, 299);
+        Renderer.render(sudoku.solution, 299, 300);
         Renderer.render(sudoku.solution, 300, 200);
+        Renderer.render(sudoku.solution, 300, 100);
+        Renderer.render(sudoku.task, 271, 300);
+        Renderer.render(sudoku.task, 269, 300);
         Renderer.render(sudoku.task, 200, 300);
+        Renderer.render(sudoku.task, 100, 300);
         // Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.solution.board, sudoku.width));
         // Renderer.render(sudoku, ArrayUtils.createArray2dFrom1d(sudoku.task.board, sudoku.width));
 
@@ -826,7 +835,7 @@ class Main {
         // this.create1616region44();
         // this.createNonconsecutiveRows99region33();
         // this.createNonconsecutive66region23();
-        this.createNonconsecutiveRegions66region23();
+        // this.createNonconsecutiveRegions66region23();
         // this.createNonconsecutiveSkyscraper66region23()
         // this.createSkyscraper99region33();
         // this.createSkyscraper1616region44();
@@ -834,7 +843,7 @@ class Main {
         // this.createSkyscraperRecursion66region23();
         // this.createSkyscraperRecursionQuadruple99region33();
         // this.createSkyscraperRecursionQuadruple66region23();
-        // this.createSkyscraperRecursionQuadruple44region22();
+        this.createSkyscraperRecursionQuadruple44region22();
         // this.createSkyscraperMiddleRecursionQuadruple99region33();
 
         // this.testing();

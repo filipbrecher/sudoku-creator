@@ -1,14 +1,17 @@
 
-@import "border.css";
+
 @import "cell.css";
 
 body { display: flex; flex-wrap: wrap; align-items: start; }
 
-table { box-sizing: border-box; border-collapse: collapse; margin: 3px; }
+table {
+    font-family: "Courier New", "Liberation Mono", "Source Code Pro", "Fira Code", "DejaVu Sans Mono", Inconsolata, "Droid Sans Mono", serif;
+    box-sizing: border-box; border-collapse: collapse; margin: 3px;
+}
 
 tr {  }
 
-td { padding: 0; }
+td { padding: 0; background-color: white; }
 div { padding: 0; }
 
 @media print {

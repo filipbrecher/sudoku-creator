@@ -2,8 +2,8 @@ class Frame {
     public readonly sudokuHeight: number;
     public readonly sudokuWidth: number;
 
-    private readonly cellHeight: number;
-    private readonly cellWidth: number;
+    public readonly cellHeight: number;
+    public readonly cellWidth: number;
 
     private table: HTMLTableElement;
     public squares: Square[][];
@@ -14,10 +14,10 @@ class Frame {
 
         this.cellHeight = cellHeight;
         this.cellWidth = cellWidth
+        console.log("frame", cellHeight, cellWidth);
 
         let body = document.getElementById("body");
 
-        console.log("here");
         let table = document.createElement("table");
         body!.appendChild(table);
 
@@ -33,8 +33,8 @@ class Frame {
 
                 let cell = document.createElement("div");
                 cell.setAttribute("class", "cell");
-                cell.style.setProperty("--cell-height", this.cellHeight + "px");
-                cell.style.setProperty("--cell-width", this.cellWidth + "px");
+                cell.style.setProperty("--cell-height", GraphicUtils.getPxSize(this.cellHeight));
+                cell.style.setProperty("--cell-width", GraphicUtils.getPxSize(this.cellWidth));
                 column.appendChild(cell);
 
                 let square = new Square(this, column, cell, y, x);
