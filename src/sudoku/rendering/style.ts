@@ -5,13 +5,13 @@ class Style {
     public static readonly RIGHT = 1;
     public static readonly BOTTOM = 2;
     public static readonly LEFT = 3;
-    public static XY_DIRS = [
+    public static DIRS_XY = [
         {y: -1, x: 0},
         {y: 0, x: 1},
         {y: 1, x: 0},
         {y: 0, x: -1}
     ];
-    public static DIRS_4 = [
+    public static DIRS_NAMES = [
         "top",
         "right",
         "bottom",
@@ -89,7 +89,7 @@ class Style {
 
     public static default = {
         border: {
-            width: Style.border.width.normal,
+            width: Style.border.width.none,
             style: Style.border.style.solid,
             color: Style.border.color.black
         },

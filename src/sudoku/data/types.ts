@@ -12,5 +12,5 @@ type ClueRuleSolve =
     ((flags: number, binaries: number[], maxBinary: number) => void);
 
 // Clue.rule.render and custom sudoku renders
-type CustomDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
+type RegionHintDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
 

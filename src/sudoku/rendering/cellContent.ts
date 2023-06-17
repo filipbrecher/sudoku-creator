@@ -4,7 +4,7 @@ class CellContent {
     public static getText(
         square: Square,
         text: number | string,
-        color: string | null,
+        color: string | null = null,
         fontWeight: string | null = null,
         decoration: number = 0): HTMLDivElement {
         if (typeof text === "number") {

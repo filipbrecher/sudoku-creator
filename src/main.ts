@@ -67,7 +67,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             allRegions
@@ -102,7 +102,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             allRegions
@@ -138,7 +138,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             allRegions
@@ -175,7 +175,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             allRegions
@@ -195,7 +195,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             subregions
@@ -215,7 +215,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -235,7 +235,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -264,7 +264,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -293,7 +293,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -324,7 +324,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -343,7 +343,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
-            Display.clue.skyscraper,
+            Display.clue.skyscraper.display,
             false,
             false,
             skyscraperRegs,
@@ -367,7 +367,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -377,7 +377,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
-            Display.clue.skyscraper,
+            Display.clue.skyscraper.display,
             false,
             false,
             skyscraperRegs,
@@ -400,7 +400,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -410,7 +410,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
-            Display.clue.skyscraper,
+            Display.clue.skyscraper.display,
             false,
             false,
             skyscraperRegs,
@@ -435,7 +435,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -447,10 +447,9 @@ class Main {
         let skyscraperHintPoss = [7, 14, 21, 28, 35, 42, 1, 2, 3, 4, 5, 6];
         sudoku.addClues(
             skyscraperHintPoss.length,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
-            Display.clue.skyscraper,
+            Display.clue.skyscraper.display,
             true,
             true,
             skyscraperRegs,
@@ -485,7 +484,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -495,7 +494,6 @@ class Main {
         let skyscraperHintPoss = [7, 14, 21, 28, 35, 42, 1, 2, 3, 4, 5, 6];
         sudoku.addClues(
             skyscraperHintPoss.length,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
             null,
@@ -535,7 +533,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -550,7 +548,6 @@ class Main {
         ];
         sudoku.addClues(
             skyscraperHintPoss.length,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
             null,
@@ -569,7 +566,6 @@ class Main {
         ];
         sudoku.addClues(
             8,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.SKYSCRAPER_WITHOUT_REGION,
             null,
@@ -597,7 +593,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
@@ -607,7 +603,6 @@ class Main {
         let skyscraperHintPoss = [57, 58, 59, 60, 61, 62, 8, 16, 24, 32, 40, 48, 1, 2, 3, 4, 5, 6, 15, 23, 31, 39, 47, 55];
         sudoku.addClues(
             skyscraperHintPoss.length,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
             null,
@@ -622,7 +617,6 @@ class Main {
             [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
         sudoku.addClues(
             8,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.SKYSCRAPER_WITHOUT_REGION,
             null,
@@ -651,17 +645,17 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_DOUBLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             regions
         );
+        sudoku.addCustomDisplay(Display.default.area, RegionUtils.getRectangle([1, 1], 4, 4, sudoku.width));
 
         let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
         let skyscraperHintPoss = [31, 32, 33, 34, 6, 12, 18, 24, 1, 2, 3, 4, 11, 17, 23, 29];
         sudoku.addClues(
             skyscraperHintPoss.length,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
             null,
@@ -676,7 +670,6 @@ class Main {
             [29, 23, 17, 11], [34, 33, 32, 31], [31, 32, 33, 34], [24, 18, 12, 6]];
         sudoku.addClues(
             8,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.SKYSCRAPER_WITHOUT_REGION,
             null,
@@ -689,6 +682,7 @@ class Main {
         );
         // sudoku.updateBoardPreset("solution", [0, 7, 56, 63], 14);
         sudoku.updateGivens("binaries", null, 2);
+
 
         Builder.build(sudoku);
 
@@ -716,7 +710,7 @@ class Main {
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,
             Rule.flags.NORMAL_TRIPLE,
-            Display.region.normal,
+            Display.region.normal.display,
             true,
             true,
             allRegions
@@ -732,7 +726,6 @@ class Main {
         let hintPoss = RegionUtils.getHintPosForDirectionalRegions(allSkyscraperRegs);
         sudoku.addClues(
             allSkyscraperRegs.length,
-            [1, 1, 1, 1, 1, 2, 1, 2, 1],
             Rule.clue.skyscraper.solve,
             Rule.flags.BASIC_STRATEGY,
             null,

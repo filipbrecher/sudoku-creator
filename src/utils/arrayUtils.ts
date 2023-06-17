@@ -31,13 +31,13 @@ class ArrayUtils {
         return array;
     }
 
-    public static createArray2dFrom1d(array: any[], width: number): any[][] {
+    public static createArray2dFrom1d(array: any[], masterWidth: number): any[][] {
         let newArr: any[][] = [];
-        let height = Math.ceil(array.length / width);
+        let height = Math.ceil(array.length / masterWidth);
         for (let y = 0; y < height; y++) {
             let row = [];
-            for (let x = 0; x < width; x++) {
-                let id = y * width + x;
+            for (let x = 0; x < masterWidth; x++) {
+                let id = y * masterWidth + x;
                 if (id < array.length) {
                     row.push(array[id]);
                 }
@@ -47,8 +47,49 @@ class ArrayUtils {
         return newArr;
     }
 
+    public static createArrayXYFrom1d(array: number[], masterWidth: number): [number, number][] {
+        let arrayXY: [number, number][] = [];
+        for (let i = 0; i < array.length; i++) {
+            let id = array[i];
+            let y = Math.floor(id / masterWidth);
+            let x = id % masterWidth;
+            arrayXY.push([y , x]);
+        }
+        return arrayXY;
+    }
+
+    public static getPosXYFromId(id: number, masterWidth: number): [number, number] {
+        let posY = Math.floor(id / masterWidth);
+        let posX = id % masterWidth;
+        return [posY, posX];
+    }
+
     public static isInArray2d(height: number, width: number, y: number, x: number): boolean {
         return y > -1 && y < height && x > -1 && x < width;
+    }
+
+    public static indexOfPosXY(array: [number, number][], posXY: [number, number]): number {
+        for (let i = 0; i < array.length; i++) {
+            if (array[i][0] === posXY[0] && array[i][1] === posXY[1]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // depth 0 means that Array.isArray(array) is false
+    public static isArrayToDepth(array: any, depth: number): boolean {
+        while (depth > 0) {
+            if ( !(array instanceof Array)) {
+                return false;
+            }
+            if (array.length === 0) {
+                return depth > 1 ? false : true!;
+            }
+            array = array[0];
+            depth--;
+        }
+        return true;
     }
 
     public static sortNumbers(array: number[], asc: boolean = true): number[] {

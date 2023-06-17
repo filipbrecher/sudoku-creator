@@ -118,6 +118,9 @@ class BinaryUtils {
     }
 
     public static getFirstBitShift(binary: number): number {
+        if (binary === 0) {
+            return -1;
+        }
         let shift = 0;
         while ((binary & 1) !== 1) {
             binary >>>= 1;

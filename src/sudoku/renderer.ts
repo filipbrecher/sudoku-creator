@@ -1,7 +1,31 @@
 class Renderer {
     // public static cellSize = 50;
 
-    constructor() {}
+    constructor() {
+    }
+
+    private static renderBinaries(frame: Frame): void {
+        for (let y = 0; y < frame.squares.length; y++) {
+            for (let x = 0; x < frame.squares[y].length; x++) {
+                Display.default.renderer.binary(frame.squares[y][x]);
+            }
+        }
+    }
+
+    private static renderCustom(frame: Frame): void {
+        let customDisplays = frame.state.sudoku.customDisplays;
+        for (let i = 0; i < customDisplays.length; i++) {
+            customDisplays[i].display(frame);
+        }
+        // TODO make a custom one for rendering area - strong border around and normal border in-between cells
+    }
+
+    private static renderClues(frame: Frame): void {
+        let clues = frame.state.clues;
+        for (let i = 0; i < clues.length; i++) {
+            clues[i].display(frame);
+        }
+    }
 
     public static render(state: State, height: number | null = null, width: number | null = null): void {
         let sudokuHeight = state.sudoku.height;
@@ -22,58 +46,8 @@ class Renderer {
 
         let frame = new Frame(state, cellHeight, cellWidth);
 
-        // TODO
-        //  -render binaries
-        //  -render custom - and make a custom one for rendering area - strong border around and normal border in-between cells
-        //  -render clues
+        Renderer.renderBinaries(frame);
+        Renderer.renderCustom(frame);
+        Renderer.renderClues(frame);
     }
-
-    // public static render(sudoku: Sudoku, board: number[][]): void {
-    //
-    //     let body = document.getElementById("body");
-    //
-    //     let table = document.createElement("table");
-    //     body!.appendChild(table);
-    //
-    //     for (let y = 0; y < sudoku.height; y++) {
-    //         let row = document.createElement("tr");
-    //
-    //         for (let x = 0; x < sudoku.width; x++) {
-    //             let column = document.createElement("td");
-    //
-    //             let binary = board[y][x];
-    //             if (binary !== null) {
-    //                 let cell = document.createElement("div");
-    //                 cell.classList.add("cell");
-    //
-    //                 let hasOneValue = BinaryUtils.has1Bit32(binary);
-    //                 if ( hasOneValue) {
-    //                     cell.textContent = this.binaryToText(binary, hasOneValue);
-    //                     cell.style.setProperty("color", "black");
-    //                 } else {
-    //                     let fullBinary = sudoku.board.fullBinary[y * sudoku.width + x];
-    //                     if ((fullBinary! & ~binary) !== 0) {
-    //                         this.addHints(binary, cell);
-    //                     }
-    //                 }
-    //                 if ( !hasOneValue) {
-    //                 }
-    //
-    //                 // column.style.setProperty("font-size", (
-    //                 //     Math.min(this.cellSize/(column.textContent.length)*1.5, this.cellSize*0.85)
-    //                 // ).toString() + "px");
-    //                 // column.style.setProperty("line-height", this.cellSize.toString() + "px");
-    //
-    //                 column.appendChild(cell);
-    //             } else {
-    //                 column.style.setProperty("border", "none");
-    //             }
-    //
-    //             row.appendChild(column);
-    //
-    //         }
-    //         table.appendChild(row);
-    //     }
-    //     body!.appendChild(document.createElement("br"));
-    // }
 }

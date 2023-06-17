@@ -1,4 +1,6 @@
 class Frame {
+    public state: State;
+
     public readonly sudokuHeight: number;
     public readonly sudokuWidth: number;
 
@@ -9,6 +11,8 @@ class Frame {
     public squares: Square[][];
 
     constructor(state: State, cellHeight: number, cellWidth: number) {
+        this.state = state;
+
         this.sudokuHeight = state.sudoku.height;
         this.sudokuWidth = state.sudoku.width;
 
@@ -37,7 +41,8 @@ class Frame {
                 cell.style.setProperty("--cell-width", GraphicUtils.getPxSize(this.cellWidth));
                 column.appendChild(cell);
 
-                let square = new Square(this, column, cell, y, x);
+                let id = y * this.sudokuWidth + x;
+                let square = new Square(this, column, cell, y, x, state.board[id], state.fullBinary[id]);
 
                 row.appendChild(column);
                 squareRow.push(square);

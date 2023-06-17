@@ -3,6 +3,7 @@ class Sudoku {
     public readonly width: number;
 
     public clues: Clue[] = [];
+    public customDisplays: CustomDisplay[] = [];
 
     public hasSolution: boolean = false;
     public hasTask: boolean = false;
@@ -112,7 +113,7 @@ class Sudoku {
     public addClue(
         solve: ClueRuleSolve,
         flags: number,
-        display: CustomDisplay | null,
+        display: RegionHintDisplay | null,
         isDefault: boolean,
         isForced: boolean,
         region: number[],
@@ -127,7 +128,7 @@ class Sudoku {
     public addSameCluesDiffRegions(
         solve: ClueRuleSolve,
         flags: number,
-        display: CustomDisplay | null,
+        display: RegionHintDisplay | null,
         isDefault: boolean,
         isForced: boolean,
         regions: number[][],
@@ -142,38 +143,59 @@ class Sudoku {
 
     public addClues(
         count: number,
-        inputTypes: [(1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2), (1 | 2)],
         solves: ClueRuleSolve[] | ClueRuleSolve,
         flagss: number[] | number,
-        displays: (CustomDisplay | null)[] | CustomDisplay | null,
+        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
         regions: number[][] | number[],
         haveHint: boolean[] | boolean = false,
         hintPoss: (number | null)[] | (number | null) = null,
-        defaultObjectHints: (number[] | null)[] | (number | null) = null
+        defaultObjectHints: (number[] | null)[] | (number[] | null) = null
     ): void {
         for (let i = 0; i < count; i++) {
+
+            let solve = Array.isArray(solves) ? solves[i] : solves;
+            let flags = Array.isArray(flagss) ? flagss[i] : flagss;
+            let display = Array.isArray(displays) ? displays[i] : displays;
+            let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
+            let isForced = Array.isArray(areForced) ? areForced[i] : areForced;
             // @ts-ignore
-            let solve = inputTypes[0] === 1 ? solves : solves[i];
-            // @ts-ignore
-            let flags = inputTypes[1] === 1 ? flagss : flagss[i];
-            // @ts-ignore
-            let display = inputTypes[2] === 1 ? displays: displays[i];
-            // @ts-ignore
-            let isDefault = inputTypes[3] === 1 ? areDefault : areDefault[i];
-            // @ts-ignore
-            let isForced = inputTypes[4] === 1 ? areForced : areForced[i];
-            // @ts-ignore
-            let region = inputTypes[5] === 1 ? regions : regions[i];
-            // @ts-ignore
-            let hasHint = inputTypes[6] === 1 ? haveHint : haveHint[i];
-            // @ts-ignore
-            let hintPos = inputTypes[7] === 1 ? hintPoss : hintPoss[i];
-            // @ts-ignore
-            let defaultObjectHint = inputTypes[8] === 1 ? defaultObjectHints : defaultObjectHints[i];
-            // @ts-ignore
+            let region: number[] = ArrayUtils.isArrayToDepth(regions, 2) ? regions[i] : regions;
+            let hasHint = Array.isArray(haveHint) ? haveHint[i] : haveHint;
+            let hintPos = Array.isArray(hintPoss) ? hintPoss[i] : hintPoss;
+
+            let defaultObjectHint: number[] | null;
+            if (defaultObjectHints === null) {
+                defaultObjectHint = null;
+            } else if (defaultObjectHints.length === 0) {
+                throw "addCluesError: defaultObjectHints cannot be an empty array [].";
+            } else if (typeof defaultObjectHints[0] === "number") {
+                // @ts-ignore
+                defaultObjectHint = defaultObjectHints;
+            } else {
+                // @ts-ignore
+                defaultObjectHint = defaultObjectHints[i];
+            }
+
             this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
+        }
+    }
+
+    public addCustomDisplay(
+        display: RegionHintDisplay,
+        region: number[]
+    ): void {
+        let customDisplay = new CustomDisplay(display, region);
+        this.customDisplays.push(customDisplay);
+    }
+
+    public addSameCustomDisplaysDiffRegions(
+        display: RegionHintDisplay,
+        regions: number[][],
+    ): void {
+        for (let i = 0; i < regions.length; i++) {
+            this.addCustomDisplay(display, regions[i]);
         }
     }
 }

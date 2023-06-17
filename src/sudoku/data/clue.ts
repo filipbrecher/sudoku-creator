@@ -4,7 +4,7 @@ class Clue {
 
     private _solve: ClueRuleSolve = Rule.doNothing;
     private flags: number;
-    private _display: CustomDisplay = Display.none;
+    private _display: RegionHintDisplay = Display.none;
 
     public readonly isDefault: boolean;
     public readonly isForced: boolean;
@@ -18,7 +18,7 @@ class Clue {
     constructor(
         solve: ClueRuleSolve,
         flags: number,
-        display: CustomDisplay | null,
+        display: RegionHintDisplay | null,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
         isForced: boolean, // must be a clue in the final task
         region: number[], // positions of the binaries
@@ -39,6 +39,10 @@ class Clue {
 
         this.hasHint = hasHint;
         this.hintPos = hintPos;
+
+        if (defaultObjectHint !== null && defaultObjectHint.length === 0) {
+            throw "ClueConstructorError: defaultObjectHint can not be an empty array []";
+        }
 
         if ( !this.hasHint) {
             if ( !this.isDefault) {
@@ -138,18 +142,10 @@ class Clue {
     }
 
     public display(frame: Frame): void {
-        let region: [number, number][] = [];
-        for (let i = 0; i < this.region.length; i++) {
-            let id = this.region[i];
-            let y = Math.floor(id / frame.sudokuWidth);
-            let x = id % frame.sudokuWidth;
-            region.push([y , x]);
-        }
+        let region = ArrayUtils.createArrayXYFrom1d(this.region, frame.sudokuWidth);
         let hintPos: [number, number] | null;
         if (this.hintPos !== null) {
-            let hintY = Math.floor(this.hintPos / frame.sudokuWidth);
-            let hintX = this.hintPos % frame.sudokuWidth;
-            hintPos = [hintY, hintX];
+            hintPos = ArrayUtils.getPosXYFromId(this.hintPos, frame.sudokuWidth);
         } else {
             hintPos = null;
         }
