@@ -47,7 +47,6 @@ class Square {
         style: string | typeof Style.PREVIOUS,
         color: string | typeof Style.PREVIOUS,
         doBothSides: boolean = true): void {
-        // TODO - sets border of this cell
         if (width !== Style.PREVIOUS && this.border[dir].width < width) {
             this.setBorderWidth(dir, width);
             this.border[dir].width = width;

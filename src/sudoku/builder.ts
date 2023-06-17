@@ -1,6 +1,6 @@
 class Builder {
 
-    public static SOLUTION_TRIES: number = 50;
+    public static SOLUTION_TRIES: number = 500;
     public static TASK_TRIES_PER_SOLUTION: number = 100;
 
     public static solution = {
@@ -112,6 +112,7 @@ class Builder {
 
             sudoku.task = sudoku.solution.deepcopy();
             Builder.task.setClues(sudoku); // this must be before setBoard because it solves the sudoku for hints
+            sudoku.solution = sudoku.task.deepcopy(); // or do builder.task.setClues(sudoku) in builder.solution
             Builder.task.setBoard(sudoku);
 
             // can be removed (are not forced or board.defaults.task === -1)

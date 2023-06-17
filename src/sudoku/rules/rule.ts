@@ -56,7 +56,7 @@ class Rule {
             return Rule.VERIFY;
         },
 
-        // region - first one is the closest to the hint, the last one is the furthest
+        // region - first one is the closest to the hint, the last one is the furthest, region has to have length >= 2
         skyscraper: {
             getHint(binaries: number[]): number {
                 let highest = -1;

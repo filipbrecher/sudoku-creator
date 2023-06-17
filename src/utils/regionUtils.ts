@@ -18,14 +18,25 @@ class RegionUtils {
 
 
     // get indexes of a rectangle within a larger rectangle(of certain width with the starting index of 0)
-    public static getRectangle(from: number | [y: number ,x: number], height: number, width: number, masterWidth: number): number[] {
+    public static getRectangle(from: number | [y: number, x: number], masterWidth: number, height: number, width: number): number[] {
+        return RegionUtils.getRectangleStretched(from, masterWidth, height, width, 1, 1);
+    }
+
+    public static getRectangleStretched(
+        from: number | [y: number, x: number],
+        masterWidth: number, height: number, width: number,
+        verticalStretch: number, horizontalStretch: number
+    ): number[] {
+        if (horizontalStretch === 0 || verticalStretch === 0) {
+            throw "GetRectangleStretchedException: stretch can not be 0 in any direction.";
+        }
         if (typeof from !== "number") {
             from = from[0] * masterWidth + from[1];
         }
         let array = [];
         for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
-                array.push(from + y * masterWidth + x);
+                array.push(from + (y * verticalStretch) * masterWidth + (x * horizontalStretch));
             }
         }
         return array;

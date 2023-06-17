@@ -6,7 +6,7 @@ class Display {
 
     public static default = {
         renderer: {
-            binary(square: Square): void {
+            displayBinary(square: Square): void {
                 if (square.binary === null || square.binary === square.fullBinary) {
                     return;
                 }
@@ -23,7 +23,7 @@ class Display {
             },
         },
 
-        area(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+        displayArea(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             for (let i = 0; i < region.length; i++) {
                 let y = region[i][0];
                 let x = region[i][1];
@@ -31,14 +31,10 @@ class Display {
                 for (let i = 0; i < 4; i++) {
                     let newY = square.y + Style.DIRS_XY[i].y;
                     let newX = square.x + Style.DIRS_XY[i].x;
-                    if (ArrayUtils.isInArray2d(frame.sudokuHeight, frame.sudokuWidth, newY, newX)) {
-                        if (ArrayUtils.indexOfPosXY(region, [newY, newX]) !== -1) {
-                            square.setBorder(i, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
-                        } else {
-                            square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
-                        }
+                    if (ArrayUtils.indexOfPosXY(region, [newY, newX]) !== -1) {
+                        square.setBorder(i, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
                     } else {
-                        square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS, false);
+                        square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
                     }
                 }
             }
@@ -46,18 +42,65 @@ class Display {
     }
 
     public static clue = {
+        displayHintValues(square: Square, hintValues: number[]): void {
+            if (hintValues.length === 0) {
+                return;
+            }
+            let div: HTMLDivElement;
+            if (hintValues.length === 1) {
+                div = CellContent.getText(square, hintValues[0]);
+            } else {
+                div = CellContent.getMultiText(square, hintValues);
+            }
+            square.addContent(div);
+        },
+
         skyscraper: {
+            getHintPosForRegion(region: [number, number][]): [number, number] {
+                if (region.length < 2) {
+                    throw "Display.clue.skyscraper: Cannot find out a hintPos for a region of size smaller than 2.";
+                }
+                let ys = [region[0][0], region[1][0]];
+                let xs = [region[0][1], region[1][1]];
+                return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
+            },
+
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                // TODO - if hintPos is not set, it displays the values
+                if (hintPos !== null || hintValues === null) {
+                    return;
+                }
+                console.log("pos", hintPos);
+                let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
+                Display.clue.displayHintValues(frame.squares[y][x], hintValues);
             },
         },
     }
 
     public static region = {
         normal: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                // TODO - displays just border
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let y = region[i][0];
+                    let x = region[i][1];
+                    let square = frame.squares[y][x];
+                    for (let i = 0; i < 4; i++) {
+                        let newY = square.y + Style.DIRS_XY[i].y;
+                        let newX = square.x + Style.DIRS_XY[i].x;
+                        if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
+                            square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                        }
+                    }
+                }
             },
+
+            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let y = region[i][0];
+                    let x = region[i][1];
+                    let square = frame.squares[y][x];
+                    square.setBackgroundColor(Style.color.lightgrey);
+                }
+            }
         },
 
     }

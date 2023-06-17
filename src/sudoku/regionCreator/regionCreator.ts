@@ -1,7 +1,5 @@
 class RegionCreator {
 
-    // TODO - make it work with custom inputs (so far works only with rectangular sudoku inputs)
-
     private readonly masterWidth: number | null = null;
     private readonly givenPairs: [number, number][] | null = null;
     private readonly originalCellIds: number[]; // id encoding

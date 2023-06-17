@@ -7,7 +7,7 @@ class Renderer {
     private static renderBinaries(frame: Frame): void {
         for (let y = 0; y < frame.squares.length; y++) {
             for (let x = 0; x < frame.squares[y].length; x++) {
-                Display.default.renderer.binary(frame.squares[y][x]);
+                Display.default.renderer.displayBinary(frame.squares[y][x]);
             }
         }
     }
@@ -17,7 +17,6 @@ class Renderer {
         for (let i = 0; i < customDisplays.length; i++) {
             customDisplays[i].display(frame);
         }
-        // TODO make a custom one for rendering area - strong border around and normal border in-between cells
     }
 
     private static renderClues(frame: Frame): void {
