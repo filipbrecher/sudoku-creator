@@ -13,6 +13,7 @@ class Main {
         // Renderer.render(sudoku.task, 200, 300);
         // Renderer.render(sudoku.task, 100, 300);
 
+        // renderSolution = true;
         console.log("NEXT");
         if (sudoku.hasSolution && sudoku.hasTask) {
             if (sudoku.height < 9 && sudoku.width < 9) {
@@ -1017,14 +1018,14 @@ class Main {
         // this.create.nonconsecutiveSkyscraper66region23()
         // this.create.skyscraper99region33();
         // this.create.skyscraper1616region44();
-        // this.create.xSkyscraperVisible._66region23();
-        this.create.xSkyscraperVisible.notForced66region23();
-        this.create.xSkyscraperVisible.quadrupleNoClue66IrregularRegion();
-        this.create.xSkyscraperVisible.quadrupleNoClues66region23Diagonal();
-        this.create.xSkyscraperVisible.quadrupleNoClues55()
-        this.create.xSkyscraperVisible.quadrupleNoClues55Diagonal();
+        this.create.xSkyscraperVisible._66region23();
+        // this.create.xSkyscraperVisible.notForced66region23();
+        // this.create.xSkyscraperVisible.quadrupleNoClue66IrregularRegion();
+        // this.create.xSkyscraperVisible.quadrupleNoClues66region23Diagonal();
+        // this.create.xSkyscraperVisible.quadrupleNoClues55()
+        // this.create.xSkyscraperVisible.quadrupleNoClues55Diagonal();
         // this.create.xSkyscraperVisible.quadrupleNoClues44region22();
-        this.create.xSkyscraperVisible.quadrupleNoClues44();
+        // this.create.xSkyscraperVisible.quadrupleNoClues44();
         // this.create.skyscraperNonconsecutiveHints66region23();
         // this.create.skyscraperRecursion66region23();
         // this.create.skyscraperRecursionQuadruple99region33();

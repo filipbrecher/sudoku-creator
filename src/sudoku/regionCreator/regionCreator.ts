@@ -1,5 +1,9 @@
 class RegionCreator {
 
+    public doLog: boolean = true;
+    public maxOneTime: number = 1;
+    public maxTime: number = 15;
+
     private readonly masterWidth: number | null = null;
     private readonly givenPairs: [number, number][] | null = null;
     private readonly originalCellIds: number[]; // id encoding
@@ -9,6 +13,10 @@ class RegionCreator {
     private baseNeighbors: number[][];  // at nth position are the nth cell's neighbors
     private baseFieldForCell: number[];  // at nth position is the field number the cell n is in
     private baseCellsForFields: number[][];  // at kth position are stored the cells' numbers that are in the kth field
+    private _hasBoard: boolean = false;
+    public get hasBoard(): boolean {
+        return this._hasBoard;
+    }
     private _board: number[] = [];
     public get board(): number[] {
         return RegionCreatorUtils.arrayDeepcopy(this._board);
@@ -38,8 +46,8 @@ class RegionCreator {
     private maxRegionSize: number = 1;  // must be integer between 1 and (cellCount - sum of baseRegionSizes) (including) and must be bigger or equal to minRegionSize
 
     private then: number = new Date().getTime();
+    private thenOne: number = new Date().getTime();
     // variables to help with the generation
-    private doFinish: boolean = false;
     private regionSizes: number[] = [];
     private regionCount: number = 1;
     private freeNeighbors: number[][] = [[]];
@@ -255,31 +263,40 @@ class RegionCreator {
         this.setBaseRegionSizes();
         this.baseRegionSizes = this.baseRegionSizes.sort((a: number, b: number) => { return a - b; });
         this.baseRegionCount = this.baseRegionSizes.length;
-        console.log("RegionCreator - generated region sizes:", this.baseRegionSizes);
+        if (this.doLog) {
+            console.log("RegionCreator - generated region sizes:", this.baseRegionSizes);
+        }
         return;
     }
 
     // CREATE NEW BOARD
 
     public createNewBoard(): void {
-        let then = new Date().getTime();
+        this.then = new Date().getTime();
         let tries = 0;
 
         this._board = RegionCreatorUtils.createArray1d(this.cellCount, -1);
-        this.doFinish = false;
-        while (!this.doFinish) {
+        this._hasBoard = false;
+        while ( !this._hasBoard) {
             // console.log("NEW BOARD");
-            this.then = new Date().getTime();
             tries += 1;
+            this.thenOne = new Date().getTime();
             this.copyBaseValues();
             this.placeNextRegion();
             // this.print();
+
+            let now = new Date().getTime();
+            if (((now - this.then) / 1000) >= this.maxTime) {
+                break;
+            }
         }
         this._board = RegionCreatorUtils.arrayDeepcopy(this.regionForCell);
         this._regions = this.getRegionsFromBoard();
 
-        let now = new Date().getTime();
-        console.log(`RegionCreator - ${(now - then) / 1000}s, ${tries} tries`);
+        if (this.doLog) {
+            let now = new Date().getTime();
+            console.log(`RegionCreator - ${(now - this.then) / 1000}s, ${tries} tries`);
+        }
         return;
     }
 
@@ -316,7 +333,7 @@ class RegionCreator {
         // this.print();
 
         if (this.regionSizes.length === 0) {
-            this.doFinish = true;
+            this._hasBoard = true;
             return;
         }
 
@@ -350,7 +367,7 @@ class RegionCreator {
         }
 
         let now = new Date().getTime();
-        if ((now - this.then) / 1000 > 0.1) {
+        if ((now - this.thenOne) / 1000 >= this.maxOneTime || (now - this.then) / 1000 >= this.maxTime) {
             return false;
         }
 
