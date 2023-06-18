@@ -139,7 +139,7 @@ class Rule {
                         return [0];
                     }
 
-                    let choice = BinaryUtils.getBinaryWithLeastValues(copy);
+                    let choice = BinaryUtils.getBinaryIdWithLeastValues(copy);
                     let before = copy[choice];
                     let bitCount = BinaryUtils.countBits32(copy[choice]);
                     for (let i = 0; bitCount > 0; i++) {
@@ -331,7 +331,7 @@ class Rule {
                     }
                     // console.log("YES");
 
-                    let choice = BinaryUtils.getBinaryWithLeastValues(copy);
+                    let choice = BinaryUtils.getBinaryIdWithLeastValues(copy);
                     let before = copy[choice];
                     let bitCount = BinaryUtils.countBits32(copy[choice]);
                     for (let i = 0; bitCount > 0; i++) {

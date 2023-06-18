@@ -1,6 +1,6 @@
 class Builder {
 
-    public static SOLUTION_TRIES: number = 5;
+    public static SOLUTION_TRIES: number = 50;
     public static TASK_TRIES_PER_SOLUTION: number = 1;
     public static TASK_TRIES: number = 500;
 
@@ -34,7 +34,7 @@ class Builder {
                 // Renderer.render(sudoku.solution);
                 // console.log("extraBits", extraBits);
 
-                chosenCell = BinaryUtils.getBinaryWithLeastValues(sudoku.solution.board);
+                chosenCell = BinaryUtils.getBinaryIdWithLeastValues(sudoku.solution.board);
                 // console.log(chosenCell);
                 if (chosenCell !== -1) {
                     sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
@@ -105,6 +105,21 @@ class Builder {
             ) {
                 throw "InvalidGivensError: Can not give less optional binaries/clues than the specified minimal count in givens.";
             }
+        },
+
+        checkForFinalGivensValidity(
+            binMax: number | null, binCount: number,
+            withHMax: number | null, withHCount: number,
+            withoutHMax: number | null, withoutHCount: number
+        ): boolean {
+            if (
+                (binMax !== null && binCount > binMax) ||
+                (withHMax !== null && withHCount > withHMax) ||
+                (withoutHMax !== null && withoutHCount > withoutHMax)
+            ) {
+                return false;
+            }
+            return true!;
         },
 
         checkIfFitsMin(givenLeft: number[], min: number | null, count: number): boolean {
@@ -240,20 +255,11 @@ class Builder {
                         case 1: withHCount -= 1; break;
                         case 2: withoutHCount -= 1; break;
                     }
-                    // Renderer.render(sudoku.task);
                 }
             }
 
             // check if enough binaries and clues have been removed
-            if (
-                (binMax !== null && binCount > binMax) ||
-                (withHMax !== null && withHCount > withHMax) ||
-                (withoutHMax !== null && withoutHCount > withoutHMax)
-            ) {
-                return false;
-            }
-
-            return true!;
+            return Builder.task.checkForFinalGivensValidity(binMax, binCount, withHMax, withHCount, withoutHMax, withoutHCount);
         }
     }
 

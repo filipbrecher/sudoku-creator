@@ -64,7 +64,7 @@ class BinaryUtils {
     }
 
     // return the index of a binary with the least amount of 1s but more than one 1.
-    public static getBinaryWithLeastValues(binaries: (number | null)[]): number {
+    public static getBinaryIdWithLeastValues(binaries: (number | null)[]): number {
         let leastOnes = 33;
         let index = -1;
 

@@ -5,6 +5,12 @@ class Sudoku {
     public clues: Clue[] = [];
     public customDisplays: CustomDisplay[] = [];
 
+    public flags: {
+        solver: number,
+    } = {
+        solver: Solver.flags.BASIC_STRATEGY,
+    }
+
     public hasSolution: boolean = false;
     public hasTask: boolean = false;
 
@@ -112,6 +118,16 @@ class Sudoku {
                 break;
             default:
                 throw "Invalid givens type: " + type;
+        }
+    }
+
+    public updateFlags(type: "solver", flags: number) {
+        switch (type) {
+            case "solver":
+                this.flags.solver = flags;
+                break;
+            default:
+                throw "Invalid flag type: " + type;
         }
     }
 
