@@ -11,8 +11,12 @@ class CustomDisplay {
         this.region = region;
     }
 
-    display(frame: Frame): void {
+    public display(frame: Frame): void {
         let region = ArrayUtils.createArrayXYFrom1d(this.region, frame.sudokuWidth);
         this._display(frame, region, null, null);
+    }
+
+    public deepcopy(): CustomDisplay {
+        return new CustomDisplay(this._display, this.region);
     }
 }

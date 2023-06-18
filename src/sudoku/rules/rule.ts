@@ -112,8 +112,6 @@ class Rule {
             },
 
             solveBruteforce(binaries: number[], hintValue: number, flags: number): number[] { // bruteforce until we find a solution
-
-                // TODO - improve / make faster - make checks for skyscraper height in advance and so on
                 let copy = ArrayUtils.deepcopy(binaries);
 
                 let extraBitCount = BinaryUtils.countExtraBits32(copy);
@@ -127,8 +125,6 @@ class Rule {
                     }
                 }
 
-                let minHint: number;
-                let maxHint: number;
                 if (extraBitCount === -1) {
                     return [0]
                 } else if (extraBitCount === 0) {
@@ -138,7 +134,7 @@ class Rule {
                         return [0];
                     }
                 } else {
-                    [minHint, maxHint] = Rule.clue.skyscraper.getHintLimit(copy);
+                    let [minHint, maxHint] = Rule.clue.skyscraper.getHintLimit(copy);
                     if (hintValue < minHint || hintValue > maxHint) {
                         return [0];
                     }
@@ -152,7 +148,7 @@ class Rule {
 
                             // console.log("   copy", copy[choice], choice);
                             let solution = Rule.clue.skyscraper.solveBruteforce(copy, hintValue, flags);
-                            // console.log(" return")
+                            // console.log(" return");
                             if (solution[0] !== 0) {
                                 return solution;
                             }
@@ -181,6 +177,7 @@ class Rule {
                         }
                     }
                 }
+
                 let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
                 for (let i = 0; i < toCheck.length; i++) {
                     while (toCheck[i] !== 0) {
@@ -262,7 +259,158 @@ class Rule {
                         return null;
                 }
             }
+        },
 
+        // isDefault must be false, hint is either 0 or 1
+        xSkyscraperVisible: {
+            getHint(binaries: number[]): number {
+                let highest = -Infinity;
+                let skyscraperHint = 0;
+                let desirableHint = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                for (let i = 0; i < binaries.length; i++) {
+                    let value = BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                    if (value > highest) {
+                        highest = value;
+                        skyscraperHint += 1;
+                        if (skyscraperHint > desirableHint) {
+                            return 0;
+                        }
+                    }
+                }
+                return skyscraperHint === desirableHint ? 1 : 0;
+            },
+
+            solveBruteforce(binaries: number[], hintValue: number, flags: number): number[] { // bruteforce until we find a solution
+                let copy = ArrayUtils.deepcopy(binaries);
+
+                let extraBitCount = BinaryUtils.countExtraBits32(copy);
+                if ((flags & Rule.flags.SKYSCRAPER_WITHOUT_REGION) === 0) { // solve
+                    let previousBitCount = null;
+                    while (previousBitCount !== extraBitCount) {
+                        Rule.region.normal.solveNakedSingle(copy);
+                        // Rule.region.normal.solveHiddenSingle(copy, null); // Feels like this makes it a bit slower
+                        previousBitCount = extraBitCount;
+                        extraBitCount = BinaryUtils.countExtraBits32(copy);
+                    }
+                }
+
+                if (extraBitCount === -1) {
+                    return [0]
+                } else if (extraBitCount === 0) {
+                    if (Rule.clue.xSkyscraperVisible.getHint(copy) === hintValue) {
+                        return copy;
+                    } else {
+                        return [0];
+                    }
+                } else {
+                    let [minHint, maxHint] = Rule.clue.skyscraper.getHintLimit(copy);
+                    if (hintValue === 0) {
+                        if (minHint === maxHint && 1 << (minHint - 1) === copy[0]) {
+                            // console.log("NO 1");
+                            // console.log("  ", copy[0], minHint, maxHint, "   ", 1 << (minHint - 1), 1 << (maxHint - 1));
+                            return [0];
+                        }
+                    } else { // hintValue === 1
+                        let matches = false;
+                        let leftValues = copy[0];
+                        let minHintValue = 1 << (minHint - 1);
+                        let maxHintValue = 1 << (maxHint - 1);
+                        while (leftValues !== 0) {
+                            let nextValue = BinaryUtils.getFirstBit(leftValues);
+                            leftValues &= ~nextValue;
+                            if (nextValue >= minHintValue && nextValue <= maxHintValue) {
+                                matches = true;
+                                break;
+                            }
+                        }
+                        if ( !matches) {
+                            // console.log("NO 2");
+                            // console.log("  ", copy[0], minHint, maxHint, "   ", minHintValue, maxHintValue);
+                            return [0];
+                        }
+                    }
+                    // console.log("YES");
+
+                    let choice = BinaryUtils.getBinaryWithLeastValues(copy);
+                    let before = copy[choice];
+                    let bitCount = BinaryUtils.countBits32(copy[choice]);
+                    for (let i = 0; bitCount > 0; i++) {
+                        if ((copy[choice] & 1 << i) !== 0) {
+                            copy[choice] = 1 << i;
+
+                            // console.log("   copy", copy[choice], choice);
+                            let solution = Rule.clue.xSkyscraperVisible.solveBruteforce(copy, hintValue, flags);
+                            // console.log(" return");
+                            if (solution[0] !== 0) {
+                                return solution;
+                            }
+
+                            copy[choice] = before;
+                            bitCount -= 1;
+                        }
+                    }
+                }
+
+                return [0];
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, flags: number, possible: number[] | null = null): void {
+                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        // console.log("toCheck", toCheck[i], nextBit);
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            // console.log("trying", copy);
+                            let solution = Rule.clue.xSkyscraperVisible.solveBruteforce(copy, hintValue, flags);
+
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                // console.log("-adding before", possible);
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                                // console.log("       after", possible);
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                let _this = Rule.clue.xSkyscraperVisible;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) { // correct hint doesn't match possible hint values
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        // console.log("BEFORE", hint![0], binaries);
+                        _this.solveBinaries(binaries, hint![0], flags);
+                        // console.log("   AFTER", hint![0], binaries);
+                        return null;
+                    case (Rule.SOLVE_ALL): // if we don't know the hintValues (0 or 1) - then literally anything can be anywhere
+                        return null;
+                    default: // should never happen
+                        return null;
+                }
+            }
         }
     }
 

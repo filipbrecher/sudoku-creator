@@ -18,7 +18,6 @@ class Frame {
 
         this.cellHeight = cellHeight;
         this.cellWidth = cellWidth
-        console.log("frame", cellHeight, cellWidth);
 
         let body = document.getElementById("body");
 

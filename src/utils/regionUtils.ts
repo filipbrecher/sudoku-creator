@@ -141,6 +141,8 @@ class RegionUtils {
         return RegionUtils.getRegionsForRectangle(ids, subHeight, subWidth).concat(RegionUtils.getGridlinesForArea(ids, masterWidth));
     }
 
+    // TODO - add diagonals + rename ALL_DIRS to ALL_DIRS_4 and add ALL_DIRS_DIAGONAL and ALL_DIRS_8
+
     // ORTHOGONAL
 
     private static getOrthogonalPairsByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
@@ -220,5 +222,6 @@ class RegionUtils {
         }
         return hintPoss;
     }
+
 
 }

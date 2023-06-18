@@ -1,6 +1,6 @@
 class Main {
 
-    public static printImportant(sudoku: Sudoku): void {
+    public static printImportant(sudoku: Sudoku, renderSolution: boolean = false): void {
         // Renderer.render(sudoku.solution);
         // Renderer.render(sudoku.solution, 50);
         // Renderer.render(sudoku.solution, 700);
@@ -13,26 +13,207 @@ class Main {
         // Renderer.render(sudoku.task, 200, 300);
         // Renderer.render(sudoku.task, 100, 300);
 
-        Renderer.render(sudoku.solution);
-        Renderer.render(sudoku.task, 950);
-
-        console.log("--SOLUTION");
-        console.log(sudoku.solution.board);
-        console.log("--TASK");
-        console.log(sudoku.task.board);
-
-        console.log("--CLUES HINTS")
-        for (let i = 0; i < sudoku.task.clues.length; i++) {
-            let clue = sudoku.task.clues[i];
-            if (clue.hasHint) {
-                console.log("  ---value:", clue.getHintValues(sudoku.task.board));
-                console.log("     region", clue.region);
-                console.log("");
+        console.log("NEXT");
+        if (sudoku.hasSolution && sudoku.hasTask) {
+            if (sudoku.height < 9 && sudoku.width < 9) {
+                if (renderSolution) {
+                    Renderer.render(sudoku.solution, sudoku.height * 40);
+                }
+                Renderer.render(sudoku.task, sudoku.height * 40);
+            } else if (sudoku.height > 19 || sudoku.width > 19) {
+                if (renderSolution) {
+                    Renderer.render(sudoku.solution, 950);
+                }
+                Renderer.render(sudoku.task, 950);
+            } else {
+                if (renderSolution) {
+                    Renderer.render(sudoku.solution);
+                }
+                Renderer.render(sudoku.task);
             }
         }
+
+        // // Console rendering
+        // console.log("--SOLUTION");
+        // console.log(sudoku.solution.board);
+        // console.log("--TASK");
+        // console.log(sudoku.task.board);
+        //
+        // console.log("--CLUES HINTS")
+        // for (let i = 0; i < sudoku.task.clues.length; i++) {
+        //     let clue = sudoku.task.clues[i];
+        //     if (clue.hasHint) {
+        //         console.log("  ---value:", clue.getHintValues(sudoku.task.board));
+        //         console.log("     region", clue.region);
+        //         console.log("");
+        //     }
+        // }
     }
 
     public static create = {
+        normal: {
+            _99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _1616region44(): void {
+                let sudoku = new Sudoku(16, 16);
+
+                SudokuUtils.addRegionSudoku(sudoku, 65535, 0, 16, 16, 4, 4);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _1616region28(): void {
+                let sudoku = new Sudoku(16, 16);
+
+                SudokuUtils.addRegionSudoku(sudoku, 65535, 0, 16, 16, 2, 8);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _66IrregularRegion(): void {
+                let sudoku = new Sudoku(6, 6);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 63, 0, 6, 6);
+
+                let regCreator = new RegionCreator(sudoku.height * sudoku.width, sudoku.width);
+                regCreator.setRegionConditions(1, 1, true, 6, 6, 6);
+                regCreator.createNewRegionSizes();
+
+                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                    sudoku, regCreator, 100,
+                    Rule.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                )
+
+                Main.printImportant(sudoku);
+            },
+
+            _77IrregularRegion(): void {
+                let sudoku = new Sudoku(7, 7);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 127, 0, 7, 7);
+
+                let regCreator = new RegionCreator(sudoku.height * sudoku.width, sudoku.width);
+                regCreator.setRegionConditions(1, 1, true, 7, 7, 7);
+                regCreator.createNewRegionSizes();
+
+                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                    sudoku, regCreator, 100,
+                    Rule.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                )
+
+                Main.printImportant(sudoku);
+            },
+
+            _99IrregularRegion(): void {
+                let sudoku = new Sudoku(9, 9);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 511, 0, 9, 9);
+
+                let regCreator = new RegionCreator(sudoku.height * sudoku.width, sudoku.width);
+                regCreator.setRegionConditions(1, 1, true, 9, 9, 9);
+                regCreator.createNewRegionSizes();
+
+                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                    sudoku, regCreator, 100,
+                    Rule.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                )
+
+                Main.printImportant(sudoku);
+            },
+
+            _1616IrregularRegion(): void {
+                let sudoku = new Sudoku(16, 16);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 65535, 0, 16, 16);
+
+                let regCreator = new RegionCreator(sudoku.height * sudoku.width, sudoku.width);
+                regCreator.setRegionConditions(1, 1, true, 16, 16, 16);
+                regCreator.createNewRegionSizes();
+
+                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                    sudoku, regCreator, 1000,
+                    Rule.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                );
+
+                Main.printImportant(sudoku);
+            },
+        },
+
+        samurai: {
+            _99999(): void {
+                let sudoku = new Sudoku(21, 21);
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [0, 12], 9, 9, 3, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [6, 6], 9, 9, 3, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [12, 12], 9, 9, 3, 3);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _99699(): void {
+                let sudoku = new Sudoku(20, 20);
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [0, 11], 9, 9, 3, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [11, 0], 9, 9, 3, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [11, 11], 9, 9, 3, 3);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
+
+                sudoku.updateGivens("binaries", null, 85);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _66666region23_32(): void {
+                let sudoku = new Sudoku(14, 14);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 8], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [4, 4], 6, 6, 3, 2);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [8, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [8, 8], 6, 6, 2, 3);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+        },
+
         sudokuInception99(): void {
             let sudoku = new Sudoku(19, 19);
 
@@ -52,71 +233,6 @@ class Main {
                 true,
                 stretchedRegions
             )
-
-            Builder.build(sudoku);
-
-            Main.printImportant(sudoku);
-        },
-
-        samurai99999(): void {
-            let sudoku = new Sudoku(21, 21);
-
-            SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 511, [0, 12], 9, 9, 3, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 511, [6, 6], 9, 9, 3, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 511, [12, 12], 9, 9, 3, 3);
-
-            Builder.build(sudoku);
-
-            Main.printImportant(sudoku);
-        },
-
-        samurai99699(): void {
-            let sudoku = new Sudoku(20, 20);
-
-            SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 511, [0, 11], 9, 9, 3, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 511, [11, 0], 9, 9, 3, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 511, [11, 11], 9, 9, 3, 3);
-
-            SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
-
-            sudoku.updateGivens("binaries", null, 85);
-
-            Builder.build(sudoku);
-
-            Main.printImportant(sudoku);
-        },
-
-        samurai66666region23(): void {
-            let sudoku = new Sudoku(14, 14);
-
-            SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 63, [0, 8], 6, 6, 2, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 63, [4, 4], 6, 6, 3, 2);
-            SudokuUtils.addRegionSudoku(sudoku, 63, [8, 0], 6, 6, 2, 3);
-            SudokuUtils.addRegionSudoku(sudoku, 63, [8, 8], 6, 6, 2, 3);
-
-            Builder.build(sudoku);
-
-            Main.printImportant(sudoku);
-        },
-
-        normal99region33(): void {
-            let sudoku = new Sudoku(9, 9);
-
-            SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
-
-            Builder.build(sudoku);
-
-            Main.printImportant(sudoku);
-        },
-
-        normal1616region44(): void {
-            let sudoku = new Sudoku(16, 16);
-
-            SudokuUtils.addRegionSudoku(sudoku, 65535, 0, 16, 16, 4, 4);
 
             Builder.build(sudoku);
 
@@ -282,6 +398,265 @@ class Main {
             Builder.build(sudoku);
 
             Main.printImportant(sudoku);
+        },
+
+        xSkyscraperVisible: {
+
+            _66region23(): void {
+                let sudoku = new Sudoku(7, 7);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    true,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            notForced66region23(): void {
+                let sudoku = new Sudoku(8, 8);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    false,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            quadrupleNoClue66IrregularRegion(): void {
+                let sudoku = new Sudoku(8, 8);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 63, [1, 1], 6, 6);
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    true,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                let regCreator = new RegionCreator(area, sudoku.width);
+                regCreator.setRegionConditions(1, 1, true, 6, 6, 6);
+                regCreator.createNewRegionSizes();
+                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                    sudoku, regCreator, 100,
+                    Rule.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                );
+
+                Main.printImportant(sudoku);
+            },
+
+            quadrupleNoClues66region23Diagonal(): void {
+                let sudoku = new Sudoku(8, 8);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
+
+                let diagonalOne = ArrayUtils.createArray1dIncremented(6, 9, 9);
+                let diagonalTwo = ArrayUtils.createArray1dIncremented(6, 49, -7);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.displayGreyBackground,
+                    true,
+                    true,
+                    [diagonalOne, diagonalTwo]
+                );
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
+                let diagonalThree = ArrayUtils.deepcopy(diagonalOne).reverse();
+                let diagonalFour = ArrayUtils.deepcopy(diagonalTwo).reverse();
+                xSkyscraperRegs.push(diagonalOne);
+                xSkyscraperRegs.push(diagonalTwo);
+                xSkyscraperRegs.push(diagonalThree);
+                xSkyscraperRegs.push(diagonalFour);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    true,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            quadrupleNoClues55(): void {
+                let sudoku = new Sudoku(7, 7);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 31, [1, 1], 5, 5);
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    true,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            quadrupleNoClues55Diagonal(): void {
+                let sudoku = new Sudoku(7, 7);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 31, [1, 1], 5, 5);
+
+                let diagonalOne = ArrayUtils.createArray1dIncremented(5, 8, 8);
+                let diagonalTwo = ArrayUtils.createArray1dIncremented(5, 36, -6);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.displayGreyBackground,
+                    true,
+                    true,
+                    [diagonalOne, diagonalTwo]
+                );
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
+                let diagonalThree = ArrayUtils.deepcopy(diagonalOne).reverse();
+                let diagonalFour = ArrayUtils.deepcopy(diagonalTwo).reverse();
+                xSkyscraperRegs.push(diagonalOne);
+                xSkyscraperRegs.push(diagonalTwo);
+                xSkyscraperRegs.push(diagonalThree);
+                xSkyscraperRegs.push(diagonalFour);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    true,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            quadrupleNoClues44region22(): void {
+                let sudoku = new Sudoku(6, 6);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
+
+                SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    true,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            quadrupleNoClues44(): void {
+                let sudoku = new Sudoku(6, 6);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 15, [1, 1], 4, 4);
+
+                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.clue.xSkyscraperVisible.solve,
+                    Rule.flags.BASIC_STRATEGY,
+                    Display.clue.xSkyscraperVisible.display,
+                    false,
+                    true,
+                    xSkyscraperRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
         },
 
         skyscraperNonconsecutiveHints66region23(): void {
@@ -625,18 +1000,31 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.SudokuInception99();
-        // this.create.Samurai99999();
-        // this.create.Samurai99699();
-        // this.create.Samurai66666region23();
-        // this.create.normal99region33();
-        // this.create.normal1616region44();
+        // this.create.normal._99region33();
+        // this.create.normal._1616region44();
+        // this.create.normal._1616region28();
+        // this.create.normal._66IrregularRegion();
+        // this.create.normal._77IrregularRegion();
+        // this.create.normal._99IrregularRegion();
+        // this.create.normal._1616IrregularRegion();
+        // this.create.samurai._99999();
+        // this.create.samurai._99699();
+        // this.create.samurai._66666region23();
+        // this.create.sudokuInception99();
         // this.create.nonconsecutiveRows99region33();
         // this.create.nonconsecutive66region23();
         // this.create.nonconsecutiveRegions66region23();
         // this.create.nonconsecutiveSkyscraper66region23()
-        this.create.skyscraper99region33();
+        // this.create.skyscraper99region33();
         // this.create.skyscraper1616region44();
+        // this.create.xSkyscraperVisible._66region23();
+        this.create.xSkyscraperVisible.notForced66region23();
+        this.create.xSkyscraperVisible.quadrupleNoClue66IrregularRegion();
+        this.create.xSkyscraperVisible.quadrupleNoClues66region23Diagonal();
+        this.create.xSkyscraperVisible.quadrupleNoClues55()
+        this.create.xSkyscraperVisible.quadrupleNoClues55Diagonal();
+        // this.create.xSkyscraperVisible.quadrupleNoClues44region22();
+        this.create.xSkyscraperVisible.quadrupleNoClues44();
         // this.create.skyscraperNonconsecutiveHints66region23();
         // this.create.skyscraperRecursion66region23();
         // this.create.skyscraperRecursionQuadruple99region33();
@@ -645,6 +1033,7 @@ class Main {
         // this.create.skyscraperMiddleRecursionQuadruple99region33();
 
         // this.testing();
+
 
         let now = new Date().getTime();
         console.log("");

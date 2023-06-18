@@ -15,7 +15,7 @@ class Sudoku {
         fullBinary: (number | null)[], // binary value of each square, null means there is no cell
         defaults: {
             solution: (number | null)[], // null - unknown value(whatever value), otherwise default binary (should never equal to 0)
-            task: number[], // -1 - unknown, 0 - must not be present, 1 - must be present
+            task: (number | null)[], // null - unknown, 0 - must not be present, 1 - must be present
         }
     };
 
@@ -47,8 +47,6 @@ class Sudoku {
         }
     }
 
-
-
     constructor(height: number, width: number) {
         this.height = height;
         this.width = width;
@@ -59,7 +57,7 @@ class Sudoku {
             fullBinary: ArrayUtils.createArray1d(cellCount, null),
             defaults: {
                 solution: ArrayUtils.createArray1d(cellCount, null),
-                task: ArrayUtils.createArray1d(cellCount, -1),
+                task: ArrayUtils.createArray1d(cellCount, null),
             },
         };
 
@@ -67,10 +65,10 @@ class Sudoku {
         this.task = this.solution.deepcopy();
     }
 
-    // can not update with null, only overwritten
-    public updateBoardPreset(type: "fullBinary" | "solution" | "task", indexes: number[], binary: number[] | number): void {
-        if (typeof binary !== "number" && binary.length !== indexes.length) {
-            throw "Unexpected value: indexes and binary arrays are not the same length.";
+    // null will reset the value to default (it will set it to -1 for "task")
+    public updateBoardPreset(type: "fullBinary" | "solution" | "task", indexes: number[], binary: (number | null)[] | (number | null)): void {
+        if (typeof binary !== "number" && binary !== null && binary.length !== indexes.length) {
+            throw "UnexpectedValue: indexes and binary arrays are not the same length.";
         }
         let array;
         switch (type) {
@@ -86,8 +84,15 @@ class Sudoku {
             default:
                 throw "Invalid board preset type: " + type;
         }
+        let isArray = Array.isArray(binary);
         for (let i = 0; i < indexes.length; i++) {
-            array[indexes[i]] = typeof binary === "number" ? binary : binary[i];
+            if (isArray) {
+                // @ts-ignore
+                array[indexes[i]] = binary[i];
+            } else {
+                // @ts-ignore
+                array[indexes[i]] = binary;
+            }
         }
     }
 
@@ -197,5 +202,34 @@ class Sudoku {
         for (let i = 0; i < regions.length; i++) {
             this.addCustomDisplay(display, regions[i]);
         }
+    }
+
+    public deepcopy(): Sudoku {
+        let sudoku = new Sudoku(this.height, this.width);
+
+        for (let i = 0; i < this.clues.length; i++) {
+            let clue = this.clues[i].deepcopy();
+            sudoku.clues.push(clue);
+        }
+        for (let i = 0; i < this.customDisplays.length; i++) {
+            let customDisplay = this.customDisplays[i].deepcopy();
+            sudoku.customDisplays.push(customDisplay);
+        }
+
+        sudoku.hasSolution = this.hasSolution;
+        sudoku.hasTask = this.hasTask;
+        sudoku.solution = this.solution.deepcopy();
+        sudoku.task = this.task.deepcopy();
+
+        let area = RegionUtils.getRectangle(0, this.width, this.height, this.width)
+        sudoku.updateBoardPreset("fullBinary", area, this.board.fullBinary);
+        sudoku.updateBoardPreset("solution", area, this.board.defaults.solution);
+        sudoku.updateBoardPreset("task", area, this.board.defaults.task);
+
+        sudoku.updateGivens("binaries", this.givens.binaries.min, this.givens.binaries.max);
+        sudoku.updateGivens("cluesWithHints", this.givens.cluesWithHints.min, this.givens.cluesWithHints.max);
+        sudoku.updateGivens("cluesWithoutHints", this.givens.cluesWithoutHints.min, this.givens.cluesWithoutHints.max);
+
+        return sudoku;
     }
 }

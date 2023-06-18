@@ -42,6 +42,14 @@ class Display {
     }
 
     public static clue = {
+        display01BoolValue(square: Square, value: number): void {
+            if (value !== 0 && value !== 1) {
+                return;
+            }
+            let div = CellContent.getText(square, value === 0 ? "✕" : "✓");
+            square.addContent(div);
+        },
+
         displayHintValues(square: Square, hintValues: number[]): void {
             if (hintValues.length === 0) {
                 return;
@@ -69,9 +77,18 @@ class Display {
                 if (hintPos !== null || hintValues === null) {
                     return;
                 }
-                console.log("pos", hintPos);
                 let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
                 Display.clue.displayHintValues(frame.squares[y][x], hintValues);
+            },
+        },
+
+        xSkyscraperVisible: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null) {
+                    return;
+                }
+                let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
+                Display.clue.display01BoolValue(frame.squares[y][x], hintValues[0]);
             },
         },
     }
@@ -98,7 +115,7 @@ class Display {
                     let y = region[i][0];
                     let x = region[i][1];
                     let square = frame.squares[y][x];
-                    square.setBackgroundColor(Style.color.lightgrey);
+                    square.setBackgroundColor(Style.color.grey);
                 }
             }
         },
@@ -110,4 +127,6 @@ class Display {
 
         },
     }
+
+    // TODO add diagonal displaying
 }

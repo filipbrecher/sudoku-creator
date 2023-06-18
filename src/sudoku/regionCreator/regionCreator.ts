@@ -37,6 +37,7 @@ class RegionCreator {
     private minRegionSize: number = 1;  // must be integer between 1 and (cellCount - sum of baseRegionSizes) (including) and must be smaller or equal to maxRegionSize
     private maxRegionSize: number = 1;  // must be integer between 1 and (cellCount - sum of baseRegionSizes) (including) and must be bigger or equal to minRegionSize
 
+    private then: number = new Date().getTime();
     // variables to help with the generation
     private doFinish: boolean = false;
     private regionSizes: number[] = [];
@@ -254,20 +255,21 @@ class RegionCreator {
         this.setBaseRegionSizes();
         this.baseRegionSizes = this.baseRegionSizes.sort((a: number, b: number) => { return a - b; });
         this.baseRegionCount = this.baseRegionSizes.length;
-        console.log(this.baseRegionSizes);
+        console.log("RegionCreator - generated region sizes:", this.baseRegionSizes);
         return;
     }
 
     // CREATE NEW BOARD
 
     public createNewBoard(): void {
-        let then = (new Date()).getTime();
+        let then = new Date().getTime();
         let tries = 0;
 
         this._board = RegionCreatorUtils.createArray1d(this.cellCount, -1);
         this.doFinish = false;
         while (!this.doFinish) {
             // console.log("NEW BOARD");
+            this.then = new Date().getTime();
             tries += 1;
             this.copyBaseValues();
             this.placeNextRegion();
@@ -276,8 +278,8 @@ class RegionCreator {
         this._board = RegionCreatorUtils.arrayDeepcopy(this.regionForCell);
         this._regions = this.getRegionsFromBoard();
 
-        let now = (new Date()).getTime();
-        console.log(`${(now - then) / 1000}s, ${tries} tries`);
+        let now = new Date().getTime();
+        console.log(`RegionCreator - ${(now - then) / 1000}s, ${tries} tries`);
         return;
     }
 
@@ -342,8 +344,14 @@ class RegionCreator {
 
     private tryPlaceNextCell(regionSize: number, regionId: number, cellsLeftToPlace: number): boolean {
         // console.log(regionSize - cellsLeftToPlace);
+
         if (cellsLeftToPlace === 0) {
             return true;
+        }
+
+        let now = new Date().getTime();
+        if ((now - this.then) / 1000 > 0.1) {
+            return false;
         }
 
         let starterCells = this.getStarterCells(regionSize, regionId, cellsLeftToPlace);
