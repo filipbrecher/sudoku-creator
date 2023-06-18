@@ -192,6 +192,9 @@ class Main {
                 let regCreator = new RegionCreator(sudoku.height * sudoku.width, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, 16, 16, 16);
                 regCreator.createNewRegionSizes();
+                regCreator.maxOneTime = 0.03;
+
+                sudoku.updateBuilderTries(4, 1, 50);
 
                 sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
                     sudoku, regCreator, 1000,
@@ -804,6 +807,7 @@ class Main {
                 );
 
                 sudoku.updateBoardPreset("task", area, 0);
+                sudoku.updateBuilderTries(5, 1, 10);
 
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, 6, 6, 6);
@@ -1043,13 +1047,13 @@ class Main {
         let then = new Date().getTime();
 
         // this.create.normal._99region33();
-        this.create.normal._99region33BruteforceTest();
+        // this.create.normal._99region33BruteforceTest();
         // this.create.normal._1616region44();
         // this.create.normal._1616region28();
         // this.create.normal._66IrregularRegion();
         // this.create.normal._77IrregularRegion();
         // this.create.normal._99IrregularRegion();
-        // this.create.normal._1616IrregularRegion();
+        this.create.normal._1616IrregularRegion();
 
         // this.create.samurai._99999();
         // this.create.samurai._99699();

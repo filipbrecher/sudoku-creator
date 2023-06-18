@@ -65,6 +65,10 @@ class SudokuUtils {
         while (regionTriesSoFar < tries) {
             let newSudoku = sudoku.deepcopy();
             regionCreator.createNewBoard();
+            if ( !regionCreator.hasBoard) {
+                regionTriesSoFar++;
+                continue;
+            }
             let regions = regionCreator.regions;
 
             newSudoku.addClues(
@@ -110,6 +114,10 @@ class SudokuUtils {
         while (triesSoFar < tries) {
             let newSudoku = sudoku.deepcopy();
             regionCreator.createNewBoard();
+            if ( !regionCreator.hasBoard) {
+                triesSoFar++;
+                continue;
+            }
             let regions = regionCreator.regions;
 
             newSudoku.addClues(

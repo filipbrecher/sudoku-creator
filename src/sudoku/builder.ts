@@ -1,8 +1,14 @@
 class Builder {
 
-    public static SOLUTION_TRIES: number = 50;
-    public static TASK_TRIES_PER_SOLUTION: number = 1;
-    public static TASK_TRIES: number = 500;
+    public static defaultTries: {
+        SOLUTION: number,
+        TASK_PER_SOLUTION: number,
+        TASK: number,
+    } = {
+        SOLUTION: 200,
+        TASK_PER_SOLUTION: 10,
+        TASK: 500,
+    }
 
     public static doPrintEach: boolean = false;
     public static doPrint: boolean = true;
@@ -270,7 +276,7 @@ class Builder {
 
         let solutionTries = 0;
 
-        while (solutionTries < this.SOLUTION_TRIES && !sudoku.hasSolution) {
+        while (solutionTries < sudoku.builderTries.solution && !sudoku.hasSolution) {
             if (this.doPrintEach) {
                 console.log("new 'only' Solution try");
             }
@@ -291,8 +297,8 @@ class Builder {
         let taskTriesPerSolution = 0;
         let taskTries = 0;
 
-        while (solutionTries <= this.SOLUTION_TRIES && !sudoku.hasTask && taskTries < this.TASK_TRIES) {
-            if (taskTriesPerSolution === this.TASK_TRIES_PER_SOLUTION) {
+        while (solutionTries <= sudoku.builderTries.solution && !sudoku.hasTask && taskTries < sudoku.builderTries.task) {
+            if (taskTriesPerSolution === sudoku.builderTries.taskPerSolution) {
                 taskTriesPerSolution = 0;
                 sudoku.hasSolution = false;
             }
@@ -305,7 +311,7 @@ class Builder {
                 taskTries++;
             }
             if ( !sudoku.hasSolution) {
-                if (solutionTries === this.SOLUTION_TRIES) {
+                if (solutionTries === sudoku.builderTries.solution) {
                     break;
                 }
                 if (this.doPrintEach) {

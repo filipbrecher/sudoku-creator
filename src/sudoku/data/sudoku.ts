@@ -5,12 +5,6 @@ class Sudoku {
     public clues: Clue[] = [];
     public customDisplays: CustomDisplay[] = [];
 
-    public flags: {
-        solver: number,
-    } = {
-        solver: Solver.flags.BASIC_STRATEGY,
-    }
-
     public hasSolution: boolean = false;
     public hasTask: boolean = false;
 
@@ -51,6 +45,22 @@ class Sudoku {
             min: null,
             max: null,
         }
+    }
+
+    public flags: {
+        solver: number,
+    } = {
+        solver: Solver.flags.BASIC_STRATEGY,
+    }
+
+    public builderTries: {
+        solution: number,
+        taskPerSolution: number,
+        task: number,
+    } = {
+        solution: Builder.defaultTries.SOLUTION,
+        taskPerSolution: Builder.defaultTries.TASK_PER_SOLUTION,
+        task: Builder.defaultTries.TASK,
     }
 
     constructor(height: number, width: number) {
@@ -121,13 +131,25 @@ class Sudoku {
         }
     }
 
-    public updateFlags(type: "solver", flags: number) {
+    public updateFlags(type: "solver", flags: number): void {
         switch (type) {
             case "solver":
                 this.flags.solver = flags;
                 break;
             default:
                 throw "Invalid flag type: " + type;
+        }
+    }
+
+    public updateBuilderTries(solutionTries: number | null, taskTriesPerSolution: number | null, taskTries: number | null): void {
+        if (solutionTries !== null) {
+            this.builderTries.solution = solutionTries;
+        }
+        if (taskTriesPerSolution !== null) {
+            this.builderTries.taskPerSolution = taskTriesPerSolution;
+        }
+        if (taskTries !== null) {
+            this.builderTries.task = taskTries;
         }
     }
 
@@ -245,6 +267,9 @@ class Sudoku {
         sudoku.updateGivens("binaries", this.givens.binaries.min, this.givens.binaries.max);
         sudoku.updateGivens("cluesWithHints", this.givens.cluesWithHints.min, this.givens.cluesWithHints.max);
         sudoku.updateGivens("cluesWithoutHints", this.givens.cluesWithoutHints.min, this.givens.cluesWithoutHints.max);
+
+        sudoku.updateFlags("solver", this.flags.solver);
+        sudoku.updateBuilderTries(this.builderTries.solution, this.builderTries.taskPerSolution, this.builderTries.task);
 
         return sudoku;
     }
