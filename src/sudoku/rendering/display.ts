@@ -22,6 +22,14 @@ class Display {
                 square.addContent(div);
             },
         },
+    }
+
+    public static border = {
+        displayNormalBorder(square: Square): void {
+            for (let i = 0; i < 4; i++) {
+                square.setBorder(i, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
+            }
+        },
 
         displayArea(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             for (let i = 0; i < region.length; i++) {
@@ -38,7 +46,7 @@ class Display {
                     }
                 }
             }
-        }
+        },
     }
 
     public static clue = {
@@ -79,6 +87,14 @@ class Display {
                 }
                 let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
                 Display.clue.displayHintValues(frame.squares[y][x], hintValues);
+            },
+
+            displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.skyscraper.display(frame, region, hintValues, hintPos);
+                if (hintPos === null) {
+                    hintPos = Display.clue.skyscraper.getHintPosForRegion(region);
+                }
+                Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
             },
         },
 

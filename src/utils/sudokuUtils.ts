@@ -1,4 +1,7 @@
 class SudokuUtils {
+
+    // BASIC SUDOKU
+
     public static addNonRegionSudoku(
         sudoku: Sudoku,
         fullBinary: number,
@@ -8,7 +11,7 @@ class SudokuUtils {
     ): void {
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
-        sudoku.addCustomDisplay(Display.default.displayArea, area);
+        sudoku.addCustomDisplay(Display.border.displayArea, area);
         let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
         sudoku.addSameCluesDiffRegions(
             Rule.region.normal.solve,

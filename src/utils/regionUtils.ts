@@ -4,7 +4,13 @@ class RegionUtils {
     public static readonly RIGHT = RegionUtils.UP << 1;
     public static readonly DOWN = RegionUtils.RIGHT << 1;
     public static readonly LEFT = RegionUtils.DOWN << 1;
-    public static readonly ALL_DIRS = this.UP | this.RIGHT | this.DOWN | this.LEFT;
+    public static readonly ALL_DIRS_4 = this.UP | this.RIGHT | this.DOWN | this.LEFT;
+    public static readonly UP_LEFT = RegionUtils.LEFT << 1;
+    public static readonly UP_RIGHT = RegionUtils.UP_LEFT << 1;
+    public static readonly DOWN_RIGHT = RegionUtils.UP_RIGHT << 1;
+    public static readonly DOWN_LEFT = RegionUtils.DOWN_RIGHT << 1;
+    public static readonly ALL_DIRS_DIAGONAL = this.UP_LEFT | this.UP_RIGHT | this.DOWN_RIGHT | this.DOWN_LEFT;
+    public static readonly ALL_DIRS_8 = this.ALL_DIRS_4 | this.ALL_DIRS_DIAGONAL;
 
     // CELL IDS - id's of cells in a 1d array
     // RECTANGLE - id's of cells in a 1d array that would make a rectangle in a 2d array with the width of masterWidth
@@ -42,7 +48,8 @@ class RegionUtils {
         return array;
     }
 
-    // GRIDLINES
+
+    // GRIDLINES - orthogonal
 
     private static getRowsForArea(ids: number[], masterWidth: number, direction: number = RegionUtils.RIGHT): number[][] {
         if (ids.length === 0 || (direction & (RegionUtils.RIGHT | RegionUtils.LEFT)) === 0) {
@@ -120,7 +127,7 @@ class RegionUtils {
     public static getRegionsForRectangle(ids: number[], subHeight: number, subWidth: number): number[][] {
         let masterWidth = subHeight * subWidth;
         if (ids.length !== masterWidth**2) {
-            return [];
+            throw "InvalidIdsLength: ids.length must be the same as (subHeight * subWidth)**2";
         }
         let regions: number[][] = [];
         for (let i = 0; i < subHeight * subWidth; i++) {
@@ -141,7 +148,81 @@ class RegionUtils {
         return RegionUtils.getRegionsForRectangle(ids, subHeight, subWidth).concat(RegionUtils.getGridlinesForArea(ids, masterWidth));
     }
 
-    // TODO - add diagonals + rename ALL_DIRS to ALL_DIRS_4 and add ALL_DIRS_DIAGONAL and ALL_DIRS_8
+    // LINES - orthogonal and diagonal
+
+    public static getLineByDirection(from: number | [y: number, x: number], masterWidth: number, length: number, direction: number): number[] {
+        if (typeof from !== "number") {
+            from = from[0] * masterWidth + from[1];
+        }
+        if (BinaryUtils.countBits32(direction) !== 1 || (direction & RegionUtils.ALL_DIRS_8) === 0) {
+            throw "InvalidRegionSingleDirection: " + direction;
+        }
+
+        let spacing = (direction & (RegionUtils.RIGHT | RegionUtils.LEFT)) !== 0 ? 1 : masterWidth;
+        if ((direction & (RegionUtils.UP | RegionUtils.LEFT | RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) !== 0) {
+            spacing *= -1;
+        }
+        if ((direction & (RegionUtils.UP_LEFT | RegionUtils.DOWN_LEFT)) !== 0) {
+            spacing -= 1;
+        } else if ((direction & (RegionUtils.UP_RIGHT | RegionUtils.DOWN_RIGHT)) !== 0) {
+            spacing += 1;
+        }
+
+        if (from + (length - 1) * spacing < 0) {
+            throw "OutOfArea: Line would reach into the negative numbers.";
+        }
+        if ((direction & (RegionUtils.UP_LEFT | RegionUtils.LEFT | RegionUtils.DOWN_LEFT)) !== 0 && from % masterWidth + 1 < length) {
+            throw "OutOfArea: Line would go through the left side.";
+        }
+        if ((direction & (RegionUtils.UP_RIGHT | RegionUtils.RIGHT |RegionUtils.DOWN_RIGHT)) !== 0 && from % masterWidth > masterWidth - length) {
+            throw "OutOfArea: Line would go through the right side.";
+        }
+
+        let line = [];
+        for (let i = 0; i < length; i++) {
+            line.push(from + spacing * i);
+        }
+        return line;
+    }
+
+    // public static getLines(from: number | [y: number, x: number], masterWidth: number, length: number, directions: number): number[][] {
+    //     let lines: number[][] = [];
+    //     while (directions !== 0) {
+    //         let direction = BinaryUtils.getFirstBit(directions);
+    //         directions &= ~direction;
+    //         lines.push(RegionUtils.getLineByDirection(from, masterWidth, length, direction));
+    //     }
+    //     return lines;
+    // }
+
+    // generates diagonals starting from each corner - can generate for rectangles (height !== width)
+    public static getDiagonalsByDirections(
+        upLeftCornerId: number | [y: number, x: number], masterWidth: number, height: number, width: number,
+        directions: number = RegionUtils.DOWN_RIGHT | RegionUtils.UP_RIGHT
+    ): number[][] {
+        if ((directions & ~(RegionUtils.ALL_DIRS_DIAGONAL)) !== 0) {
+            throw "InvalidDiagonalDirections: " + directions;
+        }
+        if (typeof upLeftCornerId !== "number") {
+            upLeftCornerId = upLeftCornerId[0] * masterWidth + upLeftCornerId[1];
+        }
+        let lines: number[][] = [];
+        let length = height < width ? height : width;
+        while (directions !== 0) {
+            let direction = BinaryUtils.getFirstBit(directions);
+            directions &= ~ direction;
+            let from = upLeftCornerId;
+            if ((direction & (RegionUtils.DOWN_LEFT | RegionUtils.UP_LEFT)) !== 0) {
+                from += width - 1;
+            }
+            if ((direction & (RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) !== 0) {
+                from += (height - 1) * masterWidth;
+            }
+            lines.push(this.getLineByDirection(from, masterWidth, length, direction));
+        }
+        return lines;
+    }
+
 
     // ORTHOGONAL
 
@@ -204,6 +285,7 @@ class RegionUtils {
         }
         return pairs;
     }
+
 
     // HINTS
 
