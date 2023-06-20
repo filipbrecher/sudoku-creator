@@ -12,7 +12,7 @@ class Rule {
         BASIC_STRATEGY: 0,
         NORMAL_DOUBLE: 1,
         NORMAL_TRIPLE: 1 << 1,
-        SKYSCRAPER_WITHOUT_REGION: 1 << 2,
+        DIGITS_CAN_REPEAT: 1 << 2, // for skyscraper, killer and other such clues with hints
     }
 
     public static doNothing(flags: number, binaries: number[], maxBinary: number, hint: number[] | null = null): null {
@@ -115,7 +115,7 @@ class Rule {
                 let copy = ArrayUtils.deepcopy(binaries);
 
                 let extraBitCount = BinaryUtils.countExtraBits32(copy);
-                if ((flags & Rule.flags.SKYSCRAPER_WITHOUT_REGION) === 0) { // solve
+                if ((flags & Rule.flags.DIGITS_CAN_REPEAT) === 0) { // solve
                     let previousBitCount = null;
                     while (previousBitCount !== extraBitCount) {
                         Rule.region.normal.solveNakedSingle(copy);
@@ -284,7 +284,7 @@ class Rule {
                 let copy = ArrayUtils.deepcopy(binaries);
 
                 let extraBitCount = BinaryUtils.countExtraBits32(copy);
-                if ((flags & Rule.flags.SKYSCRAPER_WITHOUT_REGION) === 0) { // solve
+                if ((flags & Rule.flags.DIGITS_CAN_REPEAT) === 0) { // solve
                     let previousBitCount = null;
                     while (previousBitCount !== extraBitCount) {
                         Rule.region.normal.solveNakedSingle(copy);
@@ -411,7 +411,11 @@ class Rule {
                         return null;
                 }
             }
-        }
+        },
+
+        killer : {
+            // TODO add killer (flags either BASIC_STRATEGY or CAN_REPEAT)
+        },
     }
 
     // no hint

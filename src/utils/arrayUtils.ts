@@ -77,6 +77,25 @@ class ArrayUtils {
         return -1;
     }
 
+    public static getPosXYofLowestIdValue(array: [number, number][]): [number, number] {
+        if (array.length === 0) {
+            throw "Cannot find posXY of lowest id value in an array with no length";
+        }
+        let lowestY = Infinity;
+        let lowestX = Infinity;
+        for (let i = 0; i < array.length; i++) {
+            let y = array[i][0];
+            let x = array[i][1];
+            if (y < lowestY) {
+                lowestY = y;
+                lowestX = x;
+            } else if (y === lowestY && x < lowestX) {
+                lowestX = x;
+            }
+        }
+        return [lowestY, lowestX];
+    }
+
     // depth 0 means that Array.isArray(array) is false
     public static isArrayToDepth(array: any, depth: number): boolean {
         while (depth > 0) {

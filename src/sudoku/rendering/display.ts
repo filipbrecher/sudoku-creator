@@ -14,12 +14,112 @@ class Display {
                 let div: HTMLDivElement;
                 if (binaryCount <= 1) {
                     let text = BinaryUtils.getFirstBitShift(square.binary) + 1;
-                    div = CellContent.getText(square, text);
+                    div = CellContent.getSingleText(square, text);
                 } else {
                     let text = BinaryUtils.binary32ToNumbers(square.binary);
-                    div = CellContent.getMultiText(square, text);
+                    div = CellContent.getMultiText(square, text, Style.text.color.darkgray);
                 }
                 square.addContent(div);
+            },
+        },
+    }
+
+    public static custom = {
+        displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            Display.outskirt.border.displayRegion(frame, region, null, Style.border.style.dashed);
+        },
+
+        testTextDisplayAllDirs(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            let square = frame.squares[region[0][0]][region[0][1]];
+            let text = "14";
+            for (let i = 4; i < 5; i++) {
+                Display.outskirt.text.displayByDir(square, i, text);
+            }
+        },
+    }
+
+    public static outskirt = {
+        text: {
+            displayByDir(square: Square, direction: number, text: number | string, color: string | null = null, bgColor: string | null = null): void {
+                let div = CellContent.getOutskirtText(square, direction, text);
+                square.addContent(div);
+            },
+        },
+
+        border: {
+            SideForNoNb: [ // orthogonal
+                Style.SIDE.BOTTOM, Style.SIDE.LEFT, Style.SIDE.TOP, Style.SIDE.RIGHT,
+            ],
+            nbForDiagonalDir: [ // quad
+                [3, 4, 0], [0, 5, 1], [1, 6, 2], [2, 7, 3]
+            ],
+            dirByDirAndCheck: [ // quad
+                {first: Style.LEFT, second: Style.TOP},
+                {first: Style.TOP, second: Style.RIGHT},
+                {first: Style.RIGHT, second: Style.BOTTOM},
+                {first: Style.BOTTOM, second: Style.LEFT}
+            ],
+            sideByDirAndCheck: [ // quad
+                {first: Style.SIDE.TOP, second: Style.SIDE.LEFT},
+                {first: Style.SIDE.RIGHT, second: Style.SIDE.TOP},
+                {first: Style.SIDE.BOTTOM, second: Style.SIDE.RIGHT},
+                {first: Style.SIDE.LEFT, second: Style.SIDE.BOTTOM}
+            ],
+
+            displayOne(
+                square: Square, direction: number, fullSides: number,
+                bWidth: number | null = null, bStyle: string | null = null, bColor: string | null = null
+            ): void {
+                let div = CellContent.getOutskirtRegion(square, direction, fullSides, bWidth, bStyle, bColor);
+                square.addContent(div);
+            },
+
+            displayRegion(
+                frame: Frame, region: [number, number][],
+                bWidth: number | null = null, bStyle: string | null = null, bColor: string | null = null
+            ): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]]
+                    let areNbIn = [];
+                    for (let j = 0; j < 8; j++) {
+                        let neighborY = square.y + Style.DIRS_8_XY[j].y;
+                        let neighborX = square.x + Style.DIRS_8_XY[j].x;
+                        areNbIn.push(ArrayUtils.indexOfPosXY(region, [neighborY, neighborX]) !== -1);
+                    }
+                    let skipRight = areNbIn[Style.RIGHT];
+                    let skipBottom = areNbIn[Style.BOTTOM];
+
+                    console.log(areNbIn);
+                    let _this = Display.outskirt.border;
+                    let fullSides = [0, 0, 0, 0];
+                    for (let j = 0; j < 4; j++) {
+                        if ( !areNbIn[j]) {
+                            fullSides[j] |= _this.SideForNoNb[j];
+                        }
+                    }
+                    console.log(fullSides);
+                    for (let j = 0; j < 4; j++) { // QUAD
+                        let nbs = _this.nbForDiagonalDir[j];
+                        let isFirst = areNbIn[nbs[0]];
+                        let isSecond = areNbIn[nbs[1]];
+                        let isThird = areNbIn[nbs[2]];
+                        if (isFirst && ( !isSecond || !isThird)) {
+                            fullSides[_this.dirByDirAndCheck[j].first] |= _this.sideByDirAndCheck[j].first;
+                        }
+                        if (isThird && ( !isFirst || !isSecond)) {
+                            fullSides[_this.dirByDirAndCheck[j].second] |= _this.sideByDirAndCheck[j].second;
+                        }
+                    }
+                    for (let j = 0; j < 4; j++) {
+                        if (j === Style.RIGHT && skipRight) {
+                            continue;
+                        }
+                        if (j === Style.BOTTOM && skipBottom) {
+                            continue;
+                        }
+                        _this.displayOne(square, j, fullSides[j], bWidth, bStyle, bColor);
+                    }
+                }
             },
         },
     }
@@ -37,8 +137,8 @@ class Display {
                 let x = region[i][1];
                 let square = frame.squares[y][x];
                 for (let i = 0; i < 4; i++) {
-                    let newY = square.y + Style.DIRS_XY[i].y;
-                    let newX = square.x + Style.DIRS_XY[i].x;
+                    let newY = square.y + Style.DIRS_8_XY[i].y;
+                    let newX = square.x + Style.DIRS_8_XY[i].x;
                     if (ArrayUtils.indexOfPosXY(region, [newY, newX]) !== -1) {
                         square.setBorder(i, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
                     } else {
@@ -54,7 +154,7 @@ class Display {
             if (value !== 0 && value !== 1) {
                 return;
             }
-            let div = CellContent.getText(square, value === 0 ? "✕" : "✓");
+            let div = CellContent.getSingleText(square, value === 0 ? "✕" : "✓");
             square.addContent(div);
         },
 
@@ -64,7 +164,7 @@ class Display {
             }
             let div: HTMLDivElement;
             if (hintValues.length === 1) {
-                div = CellContent.getText(square, hintValues[0]);
+                div = CellContent.getSingleText(square, hintValues[0]);
             } else {
                 div = CellContent.getMultiText(square, hintValues);
             }
@@ -107,6 +207,24 @@ class Display {
                 Display.clue.display01BoolValue(frame.squares[y][x], hintValues[0]);
             },
         },
+
+        killer: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null) {
+                    return;
+                }
+                let hintValue: string;
+                if (hintValues.length !== 1) {
+                    hintValue = "?";
+                } else {
+                    hintValue = hintValues[0].toString();
+                }
+                let [y, x] = ArrayUtils.getPosXYofLowestIdValue(region);
+                let hintSquare = frame.squares[y][x];
+                Display.outskirt.text.displayByDir(hintSquare, Style.TOP_RIGHT, hintValue);
+                Display.outskirt.border.displayRegion(frame, region, null, Style.border.style.dashed);
+            },
+        },
     }
 
     public static region = {
@@ -117,8 +235,8 @@ class Display {
                     let x = region[i][1];
                     let square = frame.squares[y][x];
                     for (let i = 0; i < 4; i++) {
-                        let newY = square.y + Style.DIRS_XY[i].y;
-                        let newX = square.x + Style.DIRS_XY[i].x;
+                        let newY = square.y + Style.DIRS_8_XY[i].y;
+                        let newX = square.x + Style.DIRS_8_XY[i].x;
                         if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
                             square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
                         }

@@ -1,26 +1,50 @@
 class Style {
     public static readonly DEFAULT_CELL_SIZE = 50;
 
+    // basic directions always 0, 1, 2, 3
+    public static readonly CENTER = 8;
     public static readonly TOP = 0;
     public static readonly RIGHT = 1;
     public static readonly BOTTOM = 2;
     public static readonly LEFT = 3;
-    public static DIRS_XY = [
+    public static readonly TOP_LEFT = 4;
+    public static readonly TOP_RIGHT = 5;
+    public static readonly BOTTOM_RIGHT = 6;
+    public static readonly BOTTOM_LEFT = 7;
+    public static DIRS_8_XY = [
         {y: -1, x: 0},
         {y: 0, x: 1},
         {y: 1, x: 0},
-        {y: 0, x: -1}
+        {y: 0, x: -1},
+        {y: -1, x: -1},
+        {y: -1, x: 1},
+        {y: 1, x: 1},
+        {y: 1, x: -1},
     ];
-    public static DIRS_NAMES = [
+    public static DIRS_8_NAMES = [
         "top",
         "right",
         "bottom",
-        "left"
+        "left",
+        "top-left",
+        "top-right",
+        "bottom-right",
+        "bottom-left",
+        "center",
     ];
+
+    public static SIDE = {
+        TOP: 1,
+        RIGHT: 2,
+        BOTTOM: 4,
+        LEFT: 8,
+        ALL: 15,
+    }
 
     public static PREVIOUS = null;
 
     public static color = {
+        transparent: "transparent",
         white: "white",
         lightgray: "#e7e7e7",
         lightgrey: "#e7e7e7",
@@ -28,6 +52,8 @@ class Style {
         grey: "lightgrey",
         darkgray: "darkgray",
         darkgrey: "darkgrey",
+        grayblack: "gray",
+        greyblack: "grey",
         // lightgray: "lightgray",
         // lightgrey: "lightgrey",
         // gray: "darkgray",
@@ -60,9 +86,9 @@ class Style {
     public static border = {
         width: {
             none: 0,
-            normal: 1,
-            strong: 3,
-            thick: 5
+            normal: 1, // between cells
+            stronger: 2,
+            strong: 3, // region border
         },
         style: {
             solid: "solid",
@@ -97,7 +123,28 @@ class Style {
         border: {
             width: Style.border.width.none,
             style: Style.border.style.solid,
-            color: Style.border.color.black
+            color: Style.border.color.black,
+        },
+        text: {
+            fontWeight: Style.text.fontWeight.bold,
+            decoration: 0,
+            color: Style.text.color.black,
+        },
+        outskirtRegion: {
+            bWidth: Style.border.width.normal,
+            bStyle: Style.border.style.solid,
+            bColor: Style.border.color.black,
+        }
+    }
+
+    // CELLCONTENT
+
+    public static cellContent = {
+        outskirt: {
+            alignItems: ["flex-start", "center", "flex-end", "center", "flex-start", "flex-start", "flex-end", "flex-end", "center"],
+            justifyContent: ["center", "flex-end", "center", "flex-start", "flex-start", "flex-end", "flex-end", "flex-start", "center"],
+            rightSignMultiplier: [0, 1, 0, -1, -1, 1, 1, -1, 0],
+            downSignMultiplier: [-1, 0, 1, 0, -1, -1, 1, 1, 0],
         },
     }
 

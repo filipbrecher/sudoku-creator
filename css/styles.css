@@ -2,10 +2,15 @@
 
 @import "cell.css";
 
+*, *::before, *::after {
+    box-sizing: border-box; border-collapse: collapse;
+}
+
 body { display: flex; flex-wrap: wrap; align-items: start; }
 
 table {
     font-family: "Courier New", "Liberation Mono", "Source Code Pro", "Fira Code", "DejaVu Sans Mono", Inconsolata, "Droid Sans Mono", serif;
+    /* Courier New use with bold by default */
     box-sizing: border-box; border-collapse: collapse; margin: 3px;
 }
 
@@ -18,4 +23,4 @@ div { padding: 0; }
     table { page-break-inside: avoid; display: inline-block; }
 }
 
-
+/* z index - text 100, shape 10 */

@@ -38,7 +38,7 @@ class Square {
     }
 
     private setBorderWidth(dir: number, width: number): void {
-        this.td.style.setProperty(`border-${Style.DIRS_NAMES[dir]}-width`, GraphicUtils.getPxSize(width));
+        this.td.style.setProperty(`border-${Style.DIRS_8_NAMES[dir]}-width`, GraphicUtils.getPxSize(width));
     }
 
     public setBorder(
@@ -52,17 +52,17 @@ class Square {
             this.border[dir].width = width;
         }
         if (style !== Style.PREVIOUS) {
-            this.td.style.setProperty(`border-${Style.DIRS_NAMES[dir]}-style`, style);
+            this.td.style.setProperty(`border-${Style.DIRS_8_NAMES[dir]}-style`, style);
             this.border[dir].style = style;
         }
         if (color !== Style.PREVIOUS) {
-            this.td.style.setProperty(`border-${Style.DIRS_NAMES[dir]}-color`, color);
+            this.td.style.setProperty(`border-${Style.DIRS_8_NAMES[dir]}-color`, color);
             this.border[dir].color = color;
         }
 
         if (doBothSides) {
-            let newY = this.y + Style.DIRS_XY[dir].y;
-            let newX = this.x + Style.DIRS_XY[dir].x;
+            let newY = this.y + Style.DIRS_8_XY[dir].y;
+            let newX = this.x + Style.DIRS_8_XY[dir].x;
             let newDir = dir <= 1 ? dir + 2 : dir - 2;
             if (ArrayUtils.isInArray2d(this.frame.sudokuHeight, this.frame.sudokuWidth, newY, newX)) {
                 this.frame.squares[newY][newX].setBorder(newDir, width, style, color, false);
