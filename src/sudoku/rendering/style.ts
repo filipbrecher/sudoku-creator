@@ -146,6 +146,9 @@ class Style {
             rightSignMultiplier: [0, 1, 0, -1, -1, 1, 1, -1, 0],
             downSignMultiplier: [-1, 0, 1, 0, -1, -1, 1, 1, 0],
         },
+        orthogonal: {
+            rotation: [270, 0, 90, 180, 225, 315, 45, 135],
+        }
     }
 
 }

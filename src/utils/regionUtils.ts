@@ -103,6 +103,9 @@ class RegionUtils {
 
     // return indexes for each gridline in specified directions
     public static getGridlinesForArea(ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN): number[][] {
+        if ((directions & ~(RegionUtils.ALL_DIRS_4)) !== 0) {
+            throw "InvalidGridlineDirections: " + directions;
+        }
         if (ids.length === 0) {
             return [];
         }
@@ -267,6 +270,9 @@ class RegionUtils {
     public static getOrthogonalPairsForArea(
         ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
+        if ((directions & ~(RegionUtils.ALL_DIRS_4)) !== 0) {
+            throw "InvalidOrthogonalPairsDirections: " + directions;
+        }
         let pairs: number[][] = [];
         while (directions !== 0) {
             let direction = BinaryUtils.getFirstBit(directions);
@@ -279,6 +285,9 @@ class RegionUtils {
     public static getOrthogonalPairsForRegions(
         regions: number[][], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
+        if ((directions & ~(RegionUtils.ALL_DIRS_4)) !== 0) {
+            throw "InvalidOrthogonalPairsDirections: " + directions;
+        }
         let pairs: number[][] = [];
         for (let i = 0; i < regions.length; i++) {
             pairs = pairs.concat(RegionUtils.getOrthogonalPairsForArea(regions[i], masterWidth, directions));
@@ -313,10 +322,11 @@ class RegionUtils {
         }
         let regionCreator = new RegionCreator(ids, masterWidth);
         regionCreator.setRegionConditions(0.5, 0, true, minSize, minSize, maxSize);
-        regionCreator.createNewRegionSizes();
+        regionCreator.maxTries = 100;
 
         let triesLeft = 500;
         while (triesLeft > 0) {
+            regionCreator.createNewRegionSizes();
             regionCreator.createNewBoard();
             if (regionCreator.hasBoard) {
                 return regionCreator.regions;

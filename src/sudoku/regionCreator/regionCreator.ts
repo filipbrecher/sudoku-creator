@@ -1,8 +1,9 @@
 class RegionCreator {
 
-    public doLog: boolean = true;
+    public doLog: boolean = false;
     public maxOneTime: number = 1;
-    public maxTime: number = 15;
+    public maxTime: number = 10;
+    public maxTries: number = 100;
 
     private readonly masterWidth: number | null = null;
     private readonly givenPairs: [number, number][] | null = null;
@@ -279,7 +280,6 @@ class RegionCreator {
         this._hasBoard = false;
         while ( !this._hasBoard) {
             // console.log("NEW BOARD");
-            tries += 1;
             this.thenOne = new Date().getTime();
             this.copyBaseValues();
             this.placeNextRegion();
@@ -287,6 +287,10 @@ class RegionCreator {
 
             let now = new Date().getTime();
             if (((now - this.then) / 1000) >= this.maxTime) {
+                break;
+            }
+            tries += 1;
+            if (tries >= this.maxTries) {
                 break;
             }
         }

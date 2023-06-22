@@ -1,4 +1,6 @@
 class Sudoku {
+    public name: string | null = null;
+
     public readonly height: number;
     public readonly width: number;
 
@@ -234,6 +236,7 @@ class Sudoku {
 
     public deepcopy(): Sudoku {
         let sudoku = new Sudoku(this.height, this.width);
+        sudoku.name = this.name;
 
         for (let i = 0; i < this.clues.length; i++) {
             let clue = this.clues[i].deepcopy();

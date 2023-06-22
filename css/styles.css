@@ -2,16 +2,29 @@
 
 @import "cell.css";
 
+* {
+    font-family: "Courier New", "Liberation Mono", "Source Code Pro", "Fira Code", "DejaVu Sans Mono", Inconsolata, "Droid Sans Mono", serif;
+    /* Courier New use with bold by default */
+}
+
 *, *::before, *::after {
     box-sizing: border-box; border-collapse: collapse;
 }
 
-body { display: flex; flex-wrap: wrap; align-items: start; }
+body {
+    display: flex; flex-wrap: wrap; align-items: start;
+}
+
+.sudoku { margin: 3px; }
+
+div.sudoku-with-name-container {
+    height: fit-content; width: fit-content;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+}
+div.sudoku-name-wrapper { border: gray 1px solid; margin-bottom: 3px; text-align: center; word-break: break-word; font-size: 10px; padding: 1px; }
 
 table {
-    font-family: "Courier New", "Liberation Mono", "Source Code Pro", "Fira Code", "DejaVu Sans Mono", Inconsolata, "Droid Sans Mono", serif;
-    /* Courier New use with bold by default */
-    box-sizing: border-box; border-collapse: collapse; margin: 3px;
+    box-sizing: border-box; border-collapse: collapse;
 }
 
 tr {  }
@@ -20,7 +33,7 @@ td { padding: 0; background-color: white; }
 div { padding: 0; }
 
 @media print {
-    table { page-break-inside: avoid; display: inline-block; }
+    .sudoku { page-break-inside: avoid; display: inline-block; }
 }
 
 /* z index - text 100, shape 10 */

@@ -26,7 +26,7 @@ class Display {
 
     public static custom = {
         displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            Display.outskirt.border.displayRegion(frame, region, null, Style.border.style.dashed);
+            Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.dashed);
         },
 
         testTextDisplayAllDirs(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
@@ -46,7 +46,7 @@ class Display {
             },
         },
 
-        border: {
+        region: {
             SideForNoNb: [ // orthogonal
                 Style.SIDE.BOTTOM, Style.SIDE.LEFT, Style.SIDE.TOP, Style.SIDE.RIGHT,
             ],
@@ -89,7 +89,7 @@ class Display {
                     let skipRight = areNbIn[Style.RIGHT];
                     let skipBottom = areNbIn[Style.BOTTOM];
 
-                    let _this = Display.outskirt.border;
+                    let _this = Display.outskirt.region;
                     let fullSides = [0, 0, 0, 0];
                     for (let j = 0; j < 4; j++) {
                         if ( !areNbIn[j]) {
@@ -121,6 +121,10 @@ class Display {
                 }
             },
         },
+
+        borderText: {
+
+        }
     }
 
     public static border = {
@@ -221,7 +225,7 @@ class Display {
                 let [y, x] = ArrayUtils.getPosXYofLowestIdValue(region);
                 let hintSquare = frame.squares[y][x];
                 Display.outskirt.text.displayByDir(hintSquare, Style.TOP_LEFT, hintValue);
-                Display.outskirt.border.displayRegion(frame, region, null, Style.border.style.dashed);
+                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.dashed);
             },
         },
     }
@@ -256,7 +260,24 @@ class Display {
     }
 
     public static orthogonal = {
-        nonconsecutive: {
+        nonconsecutive: {},
+        greaterThanOrEqual: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let text = hintValues.length === 1 ? ["<", "=", ">"][hintValues[0] + 1] : "?";
+                let div = CellContent.getBorderText(square, dir, text, null, null, null, null, rotation);
+                square.addContent(div);
+            },
+        },
+        sum: {
+
+        },
+        difference: {
 
         },
     }

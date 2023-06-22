@@ -125,7 +125,7 @@ class Clue {
         // binaries get changed within the solve function
         let hintValues: number[] | null;
         if (this.hasHint) {
-            let solveType = Rule.clue.getSolveType(binaries, this.getHintValues(board));
+            let solveType = Rule.getSolveType(binaries, this.getHintValues(board));
             if (solveType === Rule.IMPOSSIBLE) {
                 binaries[0] = 0;
                 hintValues = [];

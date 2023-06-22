@@ -57,19 +57,20 @@ class SudokuUtils {
         normalRegions: number[][], // basically regions where there is Rule.solve.region.normal.solve
         digitsCanRepeat: boolean,
 
-        flags: number | null,
-        display: RegionHintDisplay | null,
-        isDefault: boolean,
-        isForced: boolean,
+        flagss: (number | null)[] | (number | null),
+        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
+        areDefault: boolean[] | boolean,
+        areForced: boolean[] | boolean,
         regions: number[][],
-        hasHint: boolean = false,
-        hintPos: number | null = null,
-        defaultObjectHint: number[] | null = null
+        haveHint: boolean[] | boolean = false,
+        hintPoss: (number | null)[] | (number | null) = null,
+        defaultObjectHints: (number[] | null)[] | (number[] | null) = null
     ): Sudoku {
+        let solves: ClueRuleSolve[] = [];
         for (let i = 0; i < regions.length; i++) {
             let region = regions[i];
 
-            let isSubRegion = true;
+            let isSubRegion = false;
             for (let j = 0; j < normalRegions.length; j++) {
                 if (region.length > normalRegions[j].length) {
                     continue;
@@ -89,17 +90,8 @@ class SudokuUtils {
             if (digitsCanRepeat && !isSubRegion) {
                 solve = Rule.solve.clue.killer.solveDigitsCanRepeat
             }
-            sudoku.addClue(
-                solve,
-                flags,
-                display,
-                isDefault,
-                isForced,
-                region,
-                hasHint,
-                hintPos,
-                defaultObjectHint
-            );
+            solves.push(solve);
+            let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
             if ( !digitsCanRepeat && !isSubRegion && !isDefault) {
                 sudoku.addClue(
                     Rule.solve.region.normal.solve,
@@ -111,6 +103,18 @@ class SudokuUtils {
                 );
             }
         }
+        sudoku.addClues(
+            regions.length,
+            solves,
+            flagss,
+            displays,
+            areDefault,
+            areForced,
+            regions,
+            haveHint,
+            hintPoss,
+            defaultObjectHints
+        );
         return sudoku;
     }
 

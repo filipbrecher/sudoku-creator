@@ -10,7 +10,7 @@ class Frame {
     private table: HTMLTableElement;
     public squares: Square[][];
 
-    constructor(state: State, cellHeight: number, cellWidth: number) {
+    constructor(state: State, table: HTMLTableElement, cellHeight: number, cellWidth: number) {
         this.state = state;
 
         this.sudokuHeight = state.sudoku.height;
@@ -18,11 +18,6 @@ class Frame {
 
         this.cellHeight = cellHeight;
         this.cellWidth = cellWidth
-
-        let body = document.getElementById("body");
-
-        let table = document.createElement("table");
-        body!.appendChild(table);
 
         this.table = table;
         this.squares = [];

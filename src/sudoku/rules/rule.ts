@@ -201,6 +201,7 @@ class Rule {
         },
 
         orthogonal: {
+            // no hint
             nonconsecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     let first = binaries[0];
@@ -222,48 +223,80 @@ class Rule {
                     binaries[1] = second;
                 },
             },
+
+            // with hint, -1 means first is smaller, 0 is equal and 1 means the first one is larger
+            greaterThanOrEqual: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.orthogonal.greaterThanOrEqual;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, hint![0]);
+                            return null;
+                        case (Rule.SOLVE_ALL):
+                            _this.solveAll(binaries, hint!);
+                            return hint;
+                        default:
+                            return null;
+                    }
+                },
+
+            },
+        },
+
+        quad: {
+
         },
     }
 
 
 
+    public static getSolveType(binaries: number[], hint: number[] | null): number {
+        // todo - only works with N binaries with the possible values of 1-N
+        let binariesAreKnown = true;
+        for (let i = 0; i < binaries.length; i++) {
+            let bitCount = BinaryUtils.countBits32(binaries[i])
+            if (bitCount === 0) {
+                return Rule.IMPOSSIBLE;
+            }
+            binariesAreKnown = bitCount === 1 ? binariesAreKnown : false;
+        }
+        if (hint !== null && hint.length === 0) { // no possible hint
+            return Rule.IMPOSSIBLE;
+        }
+
+        if (hint === null) { // if hint is null, then binaries must be known (clue is non-default with hints saved in object)
+            if ( !binariesAreKnown) {
+                throw "UnreachableStateError: Binaries are not all known and hint === null, calling to solve." +
+                "By the time we call a non-default clue with a hint saved in the object, all binaries should be solved(solution found).";
+            }
+            return Rule.GET_HINT;
+        } else if (binariesAreKnown) {
+            if (hint.length > 1) { // get a hint
+                return Rule.SOLVE_HINT;
+            }
+        } else { // !binariesAreKnown
+            if (hint.length === 1) { // we know the hint but no binaries
+                return Rule.SOLVE_BINARIES;
+            } else { // hint.length > 1 - we know some hints and some binaries
+                return Rule.SOLVE_ALL;
+            }
+        }
+        return Rule.VERIFY;
+    }
+
     // returning null means that no hint values changed
     // has a hint
     public static clue = {
-        getSolveType(binaries: number[], hint: number[] | null): number {
-            // todo - only works with N binaries with the possible values of 1-N
-            let binariesAreKnown = true;
-            for (let i = 0; i < binaries.length; i++) {
-                let bitCount = BinaryUtils.countBits32(binaries[i])
-                if (bitCount === 0) {
-                    return Rule.IMPOSSIBLE;
-                }
-                binariesAreKnown = bitCount === 1 ? binariesAreKnown : false;
-            }
-            if (hint !== null && hint.length === 0) { // no possible hint
-                return Rule.IMPOSSIBLE;
-            }
-
-            if (hint === null) { // if hint is null, then binaries must be known (clue is non-default with hints saved in object)
-                if ( !binariesAreKnown) {
-                    throw "UnreachableStateError: Binaries are not all known and hint === null, calling to solve." +
-                    "By the time we call a non-default clue with a hint saved in the object, all binaries should be solved(solution found).";
-                }
-                return Rule.GET_HINT;
-            } else if (binariesAreKnown) {
-                if (hint.length > 1) { // get a hint
-                    return Rule.SOLVE_HINT;
-                }
-            } else { // !binariesAreKnown
-                if (hint.length === 1) { // we know the hint but no binaries
-                    return Rule.SOLVE_BINARIES;
-                } else { // hint.length > 1 - we know some hints and some binaries
-                    return Rule.SOLVE_ALL;
-                }
-            }
-            return Rule.VERIFY;
-        },
-
         // skyscraper, xSkyscraperVisible, killer
         getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
             let extraBitCount = BinaryUtils.countExtraBits32(binaries);
@@ -439,7 +472,6 @@ class Rule {
                 }
                 // console.log("BEFORE", hint);
                 // update hintValues
-                let length = hint.length;
                 while (hint.length > 0) {
                     hint.pop()
                 }
@@ -691,7 +723,6 @@ class Rule {
                     binaries[i] &= newBinaries[i];
                 }
                 // update hintValues
-                let length = hint.length;
                 while (hint.length > 0) {
                     hint.pop()
                 }
@@ -883,6 +914,58 @@ class Rule {
                     }
                 }
                 return second;
+            },
+        },
+
+        greaterThanOrEqual: {
+            getHint(binaries: number[]): number {
+                if (binaries[0] === binaries[1]) {
+                    return 0;
+                } else if (binaries[0] === 1 << 31 || (binaries[0] > binaries[1] && binaries[1] !== 1 << 31)) {
+                    return 1;
+                } else {
+                    return -1;
+                }
+            },
+
+            solveBinaries(binaries: number[], hintValue: number): void {
+                if (hintValue === 0) {
+                    binaries[0] &= binaries[1];
+                    binaries[1] = binaries[0];
+                    return;
+                }
+                let smaller = hintValue === -1 ? binaries[0] : binaries[1];
+                let bigger = hintValue === 1 ? binaries[0] : binaries[1];
+                bigger &= ~((BinaryUtils.getFirstBit(smaller) << 1) - 1);
+                smaller &= ~(-1 - BinaryUtils.getLastBit(bigger) + 1);
+                binaries[0] = hintValue === -1 ? smaller : bigger;
+                binaries[1] = hintValue === 1 ? smaller : bigger;
+                if (binaries[1] === 0) {
+                    binaries[0] = 0;
+                }
+            },
+
+            solveAll(binaries: number[], hint: number[]): void {
+                let newBinaries = [0, 0];
+                let newHint: number[] = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.orthogonal.greaterThanOrEqual.solveBinaries(copy, hint[i]);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i]);
+                        newBinaries[0] |= copy[0];
+                        newBinaries[1] |= copy[1];
+                    }
+                }
+
+                binaries[0] &= newBinaries[0];
+                binaries[1] &= newBinaries[1];
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
             },
         },
     }

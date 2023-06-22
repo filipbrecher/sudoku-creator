@@ -25,7 +25,7 @@ class Renderer {
         }
     }
 
-    public static render(state: State, height: number | null = null, width: number | null = null): void {
+    public static render(state: State, height: number | null = null, width: number | null = null, renderName: boolean = false): void {
         let sudokuHeight = state.sudoku.height;
         let sudokuWidth = state.sudoku.width;
 
@@ -42,7 +42,28 @@ class Renderer {
         let cellHeight = height! / sudokuHeight;
         let cellWidth = width / sudokuWidth;
 
-        let frame = new Frame(state, cellHeight, cellWidth);
+        let body = document.getElementById("body");
+        let table = document.createElement("table");
+        let sudokuName = state.sudoku.name
+        if (renderName && sudokuName !== null && sudokuName !== "") {
+            let container = document.createElement("div");
+            container.classList.add("sudoku");
+            container.classList.add("sudoku-with-name-container");
+            let name = document.createElement("div");
+            name.classList.add("sudoku-name-wrapper");
+            name.textContent = sudokuName;
+            name.style.setProperty("max-width", GraphicUtils.getPxSize(width));
+
+            container.appendChild(name);
+            container.appendChild(table);
+
+            body!.appendChild(container);
+        } else {
+            table.classList.add("sudoku");
+            body!.appendChild(table);
+        }
+
+        let frame = new Frame(state, table, cellHeight, cellWidth);
 
         Renderer.renderBinaries(frame);
         Renderer.renderCustom(frame);
