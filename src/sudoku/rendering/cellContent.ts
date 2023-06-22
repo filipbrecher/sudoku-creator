@@ -146,7 +146,7 @@ class CellContent {
         textShapeWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
         textShapeWrapper.style.setProperty("background-color", bgColor);
 
-        let textMultiplier = 1.3;
+        let textMultiplier = 1.4;
         let textDiv = CellContent.getTextDiv(height * textMultiplier, width * textMultiplier, text, color, fontWeight, decoration)
 
         textShapeWrapper.appendChild(textDiv);
@@ -181,6 +181,9 @@ class CellContent {
         let regDiv = document.createElement("div");
         regDiv.classList.add("outskirt-region");
         let borderDistance = 2;
+        if (square.height < 15 || square.width < 15) {
+            borderDistance = 0;
+        }
         let height = (borderDistance + bWidth) * 2 + 2;
         let width = (borderDistance + bWidth) * 2 + 2;
         if (dir === Style.TOP || dir === Style.CENTER || dir === Style.BOTTOM) {

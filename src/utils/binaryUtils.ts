@@ -129,6 +129,17 @@ class BinaryUtils {
         return shift;
     }
 
+    public static getLastBitShift(binary: number): number {
+        if (binary === 0) {
+            return -1;
+        }
+        let shift = 31;
+        while((binary & (1 << shift)) === 0) {
+            shift--;
+        }
+        return shift;
+    }
+
     public static getFirstBit(binary: number): number {
         return ~(binary - 1) & binary;
     }

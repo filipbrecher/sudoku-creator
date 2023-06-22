@@ -36,9 +36,11 @@ class Builder {
             let chosenCell;
 
             while (extraBits > 0) {
-                Solver.solve(sudoku.solution);
-                // Renderer.render(sudoku.solution);
-                // console.log("extraBits", extraBits);
+                Solver.solve(sudoku.solution, sudoku.solverFlags);
+                // if (extraBits < 100) {
+                //     Renderer.render(sudoku.solution);
+                //     console.log("extraBits", extraBits);
+                // }
 
                 chosenCell = BinaryUtils.getBinaryIdWithLeastValues(sudoku.solution.board);
                 // console.log(chosenCell);
@@ -69,7 +71,7 @@ class Builder {
                 }
             }
             // solve ALL clues (calculate their hint values) - non-default ones could have multiple default hintValues
-            Solver.solveOnce(sudoku.task);
+            Solver.solveOnce(sudoku.task, sudoku.solverFlags);
         },
 
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
@@ -176,7 +178,7 @@ class Builder {
             Builder.task.checkForInitialGivensValidity(binMin, optionalBinaries, withHMin, optionalCluesWithH, withoutHMin, optionalCluesWithoutH);
 
             // initial sudoku validity check
-            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task);
+            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
             if (solutionCount === 0) {
                 throw "UnexpectedOutcomeError: 0 solutions when removing clues and binaries in task.";
             } else if (solutionCount === 2) {
@@ -231,7 +233,8 @@ class Builder {
                     Builder.task.correctIndexes(optionalCluesWithH, optionalCluesWithoutH, removeId);
                 }
 
-                let solutionCount = Solver.countSolutionsUnsolved(sudoku.task);
+                let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
+                // Renderer.render(sudoku.task);
 
                 // console.log("AFTER", solutionCount);
                 // for (let i = 0; i < 7; i++) {
@@ -261,6 +264,12 @@ class Builder {
                         case 1: withHCount -= 1; break;
                         case 2: withoutHCount -= 1; break;
                     }
+                }
+            }
+
+            if ((sudoku.solverFlags & Solver.flags.TASK_REQUIRE) !== 0 && sudoku.solverFlags !== Solver.flags.BASIC_STRATEGY) {
+                if (Solver.countSolutionsUnsolved(sudoku.task, Solver.flags.BASIC_STRATEGY) !== 2) {
+                    return false;
                 }
             }
 
@@ -316,6 +325,9 @@ class Builder {
                 }
                 if (this.doPrintEach) {
                     console.log("new SOLUTION try");
+                }
+                if (solutionTries % 1000 === 0 && solutionTries !== 0) {
+                    console.log(`SOLUTION PERCENT: ${solutionTries / sudoku.builderTries.solution * 100}%`);
                 }
                 sudoku.hasSolution = Builder.solution.tryToCreate(sudoku);
                 solutionTries++;

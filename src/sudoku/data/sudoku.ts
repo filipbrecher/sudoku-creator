@@ -11,6 +11,8 @@ class Sudoku {
     public solution: State;
     public task: State;
 
+    public solverFlags: number = Solver.flags.RULE_FLAGS;
+
     public board: {
         fullBinary: (number | null)[], // binary value of each square, null means there is no cell
         defaults: {
@@ -45,12 +47,6 @@ class Sudoku {
             min: null,
             max: null,
         }
-    }
-
-    public flags: {
-        solver: number,
-    } = {
-        solver: Solver.flags.BASIC_STRATEGY,
     }
 
     public builderTries: {
@@ -131,14 +127,8 @@ class Sudoku {
         }
     }
 
-    public updateFlags(type: "solver", flags: number): void {
-        switch (type) {
-            case "solver":
-                this.flags.solver = flags;
-                break;
-            default:
-                throw "Invalid flag type: " + type;
-        }
+    public updateSolverFlags(flags: number): void {
+        this.solverFlags = flags;
     }
 
     public updateBuilderTries(solutionTries: number | null, taskTriesPerSolution: number | null, taskTries: number | null): void {
@@ -155,7 +145,7 @@ class Sudoku {
 
     public addClue(
         solve: ClueRuleSolve,
-        flags: number,
+        flags: number | null,
         display: RegionHintDisplay | null,
         isDefault: boolean,
         isForced: boolean,
@@ -170,7 +160,7 @@ class Sudoku {
 
     public addSameCluesDiffRegions(
         solve: ClueRuleSolve,
-        flags: number,
+        flags: number | null,
         display: RegionHintDisplay | null,
         isDefault: boolean,
         isForced: boolean,
@@ -187,7 +177,7 @@ class Sudoku {
     public addClues(
         count: number,
         solves: ClueRuleSolve[] | ClueRuleSolve,
-        flagss: number[] | number,
+        flagss: (number | null)[] | (number | null),
         displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
@@ -268,7 +258,7 @@ class Sudoku {
         sudoku.updateGivens("cluesWithHints", this.givens.cluesWithHints.min, this.givens.cluesWithHints.max);
         sudoku.updateGivens("cluesWithoutHints", this.givens.cluesWithoutHints.min, this.givens.cluesWithoutHints.max);
 
-        sudoku.updateFlags("solver", this.flags.solver);
+        sudoku.updateSolverFlags(this.solverFlags);
         sudoku.updateBuilderTries(this.builderTries.solution, this.builderTries.taskPerSolution, this.builderTries.task);
 
         return sudoku;

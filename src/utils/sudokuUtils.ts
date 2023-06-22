@@ -8,19 +8,21 @@ class SudokuUtils {
         from: number | [y: number, x: number],
         height: number,
         width: number,
-    ): void {
+    ): number[][] {
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
         sudoku.addCustomDisplay(Display.border.displayArea, area);
         let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
         sudoku.addSameCluesDiffRegions(
-            Rule.region.normal.solve,
-            Rule.flags.NORMAL_TRIPLE,
+            Rule.solve.region.normal.solve,
+            Solver.flags.NORMAL_TRIPLE,
             Display.none,
             true,
             true,
             gridlines
         )
+
+        return gridlines;
     }
 
     public static addRegionSudoku(
@@ -31,20 +33,85 @@ class SudokuUtils {
         width: number,
         subHeight: number,
         subWidth: number
-    ): void {
-        SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
+    ): number[][] {
+        let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
 
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
         sudoku.addSameCluesDiffRegions(
-            Rule.region.normal.solve,
-            Rule.flags.NORMAL_TRIPLE,
+            Rule.solve.region.normal.solve,
+            Solver.flags.NORMAL_TRIPLE,
             Display.region.normal.display,
             true,
             true,
             regions
         )
 
+        return regions.concat(gridlines);
+    }
+
+    // KILLER
+
+    public static addKillerRegionClues(
+        sudoku: Sudoku,
+        normalRegions: number[][], // basically regions where there is Rule.solve.region.normal.solve
+        digitsCanRepeat: boolean,
+
+        flags: number | null,
+        display: RegionHintDisplay | null,
+        isDefault: boolean,
+        isForced: boolean,
+        regions: number[][],
+        hasHint: boolean = false,
+        hintPos: number | null = null,
+        defaultObjectHint: number[] | null = null
+    ): Sudoku {
+        for (let i = 0; i < regions.length; i++) {
+            let region = regions[i];
+
+            let isSubRegion = true;
+            for (let j = 0; j < normalRegions.length; j++) {
+                if (region.length > normalRegions[j].length) {
+                    continue;
+                }
+                isSubRegion = true;
+                for (let k = 0; k < region.length; k++) {
+                    if (normalRegions[j].indexOf(region[k]) === -1) {
+                        isSubRegion = false;
+                        break;
+                    }
+                }
+                if (isSubRegion) {
+                    break;
+                }
+            }
+            let solve = Rule.solve.clue.killer.solve;
+            if (digitsCanRepeat && !isSubRegion) {
+                solve = Rule.solve.clue.killer.solveDigitsCanRepeat
+            }
+            sudoku.addClue(
+                solve,
+                flags,
+                display,
+                isDefault,
+                isForced,
+                region,
+                hasHint,
+                hintPos,
+                defaultObjectHint
+            );
+            if ( !digitsCanRepeat && !isSubRegion && !isDefault) {
+                sudoku.addClue(
+                    Rule.solve.region.normal.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    region
+                );
+            }
+        }
+        return sudoku;
     }
 
     // IRREGULAR REGIONS

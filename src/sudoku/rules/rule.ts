@@ -8,21 +8,229 @@ class Rule {
     private static SOLVE_BINARIES = 3; // we know the hint and want to solve binaries
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
-    public static flags = {
-        BASIC_STRATEGY: 0,
-        NORMAL_DOUBLE: 1,
-        NORMAL_TRIPLE: 1 << 1,
-        DIGITS_CAN_REPEAT: 1 << 2, // for skyscraper, killer and other such clues with hints
+    public static solve = {
+        doNothing(flags: number, binaries: number[], maxBinary: number, hint: number[] | null = null): null {
+            return null;
+        },
+
+        clue: {
+            skyscraper: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.clue.skyscraper;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], false);
+                            return null;
+                        case (Rule.SOLVE_ALL):
+                            _this.solveAll(binaries, fullBinary, hint!, false);
+                            return hint;
+                        default:
+                            return null;
+                    }
+                },
+
+                solveDigitsCanRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.clue.skyscraper;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], true);
+                            return null;
+                        case (Rule.SOLVE_ALL):
+                            _this.solveAll(binaries, fullBinary, hint!, true);
+                            return hint;
+                        default:
+                            return null;
+                    }
+                },
+            },
+
+            xSkyscraperVisible: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.clue.xSkyscraperVisible;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], false);
+                            return null;
+                        case (Rule.SOLVE_ALL): // if we don't know the hintValues (0 or 1) - then literally anything can be anywhere
+                            return null;
+                        default:
+                            return null;
+                    }
+                },
+
+                solveDigitsCanRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.clue.xSkyscraperVisible;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], true);
+                            return null;
+                        case (Rule.SOLVE_ALL): // if we don't know the hintValues (0 or 1) - then literally anything can be anywhere
+                            return null;
+                        default:
+                            return null;
+                    }
+                },
+            },
+
+            killer: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.clue.killer;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], false);
+                            return null;
+                        case (Rule.SOLVE_ALL):
+                            _this.solveAll(binaries, fullBinary, hint!, false);
+                            return hint;
+                        default:
+                            return null;
+                    }
+                },
+
+                solveDigitsCanRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.clue.killer;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], true);
+                            return null;
+                        case (Rule.SOLVE_ALL):
+                            _this.solveAll(binaries, fullBinary, hint!, true);
+                            return hint;
+                        default:
+                            return null;
+                    }
+                },
+            },
+        },
+
+        region: {
+            normal: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    let binarySize = BinaryUtils.countBits32(fullBinary);
+
+                    let _this = Rule.region.normal;
+                    _this.solveNakedSingle(binaries, fullBinary);
+                    if (binarySize < binaries.length) { // every value must be present at least once
+                        _this.solveHiddenSingle(binaries, fullBinary);
+                        if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                            _this.solveHiddenDouble(binaries);
+                        }
+                        if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                            _this.solveHiddenTriple(binaries);
+                        }
+                    } else if (binarySize > binaries.length) { // every value must be present at most once
+                        if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                            _this.solveNakedDouble(binaries);
+                        }
+                        if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                            _this.solveNakedTriple(binaries);
+                        }
+                    } else { // normal case
+                        _this.solveHiddenSingle(binaries, fullBinary);
+                        if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                            _this.solveHiddenDouble(binaries);
+                            _this.solveNakedDouble(binaries);
+                        }
+                        if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                            _this.solveHiddenTriple(binaries);
+                            _this.solveNakedTriple(binaries);
+                        }
+                    }
+                },
+            }
+        },
+
+        orthogonal: {
+            nonconsecutive: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    let first = binaries[0];
+                    let second = binaries[1];
+
+                    let _this = Rule.orthogonal.nonconsecutive;
+                    let wasDifferent = true;
+                    while (wasDifferent) {
+                        let oldFirst = first;
+                        let oldSecond = second;
+                        second = _this.solveOneWay(oldFirst, oldSecond);
+                        first = _this.solveOneWay(second, oldFirst);
+                        if (oldFirst === first && oldSecond === second) {
+                            wasDifferent = false;
+                        }
+                    }
+
+                    binaries[0] = first;
+                    binaries[1] = second;
+                },
+            },
+        },
     }
 
-    public static doNothing(flags: number, binaries: number[], maxBinary: number, hint: number[] | null = null): null {
-        return null;
-    }
+
 
     // returning null means that no hint values changed
     // has a hint
     public static clue = {
-        getSolveType(binaries: number[], fullBinary: number, hint: number[] | null): number {
+        getSolveType(binaries: number[], hint: number[] | null): number {
             // todo - only works with N binaries with the possible values of 1-N
             let binariesAreKnown = true;
             for (let i = 0; i < binaries.length; i++) {
@@ -54,6 +262,20 @@ class Rule {
                 }
             }
             return Rule.VERIFY;
+        },
+
+        // skyscraper, xSkyscraperVisible, killer
+        getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
+            let extraBitCount = BinaryUtils.countExtraBits32(binaries);
+            if ( !digitsRepeat) {
+                let previousBitCount = null;
+                while (previousBitCount !== extraBitCount) {
+                    Rule.region.normal.solveNakedSingle(binaries, fullBinary);
+                    previousBitCount = extraBitCount;
+                    extraBitCount = BinaryUtils.countExtraBits32(binaries);
+                }
+            }
+            return extraBitCount;
         },
 
         // region - first one is the closest to the hint, the last one is the furthest, region has to have length >= 2
@@ -111,19 +333,10 @@ class Rule {
                 return [forcedSeen, possibleSeen];
             },
 
-            solveBruteforce(binaries: number[], hintValue: number, flags: number): number[] { // bruteforce until we find a solution
+            solveBruteforce(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] { // bruteforce until we find a solution
                 let copy = ArrayUtils.deepcopy(binaries);
 
-                let extraBitCount = BinaryUtils.countExtraBits32(copy);
-                if ((flags & Rule.flags.DIGITS_CAN_REPEAT) === 0) { // solve
-                    let previousBitCount = null;
-                    while (previousBitCount !== extraBitCount) {
-                        Rule.region.normal.solveNakedSingle(copy);
-                        // Rule.region.normal.solveHiddenSingle(copy, null); // Feels like this makes it a bit slower
-                        previousBitCount = extraBitCount;
-                        extraBitCount = BinaryUtils.countExtraBits32(copy);
-                    }
-                }
+                let extraBitCount = Rule.clue.getExtraBitCount(copy, fullBinary, digitsRepeat);
 
                 if (extraBitCount === -1) {
                     return [0]
@@ -147,7 +360,7 @@ class Rule {
                             copy[choice] = 1 << i;
 
                             // console.log("   copy", copy[choice], choice);
-                            let solution = Rule.clue.skyscraper.solveBruteforce(copy, hintValue, flags);
+                            let solution = Rule.clue.skyscraper.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
                             // console.log(" return");
                             if (solution[0] !== 0) {
                                 return solution;
@@ -162,12 +375,12 @@ class Rule {
                 return [0];
             },
 
-            solveBinaries(binaries: number[], hintValue: number, flags: number, possible: number[] | null = null): void {
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
                 if (possible === null) {
                     possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
                 } else {
                     // check if the hint has any solution
-                    let solution = Rule.clue.skyscraper.solveBruteforce(binaries, hintValue, flags);
+                    let solution = Rule.clue.skyscraper.solveBruteforce(binaries, fullBinary, hintValue, digitsRepeat);
                     if (solution[0] === 0) {
                         binaries[0] = 0;
                         return;
@@ -186,7 +399,7 @@ class Rule {
                         if ((possible[i] & nextBit) === 0) {
                             let copy = ArrayUtils.deepcopy(binaries);
                             copy[i] = nextBit;
-                            let solution = Rule.clue.skyscraper.solveBruteforce(copy, hintValue, flags);
+                            let solution = Rule.clue.skyscraper.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
                             if (solution[0] === 0) { // unsuccessful
                                 binaries[i] &= ~nextBit;
                             } else { // successful
@@ -203,7 +416,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], hint: number[], flags: number): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
                 // todo - possibly not allow to solve this if there are too many hintValues
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
@@ -212,7 +425,7 @@ class Rule {
                     let copy = ArrayUtils.deepcopy(binaries);
 
                     // get all possible binaries for a hint;
-                    Rule.clue.skyscraper.solveBinaries(copy, hint[i], flags, commonPossibleBinaries);
+                    Rule.clue.skyscraper.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
                     if (copy[0] !== 0) { // if the hint is possible
                         newHint.push(hint[i])
                         for (let j = 0; j < copy.length; j++) {
@@ -235,30 +448,6 @@ class Rule {
                 }
                 // console.log("   AFTER", hint);
             },
-
-            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                let _this = Rule.clue.skyscraper;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) { // correct hint doesn't match possible hint values
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, hint![0], flags);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, flags);
-                        return hint;
-                    default: // should never happen
-                        return null;
-                }
-            }
         },
 
         // isDefault must be false, hint is either 0 or 1
@@ -280,19 +469,10 @@ class Rule {
                 return skyscraperHint === desirableHint ? 1 : 0;
             },
 
-            solveBruteforce(binaries: number[], hintValue: number, flags: number): number[] { // bruteforce until we find a solution
+            solveBruteforce(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] { // bruteforce until we find a solution
                 let copy = ArrayUtils.deepcopy(binaries);
 
-                let extraBitCount = BinaryUtils.countExtraBits32(copy);
-                if ((flags & Rule.flags.DIGITS_CAN_REPEAT) === 0) { // solve
-                    let previousBitCount = null;
-                    while (previousBitCount !== extraBitCount) {
-                        Rule.region.normal.solveNakedSingle(copy);
-                        // Rule.region.normal.solveHiddenSingle(copy, null); // Feels like this makes it a bit slower
-                        previousBitCount = extraBitCount;
-                        extraBitCount = BinaryUtils.countExtraBits32(copy);
-                    }
-                }
+                let extraBitCount = Rule.clue.getExtraBitCount(copy, fullBinary, digitsRepeat);
 
                 if (extraBitCount === -1) {
                     return [0]
@@ -339,7 +519,7 @@ class Rule {
                             copy[choice] = 1 << i;
 
                             // console.log("   copy", copy[choice], choice);
-                            let solution = Rule.clue.xSkyscraperVisible.solveBruteforce(copy, hintValue, flags);
+                            let solution = Rule.clue.xSkyscraperVisible.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
                             // console.log(" return");
                             if (solution[0] !== 0) {
                                 return solution;
@@ -354,7 +534,7 @@ class Rule {
                 return [0];
             },
 
-            solveBinaries(binaries: number[], hintValue: number, flags: number, possible: number[] | null = null): void {
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
                 possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
 
                 let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
@@ -367,7 +547,7 @@ class Rule {
                             let copy = ArrayUtils.deepcopy(binaries);
                             copy[i] = nextBit;
                             // console.log("trying", copy);
-                            let solution = Rule.clue.xSkyscraperVisible.solveBruteforce(copy, hintValue, flags);
+                            let solution = Rule.clue.xSkyscraperVisible.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
 
                             if (solution[0] === 0) { // unsuccessful
                                 binaries[i] &= ~nextBit;
@@ -386,35 +566,139 @@ class Rule {
                     }
                 }
             },
-
-            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                let _this = Rule.clue.xSkyscraperVisible;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) { // correct hint doesn't match possible hint values
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        // console.log("BEFORE", hint![0], binaries);
-                        _this.solveBinaries(binaries, hint![0], flags);
-                        // console.log("   AFTER", hint![0], binaries);
-                        return null;
-                    case (Rule.SOLVE_ALL): // if we don't know the hintValues (0 or 1) - then literally anything can be anywhere
-                        return null;
-                    default: // should never happen
-                        return null;
-                }
-            }
         },
 
         killer : {
-            // TODO add killer (flags either BASIC_STRATEGY or CAN_REPEAT)
+            getHint(binaries: number[]): number {
+                let sum = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                }
+                return sum;
+            },
+
+            getHintLimit(binaries: number[]): [number, number] {
+                let minSum = 0;
+                let maxSum = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    minSum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                    maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                }
+                return [minSum, maxSum];
+            },
+
+            solveBruteforce(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] { // bruteforce until we find a solution
+                let copy = ArrayUtils.deepcopy(binaries);
+
+                let extraBitCount = Rule.clue.getExtraBitCount(copy, fullBinary, digitsRepeat);
+
+                if (extraBitCount === -1) {
+                    return [0]
+                } else if (extraBitCount === 0) {
+                    if (Rule.clue.killer.getHint(copy) === hintValue) {
+                        return copy;
+                    } else {
+                        return [0];
+                    }
+                } else {
+                    let [minHint, maxHint] = Rule.clue.killer.getHintLimit(copy);
+                    if (hintValue < minHint || hintValue > maxHint) {
+                        return [0];
+                    }
+
+                    let choice = BinaryUtils.getBinaryIdWithLeastValues(copy);
+                    let before = copy[choice];
+                    let bitCount = BinaryUtils.countBits32(copy[choice]);
+                    for (let i = 0; bitCount > 0; i++) {
+                        if ((copy[choice] & 1 << i) !== 0) {
+                            copy[choice] = 1 << i;
+
+                            // console.log("   copy", copy[choice], choice);
+                            let solution = Rule.clue.killer.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
+                            // console.log(" return");
+                            if (solution[0] !== 0) {
+                                return solution;
+                            }
+
+                            copy[choice] = before;
+                            bitCount -= 1;
+                        }
+                    }
+                }
+
+                return [0];
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
+                if (possible === null) {
+                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+                } else {
+                    // check if the hint has any solution
+                    let solution = Rule.clue.killer.solveBruteforce(binaries, fullBinary, hintValue, digitsRepeat);
+                    if (solution[0] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else {
+                        for (let i = 0; i < solution.length; i++) {
+                            possible[i] |= solution[i];
+                        }
+                    }
+                }
+
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            let solution = Rule.clue.killer.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+
+                    // get all possible binaries for a hint;
+                    Rule.clue.killer.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                // update binaries
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                // update hintValues
+                let length = hint.length;
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
         },
     }
 
@@ -422,20 +706,25 @@ class Rule {
     public static region = {
         // region - cells can be in any order
         normal: {
-            solveNakedSingle(binaries: number[]): void {
+            solveNakedSingle(binaries: number[], fullBinary: number): void {
                 let once = 0;
-                let multiple = 0;
+                let onceCount = 0;
                 for (let i = 0; i < binaries.length; i++) {
                     if (BinaryUtils.has1Bit32(binaries[i])) {
-                        multiple |= once & binaries[i];
                         once |= binaries[i];
+                        onceCount++;
                     }
                 }
 
-                if (multiple !== 0) {
-                    // console.log("WRONG WRONG");
-                    // console.log("bins", binaries);
-                    binaries[0] = 0;
+                let extraCount = onceCount - BinaryUtils.countBits32(once)
+                let extraBinary = binaries.length - BinaryUtils.countBits32(fullBinary)
+                if (extraCount !== 0) {
+                    if (extraBinary < extraCount) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+                if (extraBinary > 0 && extraCount !== extraBinary) {
                     return;
                 }
 
@@ -446,7 +735,7 @@ class Rule {
                 }
             },
 
-            solveHiddenSingle(binaries: number[], fullBinary: number | null): void {
+            solveHiddenSingle(binaries: number[], fullBinary: number): void {
                 let once = 0;
                 let multiple = 0;
                 for (let i = 0; i < binaries.length; i++) {
@@ -457,19 +746,19 @@ class Rule {
                 let hidden = once & ~multiple;
 
                 for (let i = 0; i < binaries.length; i++) {
-                    let newBinary = hidden & binaries[i]
-                    if (newBinary !== 0) {
-                        if ( !BinaryUtils.has1Bit32(newBinary)) {
+                    let commonHidden = hidden & binaries[i]
+                    if (commonHidden !== 0) {
+                        if ( !BinaryUtils.has1Bit32(commonHidden)) {
                             binaries[0] = 0;
                             return;
                         }
-                        binaries[i] = newBinary;
+                        binaries[i] = commonHidden;
                     }
                 }
 
-                // check, if a number can't be anywhere
-                if (fullBinary !== null && (fullBinary & ~once) !== 0) {
+                if ((fullBinary & ~(once)) !== 0) {
                     binaries[0] = 0;
+                    return;
                 }
             },
 
@@ -492,8 +781,6 @@ class Rule {
                 }
 
                 if (multiple) {
-                    // console.log("MULTIPLE double naked");
-                    // console.log("  -", binaries);
                     binaries[0] = 0;
                     return;
                 }
@@ -549,8 +836,6 @@ class Rule {
                 }
 
                 if (multiple) {
-                    // console.log("MULTIPLE triple naked");
-                    // console.log("  -", binaries);
                     binaries[0] = 0;
                     return;
                 }
@@ -571,28 +856,6 @@ class Rule {
                 Rule.region.normal.solveNakedTriple(binaries);
                 BinaryUtils.diagonallyReflectBits32Array1d(binaries);
             },
-
-            solve(flags: number, binaries: number[], fullBinary: number): void {
-                let bitCount = BinaryUtils.countBits32(fullBinary);
-
-                let _this = Rule.region.normal;
-                if (bitCount < binaries.length) {
-                    // todo
-                } else if (bitCount > binaries.length) {
-                    // todo
-                } else { // normal case
-                    _this.solveHiddenSingle(binaries, fullBinary);
-                    _this.solveNakedSingle(binaries);
-                    if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
-                        _this.solveHiddenDouble(binaries);
-                        _this.solveNakedDouble(binaries);
-                    }
-                    if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
-                        _this.solveHiddenTriple(binaries);
-                        _this.solveNakedTriple(binaries);
-                    }
-                }
-            }
         },
     }
 
@@ -621,26 +884,6 @@ class Rule {
                 }
                 return second;
             },
-
-            solve(flags: number, binaries: number[], fullBinary: number): void {
-                let first = binaries[0];
-                let second = binaries[1];
-
-                let _this = Rule.orthogonal.nonconsecutive;
-                let wasDifferent = true;
-                while (wasDifferent) {
-                    let oldFirst = first;
-                    let oldSecond = second;
-                    second = _this.solveOneWay(oldFirst, oldSecond);
-                    first = _this.solveOneWay(second, oldFirst);
-                    if (oldFirst === first && oldSecond === second) {
-                        wasDifferent = false;
-                    }
-                }
-
-                binaries[0] = first;
-                binaries[1] = second;
-            }
         },
     }
 

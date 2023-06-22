@@ -305,5 +305,25 @@ class RegionUtils {
         return hintPoss;
     }
 
+    // KILLER REGION
+
+    public static getKillerRegionsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number): number[][] | null {
+        if (minSize > maxSize) {
+            throw "UnexpectedValue: minSize can not be bigger than maxSize when generating killer regions";
+        }
+        let regionCreator = new RegionCreator(ids, masterWidth);
+        regionCreator.setRegionConditions(0.5, 0, true, minSize, minSize, maxSize);
+        regionCreator.createNewRegionSizes();
+
+        let triesLeft = 500;
+        while (triesLeft > 0) {
+            regionCreator.createNewBoard();
+            if (regionCreator.hasBoard) {
+                return regionCreator.regions;
+            }
+            triesLeft--;
+        }
+        return null;
+    }
 
 }

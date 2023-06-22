@@ -1,5 +1,4 @@
 class Renderer {
-    // public static cellSize = 50;
 
     constructor() {
     }

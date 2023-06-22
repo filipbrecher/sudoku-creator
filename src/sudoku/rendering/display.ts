@@ -89,7 +89,6 @@ class Display {
                     let skipRight = areNbIn[Style.RIGHT];
                     let skipBottom = areNbIn[Style.BOTTOM];
 
-                    console.log(areNbIn);
                     let _this = Display.outskirt.border;
                     let fullSides = [0, 0, 0, 0];
                     for (let j = 0; j < 4; j++) {
@@ -97,7 +96,7 @@ class Display {
                             fullSides[j] |= _this.SideForNoNb[j];
                         }
                     }
-                    console.log(fullSides);
+
                     for (let j = 0; j < 4; j++) { // QUAD
                         let nbs = _this.nbForDiagonalDir[j];
                         let isFirst = areNbIn[nbs[0]];
@@ -221,7 +220,7 @@ class Display {
                 }
                 let [y, x] = ArrayUtils.getPosXYofLowestIdValue(region);
                 let hintSquare = frame.squares[y][x];
-                Display.outskirt.text.displayByDir(hintSquare, Style.TOP_RIGHT, hintValue);
+                Display.outskirt.text.displayByDir(hintSquare, Style.TOP_LEFT, hintValue);
                 Display.outskirt.border.displayRegion(frame, region, null, Style.border.style.dashed);
             },
         },

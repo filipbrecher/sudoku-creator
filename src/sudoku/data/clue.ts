@@ -2,8 +2,8 @@ class Clue {
 
     private static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
 
-    private _solve: ClueRuleSolve = Rule.doNothing;
-    private flags: number;
+    private _solve: ClueRuleSolve = Rule.solve.doNothing;
+    private flags: number = Solver.flags.BASIC_STRATEGY;
     private _display: RegionHintDisplay = Display.none;
 
     public readonly isDefault: boolean;
@@ -17,7 +17,7 @@ class Clue {
 
     constructor(
         solve: ClueRuleSolve,
-        flags: number,
+        flags: number | null,
         display: RegionHintDisplay | null,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
         isForced: boolean, // must be a clue in the final task
@@ -27,7 +27,9 @@ class Clue {
         defaultObjectHint: number[] | null = null // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
     ) {
         this._solve = solve;
-        this.flags = flags;
+        if (flags !== null) {
+            this.flags = flags;
+        }
         if (display !== null) {
             this._display = display;
         }
@@ -107,7 +109,12 @@ class Clue {
         this.hintValues = values;
     }
 
-    public solve(board: (number | null)[], fullBinary: (number | null)[]): void {
+    public solve(board: (number | null)[], fullBinary: (number | null)[], solverFlags: number): void {
+        let flags = this.flags;
+        if (solverFlags !== Solver.flags.RULE_FLAGS) {
+            flags = solverFlags;
+        }
+
         let binaries = [];
         let maxBinary = 0;
         for (let i = 0; i < this.region.length; i++) {
@@ -118,12 +125,12 @@ class Clue {
         // binaries get changed within the solve function
         let hintValues: number[] | null;
         if (this.hasHint) {
-            let solveType = Rule.clue.getSolveType(binaries, maxBinary, this.getHintValues(board));
+            let solveType = Rule.clue.getSolveType(binaries, this.getHintValues(board));
             if (solveType === Rule.IMPOSSIBLE) {
                 binaries[0] = 0;
                 hintValues = [];
             } else {
-                hintValues = this._solve(this.flags, binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)), solveType)!;
+                hintValues = this._solve(flags, binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)), solveType)!;
             }
             if (hintValues !== null) {
                 if (this.hintPos === null) {
@@ -133,7 +140,7 @@ class Clue {
                 }
             }
         } else { // !this.hasHint
-            this._solve(this.flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
+            this._solve(flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
         }
 
         for (let i = 0; i < this.region.length; i++) {
