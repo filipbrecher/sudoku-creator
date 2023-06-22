@@ -261,6 +261,17 @@ class Display {
 
     public static orthogonal = {
         nonconsecutive: {},
+        consecutive: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let div = CellContent.getBorderText(square, dir, Style.text.symbol.whiteCircle, null, Style.color.transparent);
+                square.addContent(div);
+            },
+        },
         greaterThanOrEqual: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2) {
@@ -269,7 +280,7 @@ class Display {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
-                let text = hintValues.length === 1 ? ["<", "=", ">"][hintValues[0] + 1] : "?";
+                let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
                 let div = CellContent.getBorderText(square, dir, text, null, null, null, null, rotation);
                 square.addContent(div);
             },

@@ -38,6 +38,13 @@ class Square {
     }
 
     private setBorderWidth(dir: number, width: number): void {
+        // if (dir === Style.TOP) {
+        //     let px = GraphicUtils.getPxSize(width);
+        //     this.td.style.setProperty("box-shadow", `inset 1px 0, inset 0 1px`);
+        //     // this.td.style.setProperty("box-shadow", `inset 0 1px`);
+        //     // px = GraphicUtils.getPxSize(-width);
+        //     // this.td.style.setProperty("box-shadow", `inset ${px} ${px}`);
+        // }
         this.td.style.setProperty(`border-${Style.DIRS_8_NAMES[dir]}-width`, GraphicUtils.getPxSize(width));
     }
 

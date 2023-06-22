@@ -39,7 +39,7 @@ class Rule {
                     }
                 },
 
-                solveDigitsCanRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     let _this = Rule.clue.skyscraper;
                     switch (solveType) {
                         case (Rule.GET_HINT):
@@ -81,14 +81,14 @@ class Rule {
                         case (Rule.SOLVE_BINARIES):
                             _this.solveBinaries(binaries, fullBinary, hint![0], false);
                             return null;
-                        case (Rule.SOLVE_ALL): // if we don't know the hintValues (0 or 1) - then literally anything can be anywhere
+                        case (Rule.SOLVE_ALL):
                             return null;
                         default:
                             return null;
                     }
                 },
 
-                solveDigitsCanRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     let _this = Rule.clue.xSkyscraperVisible;
                     switch (solveType) {
                         case (Rule.GET_HINT):
@@ -204,23 +204,62 @@ class Rule {
             // no hint
             nonconsecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
-                    let first = binaries[0];
-                    let second = binaries[1];
+                    Rule.orthogonal.nonconsecutive.solve(binaries, false);
+                },
 
-                    let _this = Rule.orthogonal.nonconsecutive;
-                    let wasDifferent = true;
-                    while (wasDifferent) {
-                        let oldFirst = first;
-                        let oldSecond = second;
-                        second = _this.solveOneWay(oldFirst, oldSecond);
-                        first = _this.solveOneWay(second, oldFirst);
-                        if (oldFirst === first && oldSecond === second) {
-                            wasDifferent = false;
-                        }
+                // recommended with bruteforce
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.orthogonal.nonconsecutive.solve(binaries, true);
+                },
+            },
+
+            // with hint, 0 means not consecutive, 1 means yes
+            consecutive: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.orthogonal.consecutive;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], false);
+                            return null;
+                        case (Rule.SOLVE_ALL):
+                            return null;
+                        default:
+                            return null;
                     }
+                },
 
-                    binaries[0] = first;
-                    binaries[1] = second;
+                // recommended with bruteforce
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    let _this = Rule.orthogonal.consecutive;
+                    switch (solveType) {
+                        case (Rule.GET_HINT):
+                            return [_this.getHint(binaries)];
+                        case (Rule.VERIFY):
+                        case (Rule.SOLVE_HINT):
+                            let newHint = _this.getHint(binaries);
+                            if (hint!.indexOf(newHint) === -1) {
+                                binaries[0] = 0;
+                                return [];
+                            }
+                            return [newHint];
+                        case (Rule.SOLVE_BINARIES):
+                            _this.solveBinaries(binaries, fullBinary, hint![0], true);
+                            return null;
+                        case (Rule.SOLVE_ALL):
+                            return null;
+                        default:
+                            return null;
+                    }
                 },
             },
 
@@ -249,7 +288,6 @@ class Rule {
                             return null;
                     }
                 },
-
             },
         },
 
@@ -295,7 +333,7 @@ class Rule {
     }
 
     // returning null means that no hint values changed
-    // has a hint
+    // with hint
     public static clue = {
         // skyscraper, xSkyscraperVisible, killer
         getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
@@ -890,33 +928,73 @@ class Rule {
         },
     }
 
-    // no hint
     // region - always a pair of two adjacent cells
     public static orthogonal = {
+        // no hint
         nonconsecutive: {
-            solveOneWay(first: number ,second: number): number {
+            solveOneWay(first: number, second: number, digitsRepeat: boolean): number {
                 let bitCount = BinaryUtils.countBits32(first);
                 if (bitCount === 1) {
                     let firstBit = BinaryUtils.getFirstBit(first);
-                    let mask = firstBit | firstBit << 1 | firstBit >> 1;
+                    let mask = firstBit << 1 | firstBit >>> 1;
+                    if ( !digitsRepeat) {
+                        mask |= firstBit;
+                    }
                     second &= ~mask;
                 } else if (bitCount === 2) {
                     let firstBit = BinaryUtils.getFirstBit(first);
                     let secondBit = BinaryUtils.getFirstBit(first & ~firstBit);
-                    if (firstBit << 1 === secondBit) {
+                    if (firstBit << 1 === secondBit && !digitsRepeat) {
                         second &= ~(firstBit | secondBit);
                     } else if (firstBit << 2 === secondBit) {
                         second &= ~(firstBit << 1);
                     }
-                } else if (bitCount === 3) {
-                    if ((first & (first >> 1) & (first >> 2)) !== 0) {
+                } else if (bitCount === 3 && !digitsRepeat) {
+                    if ((first & (first >>> 1) & (first >>> 2)) !== 0) {
                         second &= ~(BinaryUtils.getFirstBit(first) << 1);
                     }
                 }
                 return second;
             },
+
+            solve(binaries: number[], digitsRepeat: boolean): void {
+                let first = binaries[0];
+                let second = binaries[1];
+
+                let _this = Rule.orthogonal.nonconsecutive;
+                let wasDifferent = true;
+                while (wasDifferent) {
+                    let oldFirst = first;
+                    let oldSecond = second;
+                    second = _this.solveOneWay(oldFirst, oldSecond, digitsRepeat);
+                    first = _this.solveOneWay(second, oldFirst, digitsRepeat);
+                    if (oldFirst === first && oldSecond === second) {
+                        wasDifferent = false;
+                    }
+                }
+
+                binaries[0] = first;
+                binaries[1] = second;
+            },
         },
 
+        // with hint
+        consecutive: {
+            getHint(binaries: number[]): number {
+                return (binaries[0] << 1 === binaries[1]) || (binaries[1] << 1 === binaries[0]) ? 1 : 0;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    Rule.orthogonal.nonconsecutive.solve(binaries, digitsRepeat);
+                } else {
+                    binaries[1] &= (binaries[0] << 1) | (binaries[0] >>> 1);
+                    binaries[0] &= (binaries[1] << 1) | (binaries[1] >>> 1);
+                }
+            },
+        },
+
+        // with hint
         greaterThanOrEqual: {
             getHint(binaries: number[]): number {
                 if (binaries[0] === binaries[1]) {

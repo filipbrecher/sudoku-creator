@@ -624,7 +624,7 @@ class Main {
                     [199, 218, 237, 256, 275, 294, 313, 332, 351]
                 ];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.clue.skyscraper.solveDigitsCanRepeat,
+                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
                     null,
                     Display.clue.skyscraper.displayForRecursion,
                     true,
@@ -643,6 +643,28 @@ class Main {
                 ], 63);
                 sudoku.updateBoardPreset("fullBinary", [180], 30);
                 // sudoku.updateGivens("binaries", 85, null);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            differentBinary6_4(): void {
+                let sudoku = new Sudoku(16, 16);
+
+                let pos: [number, number][] = [
+                    [9, 1], [9, 9], [5, 5], [6, 0], [1, 9], [12, 6], [1, 1], [6, 6], [6, 12], [0, 6]
+                ];
+                let binary = [255, 127, 63, 63, 31, 31, 15, 15, 7, 3];
+                let size = [6, 6, 6, 4, 6, 4, 6, 4, 4, 4];
+
+                for (let i = 0; i < pos.length; i++) {
+                    if (i === 7) {
+                        continue;
+                    }
+                    let subWidth = size[i] === 4 ? 2 : 3;
+                    SudokuUtils.addRegionSudoku(sudoku, binary[i], pos[i], size[i], size[i], 2, subWidth);
+                }
 
                 Builder.build(sudoku);
 
@@ -774,7 +796,7 @@ class Main {
                 );
                 skyscraperRegs = [[1, 2, 3, 4, 5, 6], [7, 14, 21, 28, 35, 42]];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.clue.skyscraper.solveDigitsCanRepeat,
+                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
                     null,
                     Display.clue.skyscraper.displayForRecursion,
                     true,
@@ -824,7 +846,7 @@ class Main {
                 ];
                 sudoku.addClues(
                     8,
-                    Rule.solve.clue.skyscraper.solveDigitsCanRepeat,
+                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
                     null,
                     Display.clue.skyscraper.displayForRecursion,
                     true,
@@ -869,7 +891,7 @@ class Main {
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.clue.skyscraper.solveDigitsCanRepeat,
+                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
                     null,
                     Display.clue.skyscraper.displayForRecursion,
                     true,
@@ -915,7 +937,7 @@ class Main {
                     [29, 23, 17, 11], [34, 33, 32, 31], [31, 32, 33, 34], [24, 18, 12, 6]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.clue.skyscraper.solveDigitsCanRepeat,
+                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
                     null,
                     Display.clue.skyscraper.displayForRecursion,
                     true,
@@ -1332,7 +1354,7 @@ class Main {
                 skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperRegs.length,
-                    Rule.solve.clue.skyscraper.solveDigitsCanRepeat,
+                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
                     null,
                     Display.clue.skyscraper.displayForRecursion,
                     true,
@@ -1348,7 +1370,7 @@ class Main {
                 xRegs = xRegs.concat(xDiagonals);
                 sudoku.addClues(
                     xRegs.length,
-                    Rule.solve.clue.xSkyscraperVisible.solveDigitsCanRepeat,
+                    Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat,
                     null,
                     Display.clue.xSkyscraperVisible.display,
                     false,
@@ -1523,22 +1545,17 @@ class Main {
                     let regionsBefore = RegionUtils.getKillerRegionsForArea(area, sudokuTwo.width, 1, 5);
                     if (regionsBefore !== null) {
                         let killerRegions: number[][] = [];
-                        let killerArea: number[] = [];
                         for (let i = 0; i < regionsBefore.length; i++) {
                             if (regionsBefore[i].length > 1) {
                                 killerRegions.push(regionsBefore[i]);
-                                for (let j = 0; j < regionsBefore[i].length; j++) {
-                                    killerArea.push(regionsBefore[i][j]);
-                                }
                             }
                         }
-                        sudokuTwo.updateBoardPreset("task", killerArea, 0);
                         SudokuUtils.addKillerRegionClues(
                             sudokuTwo, normalRegions, false,
                             null,
                             Display.clue.killer.display,
                             false,
-                            true,
+                            false,
                             killerRegions,
                             true,
                             null
@@ -1662,7 +1679,87 @@ class Main {
             },
         },
 
+        consecutive: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "sousledné";
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.consecutive.solve,
+                    null,
+                    Display.orthogonal.consecutive.display,
+                    false,
+                    true,
+                    orthogonalRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _66region23binary5(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 sousledné";
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
+
+                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.consecutive.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.consecutive.display,
+                    false,
+                    true,
+                    orthogonalRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+
+            },
+        },
+
         greaterThanOrEqual: {
+            _66region23binary5(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 větší než";
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6)
+                SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
+
+                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.greaterThanOrEqual.solve,
+                    null,
+                    Display.orthogonal.greaterThanOrEqual.display,
+                    false,
+                    false,
+                    orthogonalRegs,
+                    true,
+                    null,
+                    null
+                )
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
             _99region33(): void {
                 let sudoku = new Sudoku(9, 9);
                 sudoku.name = "větší než";
@@ -1770,6 +1867,7 @@ class Main {
         // this.create.samurai.inception9999();
         // this.create.samurai.ultimate16_9_6_4();
         // this.create.samurai.skyscraperMiddleRecursion9999region33();
+        this.create.samurai.differentBinary6_4();
 
         // this.create.skyscraper._99region33();
         // this.create.skyscraper._1616region44();
@@ -1802,7 +1900,11 @@ class Main {
         // this.create.nonconsecutive.regions66region23();
         // this.create.nonconsecutive.skyscraper66region23()
 
-        this.create.greaterThanOrEqual._99region33();
+        // this.create.consecutive._66region23();
+        // this.create.consecutive._66region23binary5();
+
+        // this.create.greaterThanOrEqual._66region23binary5();
+        // this.create.greaterThanOrEqual._99region33();
 
 
 

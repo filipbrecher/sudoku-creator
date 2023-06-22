@@ -114,7 +114,12 @@ class Style {
             "overline",
             "line-through"
         ],
-        color: Style.color
+        color: Style.color,
+        symbol: {
+            whiteCircle: "⚪",
+            blackCircle: "⚫",
+            blackDot: "●",
+        },
     }
 
     // DEFAULTS
