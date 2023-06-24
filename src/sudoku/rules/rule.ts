@@ -39,7 +39,7 @@ class Rule {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
                 },
 
-                solveDigitsCanRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
@@ -136,7 +136,12 @@ class Rule {
         },
 
         quad: {
-
+            // no hint
+            quadro: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.quad.quadro.solve(binaries);
+                },
+            },
         },
     }
 
@@ -933,5 +938,37 @@ class Rule {
         },
     }
 
+    public static quad = {
+        // no hint - there is at least one odd and one even number in a 2x2 region
+        quadro: {
+            solve(binaries: number[]): void {
+                let oddCount = 0;
+                let evenCount = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (BinaryUtils.getOddBits(binaries[i]) !== 0) {
+                        oddCount++;
+                    }
+                    if (BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                        evenCount++;
+                    }
+                }
+                if (oddCount !== 1 && evenCount !== 1) {
+                    if (oddCount === 0 || evenCount === 0) {
+                        binaries[0] = 0;
+                    }
+                    return;
+                }
+
+                for (let i = 0; i < 4; i++) {
+                    if (oddCount === 1 && BinaryUtils.getOddBits(binaries[i]) !== 0) {
+                        binaries[i] = BinaryUtils.getOddBits(binaries[i]);
+                    }
+                    if (evenCount === 1 && BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                        binaries[i] = BinaryUtils.getEvenBits(binaries[i]);
+                    }
+                }
+            },
+        },
+    }
 
 }

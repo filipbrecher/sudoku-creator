@@ -418,8 +418,10 @@ class Main {
                     sudokuTwo = sudoku.deepcopy();
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudokuTwo.width, 2, 3);
                     if (killerRegions !== null) {
-                        SudokuUtils.addKillerRegionClues(
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudokuTwo, [], false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
                             null,
                             Display.clue.killer.display,
                             false,
@@ -453,8 +455,10 @@ class Main {
                     sudokuTwo = sudoku.deepcopy();
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudokuTwo.width, 2, 5);
                     if (killerRegions !== null) {
-                        SudokuUtils.addKillerRegionClues(
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudokuTwo, normalRegions, false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
                             null,
                             Display.clue.killer.display,
                             false,
@@ -659,7 +663,7 @@ class Main {
                     null
                 )
 
-                let nonconsecRegs = RegionUtils.getOrthogonalPairsForArea(area.second.concat(area.third), sudoku.width);
+                let nonconsecRegs = RegionUtils.getPairsForArea(area.second.concat(area.third), sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.nonconsecutive.solve,
                     null,
@@ -713,8 +717,10 @@ class Main {
                     sudoku = copy.deepcopy();
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area.second.concat(area.fourth), sudoku.width, 3, 5);
                     if (killerRegions !== null) {
-                        SudokuUtils.addKillerRegionClues(
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, secondRegions.concat(fourthRegions), false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
                             null,
                             Display.clue.killer.display,
                             false,
@@ -1668,8 +1674,10 @@ class Main {
                     sudokuTwo = sudoku.deepcopy();
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudokuTwo.width, 2, 5);
                     if (killerRegions !== null) {
-                        SudokuUtils.addKillerRegionClues(
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudokuTwo, normalRegions, false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
                             null,
                             Display.clue.killer.display,
                             false,
@@ -1695,8 +1703,10 @@ class Main {
 
                 let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 2, 5);
                 if (killerRegions !== null) {
-                    SudokuUtils.addKillerRegionClues(
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                         sudoku, normalRegions, false,
+                        Rule.solve.clue.killer.solve,
+                        Rule.solve.clue.killer.solveDigitsRepeat,
                         null,
                         Display.clue.killer.display,
                         false,
@@ -1741,8 +1751,10 @@ class Main {
                     sudokuTwo = sudoku.deepcopy();
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudokuTwo.width, 2, 5);
                     if (killerRegions !== null) {
-                        SudokuUtils.addKillerRegionClues(
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudokuTwo, normalRegions, false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
                             null,
                             Display.clue.killer.display,
                             false,
@@ -1775,8 +1787,10 @@ class Main {
                     sudokuTwo = sudoku.deepcopy();
                     let killerRegions = RegionUtils.getKillerRegionsForArea(killerArea, sudokuTwo.width, 2, 5);
                     if (killerRegions !== null) {
-                        SudokuUtils.addKillerRegionClues(
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudokuTwo, normalRegions, false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
                             null,
                             Display.clue.killer.display,
                             false,
@@ -1814,8 +1828,10 @@ class Main {
                                 killerRegions.push(regionsBefore[i]);
                             }
                         }
-                        SudokuUtils.addKillerRegionClues(
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudokuTwo, normalRegions, false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
                             null,
                             Display.clue.killer.display,
                             false,
@@ -1842,7 +1858,7 @@ class Main {
 
                 SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width, RegionUtils.RIGHT);
+                let orthogonalRegs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.RIGHT);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.nonconsecutive.solve,
                     null,
@@ -1865,7 +1881,7 @@ class Main {
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
-                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                let orthogonalRegs = RegionUtils.getPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.nonconsecutive.solve,
                     null,
@@ -1889,7 +1905,7 @@ class Main {
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
                 let sudokuRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
-                let orthogonalRegs = RegionUtils.getOrthogonalPairsForRegions(sudokuRegions, sudoku.width);
+                let orthogonalRegs = RegionUtils.getPairsForRegions(sudokuRegions, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.nonconsecutive.solve,
                     null,
@@ -1912,7 +1928,7 @@ class Main {
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-                let nonconsecRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                let nonconsecRegs = RegionUtils.getPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.nonconsecutive.solve,
                     null,
@@ -1941,6 +1957,103 @@ class Main {
 
                 Main.printImportant(sudoku);
             },
+
+            diagonally99(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "diagonálně nesousledné";
+
+                let regions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, regions, true,
+                    Rule.solve.orthogonal.nonconsecutive.solve,
+                    Rule.solve.orthogonal.nonconsecutive.solveDigitsRepeat,
+                    null,
+                    null,
+                    true,
+                    true,
+                    diagonalPairs,
+                );
+
+                sudoku.updateBuilderTries(500, null, null);
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            diagonally66(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "diagonálně nesousledné";
+
+                let regions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, regions, true,
+                    Rule.solve.orthogonal.nonconsecutive.solve,
+                    Rule.solve.orthogonal.nonconsecutive.solveDigitsRepeat,
+                    null,
+                    null,
+                    true,
+                    true,
+                    diagonalPairs,
+                );
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            diagonallyDownRight99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "diagonálně nesousledné směrem ╲";
+
+                let regions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, regions, true,
+                    Rule.solve.orthogonal.nonconsecutive.solve,
+                    Rule.solve.orthogonal.nonconsecutive.solveDigitsRepeat,
+                    null,
+                    null,
+                    true,
+                    true,
+                    diagonalPairs,
+                );
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            diagonallyDownRight66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "diagonálně nesousledné směrem ╲";
+
+                let regions =SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, regions, true,
+                    Rule.solve.orthogonal.nonconsecutive.solve,
+                    Rule.solve.orthogonal.nonconsecutive.solveDigitsRepeat,
+                    null,
+                    null,
+                    true,
+                    true,
+                    diagonalPairs,
+                );
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
         },
 
         consecutive: {
@@ -1952,7 +2065,7 @@ class Main {
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
-                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                let orthogonalRegs = RegionUtils.getPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.consecutive.solve,
                     null,
@@ -1978,7 +2091,7 @@ class Main {
 
                 SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
 
-                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                let orthogonalRegs = RegionUtils.getPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.consecutive.solveDigitsRepeat,
                     null,
@@ -2006,7 +2119,7 @@ class Main {
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6)
                 SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
 
-                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                let orthogonalRegs = RegionUtils.getPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.greaterThanOrEqual.solve,
                     null,
@@ -2031,7 +2144,7 @@ class Main {
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9)
                 SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-                let orthogonalRegs = RegionUtils.getOrthogonalPairsForArea(area, sudoku.width);
+                let orthogonalRegs = RegionUtils.getPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.orthogonal.greaterThanOrEqual.solve,
                     null,
@@ -2048,6 +2161,71 @@ class Main {
 
                 Main.printImportant(sudoku);
             }
+        },
+
+        quadro: {
+            _99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "quadro";
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9,9, 3, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+                let quads = RegionUtils.getQuadsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.quad.quadro.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    quads
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "quadro";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+                let quads = RegionUtils.getQuadsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.quad.quadro.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    quads
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _66(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "quadro";
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 63, 0, 6, 6);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+                let quads = RegionUtils.getQuadsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.quad.quadro.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    quads
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
         },
     }
 
@@ -2130,9 +2308,9 @@ class Main {
         // this.create.samurai._99999();
         // this.create.samurai.inception9999();
         // this.create.samurai.skyscraperMiddleRecursion9999region33();
-        this.create.samurai._66666fourConnectedThroughSkyscraper();
-        this.create.samurai._66666fourConnectedThroughGreaterThanOrEqual();
-        this.create.samurai.inception6666();
+        // this.create.samurai._66666fourConnectedThroughSkyscraper();
+        // this.create.samurai._66666fourConnectedThroughGreaterThanOrEqual();
+        // this.create.samurai.inception6666();
 
         // this.create.mashup.ultimate16_9_6_4();
         // this.create.mashup.differentBinary6_4();
@@ -2168,6 +2346,10 @@ class Main {
         // this.create.nonconsecutive._66region23();
         // this.create.nonconsecutive.regions66region23();
         // this.create.nonconsecutive.skyscraper66region23()
+        // this.create.nonconsecutive.diagonally99();
+        // this.create.nonconsecutive.diagonally66();
+        // this.create.nonconsecutive.diagonallyDownRight99region33();
+        // this.create.nonconsecutive.diagonallyDownRight66region23();
 
         // this.create.consecutive._66region23();
         // this.create.consecutive._66region23binary5();
@@ -2175,6 +2357,9 @@ class Main {
         // this.create.greaterThanOrEqual._66region23binary5();
         // this.create.greaterThanOrEqual._99region33();
 
+        // this.create.quadro._99region33();
+        // this.create.quadro._66region23();
+        // this.create.quadro._66();
 
 
         // this.testing();

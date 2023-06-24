@@ -278,8 +278,6 @@ class Builder {
         }
     }
 
-    // TODO - BRUTEFORCE
-
     public static buildOnlySolution(sudoku: Sudoku): void {
         sudoku.hasSolution = false;
 

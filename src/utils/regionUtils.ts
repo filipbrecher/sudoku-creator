@@ -227,34 +227,42 @@ class RegionUtils {
     }
 
 
-    // ORTHOGONAL
+    // PAIRS
 
-    private static getOrthogonalPairsByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
+    private static getPairsByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
         let spacing: number;
         let sign: (-1 | 1);
         switch (direction) {
             case RegionUtils.UP:
-                spacing = masterWidth * -1; sign = -1; break;
+                spacing = -masterWidth; sign = -1; break;
             case RegionUtils.RIGHT:
                 spacing = 1; sign = 1; break;
             case RegionUtils.DOWN:
                 spacing = masterWidth; sign = 1; break;
             case RegionUtils.LEFT:
                 spacing = -1; sign = -1; break;
+            case RegionUtils.UP_LEFT:
+                spacing = -masterWidth - 1; sign = -1; break;
+            case RegionUtils.UP_RIGHT:
+                spacing = -masterWidth + 1; sign = -1; break;
+            case RegionUtils.DOWN_RIGHT:
+                spacing = masterWidth + 1; sign = 1; break;
+            case RegionUtils.DOWN_LEFT:
+                spacing = masterWidth - 1; sign = 1; break;
             default: return [];
         }
 
         let pairs: number[][] = [];
         let sortedIds = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(ids));
         for (let i = 0; i < sortedIds.length; i++) {
-            let index = sortedIds[i]
-            if (direction === RegionUtils.RIGHT && index % masterWidth === masterWidth - 1) {
+            let index = sortedIds[i];
+            if ((direction & (RegionUtils.RIGHT | RegionUtils.UP_RIGHT | RegionUtils.DOWN_RIGHT)) !== 0 && index % masterWidth === masterWidth - 1) {
                 continue;
-            } else if (direction === RegionUtils.LEFT && index % masterWidth === 0) {
+            } else if ((direction & (RegionUtils.LEFT | RegionUtils.UP_LEFT | RegionUtils.DOWN_LEFT)) !== 0 && index % masterWidth === 0) {
                 continue;
             }
             for (let j = i + sign; j * sign <= (i + spacing) * sign; j += sign) {
-                if (j < 0 || j > sortedIds.length) {
+                if (j < 0 || j >= sortedIds.length) {
                     break;
                 }
                 if (sortedIds[j] - sortedIds[i] === spacing) {
@@ -267,34 +275,62 @@ class RegionUtils {
     }
 
     // get pairs of all adjacent cells
-    public static getOrthogonalPairsForArea(
+    public static getPairsForArea(
         ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
-        if ((directions & ~(RegionUtils.ALL_DIRS_4)) !== 0) {
-            throw "InvalidOrthogonalPairsDirections: " + directions;
+        if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
+            throw "InvalidPairsDirections: " + directions;
         }
         let pairs: number[][] = [];
         while (directions !== 0) {
             let direction = BinaryUtils.getFirstBit(directions);
             directions &= ~direction;
-            pairs = pairs.concat(RegionUtils.getOrthogonalPairsByDirection(ids, masterWidth, direction));
+            pairs = pairs.concat(RegionUtils.getPairsByDirection(ids, masterWidth, direction));
         }
         return pairs;
     }
 
-    public static getOrthogonalPairsForRegions(
+    public static getPairsForRegions(
         regions: number[][], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
-        if ((directions & ~(RegionUtils.ALL_DIRS_4)) !== 0) {
-            throw "InvalidOrthogonalPairsDirections: " + directions;
+        if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
+            throw "InvalidPairsDirections: " + directions;
         }
         let pairs: number[][] = [];
         for (let i = 0; i < regions.length; i++) {
-            pairs = pairs.concat(RegionUtils.getOrthogonalPairsForArea(regions[i], masterWidth, directions));
+            pairs = pairs.concat(RegionUtils.getPairsForArea(regions[i], masterWidth, directions));
         }
         return pairs;
     }
 
+    // QUADS - 2x2 regions
+
+    // returns quads starting from the top left corner going clockwise
+    public static getQuadsForArea(ids: number[], masterWidth: number): number[][] {
+        let quads: number[][] = [];
+        let sortedIds = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(ids));
+
+        for (let i = 0; i < sortedIds.length - 3; i++) {
+            let firstId = sortedIds[i];
+            if (firstId % masterWidth === masterWidth - 1) {
+                continue;
+            }
+            if (sortedIds[i + 1] !== firstId + 1) {
+                continue;
+            }
+            for (let j = i + 3; j <= i + masterWidth + 1; j++) {
+                if (j >= sortedIds.length) {
+                    break;
+                }
+                if (sortedIds[j] === firstId + masterWidth + 1 && sortedIds[j - 1] === firstId + masterWidth) {
+                    quads.push([firstId, firstId + 1, firstId + masterWidth + 1, firstId + masterWidth]);
+                    break;
+                }
+            }
+        }
+
+        return quads;
+    }
 
     // HINTS
 

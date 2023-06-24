@@ -152,5 +152,15 @@ class BinaryUtils {
         binary |= binary >> 16;
         return ((binary + 1) >> 1) | (binary & (1 << 31));
     }
+
+    // 2, 8, 32, ...
+    public static getEvenBits(binary: number): number{
+        return binary & 0xAAAAAAAA;
+    }
+
+    // 1, 4, 16, ...
+    public static getOddBits(binary: number): number{
+        return binary & 0x55555555;
+    }
 }
 

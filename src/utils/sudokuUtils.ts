@@ -50,74 +50,6 @@ class SudokuUtils {
         return regions.concat(gridlines);
     }
 
-    // KILLER
-
-    public static addKillerRegionClues(
-        sudoku: Sudoku,
-        normalRegions: number[][], // basically regions where there is Rule.solve.region.normal.solve
-        digitsCanRepeat: boolean,
-
-        flagss: (number | null)[] | (number | null),
-        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
-        areDefault: boolean[] | boolean,
-        areForced: boolean[] | boolean,
-        regions: number[][],
-        haveHint: boolean[] | boolean = false,
-        hintPoss: (number | null)[] | (number | null) = null,
-        defaultObjectHints: (number[] | null)[] | (number[] | null) = null
-    ): Sudoku {
-        let solves: ClueRuleSolve[] = [];
-        for (let i = 0; i < regions.length; i++) {
-            let region = regions[i];
-
-            let isSubRegion = false;
-            for (let j = 0; j < normalRegions.length; j++) {
-                if (region.length > normalRegions[j].length) {
-                    continue;
-                }
-                isSubRegion = true;
-                for (let k = 0; k < region.length; k++) {
-                    if (normalRegions[j].indexOf(region[k]) === -1) {
-                        isSubRegion = false;
-                        break;
-                    }
-                }
-                if (isSubRegion) {
-                    break;
-                }
-            }
-            let solve = Rule.solve.clue.killer.solve;
-            if (digitsCanRepeat && !isSubRegion) {
-                solve = Rule.solve.clue.killer.solveDigitsCanRepeat
-            }
-            solves.push(solve);
-            let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
-            if ( !digitsCanRepeat && !isSubRegion && !isDefault) {
-                sudoku.addClue(
-                    Rule.solve.region.normal.solve,
-                    null,
-                    null,
-                    true,
-                    true,
-                    region
-                );
-            }
-        }
-        sudoku.addClues(
-            regions.length,
-            solves,
-            flagss,
-            displays,
-            areDefault,
-            areForced,
-            regions,
-            haveHint,
-            hintPoss,
-            defaultObjectHints
-        );
-        return sudoku;
-    }
-
     // IRREGULAR REGIONS
 
     public static getPossibleIrregularRegionClues(
@@ -216,4 +148,78 @@ class SudokuUtils {
         }
         return sudoku;
     }
+
+    // RULE WITH SOLVE AND SOLVE_DIGITS_REPEAT
+
+    // if we want to add clues with a rule that has two variants where in one the digits do repeat and in the other one
+    // they do not, but we want to add clues that can be in two different normal regions.
+    // So if we want a rule that solves for repeating digits, we want to add solve where digits do not repeat in
+    // cases where the region is a subregion of a normal region. And the other way around - if we want to add a rule
+    // where the digits can't repeat(and it is not default), we must also add custom clues with a normal rule with
+    // the same region set to isDefault = true;
+    // This is mainly useful for: diagonal_orthogonal, killer
+    public static addOptimisedCluesWithRepeatableDigits(
+        sudoku: Sudoku,
+        normalRegions: number[][], // regions where there is Rule.solve.region.normal.solve
+        digitsRepeat: boolean,
+        solve: ClueRuleSolve,
+        solveDigitsRepeat: ClueRuleSolve,
+
+        flagss: (number | null)[] | (number | null),
+        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
+        areDefault: boolean[] | boolean,
+        areForced: boolean[] | boolean,
+        regions: number[][],
+        haveHint: boolean[] | boolean = false,
+        hintPoss: (number | null)[] | (number | null) = null,
+        defaultObjectHints: (number[] | null)[] | (number[] | null) = null
+    ): Sudoku {
+        let solves: ClueRuleSolve[] = [];
+        for (let i = 0; i < regions.length; i++) {
+            let region = regions[i];
+
+            let isSubRegion = false;
+            for (let j = 0; j < normalRegions.length; j++) {
+                if (region.length > normalRegions[j].length) {
+                    continue;
+                }
+                isSubRegion = true;
+                for (let k = 0; k < region.length; k++) {
+                    if (normalRegions[j].indexOf(region[k]) === -1) {
+                        isSubRegion = false;
+                        break;
+                    }
+                }
+                if (isSubRegion) {
+                    break;
+                }
+            }
+            solves.push((digitsRepeat && !isSubRegion) ? solveDigitsRepeat : solve);
+            let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
+            if ( !digitsRepeat && !isSubRegion && !isDefault) {
+                sudoku.addClue(
+                    Rule.solve.region.normal.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    region
+                );
+            }
+        }
+        sudoku.addClues(
+            regions.length,
+            solves,
+            flagss,
+            displays,
+            areDefault,
+            areForced,
+            regions,
+            haveHint,
+            hintPoss,
+            defaultObjectHints
+        );
+        return sudoku;
+    }
+
 }
