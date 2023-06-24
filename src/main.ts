@@ -19,7 +19,7 @@ class Main {
         // Renderer.render(sudoku.task, 100, 300);
 
         renderName = true;
-        renderSolution = true;
+        // renderSolution = true;
         console.log("");
         console.log("NEXT");
         if (sudoku.hasSolution && sudoku.hasTask) {
@@ -617,7 +617,7 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
-            _66666fourConnectedThroughSkyscraper(): void {
+            _6666fourConnectedThroughSkyscraper(): void {
                 let sudoku = new Sudoku(13, 13);
                 sudoku.name = "↖normální ↗nesousledné ↘normální ↙nesousledné - spojené mrakodrapy na šedých polích";
 
@@ -681,7 +681,7 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
-            _66666fourConnectedThroughGreaterThanOrEqual(): void {
+            _6666fourConnectedThroughGreaterThanOrEqual(): void {
                 let sudoku = new Sudoku(13, 13);
                 sudoku.name = "↖normální ↗killer ↘nepravidelné+killer ↙nepravidelné  - spojené rovnostmi a nerovnostmi";
 
@@ -755,6 +755,66 @@ class Main {
                 sudoku.updateGivens("cluesWithHints", 8, null);
                 Builder.build(sudoku);
 
+                Main.printImportant(sudoku);
+            },
+
+            _6666fourConnectedThroughKropki(): void {
+                let sudoku = new Sudoku(13, 13);
+                sudoku.name = "↖normální ↗quadro ↘větší/menší+quadro ↙větší/menší  - spojené kropkami";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 7], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
+
+                let area = {
+                    second: RegionUtils.getRectangle([0, 7], sudoku.width, 6, 6),
+                    third: RegionUtils.getRectangle([7, 0], sudoku.width, 6, 6),
+                    fourth: RegionUtils.getRectangle([7, 7], sudoku.width, 6, 6),
+                }
+
+                let quads = RegionUtils.getQuadsForArea(area.second.concat(area.fourth), sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.quad.quadro.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    quads
+                );
+
+                let pairs = RegionUtils.getPairsForArea(area.third.concat(area.fourth), sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.greaterThanOrEqual.solve,
+                    null,
+                    Display.orthogonal.greaterThanOrEqual.display,
+                    false,
+                    false,
+                    pairs,
+                    true
+                );
+
+                let orthogonalRegs: number[][] = [
+                    [5, 7], [18, 20], [31, 33], [44, 46], [57, 59], [70, 72],
+                    [65, 91], [66, 92], [67, 93], [68, 94], [69, 95], [70, 96],
+                    [72, 98], [73, 99], [74, 100], [75, 101], [76, 102], [77, 103],
+                    [96, 98], [109, 111], [122, 124], [135, 137], [148, 150], [161, 163]
+                ];
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.kropki.solve,
+                    null,
+                    Display.orthogonal.kropki.displayInOneCellGap,
+                    false,
+                    true,
+                    orthogonalRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area.fourth, 0);
+
+                Builder.build(sudoku);
                 Main.printImportant(sudoku);
             },
 
@@ -2163,6 +2223,92 @@ class Main {
             }
         },
 
+        kropki: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "kropki";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.kropki.solve,
+                    null,
+                    Display.orthogonal.kropki.display,
+                    false,
+                    true,
+                    pairs,
+                    true,
+                    null,
+                    null
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _66region23binary7(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-7 kropki";
+
+                SudokuUtils.addRegionSudoku(sudoku, 127, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.kropki.solve,
+                    null,
+                    Display.orthogonal.kropki.display,
+                    false,
+                    true,
+                    pairs,
+                    true,
+                    null,
+                    null
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _66irregularRegionBinary8(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-8 kropki";
+
+                SudokuUtils.addNonRegionSudoku(sudoku, 255, 0, 6, 6);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.kropki.solve,
+                    null,
+                    Display.orthogonal.kropki.display,
+                    false,
+                    true,
+                    pairs,
+                    true,
+                    null,
+                    null
+                );
+
+                let regCreator = new RegionCreator(area, sudoku.width);
+                regCreator.setRegionConditions(1, 0, true, 6, 6, 6);
+                regCreator.createNewRegionSizes();
+
+                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                    sudoku, regCreator, 100,
+                    Rule.solve.region.normal.solve,
+                    Solver.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true
+                );
+
+                Main.printImportant(sudoku);
+            },
+        },
+
         quadro: {
             _99region33(): void {
                 let sudoku = new Sudoku(9, 9);
@@ -2308,8 +2454,12 @@ class Main {
         // this.create.samurai._99999();
         // this.create.samurai.inception9999();
         // this.create.samurai.skyscraperMiddleRecursion9999region33();
-        // this.create.samurai._66666fourConnectedThroughSkyscraper();
-        // this.create.samurai._66666fourConnectedThroughGreaterThanOrEqual();
+        // this.create.samurai._6666fourConnectedThroughSkyscraper();
+        // this.create.samurai._6666fourConnectedThroughGreaterThanOrEqual();
+        this.create.samurai._6666fourConnectedThroughKropki();
+        this.create.samurai._6666fourConnectedThroughKropki();
+        this.create.samurai._6666fourConnectedThroughKropki();
+        this.create.samurai._6666fourConnectedThroughKropki();
         // this.create.samurai.inception6666();
 
         // this.create.mashup.ultimate16_9_6_4();
@@ -2356,6 +2506,10 @@ class Main {
 
         // this.create.greaterThanOrEqual._66region23binary5();
         // this.create.greaterThanOrEqual._99region33();
+
+        // this.create.kropki._66region23();
+        // this.create.kropki._66region23binary7();
+        // this.create.kropki._66irregularRegionBinary8();
 
         // this.create.quadro._99region33();
         // this.create.quadro._66region23();

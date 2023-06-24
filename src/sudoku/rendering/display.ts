@@ -276,7 +276,7 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let div = CellContent.getBorderText(square, dir, Style.text.symbol.whiteCircle, null, Style.color.transparent);
+                let div = CellContent.getBorderText(square, dir, Style.text.symbol.whiteCircle, null, Style.color.transparent, null, null, null, null, 1);
                 square.addContent(div);
             },
         },
@@ -297,9 +297,6 @@ class Display {
                 if (hintValues === null || region.length < 2) {
                     return;
                 }
-                if (Math.abs(region[0][0] - region[1][0]) !== 2 || Math.abs(region[0][1] - region[1][1]) !== 2) {
-
-                }
                 let y = (region[0][0] + region[1][0]) / 2;
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
@@ -307,6 +304,29 @@ class Display {
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
                 let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
                 let div = CellContent.getSingleText(square, text, null, null, null, rotation);
+                square.addContent(div);
+            },
+        },
+        kropki: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let text = hintValues.length === 1 ? [Style.text.symbol.whiteCircle, Style.text.symbol.blackCircle][hintValues[0] - 1] : "?";
+                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null, null, null, 1);
+                square.addContent(div);
+            },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let text = hintValues.length === 1 ? [Style.text.symbol.whiteCircle, Style.text.symbol.blackCircle][hintValues[0] - 1] : "?";
+                let div = CellContent.getSingleText(square, text);
                 square.addContent(div);
             },
         },

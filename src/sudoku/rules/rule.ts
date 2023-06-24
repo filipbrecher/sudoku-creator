@@ -133,6 +133,17 @@ class Rule {
                     }
                 },
             },
+
+            kropki: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.kropki.solve(binaries, fullBinary, hint,solveType, false);
+                },
+
+                // recommended with bruteforce
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.kropki.solve(binaries, fullBinary, hint,solveType, true);
+                },
+            },
         },
 
         quad: {
@@ -936,6 +947,129 @@ class Rule {
                 }
             },
         },
+
+        // with hint - 0 means nothing, 1 means difference of one, 2 means one is two times bigger, 3 is for 2 and 1
+        kropki: {
+            getHint(binaries: number[], determinate: boolean): number {
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                let areConsecutive = first === second + 1 || first + 1 === second;
+                let areDouble = first === second * 2 || first * 2 === second;
+                if (areConsecutive) {
+                    if (areDouble) {
+                        if (determinate) {
+                            return Math.floor(Math.random() * 2) + 1;
+                        } else {
+                            return 3;
+                        }
+                    } else {
+                        return 1;
+                    }
+                } else {
+                    if (areDouble) {
+                        return 2;
+                    } else {
+                        return 0;
+                    }
+                }
+            },
+
+            solveHint(binaries: number[], hintValues: number[]): number[] {
+                let hint = Rule.orthogonal.kropki.getHint(binaries, false);
+                if (hint < 3) {
+                    return hintValues.indexOf(hint) === -1 ? [] : [hint];
+                } else if (hint === 3) {
+                    let possible = [];
+                    if (hintValues.indexOf(1) !== -1) {
+                        possible.push(1);
+                    }
+                    if (hintValues.indexOf(2) !== -1) {
+                        possible.push(2);
+                    }
+                    return possible;
+                }
+                return [];
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    // todo
+                }
+                if (hintValue === 1) {
+                    binaries[1] &= (binaries[0] << 1) | (binaries[0] >>> 1);
+                    binaries[0] &= (binaries[1] << 1) | (binaries[1] >>> 1);
+                    return;
+                }
+                if (hintValue === 2) {
+                    let newFirst = 0;
+                    let newSecond = 0;
+                    let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                    let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                    for (let i = 0; i < first.length; i++) {
+                        if (second.indexOf(first[i] * 2) !== -1) {
+                            newSecond |= 1 << (first[i] * 2 - 1);
+                        }
+                        if (second.indexOf(first[i] / 2) !== -1) {
+                            newSecond |= 1 << (first[i] / 2 - 1);
+                        }
+                    }
+                    for (let i = 0; i < second.length; i++) {
+                        if (first.indexOf(second[i] * 2) !== -1) {
+                            newFirst |= 1 << (second[i] * 2 - 1);
+                        }
+                        if (first.indexOf(second[i] / 2) !== -1) {
+                            newFirst |= 1 << (second[i] / 2 - 1);
+                        }
+                    }
+                    binaries[0] = newFirst;
+                    binaries[1] = newSecond;
+                }
+            },
+
+            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = [0, 0];
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = [binaries[0], binaries[1]];
+                    Rule.orthogonal.kropki.solveBinaries(copy, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i])
+                        newBinaries[0] |= copy[0];
+                        newBinaries[1] |= copy[1];
+                    }
+                }
+
+                binaries[0] &= newBinaries[0];
+                binaries[1] &= newBinaries[1];
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.orthogonal.kropki;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, true)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        return _this.solveHint(binaries, hint!);
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // TODO add kropki with squaring
     }
 
     public static quad = {
