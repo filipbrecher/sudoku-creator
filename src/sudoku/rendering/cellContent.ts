@@ -8,7 +8,7 @@ class CellContent {
         color: string | null = null,
         fontWeight: string | null = null,
         decoration: number | null = null,
-        rotation: number = 0
+        rotation: number | null = null
     ): HTMLDivElement {
         if (typeof text === "number") {
             text = text.toString();
@@ -21,6 +21,9 @@ class CellContent {
         }
         if (decoration === null) {
             decoration = Style.default.text.decoration;
+        }
+        if (rotation === null) {
+            rotation = 0;
         }
 
         let div = document.createElement("div");
@@ -58,7 +61,7 @@ class CellContent {
         bgColor: string | null = null,
         fontWeight: string | null = null,
         decoration: number | null = null,
-        rotation: number = 0,
+        rotation: number | null = null
     ): HTMLDivElement {
         let textShapeWrapper = document.createElement("div");
         textShapeWrapper.classList.add("text-shape-wrapper");
@@ -112,12 +115,13 @@ class CellContent {
         text: number | string,
         color: string | null = null,
         fontWeight: string | null = null,
-        decoration: number | null = null
+        decoration: number | null = null,
+        rotation: number | null = null
     ): HTMLDivElement {
         let wrapper = document.createElement("div");
         wrapper.classList.add("text-wrapper");
 
-        let textDiv = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, decoration);
+        let textDiv = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, decoration, rotation);
 
         wrapper.appendChild(textDiv);
 
@@ -175,17 +179,26 @@ class CellContent {
         bgColor: string | null = null,
         fontWeight: string | null = null,
         decoration: number | null = null,
-        rotation: number = 0
+        rotation: number | null = null,
+        sizeMultiplier: number | null = null,
+        textMultiplier: number | null = null,
     ): HTMLDivElement {
         if (bgColor === null) {
             bgColor = Style.color.white;
         }
+        if (sizeMultiplier === null) {
+            sizeMultiplier = 0.3;
+        }
+        if (textMultiplier === null) {
+            textMultiplier = 1.4
+        }
+
         let wrapper = document.createElement("div");
         wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
         wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
         wrapper.classList.add("outskirt-wrapper");
 
-        let textWrapper = CellContent.getOutskirtTextWrapper(false, null, square.height, square.width, 0.3, 1.4, text, color, bgColor, fontWeight, decoration, rotation);
+        let textWrapper = CellContent.getOutskirtTextWrapper(false, null, square.height, square.width, sizeMultiplier, textMultiplier, text, color, bgColor, fontWeight, decoration, rotation);
 
         wrapper.appendChild(textWrapper);
 
@@ -259,17 +272,25 @@ class CellContent {
         bgColor: string | null = null,
         fontWeight: string | null = null,
         decoration: number | null = null,
-        rotation: number = 0
+        rotation: number | null = null,
+        sizeMultiplier: number | null = null,
+        textMultiplier: number | null = null
     ): HTMLDivElement {
         if (bgColor === null) {
             bgColor = Style.color.white;
+        }
+        if (sizeMultiplier === null) {
+            sizeMultiplier = 0.4;
+        }
+        if (textMultiplier === null) {
+            textMultiplier = 1.4
         }
         let wrapper = document.createElement("div");
         wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
         wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
         wrapper.classList.add("outskirt-wrapper");
 
-        let textWrapper = CellContent.getOutskirtTextWrapper(true, dir, square.height, square.width, 0.4, 1.4, text, color, bgColor, fontWeight, decoration, rotation);
+        let textWrapper = CellContent.getOutskirtTextWrapper(true, dir, square.height, square.width, sizeMultiplier, textMultiplier, text, color, bgColor, fontWeight, decoration, rotation);
 
         wrapper.appendChild(textWrapper);
 

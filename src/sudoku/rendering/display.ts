@@ -26,7 +26,7 @@ class Display {
 
     public static custom = {
         displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.dashed);
+            Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
         },
 
         testTextDisplayAllDirs(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
@@ -36,12 +36,20 @@ class Display {
                 Display.outskirt.text.displayByDir(square, i, text);
             }
         },
+
+        // display the size of the region in the top left corner of the first cell of that region
+        displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            let square = frame.squares[region[0][0]][region[0][1]];
+            let text = region.length;
+            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.text.color.black, Style.color.gray, null, null, null, 0.4, 1.5);
+            square.addContent(div);
+        }
     }
 
     public static outskirt = {
         text: {
             displayByDir(square: Square, direction: number, text: number | string, color: string | null = null, bgColor: string | null = null): void {
-                let div = CellContent.getOutskirtText(square, direction, text);
+                let div = CellContent.getOutskirtText(square, direction, text, color, bgColor);
                 square.addContent(div);
             },
         },
@@ -282,6 +290,23 @@ class Display {
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
                 let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
                 let div = CellContent.getBorderText(square, dir, text, null, null, null, null, rotation);
+                square.addContent(div);
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+                if (Math.abs(region[0][0] - region[1][0]) !== 2 || Math.abs(region[0][1] - region[1][1]) !== 2) {
+
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], [y, x]);
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
+                let div = CellContent.getSingleText(square, text, null, null, null, rotation);
                 square.addContent(div);
             },
         },

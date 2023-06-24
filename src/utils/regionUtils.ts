@@ -321,8 +321,8 @@ class RegionUtils {
             throw "UnexpectedValue: minSize can not be bigger than maxSize when generating killer regions";
         }
         let regionCreator = new RegionCreator(ids, masterWidth);
-        regionCreator.setRegionConditions(0.5, 0, true, minSize, minSize, maxSize);
-        regionCreator.maxTries = 100;
+        regionCreator.setRegionConditions(0.3, 0, true, minSize, minSize, maxSize);
+        regionCreator.maxTries = 500;
 
         let triesLeft = 500;
         while (triesLeft > 0) {

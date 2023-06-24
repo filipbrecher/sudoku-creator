@@ -14,3 +14,6 @@ type ClueRuleSolve =
 // Clue.rule.render and custom sudoku renders
 type RegionHintDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
 
+// Rule
+type GetHintFunction = (binaries: number[]) => number;
+type AssessHintLimitFunction = (binaries: number[], hintValue: number) => boolean;

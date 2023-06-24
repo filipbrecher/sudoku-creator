@@ -544,42 +544,6 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
-            ultimate16_9_6_4(): void {
-                let sudoku = new Sudoku(40, 40);
-
-                SudokuUtils.addRegionSudoku(sudoku, 65535, [12, 12], 16, 16, 4, 4);
-
-                let ninePos: [number ,number][] = [[6, 6], [5, 26], [26, 5], [25, 25]];
-                for (let i = 0; i < ninePos.length; i++) {
-                    SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
-                }
-
-                let sixPos: [number ,number][] = [
-                    [13, 3], [3, 13], [2, 22], [12, 32], [22, 2], [32, 12], [31, 21], [21, 31]
-                ];
-                let dim: [number, number][] = [
-                    [2, 3], [3, 2], [3, 2], [2, 3], [2, 3], [3, 2], [3, 2], [2, 3]
-                ]
-                for (let i = 0; i < sixPos.length; i++) {
-                    SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, dim[i][0], dim[i][1]);
-                }
-
-                let fourPos: [number ,number][] = [
-                    [11, 1], [17, 7], [1, 11], [7, 17], [6, 20], [0, 26], [16, 30], [10, 36],
-                    [26, 0], [20, 6], [36, 10], [30, 16], [29, 19], [35, 25], [19, 29], [25, 35]
-                ];
-                for (let i = 0; i < fourPos.length; i++) {
-                    SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
-                }
-
-                sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY);
-                sudoku.updateBuilderTries(50000, null, null);
-
-                Builder.build(sudoku);
-
-                Main.printImportant(sudoku);
-            },
-
             skyscraperMiddleRecursion9999region33(): void {
                 let sudoku = new Sudoku(19, 19);
                 sudoku.name = "rekurzivní mrakodrapy uprostřed";
@@ -649,8 +613,215 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
+            _66666fourConnectedThroughSkyscraper(): void {
+                let sudoku = new Sudoku(13, 13);
+                sudoku.name = "↖normální ↗nesousledné ↘normální ↙nesousledné - spojené mrakodrapy na šedých polích";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 7], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
+
+                let area = {
+                    first: RegionUtils.getRectangle([0, 0], sudoku.width, 6, 6),
+                    second: RegionUtils.getRectangle([0, 7], sudoku.width, 6, 6),
+                    third: RegionUtils.getRectangle([7, 0], sudoku.width, 6, 6),
+                    fourth: RegionUtils.getRectangle([7, 7], sudoku.width, 6, 6),
+                }
+
+                let regions = {
+                    first: RegionUtils.getGridlinesForArea(area.first, sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
+                    second: RegionUtils.getGridlinesForArea(area.second, sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
+                    third: RegionUtils.getGridlinesForArea(area.third, sudoku.width, RegionUtils.DOWN | RegionUtils.LEFT),
+                    fourth: RegionUtils.getGridlinesForArea(area.fourth, sudoku.width, RegionUtils.DOWN | RegionUtils.RIGHT),
+                }
+
+                let hints = {
+                    first: RegionUtils.getHintPosForDirectionalRegions(regions.first),
+                    second: RegionUtils.getHintPosForDirectionalRegions(regions.second),
+                    third: RegionUtils.getHintPosForDirectionalRegions(regions.third),
+                    fourth: RegionUtils.getHintPosForDirectionalRegions(regions.fourth),
+                }
+
+                let allRegs = regions.first.concat(regions.second, regions.third, regions.fourth);
+                let allHints = hints.first.concat(hints.second, hints.third, hints.fourth);
+                sudoku.updateBoardPreset("fullBinary", allHints, 15);
+                sudoku.addClues(
+                    allRegs.length,
+                    Rule.solve.clue.skyscraper.solve,
+                    null,
+                    Display.clue.skyscraper.display,
+                    true,
+                    true,
+                    allRegs,
+                    true,
+                    allHints,
+                    null
+                )
+
+                let nonconsecRegs = RegionUtils.getOrthogonalPairsForArea(area.second.concat(area.third), sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.nonconsecutive.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    nonconsecRegs
+                );
+
+                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, allHints);
+
+                sudoku.updateBuilderTries(1000, null, null);
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _66666fourConnectedThroughGreaterThanOrEqual(): void {
+                let sudoku = new Sudoku(13, 13);
+                sudoku.name = "↖normální ↗killer ↘nepravidelné+killer ↙nepravidelné  - spojené rovnostmi a nerovnostmi";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 0], 6, 6, 2, 3);
+                let secondRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [0, 7], 6, 6, 2, 3);
+                SudokuUtils.addNonRegionSudoku(sudoku, 63, [7, 0], 6, 6);
+                let fourthRegions = SudokuUtils.addNonRegionSudoku(sudoku, 63, [7, 7], 6, 6);
+
+                let area = {
+                    second: RegionUtils.getRectangle([0, 7], sudoku.width, 6, 6),
+                    third: RegionUtils.getRectangle([7, 0], sudoku.width, 6, 6),
+                    fourth: RegionUtils.getRectangle([7, 7], sudoku.width, 6, 6),
+                }
+
+                let regionCreator = new RegionCreator(area.third.concat(area.fourth), sudoku.width);
+                regionCreator.setRegionConditions(1, 0, true, 6, 6, 6);
+                regionCreator.createNewRegionSizes();
+
+                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                    sudoku, regionCreator, 100,
+                    Rule.solve.region.normal.solve,
+                    Solver.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true
+                );
+
+                sudoku.updateBuilderTries(20, null, null);
+                let killerTriesLeft = 50;
+                sudoku.hasSolution = false;
+                let copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && killerTriesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    let killerRegions = RegionUtils.getKillerRegionsForArea(area.second.concat(area.fourth), sudoku.width, 3, 5);
+                    if (killerRegions !== null) {
+                        SudokuUtils.addKillerRegionClues(
+                            sudoku, secondRegions.concat(fourthRegions), false,
+                            null,
+                            Display.clue.killer.display,
+                            false,
+                            true,
+                            killerRegions,
+                            true,
+                            null
+                        );
+                    }
+                    Builder.build(sudoku);
+                    killerTriesLeft--;
+                }
+
+                let orthogonalRegs: number[][] = [
+                    [5, 7], [18, 20], [31, 33], [44, 46], [57, 59], [70, 72],
+                    [65, 91], [66, 92], [67, 93], [68, 94], [69, 95], [70, 96],
+                    [72, 98], [73, 99], [74, 100], [75, 101], [76, 102], [77, 103],
+                    [96, 98], [109, 111], [122, 124], [135, 137], [148, 150], [161, 163]
+                ];
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.greaterThanOrEqual.solve,
+                    null,
+                    Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
+                    false,
+                    false,
+                    orthogonalRegs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateGivens("cluesWithHints", 8, null);
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            inception6666(): void {
+                let sudoku = new Sudoku(13, 13);
+                sudoku.name = "šedá políčka jsou další sudoku 6x6 se stejnými regiony 2x3";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 7], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
+
+                let stretchedArea = RegionUtils.getRectangleStretched([1, 1], sudoku.width, 6, 6, 2, 2);
+                sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
+                let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.region.normal.solve,
+                    Solver.flags.BASIC_STRATEGY,
+                    Display.region.normal.displayGreyBackground,
+                    true,
+                    true,
+                    stretchedRegions
+                )
+                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [14, 16, 18, 40, 42, 44]);
+                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [72, 74, 76, 98, 100, 102]);
+                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [118, 120, 122, 144, 146, 148]);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+        },
+
+        mashup: {
+            ultimate16_9_6_4(): void {
+                let sudoku = new Sudoku(40, 40);
+
+                SudokuUtils.addRegionSudoku(sudoku, 65535, [12, 12], 16, 16, 4, 4);
+
+                let ninePos: [number ,number][] = [[6, 6], [5, 26], [26, 5], [25, 25]];
+                for (let i = 0; i < ninePos.length; i++) {
+                    SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
+                }
+
+                let sixPos: [number ,number][] = [
+                    [13, 3], [3, 13], [2, 22], [12, 32], [22, 2], [32, 12], [31, 21], [21, 31]
+                ];
+                let dim: [number, number][] = [
+                    [2, 3], [3, 2], [3, 2], [2, 3], [2, 3], [3, 2], [3, 2], [2, 3]
+                ]
+                for (let i = 0; i < sixPos.length; i++) {
+                    SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, dim[i][0], dim[i][1]);
+                }
+
+                let fourPos: [number ,number][] = [
+                    [11, 1], [17, 7], [1, 11], [7, 17], [6, 20], [0, 26], [16, 30], [10, 36],
+                    [26, 0], [20, 6], [36, 10], [30, 16], [29, 19], [35, 25], [19, 29], [25, 35]
+                ];
+                for (let i = 0; i < fourPos.length; i++) {
+                    SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
+                }
+
+                sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY);
+                sudoku.updateBuilderTries(50000, null, null);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
             differentBinary6_4(): void {
                 let sudoku = new Sudoku(16, 16);
+                sudoku.name = "zleva nahoře po směru 1-4 1-2 1-5 1-3 1-7 1-5 1-8 1-6";
 
                 let pos: [number, number][] = [
                     [9, 1], [9, 9], [5, 5], [6, 0], [1, 9], [12, 6], [1, 1], [6, 6], [6, 12], [0, 6]
@@ -669,6 +840,99 @@ class Main {
                 Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
+            },
+
+            sizes99to11(): void {
+                let sudoku = new Sudoku(50, 40);
+
+                let ninePos: [number, number][] = [
+                    [9, 11], [11, 31], [27, 15], [18, 0], [41, 16]
+                ];
+                for (let i = 0; i < ninePos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let eightPos: [number, number][] = [
+                    [3, 16], [21, 10], [19, 24], [34, 32]
+                ];
+                let eightOtherDir: boolean[] = [
+                    false, true, false, true
+                ];
+                for (let i = 0; i < eightPos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 255, eightPos[i], 8, 8, eightOtherDir[i] ? 4 : 2, eightOtherDir[i] ? 2 : 4);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let sevenPos: [number, number][] = [
+                    [1, 0], [26, 26], [34, 8], [43, 0]
+                ];
+                for (let i = 0; i < sevenPos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 127, sevenPos[i], 7, 7);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let sixPos: [number, number][] = [
+                    [9, 22], [16, 7], [0, 29], [30, 10], [39, 4], [43, 27]
+                ];
+                let sixOtherDir: boolean[] = [
+                    true, false, false, true, false, false
+                ];
+                for (let i = 0; i < sixPos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, sixOtherDir[i] ? 3 : 2, sixOtherDir[i] ? 2 : 3);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let fivePos: [number, number][] = [
+                    [12, 5], [3, 26], [0, 5], [7, 32], [12, 27], [22, 31], [32, 23], [28, 6], [45, 32], [39, 28], [23, 34]
+                ];
+                for (let i = 0; i < fivePos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 31, fivePos[i], 5, 5);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let fourPos: [number, number][] = [
+                    [2, 13], [4, 10], [9, 6], [14, 21], [16, 18], [19, 17], [6, 23], [0, 24], [10, 0], [7, 1], [19, 35],
+                    [24, 21], [29, 1], [38, 13], [41, 13], [36, 1], [43, 9], [32, 30], [29, 36]
+                ];
+                for (let i = 0; i < fourPos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let threePos: [number, number][] = [
+                    [7, 9], [1, 19], [2, 9], [13, 3], [5, 33], [17, 23], [31, 4], [36, 25], [39, 22], [32, 0],
+                    [41, 0], [46, 7], [44, 25], [44, 35], [41, 37], [27, 36]
+                ];
+                for (let i = 0; i < threePos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 7, threePos[i], 3, 3);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let twoPos: [number, number][] = [
+                    [0, 23], [0, 22], [0, 21], [0, 2], [17, 1], [26, 2], [23, 5], [27, 2], [28, 2],
+                    [33, 4], [34, 5], [35, 6], [35, 7], [38, 24], [34, 0], [35, 0], [43, 12],
+                    [47, 6], [46, 24], [43, 37], [33, 35], [32, 36]
+                ];
+                for (let i = 0; i < twoPos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 3, twoPos[i], 2, 2);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                let onePos: [number, number][] = [
+                    [31, 31]
+                ];
+                for (let i = 0; i < onePos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 1, onePos[i], 1, 1);
+                    sudoku.addCustomDisplay(Display.custom.displaySudokuSize, regs[0]);
+                }
+
+                sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY);
+                sudoku.updateBuilderTries(2000, null, null);
+
+                Builder.build(sudoku);
+
+                Main. printImportant(sudoku);
             },
         },
 
@@ -1865,9 +2129,14 @@ class Main {
         // this.create.samurai._99699();
         // this.create.samurai._99999();
         // this.create.samurai.inception9999();
-        // this.create.samurai.ultimate16_9_6_4();
         // this.create.samurai.skyscraperMiddleRecursion9999region33();
-        this.create.samurai.differentBinary6_4();
+        this.create.samurai._66666fourConnectedThroughSkyscraper();
+        this.create.samurai._66666fourConnectedThroughGreaterThanOrEqual();
+        this.create.samurai.inception6666();
+
+        // this.create.mashup.ultimate16_9_6_4();
+        // this.create.mashup.differentBinary6_4();
+        // this.create.mashup.sizes99to11();
 
         // this.create.skyscraper._99region33();
         // this.create.skyscraper._1616region44();
