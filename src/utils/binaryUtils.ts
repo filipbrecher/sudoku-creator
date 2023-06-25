@@ -25,6 +25,14 @@ class BinaryUtils {
         return extraBitCount;
     }
 
+    public static binary32ToString(binary: number): string {
+        let string = "";
+        for (let i = 31; i >= 0; i--) {
+            string += (binary & (1 << i)) === 0 ? "0" : "1";
+        }
+        return string;
+    }
+
     // bits have incremented values by 1, starting from 1 from the least important bit
     public static binary32ToNumbers(binary: number): number[] {
         let numbers = [];

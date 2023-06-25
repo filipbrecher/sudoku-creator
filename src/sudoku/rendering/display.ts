@@ -330,6 +330,32 @@ class Display {
                 square.addContent(div);
             },
         },
+        kropkiSquared: {
+            symbols: ["", Style.text.symbol.whiteCircle, Style.text.symbol.blackCircle, "", "⇧"],
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let text = hintValues.length === 1 ? Display.orthogonal.kropkiSquared.symbols[hintValues[0]] : "?";
+                let bgColor = hintValues.length === 1 && hintValues[0] === 4 ? null : Style.color.transparent;
+                let textMultiplier = hintValues.length === 1 && hintValues[0] === 4 ? 2 : 1;
+                let div = CellContent.getBorderText(square, dir, text, null, bgColor, null, null, null, null, textMultiplier);
+                square.addContent(div);
+            },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let text = hintValues.length === 1 ? Display.orthogonal.kropkiSquared.symbols[hintValues[0]] : "?";
+                let div = CellContent.getSingleText(square, text);
+                square.addContent(div);
+            },
+        },
         sum: {
 
         },

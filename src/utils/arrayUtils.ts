@@ -127,6 +127,10 @@ class ArrayUtils {
         }
     }
 
+    public static getRandomElement(array: any[]): any {
+        return array[Math.floor(Math.random() * array.length)];
+    }
+
     // copies all arrays in an array recursively, but stops at non-array elements
     public static deepcopy(array: any): any {
         if (Array.isArray(array)) {
