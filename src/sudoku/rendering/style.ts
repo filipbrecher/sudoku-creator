@@ -104,22 +104,16 @@ class Style {
             normal: "normal",
             bold: "bold",
         },
-        decoration: { // binary offset
-            underline: 1,
-            overline: 2,
-            lineThrough: 4,
-        },
-        decorationDecoding: [
-            "underline",
-            "overline",
-            "line-through"
-        ],
         color: Style.color,
-        symbol: {
-            whiteCircle: "⚪",
-            blackCircle: "⚫",
-            blackDot: "●",
-        },
+    }
+
+    public static shape = {
+        circle: "circle",
+        square: "square",
+        heptagon: "heptagon",
+        octagon: "octagon",
+        octagonLikeCube: "octagon-like-cube",
+        triangleUp: "triangle-up",
     }
 
     // DEFAULTS
@@ -132,14 +126,16 @@ class Style {
         },
         text: {
             fontWeight: Style.text.fontWeight.bold,
-            decoration: 0,
             color: Style.text.color.black,
         },
         outskirtRegion: {
             bWidth: Style.border.width.normal,
             bStyle: Style.border.style.solid,
             bColor: Style.border.color.black,
-        }
+        },
+        shape: {
+            multiplier: 1,
+        },
     }
 
     // CELLCONTENT

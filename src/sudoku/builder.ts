@@ -154,7 +154,7 @@ class Builder {
 
             sudoku.task = sudoku.solution.deepcopy();
             Builder.task.setClues(sudoku); // this must be before setBoard because it solves the sudoku for hints
-            sudoku.solution = sudoku.task.deepcopy(); // or do builder.task.setClues(sudoku) in builder.solution
+            // sudoku.solution = sudoku.task.deepcopy(); // or do builder.task.setClues(sudoku) in builder.solution
             Builder.task.setBoard(sudoku);
 
             // can be removed (are not forced or board.defaults.task === null)

@@ -1,10 +1,18 @@
 class GraphicUtils {
-    public static getTextInContainerSize(containerHeight: number, containerWidth: number, text: string): number {
+    public static getTextInWrapperSize(wrapperHeight: number, wrapperWidth: number, text: string): number {
         let sizeMultiplier = text.length < 3 ? 0.9 : 1 / (text.length**0.75);
-        if (containerHeight / containerWidth >= 0.9) { // if the text should be sized by width
-            return containerWidth * sizeMultiplier * 0.6;
+        if (wrapperHeight / wrapperWidth >= 0.9) { // if the text should be sized by width
+            return wrapperWidth * sizeMultiplier * 0.6;
         } else { // size the text by height
-            return containerHeight * sizeMultiplier * 0.7;
+            return wrapperHeight * sizeMultiplier * 0.7;
+        }
+    }
+
+    public static getShapeInWrapperSize(wrapperHeight: number, wrapperWidth: number): number {
+        if (wrapperHeight > wrapperWidth) {
+            return wrapperWidth;
+        } else {
+            return wrapperHeight;
         }
     }
 

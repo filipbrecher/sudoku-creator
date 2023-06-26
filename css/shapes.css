@@ -1,0 +1,35 @@
+
+
+/* SHAPE */
+
+div.shape {
+    --size: 50px; --color: darkgray; --border-color: gray;
+    height: var(--size); width: var(--size); background-color: var(--color);
+}
+
+div.shape.square {
+    border: 1px solid var(--border-color);
+}
+
+div.shape.circle {
+    border-radius: 50%; border: 1px solid var(--border-color);
+}
+
+div.shape.heptagon {
+    clip-path: polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%);
+}
+
+div.shape.octagon {
+    clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+}
+
+div.shape.octagon-like-cube {
+    clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
+}
+
+
+div.shape.triangle-up {
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+

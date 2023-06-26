@@ -1,13 +1,16 @@
 class CellContent {
     // these methods make a div to be inserted into masterDiv and insert it
 
+    // b is border, bg is background
+
+    // TEXT
+
     private static getTextDiv(
         wrapperHeight: number,
         wrapperWidth: number,
         text: number | string,
         color: string | null = null,
         fontWeight: string | null = null,
-        decoration: number | null = null,
         rotation: number | null = null
     ): HTMLDivElement {
         if (typeof text === "number") {
@@ -19,9 +22,6 @@ class CellContent {
         if (fontWeight === null) {
             fontWeight = Style.default.text.fontWeight;
         }
-        if (decoration === null) {
-            decoration = Style.default.text.decoration;
-        }
         if (rotation === null) {
             rotation = 0;
         }
@@ -31,109 +31,88 @@ class CellContent {
         div.style.setProperty("color", color);
         div.style.setProperty("font-weight", fontWeight)
 
-        let decorationStr = "";
-        while (decoration !== 0) {
-            let decoded = BinaryUtils.getFirstBitShift(decoration);
-            decoration &= ~BinaryUtils.getFirstBit(decoration);
-            decorationStr += " " + Style.text.decorationDecoding[decoded];
-        }
-        if (decorationStr !== "") {
-            div.style.setProperty("text-decoration", decorationStr);
-        }
-
-        let textSize = GraphicUtils.getTextInContainerSize(wrapperHeight, wrapperWidth, text);
+        let textSize = GraphicUtils.getTextInWrapperSize(wrapperHeight, wrapperWidth, text);
         div.style.setProperty("font-size", GraphicUtils.getPxSize(textSize));
-        let deg = GraphicUtils.getRotationDegrees(rotation);
-        div.style.setProperty("transform", `rotate(${deg})`);
+        if (rotation !== 0) {
+            let deg = GraphicUtils.getRotationDegrees(rotation);
+            div.style.setProperty("transform", `rotate(${deg})`);
+        }
 
         return div;
     }
 
     private static getOutskirtTextWrapper(
-        isBorder: boolean,
-        dir: number | null,
-        wrapperHeight: number,
-        wrapperWidth: number,
-        sizeMultiplier: number,
+        height: number,
+        width: number,
         textMultiplier: number,
         text: number | string,
         color: string | null = null,
         bgColor: string | null = null,
         fontWeight: string | null = null,
-        decoration: number | null = null,
         rotation: number | null = null
     ): HTMLDivElement {
-        let textShapeWrapper = document.createElement("div");
-        textShapeWrapper.classList.add("text-shape-wrapper");
-
-        let height = wrapperHeight * sizeMultiplier;
-        let width = wrapperWidth * sizeMultiplier;
-        textShapeWrapper.style.setProperty("height", GraphicUtils.getPxSize(height));
-        textShapeWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
-        textShapeWrapper.style.setProperty("background-color", bgColor);
-        if (isBorder) {
-            if (dir === null) {
-                throw "Can't create a border text wrapper without a specified direction.";
-            }
-            let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
-            let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-            let right = (width + 1) / 2 * rSign;
-            let down = (height + 1) / 2 * dSign;
-            textShapeWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
+        if (bgColor === null) {
+            bgColor = Style.color.white;
         }
+        let textWrapper = document.createElement("div");
+        textWrapper.classList.add("text-wrapper");
 
-        let textDiv = CellContent.getTextDiv(height * textMultiplier, width * textMultiplier, text, color, fontWeight, decoration, rotation);
+        textWrapper.style.setProperty("height", GraphicUtils.getPxSize(height));
+        textWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
+        textWrapper.style.setProperty("background-color", bgColor);
 
+        let div = CellContent.getTextDiv(height * textMultiplier, width * textMultiplier, text, color, fontWeight, rotation);
 
-        textShapeWrapper.appendChild(textDiv);
+        textWrapper.appendChild(div);
 
-        return textShapeWrapper;
+        return textWrapper;
     }
 
-    // private static getShapeDiv(
-    //
-    // ): HTMLDivElement {
-    //     // todo
-    // }
+    private static getBorderTextWrapper(
+        dir: number,
+        height: number,
+        width: number,
+        textMultiplier: number,
+        text: number | string,
+        color: string | null = null,
+        bgColor: string | null = null,
+        fontWeight: string | null = null,
+        rotation: number | null = null
+    ): HTMLDivElement {
+        let textWrapper = CellContent.getOutskirtTextWrapper(height, width, textMultiplier, text, color, bgColor, fontWeight, rotation);
 
-    // private static getTextShapeWrapper(
-    //     height: number,
-    //     width: number,
-    //     textDiv: HTMLDivElement,
-    //     shapeDiv: HTMLDivElement
-    // ): HTMLDivElement {
-    //     let wrapper = document.createElement("div");
-    //     wrapper.classList.add("text-shape-wrapper");
-    //
-    //     // todo
-    //
-    //     return wrapper;
-    // }
+        let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
+        let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
+        let right = (width + 2) / 2 * rSign;
+        let down = (height + 2) / 2 * dSign;
+        textWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
+
+        return textWrapper;
+    }
+
 
     public static getSingleText(
         square: Square,
         text: number | string,
         color: string | null = null,
         fontWeight: string | null = null,
-        decoration: number | null = null,
         rotation: number | null = null
     ): HTMLDivElement {
-        let wrapper = document.createElement("div");
-        wrapper.classList.add("text-wrapper");
+        let textWrapper = document.createElement("div");
+        textWrapper.classList.add("text-wrapper");
 
-        let textDiv = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, decoration, rotation);
+        let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, rotation);
 
-        wrapper.appendChild(textDiv);
+        textWrapper.appendChild(div);
 
-        return wrapper;
+        return textWrapper;
     }
 
     public static getMultiText(
         square: Square,
         texts: (number | string)[],
         color: string | null = null,
-        fontWeight: string | null = null,
-        decoration: number | null = null
+        fontWeight: string | null = null
     ): HTMLDivElement {
         let gridSize = Math.ceil(Math.sqrt(texts.length));
         let gridCellWidth = square.width / gridSize;
@@ -153,23 +132,24 @@ class CellContent {
                 text = text.toString();
             }
 
-            let textDiv = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, decoration);
-            textDiv.classList.add("multi-text");
+            let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight);
+            div.classList.add("multi-text");
 
             let colMin = i % gridSize + 1;
             let rowMin = Math.floor(i / gridSize) + 1;
-            textDiv.style.setProperty("--grid-column-min", colMin.toString());
-            textDiv.style.setProperty("--grid-column-max", (colMin + 1).toString());
-            textDiv.style.setProperty("--grid-row-min", rowMin.toString());
-            textDiv.style.setProperty("--grid-row-max", (rowMin + 1).toString());
-            let size = GraphicUtils.getTextInContainerSize(gridCellHeight, gridCellWidth, text);
-            textDiv.style.setProperty("font-size", GraphicUtils.getPxSize(size));
+            div.style.setProperty("--grid-column-min", colMin.toString());
+            div.style.setProperty("--grid-column-max", (colMin + 1).toString());
+            div.style.setProperty("--grid-row-min", rowMin.toString());
+            div.style.setProperty("--grid-row-max", (rowMin + 1).toString());
+            let size = GraphicUtils.getTextInWrapperSize(gridCellHeight, gridCellWidth, text);
+            div.style.setProperty("font-size", GraphicUtils.getPxSize(size));
 
-            wrapper.appendChild(textDiv);
+            wrapper.appendChild(div);
         }
 
         return wrapper;
     }
+
 
     public static getOutskirtText(
         square: Square,
@@ -178,32 +158,58 @@ class CellContent {
         color: string | null = null,
         bgColor: string | null = null,
         fontWeight: string | null = null,
-        decoration: number | null = null,
         rotation: number | null = null,
         sizeMultiplier: number | null = null,
         textMultiplier: number | null = null,
-    ): HTMLDivElement {
-        if (bgColor === null) {
-            bgColor = Style.color.white;
-        }
+    ): HTMLDivElement   {
         if (sizeMultiplier === null) {
             sizeMultiplier = 0.3;
         }
         if (textMultiplier === null) {
             textMultiplier = 1.4
         }
-
         let wrapper = document.createElement("div");
         wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
         wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
         wrapper.classList.add("outskirt-wrapper");
 
-        let textWrapper = CellContent.getOutskirtTextWrapper(false, null, square.height, square.width, sizeMultiplier, textMultiplier, text, color, bgColor, fontWeight, decoration, rotation);
+        let textWrapper = CellContent.getOutskirtTextWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier, textMultiplier, text, color, bgColor, fontWeight, rotation);
 
         wrapper.appendChild(textWrapper);
 
         return wrapper;
     }
+
+    public static getBorderText(
+        square: Square,
+        dir: number,
+        text: number | string,
+        color: string | null = null,
+        bgColor: string | null = null,
+        fontWeight: string | null = null,
+        rotation: number | null = null,
+        sizeMultiplier: number | null = null,
+        textMultiplier: number | null = null
+    ): HTMLDivElement {
+        if (sizeMultiplier === null) {
+            sizeMultiplier = 0.4;
+        }
+        if (textMultiplier === null) {
+            textMultiplier = 1.4
+        }
+        let wrapper = document.createElement("div");
+        wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
+        wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
+        wrapper.classList.add("outskirt-wrapper");
+
+        let textWrapper = CellContent.getBorderTextWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier, textMultiplier, text, color, bgColor, fontWeight, rotation);
+
+        wrapper.appendChild(textWrapper);
+
+        return wrapper;
+    }
+
+    // REGION
 
     public static getOutskirtRegion(
         square: Square,
@@ -264,41 +270,159 @@ class CellContent {
         return wrapper;
     }
 
-    public static getBorderText(
+    // SHAPE
+
+    private static getShapeDiv(
+        wrapperHeight: number,
+        wrapperWidth: number,
+        shape: string,
+        color: string,
+        borderColor: string | null = null,
+        rotation: number | null = null,
+        shapeMultiplier: number | null = null,
+    ): HTMLDivElement {
+        if (borderColor === null) {
+            borderColor = color;
+        }
+        if (rotation === null) {
+            rotation = 0;
+        }
+        if (shapeMultiplier === null) {
+            shapeMultiplier = Style.default.shape.multiplier;
+        }
+
+        let div = document.createElement("div");
+        div.classList.add("shape");
+        div.classList.add(shape);
+
+        let size = GraphicUtils.getShapeInWrapperSize(wrapperHeight, wrapperWidth);
+        div.style.setProperty("--size", GraphicUtils.getPxSize(size * shapeMultiplier));
+
+        div.style.setProperty("--color", color);
+        div.style.setProperty("--border-color", borderColor);
+
+        if (rotation !== 0) {
+            let deg = GraphicUtils.getRotationDegrees(rotation);
+            div.style.setProperty("transform", `rotate(${deg})`);
+        }
+
+        return div;
+    }
+
+    public static getShape(
+        square: Square,
+        shape: string,
+        color: string,
+        borderColor: string | null = null,
+        rotation: number | null = null,
+        shapeMultiplier: number | null = null,
+    ): HTMLDivElement {
+        let shapeWrapper = document.createElement("div");
+        shapeWrapper.classList.add("shape-wrapper");
+
+        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, borderColor, rotation, shapeMultiplier);
+
+        shapeWrapper.appendChild(div);
+
+        return shapeWrapper
+    }
+
+    private static getOutskirtShapeWrapper(
+        height: number,
+        width: number,
+        shape: string,
+        color: string,
+        borderColor: string | null = null,
+        rotation: number | null = null,
+        shapeMultiplier: number | null = null,
+    ): HTMLDivElement {
+        let shapeWrapper = document.createElement("div");
+        shapeWrapper.classList.add("shape-wrapper");
+
+        shapeWrapper.style.setProperty("height", GraphicUtils.getPxSize(height));
+        shapeWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
+
+        let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, rotation, shapeMultiplier);
+
+        shapeWrapper.appendChild(div);
+
+        return shapeWrapper;
+    }
+
+    private static getBorderShapeWrapper(
+        dir: number,
+        height: number,
+        width: number,
+        shape: string,
+        color: string,
+        borderColor: string | null = null,
+        rotation: number | null = null,
+        shapeMultiplier: number | null = null,
+    ): HTMLDivElement {
+        let shapeWrapper = CellContent.getOutskirtShapeWrapper(height, width, shape, color, borderColor, rotation, shapeMultiplier);
+
+        let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
+        let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
+        let right = (width + 2) / 2 * rSign;
+        let down = (height + 2) / 2 * dSign;
+        shapeWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
+
+        return shapeWrapper;
+    }
+
+    public static getOutskirtShape(
         square: Square,
         dir: number,
-        text: number | string,
-        color: string | null = null,
-        bgColor: string | null = null,
-        fontWeight: string | null = null,
-        decoration: number | null = null,
+        shape: string,
+        color: string,
+        borderColor: string | null = null,
         rotation: number | null = null,
         sizeMultiplier: number | null = null,
-        textMultiplier: number | null = null
+        shapeMultiplier: number | null = null,
     ): HTMLDivElement {
-        if (bgColor === null) {
-            bgColor = Style.color.white;
-        }
         if (sizeMultiplier === null) {
-            sizeMultiplier = 0.4;
+            sizeMultiplier = 0.3;
         }
-        if (textMultiplier === null) {
-            textMultiplier = 1.4
-        }
+
         let wrapper = document.createElement("div");
         wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
         wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
         wrapper.classList.add("outskirt-wrapper");
 
-        let textWrapper = CellContent.getOutskirtTextWrapper(true, dir, square.height, square.width, sizeMultiplier, textMultiplier, text, color, bgColor, fontWeight, decoration, rotation);
+        let shapeWrapper = CellContent.getOutskirtShapeWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier, shape, color, borderColor, rotation, shapeMultiplier);
 
-        wrapper.appendChild(textWrapper);
+        wrapper.appendChild(shapeWrapper);
 
         return wrapper;
     }
 
-    // TODO add shapes
-    // TODO add background, outskirt and border shapes
+    public static getBorderShape(
+        square: Square,
+        dir: number,
+        shape: string,
+        color: string,
+        borderColor: string | null = null,
+        rotation: number | null = null,
+        sizeMultiplier: number | null = null,
+        shapeMultiplier: number | null = null,
+    ): HTMLDivElement {
+        if (sizeMultiplier === null) {
+            sizeMultiplier = 0.3;
+        }
+
+        let wrapper = document.createElement("div");
+        wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
+        wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
+        wrapper.classList.add("outskirt-wrapper");
+
+        let shapeWrapper = CellContent.getBorderShapeWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier, shape, color, borderColor, rotation, shapeMultiplier);
+
+        wrapper.appendChild(shapeWrapper);
+
+        return wrapper;
+    }
+
+
     // TODO add custom line generator (for diagonal, palindromes, etc.)
 }
 

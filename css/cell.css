@@ -27,15 +27,11 @@ div.multi-text {
 
 div.outskirt-wrapper { display: flex; }
 
-/* TEXT-SHAPE */
-
-div.text-shape-wrapper {
-    display: flex; align-items: center; justify-content: center; z-index: 10;
-}
-div.text-shape-wrapper * { z-index: 10; }
-
 /* SHAPE */
 
+div.shape-wrapper {
+    display: flex; align-items: center; justify-content: center; z-index: 10;
+}
 
 /* OUTSKIRT REGION */
 
