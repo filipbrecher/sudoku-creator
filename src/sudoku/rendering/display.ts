@@ -41,9 +41,20 @@ class Display {
         displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             let square = frame.squares[region[0][0]][region[0][1]];
             let text = region.length;
-            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.text.color.black, Style.color.gray, null, null, null, 0.4, 1.5);
+            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.text.color.black, Style.color.gray, null, null, 0.4, 1.5);
             square.addContent(div);
-        }
+        },
+
+        testDisplayShape(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            let square = frame.squares[region[0][0]][region[0][1]];
+            let shape = Style.shape.triangleUp;
+            let color = Style.color.green;
+            let borderColor = Style.color.purple;
+            let rotation = 0;
+            let shapeMultiplier = 0.9;
+            let div = CellContent.getShape(square, shape, color, borderColor, rotation, shapeMultiplier);
+            square.addContent(div);
+        },
     }
 
     public static outskirt = {
@@ -276,7 +287,7 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let div = CellContent.getBorderText(square, dir, Style.text.symbol.whiteCircle, null, Style.color.transparent, null, null, null, null, 1);
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black)
                 square.addContent(div);
             },
         },
@@ -303,20 +314,26 @@ class Display {
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], [y, x]);
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
                 let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
-                let div = CellContent.getSingleText(square, text, null, null, null, rotation);
+                let div = CellContent.getSingleText(square, text, null, null, rotation);
                 square.addContent(div);
             },
         },
         kropki: {
+            colors: [Style.color.purple, Style.color.white, Style.color.black, Style.color.purple, Style.color.darkgray], // together with kropkiSquared
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let text = hintValues.length === 1 ? [Style.text.symbol.whiteCircle, Style.text.symbol.blackCircle][hintValues[0] - 1] : "?";
-                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null, null, null, 1);
-                square.addContent(div);
+                if (hintValues.length > 1) {
+                    let div = CellContent.getBorderText(square, dir, "?");
+                    square.addContent(div);
+                } else {
+                    let color = Display.orthogonal.kropki.colors[hintValues[0]];
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, Style.color.black);
+                    square.addContent(div);
+                }
             },
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
@@ -325,35 +342,22 @@ class Display {
                 let y = (region[0][0] + region[1][0]) / 2;
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
-                let text = hintValues.length === 1 ? [Style.text.symbol.whiteCircle, Style.text.symbol.blackCircle][hintValues[0] - 1] : "?";
-                let div = CellContent.getSingleText(square, text);
-                square.addContent(div);
+                if (hintValues.length > 1) {
+                    let div = CellContent.getSingleText(square, "?");
+                    square.addContent(div);
+                } else {
+                    let color = Display.orthogonal.kropki.colors[hintValues[0]];
+                    let div = CellContent.getShape(square, Style.shape.circle, color, Style.color.black);
+                    square.addContent(div);
+                }
             },
         },
         kropkiSquared: {
-            symbols: ["", Style.text.symbol.whiteCircle, Style.text.symbol.blackCircle, "", "⇧"],
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let text = hintValues.length === 1 ? Display.orthogonal.kropkiSquared.symbols[hintValues[0]] : "?";
-                let bgColor = hintValues.length === 1 && hintValues[0] === 4 ? null : Style.color.transparent;
-                let textMultiplier = hintValues.length === 1 && hintValues[0] === 4 ? 2 : 1;
-                let div = CellContent.getBorderText(square, dir, text, null, bgColor, null, null, null, null, textMultiplier);
-                square.addContent(div);
+                Display.orthogonal.kropki.display(frame, region, hintValues, hintPos);
             },
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
-                    return;
-                }
-                let y = (region[0][0] + region[1][0]) / 2;
-                let x = (region[0][1] + region[1][1]) / 2;
-                let square = frame.squares[y][x];
-                let text = hintValues.length === 1 ? Display.orthogonal.kropkiSquared.symbols[hintValues[0]] : "?";
-                let div = CellContent.getSingleText(square, text);
-                square.addContent(div);
+                Display.orthogonal.kropki.displayInOneCellGap(frame, region, hintValues, hintPos);
             },
         },
         sum: {

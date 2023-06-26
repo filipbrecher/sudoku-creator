@@ -2605,18 +2605,18 @@ class Main {
         // this.create.kropki._66region23binary7();
         // this.create.kropki._66irregularRegionBinary8();
 
-        for (let i = 0; i < 12; i++) {
-            this.create.kropkiSquared._66region23();
-        }
-        for (let i = 0; i < 12; i++) {
-            this.create.kropkiSquared._66region23binary5();
-        }
-        for (let i = 0; i < 6; i++) {
-            this.create.kropkiSquared._99region33();
-        }
-        for (let i = 0; i < 6; i++) {
-            this.create.kropkiSquared._99region33binary8();
-        }
+        // for (let i = 0; i < 12; i++) {
+        //     this.create.kropkiSquared._66region23();
+        // }
+        // for (let i = 0; i < 12; i++) {
+        //     this.create.kropkiSquared._66region23binary5();
+        // }
+        // for (let i = 0; i < 6; i++) {
+        //     this.create.kropkiSquared._99region33();
+        // }
+        // for (let i = 0; i < 6; i++) {
+        //     this.create.kropkiSquared._99region33binary8();
+        // }
 
         // this.create.quadro._99region33();
         // this.create.quadro._66region23();
