@@ -300,7 +300,7 @@ class Display {
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
                 let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
-                let div = CellContent.getBorderText(square, dir, text, null, null, null, null, rotation);
+                let div = CellContent.getBorderText(square, dir, text, null, null, null, rotation);
                 square.addContent(div);
             },
 
@@ -347,7 +347,7 @@ class Display {
                     square.addContent(div);
                 } else {
                     let color = Display.orthogonal.kropki.colors[hintValues[0]];
-                    let div = CellContent.getShape(square, Style.shape.circle, color, Style.color.black);
+                    let div = CellContent.getShape(square, Style.shape.circle, color, Style.color.black, null, 0.5);
                     square.addContent(div);
                 }
             },
