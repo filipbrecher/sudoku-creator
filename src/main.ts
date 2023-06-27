@@ -1,18 +1,18 @@
 class Main {
 
     public static printImportant(sudoku: Sudoku, renderSolution: boolean = false, renderName: boolean = false): void {
-        // Renderer.render(sudoku.solution);
-        // Renderer.render(sudoku.solution, 21*9);
-        // Renderer.render(sudoku.solution, 20*9);
-        // Renderer.render(sudoku.solution, 19*9);
-        // Renderer.render(sudoku.solution, 15*9);
-        // Renderer.render(sudoku.solution, 14*9);
-        // Renderer.render(sudoku.solution, 50);
-        // Renderer.render(sudoku.solution, 700);
-        // Renderer.render(sudoku.solution, 300, 299);
-        // Renderer.render(sudoku.solution, 299, 300);
-        // Renderer.render(sudoku.solution, 300, 200);
-        // Renderer.render(sudoku.solution, 300, 100);
+        // Renderer.render(sudoku.solutionWithTaskClues);
+        // Renderer.render(sudoku.solutionWithTaskClues, 21*9);
+        // Renderer.render(sudoku.solutionWithTaskClues, 20*9);
+        // Renderer.render(sudoku.solutionWithTaskClues, 19*9);
+        // Renderer.render(sudoku.solutionWithTaskClues, 15*9);
+        // Renderer.render(sudoku.solutionWithTaskClues, 14*9);
+        // Renderer.render(sudoku.solutionWithTaskClues, 50);
+        // Renderer.render(sudoku.solutionWithTaskClues, 700);
+        // Renderer.render(sudoku.solutionWithTaskClues, 300, 299);
+        // Renderer.render(sudoku.solutionWithTaskClues, 299, 300);
+        // Renderer.render(sudoku.solutionWithTaskClues, 300, 200);
+        // Renderer.render(sudoku.solutionWithTaskClues, 300, 100);
         // Renderer.render(sudoku.task, 271, 300);
         // Renderer.render(sudoku.task, 269, 300);
         // Renderer.render(sudoku.task, 200, 300);
@@ -25,27 +25,27 @@ class Main {
         if (sudoku.hasSolution && sudoku.hasTask) {
             if (sudoku.height < 6 && sudoku.width < 6) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solution, 150, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 150, null, renderName);
                 }
                 Renderer.render(sudoku.task, 150, null, renderName);
             } else if (sudoku.height < 8 && sudoku.width < 8) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solution, 200, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 200, null, renderName);
                 }
                 Renderer.render(sudoku.task, 200, null, renderName);
             } else if (sudoku.height < 11 && sudoku.width < 11) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solution, 300, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 300, null, renderName);
                 }
                 Renderer.render(sudoku.task, 300, null, renderName);
             } else if (sudoku.height > 25 || sudoku.width > 19) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solution, 950, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 950, null, renderName);
                 }
                 Renderer.render(sudoku.task, 950, null, renderName);
             } else {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solution, null, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, null, null, renderName);
                 }
                 Renderer.render(sudoku.task, null, null, renderName);
             }
@@ -3369,7 +3369,7 @@ class Main {
             }
         }
         for (let i = 0; i < random.length; i++) {
-            Renderer.render(random[i].solution, 650, 950, true);
+            Renderer.render(random[i].solutionWithTaskClues, 650, 950, true);
         }
         for (let i = 0; i < random.length; i++) {
             Renderer.render(random[i].task, 650, 950, true);

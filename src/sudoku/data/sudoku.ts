@@ -12,6 +12,7 @@ class Sudoku {
 
     public solution: State;
     public task: State;
+    public solutionWithTaskClues: State;
 
     public solverFlags: number = Solver.flags.RULE_FLAGS;
 
@@ -77,6 +78,7 @@ class Sudoku {
 
         this.solution = new State(this, ArrayUtils.deepcopy(this.board.fullBinary), []);
         this.task = this.solution.deepcopy();
+        this.solutionWithTaskClues = this.task.deepcopy();
     }
 
     // null will reset the value to default (it will set it to -1 for "task")
@@ -251,8 +253,9 @@ class Sudoku {
         sudoku.hasTask = this.hasTask;
         sudoku.solution = this.solution.deepcopy();
         sudoku.task = this.task.deepcopy();
+        sudoku.solutionWithTaskClues = this.solutionWithTaskClues.deepcopy();
 
-        let area = RegionUtils.getRectangle(0, this.width, this.height, this.width)
+        let area = ArrayUtils.createArray1dIncremented(this.height * this.width, 0, 1);
         sudoku.updateBoardPreset("fullBinary", area, this.board.fullBinary);
         sudoku.updateBoardPreset("solution", area, this.board.defaults.solution);
         sudoku.updateBoardPreset("task", area, this.board.defaults.task);

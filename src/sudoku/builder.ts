@@ -154,7 +154,7 @@ class Builder {
 
             sudoku.task = sudoku.solution.deepcopy();
             Builder.task.setClues(sudoku); // this must be before setBoard because it solves the sudoku for hints
-            // sudoku.solution = sudoku.task.deepcopy(); // or do builder.task.setClues(sudoku) in builder.solution
+            sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
             Builder.task.setBoard(sudoku);
 
             // can be removed (are not forced or board.defaults.task === null)
@@ -180,7 +180,7 @@ class Builder {
             // initial sudoku validity check
             let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
             if (solutionCount === 0) {
-                Renderer.render(sudoku.solution);
+                Renderer.render(sudoku.solutionWithTaskClues);
                 Renderer.render(sudoku.task);
                 console.log('CLUES', sudoku.task.clues.length);
                 console.log(sudoku.task.clues);
@@ -255,7 +255,7 @@ class Builder {
                 // }
 
                 if (solutionCount === 0) {
-                    Renderer.render(sudoku.solution);
+                    Renderer.render(sudoku.solutionWithTaskClues);
                     Renderer.render(sudoku.task);
                     console.log('CLUES', sudoku.task.clues.length);
                     console.log(sudoku.task.clues);
@@ -283,7 +283,12 @@ class Builder {
             }
 
             // check if enough binaries and clues have been removed
-            return Builder.task.checkForFinalGivensValidity(binMax, binCount, withHMax, withHCount, withoutHMax, withoutHCount);
+            let isValid = Builder.task.checkForFinalGivensValidity(binMax, binCount, withHMax, withHCount, withoutHMax, withoutHCount);
+            if (isValid) {
+                sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
+                sudoku.solutionWithTaskClues.board = ArrayUtils.deepcopy(sudoku.solution.board);
+            }
+            return isValid;
         }
     }
 
