@@ -110,45 +110,33 @@ class Rule {
             // with hint, -1 means first is smaller, 0 is equal and 1 means the first one is larger
             greaterThanOrEqual: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    let _this = Rule.orthogonal.greaterThanOrEqual;
-                    switch (solveType) {
-                        case (Rule.GET_HINT):
-                            return [_this.getHint(binaries)];
-                        case (Rule.VERIFY):
-                        case (Rule.SOLVE_HINT):
-                            let newHint = _this.getHint(binaries);
-                            if (hint!.indexOf(newHint) === -1) {
-                                binaries[0] = 0;
-                                return [];
-                            }
-                            return [newHint];
-                        case (Rule.SOLVE_BINARIES):
-                            _this.solveBinaries(binaries, hint![0]);
-                            return null;
-                        case (Rule.SOLVE_ALL):
-                            _this.solveAll(binaries, hint!);
-                            return hint;
-                        default:
-                            return null;
-                    }
+                    return Rule.orthogonal.greaterThanOrEqual.solve(binaries, hint, solveType);
                 },
             },
 
             kropki: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.kropki.solve(binaries, fullBinary, hint, solveType);
+                    return Rule.orthogonal.kropki.solve(binaries, hint, solveType, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.kropki.solve(binaries, hint, solveType, true);
                 },
             },
 
             kropkiSquared: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.kropkiSquared.solve(binaries, fullBinary, hint, solveType, false);
+                    return Rule.orthogonal.kropkiSquared.solve(binaries, hint, solveType, false);
                 },
 
                 // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.kropkiSquared.solve(binaries, fullBinary, hint, solveType, true);
+                    return Rule.orthogonal.kropkiSquared.solve(binaries, hint, solveType, true);
                 },
+            },
+
+            XV: {
+
             },
 
             sum: {
@@ -168,6 +156,26 @@ class Rule {
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.orthogonal.difference.solve(binaries, hint, solveType, true);
+                },
+            },
+
+            product: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.product.solve(binaries, hint, solveType, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.product.solve(binaries, hint, solveType, true);
+                },
+            },
+
+            quotient: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.quotient.solve(binaries, hint, solveType, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.quotient.solve(binaries, hint, solveType, true);
                 },
             },
         },
@@ -833,6 +841,30 @@ class Rule {
 
     // region - always a pair of two adjacent cells
     public static orthogonal = {
+        // common is for greaterThanOrEqual, kropki, kropkiSquared, sum, difference
+        solveAllCommon(solveBinaries: OrthogonalSolveBinaries, binaries: number[], hint: number[], digitsRepeat: boolean): void {
+            let newBinaries = [0, 0];
+            let newHint: number[] = [];
+            for (let i = 0; i < hint.length; i++) {
+                let copy = ArrayUtils.deepcopy(binaries);
+                solveBinaries(copy, hint[i], digitsRepeat);
+                if (copy[0] !== 0) {
+                    newHint.push(hint[i]);
+                    newBinaries[0] |= copy[0];
+                    newBinaries[1] |= copy[1];
+                }
+            }
+
+            binaries[0] &= newBinaries[0];
+            binaries[1] &= newBinaries[1];
+            while (hint.length > 0) {
+                hint.pop()
+            }
+            for (let i = 0; i < newHint.length; i++) {
+                hint.push(newHint[i]);
+            }
+        },
+
         // no hint
         nonconsecutive: {
             solveOneWay(first: number, second: number, digitsRepeat: boolean): number {
@@ -932,7 +964,7 @@ class Rule {
                 }
             },
 
-            solveBinaries(binaries: number[], hintValue: number): void {
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean = true): void {
                 if (hintValue === 0) {
                     binaries[0] &= binaries[1];
                     binaries[1] = binaries[0];
@@ -949,26 +981,27 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], hint: number[]): void {
-                let newBinaries = [0, 0];
-                let newHint: number[] = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.orthogonal.greaterThanOrEqual.solveBinaries(copy, hint[i]);
-                    if (copy[0] !== 0) {
-                        newHint.push(hint[i]);
-                        newBinaries[0] |= copy[0];
-                        newBinaries[1] |= copy[1];
-                    }
-                }
-
-                binaries[0] &= newBinaries[0];
-                binaries[1] &= newBinaries[1];
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
+            solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
+                let _this = Rule.orthogonal.greaterThanOrEqual;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0]);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        return hint;
+                    default:
+                        return null;
                 }
             },
         },
@@ -1007,7 +1040,7 @@ class Rule {
                 return [];
             },
 
-            solveBinaries(binaries: number[], hintValue: number): void {
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
                 if (hintValue === 0) {
                     let newFirst = 0;
                     let newSecond = 0;
@@ -1017,7 +1050,8 @@ class Rule {
                         for (let j = 0; j < second.length; j++) {
                             if (
                                 first[i] === second[j] + 1 || first[i] + 1 === second[j] ||
-                                first[i] === second[j] * 2 || first[i] * 2 === second[j]
+                                first[i] === second[j] * 2 || first[i] * 2 === second[j] ||
+                                ( !digitsRepeat && first[i] === second[j])
                             ) {
                                 continue;
                             }
@@ -1056,30 +1090,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], hint: number[]): void {
-                let newBinaries = [0, 0];
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = [binaries[0], binaries[1]];
-                    Rule.orthogonal.kropki.solveBinaries(copy, hint[i]);
-                    if (copy[0] !== 0) {
-                        newHint.push(hint[i])
-                        newBinaries[0] |= copy[0];
-                        newBinaries[1] |= copy[1];
-                    }
-                }
-
-                binaries[0] &= newBinaries[0];
-                binaries[1] &= newBinaries[1];
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
                 let _this = Rule.orthogonal.kropki;
                 switch (solveType) {
                     case (Rule.GET_HINT):
@@ -1088,10 +1099,10 @@ class Rule {
                     case (Rule.SOLVE_HINT):
                         return _this.solveHint(binaries, hint!);
                     case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, hint![0]);
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!);
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1190,34 +1201,11 @@ class Rule {
                     binaries[0] = newFirst;
                     binaries[1] = newSecond;
                 } else {
-                    Rule.orthogonal.kropki.solveBinaries(binaries, hintValue);
+                    Rule.orthogonal.kropki.solveBinaries(binaries, hintValue, digitsRepeat);
                 }
             },
 
-            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = [0, 0];
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = [binaries[0], binaries[1]];
-                    Rule.orthogonal.kropkiSquared.solveBinaries(copy, hint[i], digitsRepeat);
-                    if (copy[0] !== 0) {
-                        newHint.push(hint[i])
-                        newBinaries[0] |= copy[0];
-                        newBinaries[1] |= copy[1];
-                    }
-                }
-
-                binaries[0] &= newBinaries[0];
-                binaries[1] &= newBinaries[1];
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
                 let _this = Rule.orthogonal.kropkiSquared;
                 switch (solveType) {
                     case (Rule.GET_HINT):
@@ -1229,12 +1217,17 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, digitsRepeat);
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
                 }
             },
+        },
+
+        // with hint - 0 means not 5 or 10, 5 means V, 10 means X
+        XV: {
+            // todo
         },
 
         // with hint - the sum of two numbers
@@ -1244,8 +1237,8 @@ class Rule {
             },
 
             solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
-                let newSecond = 0;
                 let newFirst = 0;
+                let newSecond = 0;
                 for (let i = 0; i < hintValue - 1; i++) {
                     let first = 1 << i;
                     let second = 1 << (hintValue - i - 2);
@@ -1278,6 +1271,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1328,6 +1322,131 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint - the product of the two numbers
+        product: {
+            getHint(binaries: number[]): number {
+                return (BinaryUtils.getFirstBitShift(binaries[0]) + 1) * (BinaryUtils.getFirstBitShift(binaries[1]) + 1);
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                let newFirst = 0;
+                let newSecond = 0;
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                for (let i = 0; i < first.length; i++) {
+                    if (hintValue % first[i] === 0) {
+                        if (hintValue / first[i] > 32) {
+                            continue;
+                        }
+                        for (let j = 0; j < second.length; j++) {
+                            if (first[i] * second[j] === hintValue) {
+                                if ( !digitsRepeat && first[i] === second[j]) {
+                                    continue;
+                                }
+                                newFirst |= 1 << (first[i] - 1);
+                                newSecond |= 1 << (second[j] - 1);
+                            }
+                        }
+                    }
+                }
+                binaries[0] = newFirst;
+                binaries[1] = newSecond;
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.orthogonal.product;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint - the simplest form of the fraction first/second but the first is 100x so 17/31 would be saved as 1731
+        // the fraction is always smaller or equal to one (smaller/larger)
+        quotient: {
+            getHint(binaries: number[]): number {
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                let smaller = first > second ? second : first;
+                let bigger = first > second ? first : second;
+                for (let i = 2; i <= smaller; i++) {
+                    if (smaller % i === 0 && bigger % i === 0) {
+                        smaller = Math.round(smaller / i);
+                        bigger = Math.round(bigger / i);
+                        i -= 1;
+                    }
+                }
+                return smaller * 100 + bigger;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 101 && !digitsRepeat) {
+                    binaries[0] = 0;
+                    return;
+                }
+                let numerator = Math.floor(hintValue / 100);
+                let denominator = hintValue % 100;
+                let newFirst = 0;
+                let newSecond = 0;
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                for (let i = 0; i < first.length; i++) {
+                    for (let j = 0; j < second.length; j++) {
+                        let smaller = first[i] > second[j] ? second[j] : first[i];
+                        let bigger = first[i] > second[j] ? first[i] : second[j];
+                        if ((smaller / numerator).toFixed(10) === (bigger / denominator).toFixed(10)) {
+                            newFirst |= 1 << (first[i] - 1);
+                            newSecond |= 1 << (second[j] - 1);
+                        }
+                    }
+                }
+                binaries[0] = newFirst;
+                binaries[1] = newSecond;
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.orthogonal.quotient;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;

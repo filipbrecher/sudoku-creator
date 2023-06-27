@@ -371,6 +371,9 @@ class Display {
                 Display.orthogonal.kropki.displayInOneCellGap(frame, region, hintValues, hintPos);
             },
         },
+        XV: {
+            //todo
+        },
         sum: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2) {
@@ -402,6 +405,52 @@ class Display {
 
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.orthogonal.sum.displayInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
+        product: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.sum.display(frame, region, hintValues, hintPos);
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.sum.displayInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
+        quotient: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let text = "1";
+                if (hintValues[0] !== 101) {
+                    let numerator = Math.floor(hintValues[0] / 100);
+                    let denominator = hintValues[0] % 100;
+                    text = `${numerator}/${denominator}`;
+                }
+                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent);
+                square.addContent(div);
+                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.4);
+                square.addContent(div);
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let text = "1";
+                if (hintValues[0] !== 101) {
+                    let numerator = Math.floor(hintValues[0] / 100);
+                    let denominator = hintValues[0] % 100;
+                    text = `${numerator}/${denominator}`;
+                }
+                let div = CellContent.getSingleText(square, text);
+                square.addContent(div);
             },
         },
     }
