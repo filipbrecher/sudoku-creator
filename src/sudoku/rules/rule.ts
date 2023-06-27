@@ -136,7 +136,13 @@ class Rule {
             },
 
             XV: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.XV.solve(binaries, hint, solveType, false);
+                },
 
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.XV.solve(binaries, hint, solveType, true);
+                },
             },
 
             sum: {
@@ -1227,7 +1233,59 @@ class Rule {
 
         // with hint - 0 means not 5 or 10, 5 means V, 10 means X
         XV: {
-            // todo
+            getHint(binaries: number[]): number {
+                let sum = BinaryUtils.getFirstBitShift(binaries[0]) + BinaryUtils.getFirstBitShift(binaries[1]) + 2;
+                if (sum === 5 || sum === 10) {
+                    return sum;
+                }
+                return 0;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+
+                } else {
+                    let newFirst = 0;
+                    let newSecond = 0;
+                    for (let i = 0; i < hintValue - 1; i++) {
+                        let first = 1 << i;
+                        let second = 1 << (hintValue - i - 2);
+                        if ((binaries[0] & first) !== 0 && (binaries[1] & second) !== 0) {
+                            if ( !digitsRepeat && first === second) {
+                                continue;
+                            }
+                            newFirst |= first;
+                            newSecond |= second;
+                        }
+                    }
+                    binaries[0] = newFirst;
+                    binaries[1] = newSecond;
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.orthogonal.XV;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
         },
 
         // with hint - the sum of two numbers

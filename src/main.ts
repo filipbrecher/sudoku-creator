@@ -867,23 +867,23 @@ class Main {
 
             random6666(): Sudoku | null {
                 let glues = ["skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                    "sum", "difference", "product", "quotient"];
-                let glueWeights = [3, 2, 2, 3, 2, 2, 2, 2, 2, 2];
+                    "XV", "sum", "difference", "product", "quotient"];
+                let glueWeights = [3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2];
                 let glueableNames = ["mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
-                    "součty", "rozdíly", "násobky", "zlomky"];
+                    "XV", "součty", "rozdíly", "součiny", "podíly"];
                 let regionType = ["none", "wide", "tall", "irregular"]; // wide is 2x3, tall is 3x2
                 let regionTypeWeights = [2, 15, 10, 3];
                 let ruleCounts = [0, 1, 2];
                 let ruleCountChance = [4, 12, 1]; // how many without rules, with 1 rule and with 2 rules proportionately
                 let rules = ["skyscraper", "xSkyscraperVisible", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual",
-                    "kropki", "kropkiSquared", "sum", "difference", "product", "quotient", "quadro"];
-                let ruleWeights = [3, 3, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2];
+                    "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "quadro"];
+                let ruleWeights = [3, 3, 4, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 1];
                 let rulesNames = ["mrakodrapy", "X viditelné mrakodrapy", "killer", "nesousledné", "sousledné", "větší/menší",
-                    "kropki", "kropki na druhou", "součty", "rozdíly", "násobky", "zlomky", "quadro"];
+                    "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "quadro"];
                 let noRulesName = "normální";
                 let incompatibleRules = [
                     ["skyscraper", "xSkyscraperVisible"],
-                    ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "difference", "product", "quotient"],
+                    ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient"],
                 ];
                 let increaseSizeRules = ["skyscraper", "xSkyscraperVisible"];
 
@@ -1155,6 +1155,18 @@ class Main {
                                 );
                                 sudoku.updateBoardPreset("task", area, 0);
                                 break;
+                            case "XV":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.XV.solve,
+                                    null,
+                                    Display.orthogonal.XV.display,
+                                    false,
+                                    true,
+                                    regs,
+                                    true
+                                );
+                                break;
                             case "sum":
                                 regs = RegionUtils.getPairsForArea(area, sudoku.width);
                                 sudoku.addSameCluesDiffRegions(
@@ -1312,6 +1324,17 @@ class Main {
                             Rule.solve.orthogonal.kropkiSquared.solveDigitsRepeat,
                             null,
                             Display.orthogonal.kropkiSquared.displayInOneCellGap,
+                            false,
+                            true,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
+                    case "XV":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.XV.solveDigitsRepeat,
+                            null,
+                            Display.orthogonal.XV.displayInOneCellGap,
                             false,
                             true,
                             glueOrthogonals,
@@ -2975,12 +2998,80 @@ class Main {
         },
 
         XV: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "XV";
 
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.XV.solve,
+                    null,
+                    Display.orthogonal.XV.display,
+                    false,
+                    true,
+                    pairs,
+                    true
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _66region23binary5(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 XV";
+
+                SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.XV.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.XV.display,
+                    false,
+                    true,
+                    pairs,
+                    true
+                );
+
+                sudoku.updateGivens("binaries", null, 2);
+                sudoku.updateBuilderTries(5000, 5, 25000);
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "XV";
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.XV.solve,
+                    null,
+                    Display.orthogonal.XV.display,
+                    false,
+                    true,
+                    pairs,
+                    true
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
         },
 
         sum: {
             _66region23(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "součty";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3004,6 +3095,7 @@ class Main {
 
             _66region23binary5(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 součty";
 
                 SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3027,6 +3119,7 @@ class Main {
 
             _99region33(): void {
                 let sudoku = new Sudoku(9, 9);
+                sudoku.name = "součty";
 
                 SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
@@ -3052,6 +3145,7 @@ class Main {
         difference: {
             _66region23(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "rozdíly";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3073,6 +3167,7 @@ class Main {
 
             _66region23binary5(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 rozdíly";
 
                 SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3094,6 +3189,7 @@ class Main {
 
             _99region33(): void {
                 let sudoku = new Sudoku(9, 9);
+                sudoku.name = "rozdíly";
 
                 SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
@@ -3117,6 +3213,7 @@ class Main {
         product: {
             _66region23(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "součiny";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3140,6 +3237,7 @@ class Main {
 
             _66region23binary5(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 součiny";
 
                 SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3165,6 +3263,7 @@ class Main {
         quotient: {
             _66region23(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "podíly";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3188,6 +3287,7 @@ class Main {
 
             _66region23binary5(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 podíly";
 
                 SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
@@ -3432,6 +3532,10 @@ class Main {
         // this.create.kropkiSquared._66region23binary5();
         // this.create.kropkiSquared._99region33();
         // this.create.kropkiSquared._99region33binary8();
+
+        // this.create.XV._66region23();
+        // this.create.XV._66region23binary5();
+        // this.create.XV._99region33();
 
         // this.create.sum._66region23();
         // this.create.sum._66region23binary5();

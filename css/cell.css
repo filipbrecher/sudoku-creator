@@ -10,7 +10,7 @@ td div.cell > div { position: absolute; height: inherit; width: inherit; }
 /* TEXT */
 
 div.text-wrapper {
-    display: flex; align-items: center; justify-content: center; z-index: 10;
+    display: flex; align-items: center; justify-content: center; z-index: 10; border-radius: 25%;
 }
 
 div.multi-text-wrapper {

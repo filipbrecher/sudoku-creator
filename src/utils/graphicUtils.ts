@@ -1,4 +1,23 @@
 class GraphicUtils {
+    private static romanNumeralLookup: {size: number, symbol: string}[] = [
+        {size: 1000, symbol: "M"},{size: 900, symbol: "CM"},{size: 500, symbol: "D"},{size: 400, symbol: "CD"},
+        {size: 100, symbol: "C"},{size: 90, symbol: "XC"},{size: 50, symbol: "L"},{size: 40, symbol: "XL"},
+        {size: 10, symbol: "X"},{size: 9, symbol: "IX"},{size: 5, symbol: "V"},{size: 4, symbol: "IV"},
+        {size: 1, symbol: "I"}
+    ];
+
+    public static getRomanNumeral(number: number): string {
+        let roman = "";
+        for (let i = 0; i < GraphicUtils.romanNumeralLookup.length; i++) {
+            let nextLookup = GraphicUtils.romanNumeralLookup[i];
+            while (number >= nextLookup.size) {
+                roman += nextLookup.symbol;
+                number -= nextLookup.size;
+            }
+        }
+        return roman;
+    }
+
     public static getTextInWrapperSize(wrapperHeight: number, wrapperWidth: number, text: string): number {
         let sizeMultiplier = text.length < 3 ? 0.9 : 1 / (text.length**0.75);
         if (wrapperHeight / wrapperWidth >= 0.9) { // if the text should be sized by width

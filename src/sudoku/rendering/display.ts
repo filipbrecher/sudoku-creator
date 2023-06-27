@@ -280,7 +280,6 @@ class Display {
     }
 
     public static orthogonal = {
-        nonconsecutive: {},
         consecutive: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
@@ -372,7 +371,27 @@ class Display {
             },
         },
         XV: {
-            //todo
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]), null, Style.color.white,
+                null, null,null, 1.8);
+                square.addContent(div);
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let div = CellContent.getSingleText(square, hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]));
+                square.addContent(div);
+            },
         },
         sum: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -381,9 +400,10 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let div = CellContent.getBorderText(square, dir, hintValues[0], null, Style.color.transparent);
+
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.6);
                 square.addContent(div);
-                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.6);
+                div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], null, Style.color.transparent);
                 square.addContent(div);
             },
 
@@ -394,7 +414,7 @@ class Display {
                 let y = (region[0][0] + region[1][0]) / 2;
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
-                let div = CellContent.getSingleText(square, hintValues[0]);
+                let div = CellContent.getSingleText(square, hintValues.length > 1 ? "?" : hintValues[0]);
                 square.addContent(div);
             },
         },
@@ -425,14 +445,16 @@ class Display {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
                 let text = "1";
-                if (hintValues[0] !== 101) {
+                if (hintValues.length > 1) {
+                    text = "?";
+                } else if (hintValues[0] !== 101) {
                     let numerator = Math.floor(hintValues[0] / 100);
                     let denominator = hintValues[0] % 100;
                     text = `${numerator}/${denominator}`;
                 }
-                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent);
+                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null, null, 2);
                 square.addContent(div);
-                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.4);
+                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.8);
                 square.addContent(div);
             },
 
@@ -444,7 +466,9 @@ class Display {
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
                 let text = "1";
-                if (hintValues[0] !== 101) {
+                if (hintValues.length > 1) {
+                    text = "?";
+                } else if (hintValues[0] !== 101) {
                     let numerator = Math.floor(hintValues[0] / 100);
                     let denominator = hintValues[0] % 100;
                     text = `${numerator}/${denominator}`;
