@@ -10,7 +10,7 @@ td div.cell > div { position: absolute; height: inherit; width: inherit; }
 /* TEXT */
 
 div.text-wrapper {
-    display: flex; align-items: center; justify-content: center; z-index: 100;
+    display: flex; align-items: center; justify-content: center; z-index: 10;
 }
 
 div.multi-text-wrapper {
@@ -30,8 +30,10 @@ div.outskirt-wrapper { display: flex; }
 /* SHAPE */
 
 div.shape-wrapper {
-    display: flex; align-items: center; justify-content: center; z-index: 10;
+    display: flex; align-items: center; justify-content: center; z-index: 20;
 }
+
+div.shape-wrapper > div.shape { position: absolute; }
 
 /* OUTSKIRT REGION */
 

@@ -180,6 +180,9 @@ class Builder {
             // initial sudoku validity check
             let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
             if (solutionCount === 0) {
+                Renderer.render(sudoku.task);
+                console.log('CLUES', sudoku.task.clues.length);
+                console.log(sudoku.task.clues);
                 throw "UnexpectedOutcomeError: 0 solutions when removing clues and binaries in task.";
             } else if (solutionCount === 2) {
                 return false;
@@ -250,6 +253,9 @@ class Builder {
                 // }
 
                 if (solutionCount === 0) {
+                    Renderer.render(sudoku.task);
+                    console.log('CLUES', sudoku.task.clues.length);
+                    console.log(sudoku.task.clues);
                     throw "UnexpectedOutcomeError: 0 solutions when removing clues and binaries in task.";
                 } else if (solutionCount === 2) {
                     // restore

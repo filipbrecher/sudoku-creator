@@ -278,11 +278,15 @@ class CellContent {
         shape: string,
         color: string,
         borderColor: string | null = null,
+        opacity: number | null = null,
         rotation: number | null = null,
         shapeMultiplier: number | null = null,
     ): HTMLDivElement {
         if (borderColor === null) {
             borderColor = color;
+        }
+        if (opacity === null) {
+            opacity = 1;
         }
         if (rotation === null) {
             rotation = 0;
@@ -300,6 +304,7 @@ class CellContent {
 
         div.style.setProperty("--color", color);
         div.style.setProperty("--border-color", borderColor);
+        div.style.setProperty("--opacity", `${opacity}`);
 
         if (rotation !== 0) {
             let deg = GraphicUtils.getRotationDegrees(rotation);
@@ -307,24 +312,6 @@ class CellContent {
         }
 
         return div;
-    }
-
-    public static getShape(
-        square: Square,
-        shape: string,
-        color: string,
-        borderColor: string | null = null,
-        rotation: number | null = null,
-        shapeMultiplier: number | null = null,
-    ): HTMLDivElement {
-        let shapeWrapper = document.createElement("div");
-        shapeWrapper.classList.add("shape-wrapper");
-
-        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, borderColor, rotation, shapeMultiplier);
-
-        shapeWrapper.appendChild(div);
-
-        return shapeWrapper
     }
 
     private static getOutskirtShapeWrapper(
@@ -342,9 +329,10 @@ class CellContent {
         shapeWrapper.style.setProperty("height", GraphicUtils.getPxSize(height));
         shapeWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
 
-        let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, rotation, shapeMultiplier);
+        let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, 1, rotation, shapeMultiplier);
 
         shapeWrapper.appendChild(div);
+        shapeWrapper.style.setProperty("z-index", "5");
 
         return shapeWrapper;
     }
@@ -368,6 +356,25 @@ class CellContent {
         shapeWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
 
         return shapeWrapper;
+    }
+
+    public static getShape(
+        square: Square,
+        shape: string,
+        color: string,
+        borderColor: string | null = null,
+        opacity: number | null = null,
+        rotation: number | null = null,
+        shapeMultiplier: number | null = null,
+    ): HTMLDivElement {
+        let shapeWrapper = document.createElement("div");
+        shapeWrapper.classList.add("shape-wrapper");
+
+        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, borderColor, opacity, rotation, shapeMultiplier);
+
+        shapeWrapper.appendChild(div);
+
+        return shapeWrapper
     }
 
     public static getOutskirtShape(

@@ -47,12 +47,13 @@ class Display {
 
         testDisplayShape(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             let square = frame.squares[region[0][0]][region[0][1]];
-            let shape = Style.shape.triangleUp;
-            let color = Style.color.green;
-            let borderColor = Style.color.purple;
+            let shape = Style.shape.circle;
+            let color = Style.color.black;
+            let borderColor = Style.color.black;
+            let opacity = 0.5;
             let rotation = 0;
             let shapeMultiplier = 0.9;
-            let div = CellContent.getShape(square, shape, color, borderColor, rotation, shapeMultiplier);
+            let div = CellContent.getShape(square, shape, color, borderColor, opacity, rotation, shapeMultiplier);
             square.addContent(div);
         },
     }
@@ -290,6 +291,16 @@ class Display {
                 let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black)
                 square.addContent(div);
             },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let div = CellContent.getShape(square, Style.shape.circle, Style.color.white, Style.color.black, 1, null, 0.5);
+                square.addContent(div);
+            },
         },
         greaterThanOrEqual: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -347,7 +358,7 @@ class Display {
                     square.addContent(div);
                 } else {
                     let color = Display.orthogonal.kropki.colors[hintValues[0]];
-                    let div = CellContent.getShape(square, Style.shape.circle, color, Style.color.black, null, 0.5);
+                    let div = CellContent.getShape(square, Style.shape.circle, color, Style.color.black, 1, null, 0.5);
                     square.addContent(div);
                 }
             },
@@ -361,10 +372,37 @@ class Display {
             },
         },
         sum: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let div = CellContent.getBorderText(square, dir, hintValues[0], null, Style.color.transparent);
+                square.addContent(div);
+                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.6);
+                square.addContent(div);
+            },
 
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let div = CellContent.getSingleText(square, hintValues[0]);
+                square.addContent(div);
+            },
         },
         difference: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.sum.display(frame, region, hintValues, hintPos);
+            },
 
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.sum.displayInOneCellGap(frame, region, hintValues, hintPos);
+            },
         },
     }
 

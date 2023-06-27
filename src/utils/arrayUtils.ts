@@ -131,6 +131,22 @@ class ArrayUtils {
         return array[Math.floor(Math.random() * array.length)];
     }
 
+    public static getRandomElementWithWeights(array: any[], weights: number[]): any {
+        if (array.length !== weights.length) {
+            throw "UnexpectedValues: Can't pick a random element of an array with a length different to the weights length.";
+        }
+        let chanceLeft = 0;
+        for (let i = 0; i < weights.length; i++) {
+            chanceLeft += weights[i];
+        }
+        for (let i = 0; i < array.length; i++) {
+            if (Math.random() < weights[i] / chanceLeft) {
+                return array[i];
+            }
+            chanceLeft -= weights[i];
+        }
+    }
+
     // copies all arrays in an array recursively, but stops at non-array elements
     public static deepcopy(array: any): any {
         if (Array.isArray(array)) {

@@ -3,8 +3,8 @@
 /* SHAPE */
 
 div.shape {
-    --size: 50px; --color: darkgray; --border-color: gray;
-    height: var(--size); width: var(--size); background-color: var(--color);
+    --size: 50px; --color: darkgray; --border-color: gray; --opacity: 1;
+    height: var(--size); width: var(--size); background-color: var(--color); opacity: var(--opacity);
 }
 
 div.shape.square {

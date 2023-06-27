@@ -58,7 +58,7 @@ class SudokuUtils {
         tries: number,
 
         solves: ClueRuleSolve[] | ClueRuleSolve,
-        flagss: number[] | number,
+        flagss: (number | null)[] | (number | null),
         displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
@@ -101,13 +101,13 @@ class SudokuUtils {
         return null;
     }
 
-    public static buildSudokuWithIrregularRegions(
+    public static buildSudokuSolutionWithIrregularRegions(
         sudoku: Sudoku,
         regionCreator: RegionCreator,
         tries: number,
 
         solves: ClueRuleSolve[] | ClueRuleSolve,
-        flagss: number[] | number,
+        flagss: (number | null)[] | (number | null),
         displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
@@ -139,9 +139,9 @@ class SudokuUtils {
                 defaultObjectHints
             );
 
-            Builder.build(newSudoku);
+            Builder.buildOnlySolution(newSudoku);
 
-            if (newSudoku.hasTask) {
+            if (newSudoku.hasSolution) {
                 return newSudoku;
             }
             triesSoFar++;

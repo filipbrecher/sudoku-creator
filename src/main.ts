@@ -19,7 +19,7 @@ class Main {
         // Renderer.render(sudoku.task, 100, 300);
 
         renderName = true;
-        // renderSolution = true;
+        renderSolution = true;
         console.log("");
         console.log("NEXT");
         if (sudoku.hasSolution && sudoku.hasTask) {
@@ -167,7 +167,7 @@ class Main {
                 regCreator.setRegionConditions(1, 1, true, 4, 4, 4);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -175,6 +175,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -188,7 +190,7 @@ class Main {
                 regCreator.setRegionConditions(1, 1, true, 6, 6, 6);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -196,6 +198,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -209,7 +213,7 @@ class Main {
                 regCreator.setRegionConditions(1, 1, true, 7, 7, 7);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -217,6 +221,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -230,7 +236,7 @@ class Main {
                 regCreator.setRegionConditions(1, 1, true, 8, 8, 8);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -238,6 +244,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -251,7 +259,7 @@ class Main {
                 regCreator.setRegionConditions(1, 1, true, 9, 9, 9);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -259,6 +267,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -272,7 +282,7 @@ class Main {
                 regCreator.setRegionConditions(1, 1, true, 10, 10, 10);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -280,6 +290,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -295,7 +307,7 @@ class Main {
 
                 sudoku.updateBuilderTries(4, 1, 50);
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -303,6 +315,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -319,7 +333,7 @@ class Main {
 
                 sudoku.updateBuilderTries(4, 1, 50);
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 1000,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -327,6 +341,8 @@ class Main {
                     true,
                     true,
                 );
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -617,6 +633,37 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
+            inception6666(): void {
+                let sudoku = new Sudoku(13, 13);
+                sudoku.name = "šedá políčka jsou další sudoku 6x6 se stejnými regiony 2x3";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 7], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
+
+                let stretchedArea = RegionUtils.getRectangleStretched([1, 1], sudoku.width, 6, 6, 2, 2);
+                sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
+                let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.region.normal.solve,
+                    Solver.flags.BASIC_STRATEGY,
+                    Display.region.normal.displayGreyBackground,
+                    true,
+                    true,
+                    stretchedRegions
+                )
+                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [14, 16, 18, 40, 42, 44]);
+                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [72, 74, 76, 98, 100, 102]);
+                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [118, 120, 122, 144, 146, 148]);
+
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+        },
+
+        fourConnected: {
             _6666fourConnectedThroughSkyscraper(): void {
                 let sudoku = new Sudoku(13, 13);
                 sudoku.name = "↖normální ↗nesousledné ↘normální ↙nesousledné - spojené mrakodrapy na šedých polích";
@@ -700,8 +747,8 @@ class Main {
                 regionCreator.setRegionConditions(1, 0, true, 6, 6, 6);
                 regionCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
-                    sudoku, regionCreator, 100,
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
+                    sudoku, regionCreator, 1000,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
                     Display.region.normal.display,
@@ -818,33 +865,461 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
-            inception6666(): void {
-                let sudoku = new Sudoku(13, 13);
-                sudoku.name = "šedá políčka jsou další sudoku 6x6 se stejnými regiony 2x3";
+            random6666(): Sudoku | null {
+                let glues = ["skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "difference"];
+                let glueWeights = [4, 2, 2, 3, 2, 2, 3, 3];
+                let glueableNames = ["mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou", "součty", "rozdíly"];
+                let regionType = ["none", "wide", "tall", "irregular"]; // wide is 2x3, tall is 3x2
+                let regionTypeWeights = [1, 15, 10, 3];
+                let ruleCounts = [0, 1, 2];
+                let ruleCountChance = [4, 12, 1]; // how many without rules, with 1 rule and with 2 rules proportionately
+                let rules = ["skyscraper", "xSkyscraperVisible", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual",
+                    "kropki", "kropkiSquared", "sum", "difference", "quadro"];
+                let ruleWeights = [3, 3, 3, 2, 2, 3, 2, 2, 2, 2, 2];
+                let rulesNames = ["mrakodrapy", "X viditelné mrakodrapy", "killer", "nesousledné", "sousledné", "větší/menší",
+                    "kropki", "kropki na druhou", "součty", "rozdíly", "quadro"];
+                let noRulesName = "normální";
+                let incompatibleRules = [
+                    ["skyscraper", "xSkyscraperVisible"],
+                    ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "difference"],
+                ];
+                let increaseSizeRules = ["skyscraper", "xSkyscraperVisible"];
 
-                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 0], 6, 6, 2, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 7], 6, 6, 2, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 0], 6, 6, 2, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
+                let glue = ArrayUtils.getRandomElementWithWeights(glues, glueWeights);
+                let sudokus: {
+                    regionType: string, rules: string[], y: number, x: number,
+                }[] = [
+                    {
+                        regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
+                        rules: [],
+                        y: 0,
+                        x: 0,
+                    },
+                    {
+                        regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
+                        rules: [],
+                        y: 0,
+                        x: 0,
+                    },
+                    {
+                    regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
+                        rules: [],
+                        y: 0,
+                        x: 0,
+                    },
+                    {
+                        regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
+                        rules: [],
+                        y: 0,
+                        x: 0,
+                    }
+                ]; // first is top-left, then top-right, bottom-right, bottom-left,
 
-                let stretchedArea = RegionUtils.getRectangleStretched([1, 1], sudoku.width, 6, 6, 2, 2);
-                sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
-                let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
-                sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.normal.solve,
-                    Solver.flags.BASIC_STRATEGY,
-                    Display.region.normal.displayGreyBackground,
-                    true,
-                    true,
-                    stretchedRegions
-                )
-                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [14, 16, 18, 40, 42, 44]);
-                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [72, 74, 76, 98, 100, 102]);
-                sudoku.addCustomDisplay(Display.custom.displayOutskirtRegion, [118, 120, 122, 144, 146, 148]);
+                let sizeIncrease = [0, 0, 0, 0];
+                for (let i = 0; i < sudokus.length; i++) {
+                    let ruleCount = ArrayUtils.getRandomElementWithWeights(ruleCounts, ruleCountChance);
+                    if (ruleCount > 0) {
+                        sudokus[i].rules.push(ArrayUtils.getRandomElementWithWeights(rules, ruleWeights));
+                        if (increaseSizeRules.indexOf(sudokus[i].rules[0]) !== -1) {
+                            sizeIncrease[i] = 1;
+                            sizeIncrease[(i + 3) % 4] = 1;
+                        }
+                    }
+                    if (ruleCount === 2) {
+                        let secondRule: string = "";
+                        let isCompatible = false;
+                        while ( !isCompatible) {
+                            isCompatible = true;
+                            secondRule = ArrayUtils.getRandomElementWithWeights(rules, ruleWeights);
+                            for (let j = 0; j < incompatibleRules.length; j++) {
+                                if (incompatibleRules[j].indexOf(sudokus[i].rules[0]) !== -1 && incompatibleRules[j].indexOf(secondRule) !== -1) {
+                                    isCompatible = false;
+                                } else if (sudokus[i].rules[0] === secondRule) {
+                                    isCompatible = false;
+                                }
+                            }
+                        }
+                        sudokus[i].rules.push(secondRule);
+                        if (increaseSizeRules.indexOf(secondRule) !== -1) {
+                            sizeIncrease[i] = 1;
+                            sizeIncrease[(i + 3) % 4] = 1;
+                        }
+                    }
+                }
 
+                sudokus[0].y = sizeIncrease[0];
+                sudokus[0].x = sizeIncrease[3];
+                sudokus[1].y = sizeIncrease[0];
+                sudokus[1].x = sizeIncrease[3] + 7;
+                sudokus[2].y = sizeIncrease[0] + 7;
+                sudokus[2].x = sizeIncrease[3] + 7;
+                sudokus[3].y = sizeIncrease[0] + 7;
+                sudokus[3].x = sizeIncrease[3];
+
+                let sudoku = new Sudoku(13 + sizeIncrease[0] + sizeIncrease[2], 13 + sizeIncrease[1] + sizeIncrease[3]);
+                let sudokuName = "";
+                let arrows = ["↖ ", "↗ ", "↘ ", "↙ "];
+                for (let i = 0; i < sudokus.length; i++) {
+                    sudokuName += arrows[i];
+                    if (sudokus[i].rules.length === 0) {
+                        sudokuName += noRulesName;
+                    }
+                    for (let j = 0; j < sudokus[i].rules.length; j++) {
+                        if (j !== 0) {
+                            sudokuName += " + ";
+                        }
+                        sudokuName += rulesNames[rules.indexOf(sudokus[i].rules[j])];
+                    }
+                    sudokuName += " ・ ";
+                }
+                sudokuName += `spojené ${glueableNames[glues.indexOf(glue)]}`;
+                sudoku.name = sudokuName;
+                console.log(sudoku.name, sudoku.height, sudoku.width);
+
+                let areas = [
+                    RegionUtils.getRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6),
+                    RegionUtils.getRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6),
+                    RegionUtils.getRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6),
+                    RegionUtils.getRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6)
+                ];
+
+                let glueOrthogonalsXY: [number, number][][] = [
+                    [[0, 5], [0, 7]], [[1, 5], [1, 7]], [[2, 5], [2, 7]], [[3, 5], [3, 7]], [[4, 5], [4, 7]], [[5, 5], [5, 7]],
+                    [[7, 5], [7, 7]], [[8, 5], [8, 7]], [[9, 5], [9, 7]], [[10, 5], [10, 7]], [[11, 5], [11, 7]], [[12, 5], [12, 7]],
+                    [[5, 0], [7, 0]], [[5, 1], [7, 1]], [[5, 2], [7, 2]],[[5, 3], [7, 3]], [[5, 4], [7, 4]], [[5, 5], [7, 5]],
+                    [[5, 7], [7, 7]], [[5, 8], [7, 8]], [[5, 9], [7, 9]],[[5, 10], [7, 10]], [[5, 11], [7, 11]], [[5, 12], [7, 12]],
+                ];
+                let glueOrthogonals: number[][] = [];
+                for (let i = 0; i < glueOrthogonalsXY.length; i++) {
+                    let next = [];
+                    for (let j = 0; j < 2; j++) {
+                        next.push((glueOrthogonalsXY[i][j][0] + sizeIncrease[0]) * sudoku.width + (glueOrthogonalsXY[i][j][1] + sizeIncrease[3]));
+                    }
+                    glueOrthogonals.push(next);
+                }
+
+                console.log("FOR EACH");
+                // building each sudoku
+                for (let i = 0; i < sudokus.length; i++) {
+                    let oneSudoku = sudokus[i];
+                    let area = areas[i];
+                    let regions: number[][] = [];
+                    if (oneSudoku.regionType === "none" || oneSudoku.regionType === "irregular") {
+                        regions = SudokuUtils.addNonRegionSudoku(sudoku, 63, [oneSudoku.y, oneSudoku.x], 6, 6);
+                    } else {
+                        let subHeight = oneSudoku.regionType === "wide" ? 2 : 3;
+                        let subWidth = oneSudoku.regionType === "wide" ? 3 : 2;
+                        regions = SudokuUtils.addRegionSudoku(sudoku, 63, [oneSudoku.y, oneSudoku.x], 6, 6, subHeight, subWidth);
+                    }
+                    if (oneSudoku.regionType === "irregular") {
+                        let regCreator = new RegionCreator(area, sudoku.width);
+                        regCreator.setRegionConditions();
+                        regCreator.forcedRegionSizes = [6, 6, 6, 6, 6, 6];
+                        regCreator.createNewRegionSizes();
+                        sudoku.updateBuilderTries(5, 0, 0);
+                        sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
+                            sudoku, regCreator, 10,
+                            Rule.solve.region.normal.solve,
+                            null,
+                            Display.region.normal.display,
+                            true,
+                            true
+                        )
+                        if ( !sudoku.hasSolution) {
+                            console.log("  irregular region creation was unsuccessful");
+                            return null;
+                        }
+                    }
+                    for (let j = 0; j < oneSudoku.rules.length; j++) {
+                        let nextRule = oneSudoku.rules[j];
+                        let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
+                        let regs: number[][];
+                        switch (nextRule) { //  "kropki", "kropkiSquared", "quadro"
+                            case "skyscraper":
+                                regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
+                                sudoku.addClues(
+                                    regs.length,
+                                    Rule.solve.clue.skyscraper.solve,
+                                    null,
+                                    Display.clue.skyscraper.display,
+                                    false,
+                                    false,
+                                    regs,
+                                    true
+                                );
+                                break;
+                            case "xSkyscraperVisible":
+                                regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
+                                sudoku.addClues(
+                                    regs.length,
+                                    Rule.solve.clue.xSkyscraperVisible.solve,
+                                    null,
+                                    Display.clue.xSkyscraperVisible.display,
+                                    false,
+                                    true,
+                                    regs,
+                                    true
+                                );
+                                break;
+                            case "killer":
+                                sudoku.updateBuilderTries(5, 2, 10);
+                                let killerTriesLeft = 15;
+                                sudoku.hasSolution = false;
+                                let copy = sudoku.deepcopy();
+                                while ( !sudoku.hasSolution && killerTriesLeft > 0) {
+                                    sudoku = copy.deepcopy();
+                                    let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 3, 5);
+                                    if (killerRegions !== null) {
+                                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                                            sudoku, regions, false,
+                                            Rule.solve.clue.killer.solve,
+                                            Rule.solve.clue.killer.solveDigitsRepeat,
+                                            null,
+                                            Display.clue.killer.display,
+                                            false,
+                                            true,
+                                            killerRegions,
+                                            true
+                                        );
+                                        Builder.build(sudoku);
+                                    }
+                                    killerTriesLeft--;
+                                }
+                                if ( !sudoku.hasSolution) {
+                                    console.log("  killer region creation was unsuccessful");
+                                    return null;
+                                }
+                                sudoku.updateBoardPreset("task", area, 0);
+                                break;
+                            case "nonconsecutive":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.nonconsecutive.solve,
+                                    null,
+                                    null,
+                                    true,
+                                    true,
+                                    regs
+                                );
+                                break;
+                            case "consecutive":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.consecutive.solve,
+                                    null,
+                                    Display.orthogonal.consecutive.display,
+                                    false,
+                                    true,
+                                    regs,
+                                    true
+                                );
+                                break;
+                            case "greaterThanOrEqual":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.greaterThanOrEqual.solve,
+                                    null,
+                                    Display.orthogonal.greaterThanOrEqual.display,
+                                    false,
+                                    false,
+                                    regs,
+                                    true
+                                );
+                                sudoku.updateBoardPreset("task", area, 0);
+                                break;
+                            case "kropki":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.kropki.solve,
+                                    null,
+                                    Display.orthogonal.kropki.display,
+                                    false,
+                                    true,
+                                    regs,
+                                    true
+                                );
+                                sudoku.updateBoardPreset("task", area, 0);
+                                break;
+                            case "kropkiSquared":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.kropkiSquared.solve,
+                                    null,
+                                    Display.orthogonal.kropkiSquared.display,
+                                    false,
+                                    true,
+                                    regs,
+                                    true
+                                );
+                                sudoku.updateBoardPreset("task", area, 0);
+                                break;
+                            case "sum":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.sum.solve,
+                                    null,
+                                    Display.orthogonal.sum.display,
+                                    false,
+                                    false,
+                                    regs,
+                                    true
+                                );
+                                sudoku.updateBoardPreset("task", area, 0);
+                                break;
+                            case "difference":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.difference.solve,
+                                    null,
+                                    Display.orthogonal.difference.display,
+                                    false,
+                                    false,
+                                    regs,
+                                    true
+                                );
+                                break;
+                            case "quadro":
+                                regs = RegionUtils.getQuadsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.quad.quadro.solve,
+                                    null,
+                                    null,
+                                    true,
+                                    true,
+                                    regs
+                                );
+                                break;
+                            default:
+                                throw "Invalid rule type:" + nextRule;
+                        }
+                    }
+                }
+
+
+                console.log("GLUE");
+                // building the glue
+                switch (glue) { // "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared"
+                    case "skyscraper":
+                        let regions = [
+                            RegionUtils.getGridlinesForArea(areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
+                            RegionUtils.getGridlinesForArea(areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
+                            RegionUtils.getGridlinesForArea(areas[2], sudoku.width, RegionUtils.DOWN | RegionUtils.RIGHT),
+                            RegionUtils.getGridlinesForArea(areas[3], sudoku.width, RegionUtils.DOWN | RegionUtils.LEFT)
+                        ];
+
+                        let hints = [
+                            RegionUtils.getHintPosForDirectionalRegions(regions[0]),
+                            RegionUtils.getHintPosForDirectionalRegions(regions[1]),
+                            RegionUtils.getHintPosForDirectionalRegions(regions[2]),
+                            RegionUtils.getHintPosForDirectionalRegions(regions[3]),
+                        ];
+
+                        let allRegs = regions[0].concat(regions[1], regions[2], regions[3]);
+                        let allHints = hints[0].concat(hints[1], hints[2], hints[3]);
+                        sudoku.updateBoardPreset("fullBinary", allHints, 63);
+                        sudoku.addClues(
+                            allRegs.length,
+                            Rule.solve.clue.skyscraper.solve,
+                            null,
+                            Display.clue.skyscraper.display,
+                            true,
+                            true,
+                            allRegs,
+                            true,
+                            allHints,
+                            null
+                        )
+                        sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, allHints);
+                        break;
+                    case "nonconsecutive":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.nonconsecutive.solveDigitsRepeat,
+                            null,
+                            null,
+                            true,
+                            true,
+                            glueOrthogonals
+                        );
+                        break;
+                    case "consecutive":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.consecutive.solveDigitsRepeat,
+                            null,
+                            Display.orthogonal.consecutive.displayInOneCellGap,
+                            false,
+                            true,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
+                    case "greaterThanOrEqual":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.greaterThanOrEqual.solve,
+                            null,
+                            Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
+                            false,
+                            false,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
+                    case "kropki":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.kropki.solve,
+                            null,
+                            Display.orthogonal.kropki.displayInOneCellGap,
+                            false,
+                            true,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
+                    case "kropkiSquared":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.kropkiSquared.solveDigitsRepeat,
+                            null,
+                            Display.orthogonal.kropkiSquared.displayInOneCellGap,
+                            false,
+                            true,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
+                    case "sum":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.sum.solveDigitsRepeat,
+                            null,
+                            Display.orthogonal.sum.displayInOneCellGap,
+                            false,
+                            false,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
+                    case "difference":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.difference.solveDigitsRepeat,
+                            null,
+                            Display.orthogonal.difference.displayInOneCellGap,
+                            false,
+                            false,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
+                    default:
+                        throw "Invalid glue type: " + glue;
+                }
+
+                sudoku.updateSolverFlags(Solver.flags.NORMAL_TRIPLE);
+                sudoku.updateBuilderTries(500, 10, 5000);
+
+                console.log("BUILD");
                 Builder.build(sudoku);
-
-                Main.printImportant(sudoku);
+                if (sudoku.hasTask) {
+                    return sudoku;
+                }
+                return null;
             },
         },
 
@@ -1315,7 +1790,7 @@ class Main {
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, 7, 7, 7);
                 regCreator.createNewRegionSizes();
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 1000,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -1323,6 +1798,8 @@ class Main {
                     true,
                     true,
                 );
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -1367,7 +1844,7 @@ class Main {
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, 7, 7, 7);
                 regCreator.createNewRegionSizes();
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 1000,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -1375,6 +1852,8 @@ class Main {
                     true,
                     true,
                 );
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -1458,7 +1937,7 @@ class Main {
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, 6, 6, 6);
                 regCreator.createNewRegionSizes();
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 200,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -1466,6 +1945,8 @@ class Main {
                     true,
                     true,
                 );
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -1783,7 +2264,7 @@ class Main {
                 regCreator.setRegionConditions(1, 1, true, 9, 9, 9);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 200,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -1791,6 +2272,8 @@ class Main {
                     true,
                     true,
                 )
+
+                Builder.build(sudoku);
 
                 Main.printImportant(sudoku);
             },
@@ -2244,6 +2727,8 @@ class Main {
                     null
                 );
 
+                sudoku.updateBoardPreset("task", area, 0);
+
                 Builder.build(sudoku);
                 Main.printImportant(sudoku);
             },
@@ -2296,7 +2781,7 @@ class Main {
                 regCreator.setRegionConditions(1, 0, true, 6, 6, 6);
                 regCreator.createNewRegionSizes();
 
-                sudoku = SudokuUtils.buildSudokuWithIrregularRegions(
+                sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 100,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
@@ -2305,6 +2790,34 @@ class Main {
                     true
                 );
 
+                Builder.build(sudoku);
+
+                Main.printImportant(sudoku);
+            },
+
+            _99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "kropki";
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.kropki.solve,
+                    null,
+                    Display.orthogonal.kropki.display,
+                    false,
+                    true,
+                    pairs,
+                    true,
+                    null,
+                    null
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
                 Main.printImportant(sudoku);
             },
         },
@@ -2400,6 +2913,98 @@ class Main {
 
                 sudoku.updateBuilderTries(1000, null, null);
                 sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+        },
+
+        sum: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.sum.solve,
+                    null,
+                    Display.orthogonal.sum.display,
+                    false,
+                    false,
+                    pairs,
+                    true
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.sum.solve,
+                    null,
+                    Display.orthogonal.sum.display,
+                    false,
+                    false,
+                    pairs,
+                    true
+                );
+
+                sudoku.updateBoardPreset("task", area, 0);
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+        },
+
+        difference: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.difference.solve,
+                    null,
+                    Display.orthogonal.difference.display,
+                    false,
+                    false,
+                    pairs,
+                    true
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.difference.solve,
+                    null,
+                    Display.orthogonal.difference.display,
+                    false,
+                    false,
+                    pairs,
+                    true
+                );
 
                 Builder.build(sudoku);
                 Main.printImportant(sudoku);
@@ -2551,10 +3156,27 @@ class Main {
         // this.create.samurai._99999();
         // this.create.samurai.inception9999();
         // this.create.samurai.skyscraperMiddleRecursion9999region33();
-        // this.create.samurai._6666fourConnectedThroughSkyscraper();
-        // this.create.samurai._6666fourConnectedThroughGreaterThanOrEqual();
-        // this.create.samurai._6666fourConnectedThroughKropki();
         // this.create.samurai.inception6666();
+
+        // this.create.fourConnected._6666fourConnectedThroughSkyscraper();
+        // this.create.fourConnected._6666fourConnectedThroughGreaterThanOrEqual();
+        // this.create.fourConnected._6666fourConnectedThroughKropki();
+        let random: Sudoku[] = [];
+        while (random.length < 8) {
+            let sudoku = this.create.fourConnected.random6666()
+            if (sudoku !== null) {
+                random.push(sudoku);
+            }
+        }
+        for (let i = 0; i < random.length; i++) {
+            Renderer.render(random[i].solution, 650, 950, true);
+        }
+        for (let i = 0; i < random.length; i++) {
+            Renderer.render(random[i].task, 650, 950, true);
+        }
+        for (let i = 0; i < random.length; i++) {
+            Renderer.render(random[i].task, 650, 950, true);
+        }
 
         // this.create.mashup.ultimate16_9_6_4();
         // this.create.mashup.differentBinary6_4();
@@ -2604,11 +3226,18 @@ class Main {
         // this.create.kropki._66region23();
         // this.create.kropki._66region23binary7();
         // this.create.kropki._66irregularRegionBinary8();
+        // this.create.kropki._99region33();
 
         // this.create.kropkiSquared._66region23();
         // this.create.kropkiSquared._66region23binary5();
         // this.create.kropkiSquared._99region33();
         // this.create.kropkiSquared._99region33binary8();
+
+        // this.create.sum._66region23();
+        // this.create.sum._99region33();
+
+        // this.create.difference._66region23();
+        // this.create.difference._99region33();
 
         // this.create.quadro._99region33();
         // this.create.quadro._66region23();
