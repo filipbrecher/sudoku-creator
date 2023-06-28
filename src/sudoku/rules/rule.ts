@@ -184,6 +184,36 @@ class Rule {
                     return Rule.orthogonal.quotient.solve(binaries, hint, solveType, true);
                 },
             },
+
+            makodoku5: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 5, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 5, true);
+                },
+            },
+
+            makodoku6: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 6, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 6, true);
+                },
+            },
+
+            makodoku9: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 9, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 9, true);
+                },
+            },
         },
 
         quad: {
@@ -1505,6 +1535,123 @@ class Rule {
                         return null;
                     case (Rule.SOLVE_ALL):
                         Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint - 0 means the sum and product is more than 9, 1 means the sum is smaller than 10 and the product is bigger than 9,
+        // 2 means the product is smaller than 10
+        makodoku: {
+            getHint(binaries: number[], maxSize: number): number {
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                if (first * second <= maxSize) {
+                    return 2;
+                } else if (first + second <= maxSize) {
+                    return 1;
+                }
+                return 0;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, maxSize: number, digitsRepeat: boolean): void {
+                let newFirst = 0;
+                let newSecond = 0;
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                if (hintValue === 0) {
+                    for (let i = 0; i < first.length; i++) {
+                        if (first[i] <= maxSize) {
+                            for (let j = 0; j < second.length; j++) {
+                                if (first[i] + second[j] > maxSize && first[i] * second[j] > maxSize) {
+                                    if ( !digitsRepeat && first[i] === second[j]) {
+                                        continue;
+                                    }
+                                    newFirst |= 1 << (first[i] - 1);
+                                    newSecond |= 1 << (second[j] - 1);
+                                }
+                            }
+                        } else {
+                            newFirst |= 1 << (first[i] - 1);
+                            newSecond |= binaries[1];
+                        }
+                    }
+                } else if (hintValue === 1) {
+                    for (let i = 0; i < first.length; i++) {
+                        if (first[i] <= maxSize) {
+                            for (let j = 0; j < second.length; j++) {
+                                if (first[i] + second[j] <= maxSize && first[i] * second[j] > maxSize) {
+                                    if ( !digitsRepeat && first[i] === second[j]) {
+                                        continue;
+                                    }
+                                    newFirst |= 1 << (first[i] - 1);
+                                    newSecond |= 1 << (second[j] - 1);
+                                }
+                            }
+                        }
+                    }
+                } else { // hintValue === 2;
+                    for (let i = 0; i < first.length; i++) {
+                        if (first[i] <= maxSize) {
+                            for (let j = 0; j < second.length; j++) {
+                                if (first[i] * second[j] <= maxSize) {
+                                    if ( !digitsRepeat && first[i] === second[j]) {
+                                        continue;
+                                    }
+                                    newFirst |= 1 << (first[i] - 1);
+                                    newSecond |= 1 << (second[j] - 1);
+                                }
+                            }
+                        }
+                    }
+                }
+                binaries[0] = newFirst;
+                binaries[1] = newSecond;
+            },
+
+            solveAll(binaries: number[], hint: number[], maxSize: number, digitsRepeat: boolean): void {
+                let newBinaries = [0, 0];
+                let newHint: number[] = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.orthogonal.makodoku.solveBinaries(copy, hint[i], maxSize, digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i]);
+                        newBinaries[0] |= copy[0];
+                        newBinaries[1] |= copy[1];
+                    }
+                }
+
+                binaries[0] &= newBinaries[0];
+                binaries[1] &= newBinaries[1];
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, maxSize: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.orthogonal.makodoku;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, maxSize)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries, maxSize);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], maxSize, digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, hint!, maxSize, true);
                         return null;
                     default:
                         return null;

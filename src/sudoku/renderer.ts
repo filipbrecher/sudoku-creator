@@ -6,7 +6,15 @@ class Renderer {
     private static renderBinaries(frame: Frame): void {
         for (let y = 0; y < frame.squares.length; y++) {
             for (let x = 0; x < frame.squares[y].length; x++) {
-                Display.default.renderer.displayBinary(frame.squares[y][x]);
+                let square = frame.squares[y][x];
+                let isNotSameInTask = false;
+                if (frame.state.sudoku.hasTask) {
+                    let id = y * frame.sudokuWidth + x;
+                    if (frame.state.sudoku.task.board[id] !== frame.state.board[id]) {
+                        isNotSameInTask = true;
+                    }
+                }
+                Display.default.renderer.displayBinary(square, isNotSameInTask);
             }
         }
     }
@@ -25,7 +33,7 @@ class Renderer {
         }
     }
 
-    public static render(state: State, height: number | null = null, width: number | null = null, renderName: boolean = false): void {
+    public static render(state: State, height: number | null = null, width: number | null = null, renderName: boolean = false, nameSize: number | null = null): void {
         let sudokuHeight = state.sudoku.height;
         let sudokuWidth = state.sudoku.width;
 
@@ -53,6 +61,11 @@ class Renderer {
             name.classList.add("sudoku-name-wrapper");
             name.textContent = sudokuName;
             name.style.setProperty("max-width", GraphicUtils.getPxSize(width));
+
+            if (nameSize === null) {
+                nameSize = Style.DEFAULT_NAME_FONT_SIZE;
+            }
+            name.style.setProperty("font-size", GraphicUtils.getPxSize(nameSize));
 
             container.appendChild(name);
             container.appendChild(table);

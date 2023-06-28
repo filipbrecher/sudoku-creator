@@ -22,7 +22,7 @@ div.sudoku-with-name-container {
     height: fit-content; width: fit-content;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
 }
-div.sudoku-name-wrapper { border: gray 1px solid; margin-bottom: 3px; text-align: center; word-break: break-word; font-size: 10px; padding: 1px; }
+div.sudoku-name-wrapper { border: gray 1px solid; margin-bottom: 3px; text-align: center; word-break: break-word; font-size: 15px; padding: 1px; }
 
 table {
     box-sizing: border-box; border-collapse: collapse;
@@ -37,4 +37,4 @@ div { padding: 0; }
     .sudoku { page-break-inside: avoid; display: inline-block; }
 }
 
-/* z index - outskirt/border shape 5, text 10, shape 20 */
+/* z index - outskirt/border shape 5, text 10, shape 5 */

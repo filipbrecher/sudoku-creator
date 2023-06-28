@@ -30,7 +30,7 @@ div.outskirt-wrapper { display: flex; }
 /* SHAPE */
 
 div.shape-wrapper {
-    display: flex; align-items: center; justify-content: center; z-index: 20;
+    display: flex; align-items: center; justify-content: center; z-index: 5;
 }
 
 div.shape-wrapper > div.shape { position: absolute; }

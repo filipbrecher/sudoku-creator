@@ -52,7 +52,7 @@ class CellContent {
         rotation: number | null = null
     ): HTMLDivElement {
         if (bgColor === null) {
-            bgColor = Style.color.white;
+            bgColor = Style.default.text.bgColor;
         }
         let textWrapper = document.createElement("div");
         textWrapper.classList.add("text-wrapper");
@@ -299,8 +299,8 @@ class CellContent {
         div.classList.add("shape");
         div.classList.add(shape);
 
-        let size = GraphicUtils.getShapeInWrapperSize(wrapperHeight, wrapperWidth);
-        div.style.setProperty("--size", GraphicUtils.getPxSize(size * shapeMultiplier));
+        div.style.setProperty("--height", GraphicUtils.getPxSize(wrapperHeight * shapeMultiplier));
+        div.style.setProperty("--width", GraphicUtils.getPxSize(wrapperWidth * shapeMultiplier));
 
         div.style.setProperty("--color", color);
         div.style.setProperty("--border-color", borderColor);

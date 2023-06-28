@@ -1,6 +1,8 @@
 class Style {
     public static readonly DEFAULT_CELL_SIZE = 50;
 
+    public static readonly DEFAULT_NAME_FONT_SIZE = 15;
+
     // basic directions always 0, 1, 2, 3
     public static readonly CENTER = 8;
     public static readonly TOP = 0;
@@ -112,8 +114,23 @@ class Style {
         square: "square",
         heptagon: "heptagon",
         octagon: "octagon",
-        octagonLikeCube: "octagon-like-cube",
+        octagonLikeSquare: "octagon-like-square",
         triangleUp: "triangle-up",
+        smallerThanSignThin: "smaller-than-sign-thin",
+        smallerThanSign: "smaller-than-sign",
+        smallerThanSignThick: "smaller-than-sign-thick",
+        biggerThanSignThin: "bigger-than-sign-thin",
+        biggerThanSign: "bigger-than-sign",
+        biggerThanSignThick: "bigger-than-sign-thick",
+        equalSignThin: "equal-sign-thin",
+        equalSign: "equal-sign",
+        equalSignThick: "equal-sign-thick",
+        plusSignThin: "plus-sign-thin",
+        plusSign: "plus-sign",
+        plusSignThick: "plus-sign-thick",
+        multiplicationSignThin: "multiplication-sign-thin",
+        multiplicationSign: "multiplication-sign",
+        multiplicationSignThick: "multiplication-sign-thick",
     }
 
     // DEFAULTS
@@ -127,6 +144,7 @@ class Style {
         text: {
             fontWeight: Style.text.fontWeight.bold,
             color: Style.text.color.black,
+            bgColor: Style.text.color.white,
         },
         outskirtRegion: {
             bWidth: Style.border.width.normal,
@@ -148,7 +166,7 @@ class Style {
             downSignMultiplier: [-1, 0, 1, 0, -1, -1, 1, 1, 0],
         },
         orthogonal: {
-            rotation: [270, 0, 90, 180, 225, 315, 45, 135],
+            rotation: [0, 90, 180, 270, 315, 45, 135, 225],
         }
     }
 

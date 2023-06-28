@@ -1,6 +1,6 @@
 class Main {
 
-    public static printImportant(sudoku: Sudoku, renderSolution: boolean = false, renderName: boolean = false): void {
+    public static printImportant(sudoku: Sudoku, renderSolution: boolean = false, renderName: boolean = false, nameSize: number = Style.DEFAULT_NAME_FONT_SIZE): void {
         // Renderer.render(sudoku.solutionWithTaskClues);
         // Renderer.render(sudoku.solutionWithTaskClues, 21*9);
         // Renderer.render(sudoku.solutionWithTaskClues, 20*9);
@@ -25,29 +25,29 @@ class Main {
         if (sudoku.hasSolution && sudoku.hasTask) {
             if (sudoku.height < 6 && sudoku.width < 6) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 150, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 150, null, renderName, nameSize);
                 }
-                Renderer.render(sudoku.task, 150, null, renderName);
+                Renderer.render(sudoku.task, 150, null, renderName, nameSize);
             } else if (sudoku.height < 8 && sudoku.width < 8) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 200, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 200, null, renderName, nameSize);
                 }
-                Renderer.render(sudoku.task, 200, null, renderName);
+                Renderer.render(sudoku.task, 200, null, renderName, nameSize);
             } else if (sudoku.height < 11 && sudoku.width < 11) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 300, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 300, null, renderName, nameSize);
                 }
-                Renderer.render(sudoku.task, 300, null, renderName);
+                Renderer.render(sudoku.task, 300, null, renderName, nameSize);
             } else if (sudoku.height > 25 || sudoku.width > 19) {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 950, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, 950, null, renderName, nameSize);
                 }
-                Renderer.render(sudoku.task, 950, null, renderName);
+                Renderer.render(sudoku.task, 950, null, renderName, nameSize);
             } else {
                 if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, null, null, renderName);
+                    Renderer.render(sudoku.solutionWithTaskClues, null, null, renderName, nameSize);
                 }
-                Renderer.render(sudoku.task, null, null, renderName);
+                Renderer.render(sudoku.task, null, null, renderName, nameSize);
             }
         }
 
@@ -334,7 +334,7 @@ class Main {
                 sudoku.updateBuilderTries(4, 1, 50);
 
                 sudoku = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
-                    sudoku, regCreator, 1000,
+                    sudoku, regCreator, 1,
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
                     Display.region.normal.display,
@@ -538,7 +538,7 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
-            inception9999(): void {
+            stretched9999(): void {
                 let sudoku = new Sudoku(19, 19);
                 sudoku.name = "šedá políčka jsou další sudoku 9x9 s regiony 3x3";
 
@@ -633,7 +633,7 @@ class Main {
                 Main.printImportant(sudoku);
             },
 
-            inception6666(): void {
+            stretched6666(): void {
                 let sudoku = new Sudoku(13, 13);
                 sudoku.name = "šedá políčka jsou další sudoku 6x6 se stejnými regiony 2x3";
 
@@ -866,24 +866,24 @@ class Main {
             },
 
             random6666(): Sudoku | null {
-                let glues = ["skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                    "XV", "sum", "difference", "product", "quotient"];
-                let glueWeights = [3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2];
-                let glueableNames = ["mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
-                    "XV", "součty", "rozdíly", "součiny", "podíly"];
+                let glues = ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+                    "XV", "sum", "difference", "product", "quotient", "makodoku6"];
+                let glueWeights = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+                let glueableNames = ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
+                    "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"];
                 let regionType = ["none", "wide", "tall", "irregular"]; // wide is 2x3, tall is 3x2
                 let regionTypeWeights = [2, 15, 10, 3];
                 let ruleCounts = [0, 1, 2];
-                let ruleCountChance = [4, 12, 1]; // how many without rules, with 1 rule and with 2 rules proportionately
+                let ruleCountChance = [6, 14, 1]; // how many without rules, with 1 rule and with 2 rules proportionately
                 let rules = ["skyscraper", "xSkyscraperVisible", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual",
-                    "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "quadro"];
-                let ruleWeights = [3, 3, 4, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 1];
+                    "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"];
+                let ruleWeights = [3, 3, 4, 2, 2, 4, 2, 1, 2, 2, 2, 2, 2, 1, 1];
                 let rulesNames = ["mrakodrapy", "X viditelné mrakodrapy", "killer", "nesousledné", "sousledné", "větší/menší",
-                    "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "quadro"];
+                    "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"];
                 let noRulesName = "normální";
                 let incompatibleRules = [
                     ["skyscraper", "xSkyscraperVisible"],
-                    ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient"],
+                    ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
                 ];
                 let increaseSizeRules = ["skyscraper", "xSkyscraperVisible"];
 
@@ -1218,6 +1218,19 @@ class Main {
                                 );
                                 sudoku.updateBoardPreset("task", area, 0);
                                 break;
+                            case "makodoku6":
+                                regs = RegionUtils.getPairsForArea(area, sudoku.width);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.orthogonal.makodoku6.solve,
+                                    null,
+                                    Display.orthogonal.makodoku.display,
+                                    false,
+                                    true,
+                                    regs,
+                                    true
+                                );
+                                sudoku.updateBoardPreset("task", area, 0);
+                                break;
                             case "quadro":
                                 regs = RegionUtils.getQuadsForArea(area, sudoku.width);
                                 sudoku.addSameCluesDiffRegions(
@@ -1239,6 +1252,23 @@ class Main {
                 console.log("4 - GLUE");
                 // building the glue
                 switch (glue) { // "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared"
+                    case "stretched":
+                        let stretchedArea = RegionUtils.getRectangleStretched([sudokus[0].y + 1, sudokus[0].x + 1], sudoku.width, 6, 6, 2, 2);
+                        sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
+                        let onlyRegions = RegionUtils.getRegionsForRectangle(stretchedArea, 2, 3);
+                        let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.region.normal.solve,
+                            Solver.flags.BASIC_STRATEGY,
+                            Display.region.normal.displayGreyBackground,
+                            true,
+                            true,
+                            stretchedRegions
+                        )
+                        sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[0]);
+                        sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[3]);
+                        sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[4]);
+                        break;
                     case "skyscraper":
                         let regions = [
                             RegionUtils.getGridlinesForArea(areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
@@ -1385,11 +1415,22 @@ class Main {
                             true
                         );
                         break;
+                    case "makodoku6":
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.orthogonal.makodoku6.solveDigitsRepeat,
+                            null,
+                            Display.orthogonal.makodoku.displayInOneCellGap,
+                            false,
+                            true,
+                            glueOrthogonals,
+                            true
+                        );
+                        break;
                     default:
                         throw "Invalid glue type: " + glue;
                 }
 
-                sudoku.updateSolverFlags(Solver.flags.NORMAL_TRIPLE);
+                sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY);
                 sudoku.updateBuilderTries(500, 10, 5000);
 
                 console.log("4 - BUILD");
@@ -3310,6 +3351,52 @@ class Main {
             },
         },
 
+        makodoku: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "makodoku6";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.makodoku6.solve,
+                    null,
+                    Display.orthogonal.makodoku.display,
+                    false,
+                    true,
+                    pairs,
+                    true
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+
+            _66region23binary5(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "1-5 makodoku5";
+
+                SudokuUtils.addRegionSudoku(sudoku, 31, 0, 6, 6, 2, 3);
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                let pairs = RegionUtils.getPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.orthogonal.makodoku5.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.makodoku.display,
+                    false,
+                    true,
+                    pairs,
+                    true
+                );
+
+                Builder.build(sudoku);
+                Main.printImportant(sudoku);
+            },
+        },
+
         quadro: {
             _99region33(): void {
                 let sudoku = new Sudoku(9, 9);
@@ -3440,7 +3527,7 @@ class Main {
         // this.create.normal._99IrregularRegion();
         // this.create.normal._1010IrregularRegion();
         // this.create.normal._1111IrregularRegion();
-        // this.create.normal._1616IrregularRegion();
+        this.create.normal._1616IrregularRegion();
 
         // this.create.binaryVariation._66region23binary4();
         // this.create.binaryVariation._66region23binary5();
@@ -3462,20 +3549,22 @@ class Main {
         // this.create.fourConnected._6666fourConnectedThroughKropki();
 
         let random: Sudoku[] = [];
+        let i = 1;
         while (random.length < 20) {
             let sudoku = this.create.fourConnected.random6666()
             if (sudoku !== null) {
+                sudoku.name = `${i}. ${sudoku.name}`;
                 random.push(sudoku);
+                i++;
             }
         }
         for (let i = 0; i < random.length; i++) {
-            Renderer.render(random[i].solutionWithTaskClues, 650, 950, true);
+            Renderer.render(random[i].solutionWithTaskClues, 415, 415, true, 13);
         }
-        for (let i = 0; i < random.length; i++) {
-            Renderer.render(random[i].task, 650, 950, true);
-        }
-        for (let i = 0; i < random.length; i++) {
-            Renderer.render(random[i].task, 650, 950, true);
+        for (let j = 0; j < 2; j++) {
+            for (let i = 0; i < random.length; i++) {
+                Renderer.render(random[i].task, 415, 415, true, 13);
+            }
         }
 
         // this.create.mashup.ultimate16_9_6_4();
@@ -3551,9 +3640,13 @@ class Main {
         // this.create.quotient._66region23();
         // this.create.quotient._66region23binary5();
 
+        // this.create.makodoku._66region23();
+        // this.create.makodoku._66region23binary5();
+
         // this.create.quadro._99region33();
         // this.create.quadro._66region23();
         // this.create.quadro._66();
+
 
 
         // this.testing();

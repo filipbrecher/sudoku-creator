@@ -6,27 +6,41 @@ class Display {
 
     public static default = {
         renderer: {
-            displayBinary(square: Square): void {
+            displayBinary(square: Square, isNotSameInTask: boolean): void {
                 if (square.binary === null || square.binary === square.fullBinary) {
                     return;
                 }
                 let binaryCount = BinaryUtils.countBits32(square.binary);
                 let div: HTMLDivElement;
                 if (binaryCount <= 1) {
-                    let text = BinaryUtils.getFirstBitShift(square.binary) + 1;
-                    div = CellContent.getSingleText(square, text);
+                    let text = (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                    if (binaryCount === 0) {
+                        text = "☒";
+                    }
+                    div = CellContent.getSingleText(square, text, isNotSameInTask ? Style.text.color.darkgray : Style.text.color.black);
                 } else {
                     let text = BinaryUtils.binary32ToNumbers(square.binary);
                     div = CellContent.getMultiText(square, text, Style.text.color.darkgray);
                 }
                 square.addContent(div);
             },
+
         },
     }
 
     public static custom = {
         displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
+        },
+
+        displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            for (let i = 0; i < region.length; i++) {
+                let square = frame.squares[region[i][0]][region[i][1]];
+                let div = CellContent.getShape(square, Style.shape.octagonLikeSquare, Style.color.darkgray, null, null, null, 0.85);
+                square.addContent(div);
+                div = CellContent.getShape(square, Style.shape.octagonLikeSquare, Style.color.gray, null, null, null, 0.75);
+                square.addContent(div);
+            }
         },
 
         testTextDisplayAllDirs(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
@@ -282,13 +296,18 @@ class Display {
     public static orthogonal = {
         consecutive: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                if (hintValues === null || region.length < 2 ||(hintValues.length === 1 && hintValues[0] === 0)) {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black)
-                square.addContent(div);
+                if (hintValues.length === 2) {
+                    let div = CellContent.getBorderText(square, dir, "?");
+                    square.addContent(div);
+                } else {
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black)
+                    square.addContent(div);
+                }
             },
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
@@ -302,6 +321,8 @@ class Display {
             },
         },
         greaterThanOrEqual: {
+            signsOrthogonal: [Style.shape.smallerThanSignThin, Style.shape.equalSign, Style.shape.biggerThanSignThin],
+            signs: [Style.shape.smallerThanSignThin, Style.shape.equalSignThin, Style.shape.biggerThanSignThin],
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2) {
                     return;
@@ -309,9 +330,16 @@ class Display {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
-                let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
-                let div = CellContent.getBorderText(square, dir, text, null, null, null, rotation);
-                square.addContent(div);
+                if (hintValues.length > 1) {
+                    let div = CellContent.getBorderText(square, dir, "?");
+                    square.addContent(div);
+                } else {
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, 1.2);
+                    square.addContent(div);
+                    let shape = Display.orthogonal.greaterThanOrEqual.signsOrthogonal[hintValues[0] + 1];
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, null, rotation, null, 0.8);
+                    square.addContent(div);
+                }
             },
 
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -323,15 +351,20 @@ class Display {
                 let square = frame.squares[y][x];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], [y, x]);
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
-                let text = hintValues.length === 1 ? ["<", "二", ">"][hintValues[0] + 1] : "?";
-                let div = CellContent.getSingleText(square, text, null, null, rotation);
-                square.addContent(div);
+                if (hintValues.length > 1) {
+                    let div = CellContent.getSingleText(square, "?");
+                    square.addContent(div);
+                } else {
+                    let shape = Display.orthogonal.greaterThanOrEqual.signs[hintValues[0] + 1];
+                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, rotation, 0.6);
+                    square.addContent(div);
+                }
             },
         },
         kropki: {
             colors: [Style.color.purple, Style.color.white, Style.color.black, Style.color.purple, Style.color.darkgray], // together with kropkiSquared
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
@@ -346,7 +379,7 @@ class Display {
                 }
             },
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                if (hintValues === null || region.length < 2 ||(hintValues.length === 1 && hintValues[0] === 0)) {
                     return;
                 }
                 let y = (region[0][0] + region[1][0]) / 2;
@@ -372,7 +405,7 @@ class Display {
         },
         XV: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
@@ -383,7 +416,7 @@ class Display {
             },
 
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
                     return;
                 }
                 let y = (region[0][0] + region[1][0]) / 2;
@@ -475,6 +508,46 @@ class Display {
                 }
                 let div = CellContent.getSingleText(square, text);
                 square.addContent(div);
+            },
+        },
+        makodoku: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+
+                if (hintValues.length === 1) {
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, 1.2);
+                    square.addContent(div);
+                    let shape = hintValues[0] === 1 ? Style.shape.plusSign : Style.shape.multiplicationSign;
+                    let size = hintValues[0] === 1 ? 0.7 : 0.6 ;
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, null, null, null, size);
+                    square.addContent(div);
+                } else {
+                    let div = CellContent.getBorderText(square, dir, "?");
+                    square.addContent(div);
+                }
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+
+                if (hintValues.length === 1) {
+                    let shape = hintValues[0] === 1 ? Style.shape.plusSignThin : Style.shape.multiplicationSignThin;
+                    let size = hintValues[0] === 1 ? 0.5 : 0.4 ;
+                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, null, size);
+                    square.addContent(div);
+                } else {
+                    let div = CellContent.getSingleText(square, "?");
+                    square.addContent(div);
+                }
             },
         },
     }
