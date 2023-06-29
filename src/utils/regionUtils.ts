@@ -387,12 +387,12 @@ class RegionUtils {
 
     // KILLER REGION
 
-    public static getKillerRegionsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number): number[][] | null {
+    public static getKillerRegionsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number, strictness: number = 0.4): number[][] | null {
         if (minSize > maxSize) {
             throw "UnexpectedValue: minSize can not be bigger than maxSize when generating killer regions";
         }
         let regionCreator = new RegionCreator(ids, masterWidth);
-        regionCreator.setRegionConditions(0.4, 0, true, minSize, minSize, maxSize);
+        regionCreator.setRegionConditions(strictness, 0, true, minSize, minSize, maxSize);
         regionCreator.maxTries = 500;
 
         let triesLeft = 500;

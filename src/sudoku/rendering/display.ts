@@ -493,7 +493,7 @@ class Display {
                 }
                 let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null, null, 2);
                 square.addContent(div);
-                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.8);
+                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.6);
                 square.addContent(div);
             },
 

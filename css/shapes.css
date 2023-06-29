@@ -32,6 +32,7 @@ div.shape.triangle-up {
     clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
 }
 
+/* SIGNS */
 
 div.shape.smaller-than-sign-thin {
     clip-path: polygon(0 0, 15% 0, 50% 70%, 85% 0, 100% 0, 50% 100%);

@@ -53,9 +53,9 @@ class SudokuUtils {
     public static addNormalRegions(
         sudoku: Sudoku,
         from: number | [y: number, x: number],
+        fullBinary: number,
         height: number,
         width: number,
-        fullBinary: number,
         regionType: "none" | "region" | "irregular",
         subHeight: number | null = null,
         subWidth: number | null = null,
@@ -110,37 +110,48 @@ class SudokuUtils {
     public static addBasicOutsideRule(
         sudoku: Sudoku,
         area: number[],
+        height: number,
+        width: number,
         rule: OutsideRuleType,
-        digitsRepeat: boolean
+        digitsRepeat: boolean,
+        isForced: boolean = false,
+        isDiagonal: boolean = false,
+        hasHintPos: boolean = false,
     ): void {
+        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
+        if (isDiagonal) {
+            skyscraperRegs = skyscraperRegs.concat(RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, RegionUtils.ALL_DIRS_DIAGONAL));
+        }
+        let hintPos: number[] | null = null;
+        if (hasHintPos) {
+            hintPos = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
+        }
         let solve: ClueRuleSolve;
         switch (rule) {
             case "skyscraper":
-                let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
-                solve = digitsRepeat ? Rule.solve.clue.skyscraper.solveDigitsRepeat : Rule.solve.clue.skyscraper.solve;
-                sudoku.addSameCluesDiffRegions(
-                    solve,
-                    null,
-                    Display.clue.skyscraper.display,
-                    false,
-                    false,
-                    skyscraperRegs,
-                    true
-                );
-                break;
             case "xSkyscraperVisible":
-                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
-                solve = digitsRepeat ? Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.clue.xSkyscraperVisible.solve;
-                sudoku.addSameCluesDiffRegions(
+                let display: RegionHintDisplay;
+                if (rule === "skyscraper") {
+                    solve = digitsRepeat ? Rule.solve.clue.skyscraper.solveDigitsRepeat : Rule.solve.clue.skyscraper.solve;
+                    display = Display.clue.skyscraper.display;
+                } else {
+                    solve = digitsRepeat ? Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.clue.xSkyscraperVisible.solve;
+                    display = Display.clue.xSkyscraperVisible.display;
+                }
+                sudoku.addClues(
+                    skyscraperRegs.length,
                     solve,
                     null,
-                    Display.clue.xSkyscraperVisible.display,
+                    display,
                     false,
-                    false,
-                    xSkyscraperRegs,
-                    true
+                    isForced,
+                    skyscraperRegs,
+                    true,
+                    hintPos
                 );
                 break;
+            default:
+                throw "Invalid OutsideRuleType: " + rule;
         }
     }
 
