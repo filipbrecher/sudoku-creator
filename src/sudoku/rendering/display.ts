@@ -291,6 +291,12 @@ class Display {
             }
         },
 
+        diagonal: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                // TODO
+                Display.region.normal.displayGreyBackground(frame, region, hintValues, hintPos);
+            },
+        },
     }
 
     public static orthogonal = {
@@ -356,7 +362,7 @@ class Display {
                     square.addContent(div);
                 } else {
                     let shape = Display.orthogonal.greaterThanOrEqual.signs[hintValues[0] + 1];
-                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, rotation, 0.6);
+                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, rotation, 0.4);
                     square.addContent(div);
                 }
             },
@@ -551,6 +557,4 @@ class Display {
             },
         },
     }
-
-    // TODO add diagonal displaying
 }

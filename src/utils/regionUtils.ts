@@ -12,6 +12,10 @@ class RegionUtils {
     public static readonly ALL_DIRS_DIAGONAL = this.UP_LEFT | this.UP_RIGHT | this.DOWN_RIGHT | this.DOWN_LEFT;
     public static readonly ALL_DIRS_8 = this.ALL_DIRS_4 | this.ALL_DIRS_DIAGONAL;
 
+    private static ANTIKNIGHT_DIRS = [
+        {y: 1, x: -2}, {y: 1, x: 2}, {y: 2, x: -1}, {y: 2, x: 1}
+    ]
+
     // CELL IDS - id's of cells in a 1d array
     // RECTANGLE - id's of cells in a 1d array that would make a rectangle in a 2d array with the width of masterWidth
     //              - can be an area
@@ -303,6 +307,37 @@ class RegionUtils {
         return pairs;
     }
 
+    public static getPairsForKnightForArea(ids: number[], masterWidth: number): number[][] {
+        let pairs: number[][] = [];
+        let dirs = RegionUtils.ANTIKNIGHT_DIRS;
+        for (let i = 0; i < ids.length; i++) {
+            let thisId = ids[i];
+            let dir = -1;
+            let nextId = -1;
+            for (let j = i + 1; j < ids.length; j++) {
+                let tryindId = ids[j];
+                if (tryindId > nextId) {
+                    dir++;
+                    if (dir === dirs.length) {
+                        break;
+                    }
+                    nextId = thisId + dirs[dir].y * masterWidth + dirs[dir].x;
+                    j--;
+                } else if (tryindId === nextId) {
+                    if (dirs[dir].x + (thisId % masterWidth) < 0 || dirs[dir].x + (thisId % masterWidth) >= masterWidth) {
+                        j--;
+                        nextId = -1;
+                        continue;
+                    }
+                    pairs.push([thisId, nextId]);
+                    nextId = -1;
+                }
+            }
+
+        }
+        return pairs;
+    }
+
     // QUADS - 2x2 regions
 
     // returns quads starting from the top left corner going clockwise
@@ -357,7 +392,7 @@ class RegionUtils {
             throw "UnexpectedValue: minSize can not be bigger than maxSize when generating killer regions";
         }
         let regionCreator = new RegionCreator(ids, masterWidth);
-        regionCreator.setRegionConditions(0.3, 0, true, minSize, minSize, maxSize);
+        regionCreator.setRegionConditions(0.4, 0, true, minSize, minSize, maxSize);
         regionCreator.maxTries = 500;
 
         let triesLeft = 500;

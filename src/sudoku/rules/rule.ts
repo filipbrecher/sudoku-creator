@@ -8,6 +8,39 @@ class Rule {
     private static SOLVE_BINARIES = 3; // we know the hint and want to solve binaries
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
+
+    public static BASIC_RULES = ["diagonal", "skyscraper", "xSkyscraperVisible", "killer", "antiking", "antiknight",
+        "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+        "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
+        "quadro"]
+    public static INSIDE_RULES = ["diagonal", "killer", "antiking", "antiknight",
+        "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+        "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
+        "quadro"]
+    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
+    private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
+        {en: "diagonal", cz: "diagonální"}, {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
+        {en: "killer", cz: "killer"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"}, {en: "nonconsecutive", cz: "nesousledné"},
+        {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"}, {en: "kropki", cz: "kropki"},
+        {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
+        {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"},
+        {en: "quadro", cz: "quadro"},
+    ]
+
+    public static getCzechName(ruleName: string): string {
+        if (Rule.BASIC_RULES.indexOf(ruleName) === -1) {
+            return ruleName;
+        } else {
+            for (let i = 0; i < Rule.CZECH_RULE_NAMES.length; i++) {
+                if (Rule.CZECH_RULE_NAMES[i].en === ruleName) {
+                    return Rule.CZECH_RULE_NAMES[i].cz;
+                }
+            }
+        }
+        throw "Translation doesn't exist for this basic rule: " + ruleName;
+    }
+
+
     public static solve = {
         doNothing(flags: number, binaries: number[], maxBinary: number, hint: number[] | null = null): null {
             return null;
@@ -82,136 +115,142 @@ class Rule {
             }
         },
 
-        orthogonal: {
+        pair: {
+            anti: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.pair.anti.solve(binaries);
+                },
+            },
+
             // no hint
             nonconsecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
-                    Rule.orthogonal.nonconsecutive.solve(binaries, false);
+                    Rule.pair.nonconsecutive.solve(binaries, false);
                 },
 
                 // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number): void {
-                    Rule.orthogonal.nonconsecutive.solve(binaries, true);
+                    Rule.pair.nonconsecutive.solve(binaries, true);
                 },
             },
 
             // with hint, 0 means not consecutive, 1 means yes
             consecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.consecutive.solve(binaries, fullBinary, hint, solveType, false);
+                    return Rule.pair.consecutive.solve(binaries, fullBinary, hint, solveType, false);
                 },
 
                 // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.consecutive.solve(binaries, fullBinary, hint, solveType, true);
+                    return Rule.pair.consecutive.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
 
             // with hint, -1 means first is smaller, 0 is equal and 1 means the first one is larger
             greaterThanOrEqual: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.greaterThanOrEqual.solve(binaries, hint, solveType);
+                    return Rule.pair.greaterThanOrEqual.solve(binaries, hint, solveType);
                 },
             },
 
             kropki: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.kropki.solve(binaries, hint, solveType, false);
+                    return Rule.pair.kropki.solve(binaries, hint, solveType, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.kropki.solve(binaries, hint, solveType, true);
+                    return Rule.pair.kropki.solve(binaries, hint, solveType, true);
                 },
             },
 
             kropkiSquared: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.kropkiSquared.solve(binaries, hint, solveType, false);
+                    return Rule.pair.kropkiSquared.solve(binaries, hint, solveType, false);
                 },
 
                 // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.kropkiSquared.solve(binaries, hint, solveType, true);
+                    return Rule.pair.kropkiSquared.solve(binaries, hint, solveType, true);
                 },
             },
 
             XV: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.XV.solve(binaries, hint, solveType, false);
+                    return Rule.pair.XV.solve(binaries, hint, solveType, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.XV.solve(binaries, hint, solveType, true);
+                    return Rule.pair.XV.solve(binaries, hint, solveType, true);
                 },
             },
 
             sum: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.sum.solve(binaries, hint, solveType, false);
+                    return Rule.pair.sum.solve(binaries, hint, solveType, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.sum.solve(binaries, hint, solveType, true);
+                    return Rule.pair.sum.solve(binaries, hint, solveType, true);
                 },
             },
 
             difference: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.difference.solve(binaries, hint, solveType, false);
+                    return Rule.pair.difference.solve(binaries, hint, solveType, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.difference.solve(binaries, hint, solveType, true);
+                    return Rule.pair.difference.solve(binaries, hint, solveType, true);
                 },
             },
 
             product: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.product.solve(binaries, hint, solveType, false);
+                    return Rule.pair.product.solve(binaries, hint, solveType, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.product.solve(binaries, hint, solveType, true);
+                    return Rule.pair.product.solve(binaries, hint, solveType, true);
                 },
             },
 
             quotient: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.quotient.solve(binaries, hint, solveType, false);
+                    return Rule.pair.quotient.solve(binaries, hint, solveType, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.quotient.solve(binaries, hint, solveType, true);
+                    return Rule.pair.quotient.solve(binaries, hint, solveType, true);
                 },
             },
 
             makodoku5: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 5, false);
+                    return Rule.pair.makodoku.solve(binaries, hint, solveType, 5, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 5, true);
+                    return Rule.pair.makodoku.solve(binaries, hint, solveType, 5, true);
                 },
             },
 
             makodoku6: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 6, false);
+                    return Rule.pair.makodoku.solve(binaries, hint, solveType, 6, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 6, true);
+                    return Rule.pair.makodoku.solve(binaries, hint, solveType, 6, true);
                 },
             },
 
             makodoku9: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 9, false);
+                    return Rule.pair.makodoku.solve(binaries, hint, solveType, 9, false);
                 },
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.orthogonal.makodoku.solve(binaries, hint, solveType, 9, true);
+                    return Rule.pair.makodoku.solve(binaries, hint, solveType, 9, true);
                 },
             },
         },
@@ -876,9 +915,9 @@ class Rule {
     }
 
     // region - always a pair of two adjacent cells
-    public static orthogonal = {
+    public static pair = {
         // common is for greaterThanOrEqual, kropki, kropkiSquared, sum, difference
-        solveAllCommon(solveBinaries: OrthogonalSolveBinaries, binaries: number[], hint: number[], digitsRepeat: boolean): void {
+        solveAllCommon(solveBinaries: PairSolveBinaries, binaries: number[], hint: number[], digitsRepeat: boolean): void {
             let newBinaries = [0, 0];
             let newHint: number[] = [];
             for (let i = 0; i < hint.length; i++) {
@@ -899,6 +938,18 @@ class Rule {
             for (let i = 0; i < newHint.length; i++) {
                 hint.push(newHint[i]);
             }
+        },
+
+        // no hint - digits aren't the same - antiknight, antiking
+        anti: {
+            solve(binaries: number[]): void {
+                if (BinaryUtils.countBits32(binaries[0]) === 1) {
+                    binaries[1] &= ~binaries[0];
+                }
+                if (BinaryUtils.countBits32(binaries[1]) === 1) {
+                    binaries[0] &= ~binaries[1];
+                }
+            },
         },
 
         // no hint
@@ -932,7 +983,7 @@ class Rule {
                 let first = binaries[0];
                 let second = binaries[1];
 
-                let _this = Rule.orthogonal.nonconsecutive;
+                let _this = Rule.pair.nonconsecutive;
                 let wasDifferent = true;
                 while (wasDifferent) {
                     let oldFirst = first;
@@ -957,7 +1008,7 @@ class Rule {
 
             solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
                 if (hintValue === 0) {
-                    Rule.orthogonal.nonconsecutive.solve(binaries, digitsRepeat);
+                    Rule.pair.nonconsecutive.solve(binaries, digitsRepeat);
                 } else {
                     binaries[1] &= (binaries[0] << 1) | (binaries[0] >>> 1);
                     binaries[0] &= (binaries[1] << 1) | (binaries[1] >>> 1);
@@ -965,7 +1016,7 @@ class Rule {
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.consecutive;
+                let _this = Rule.pair.consecutive;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];
@@ -1018,7 +1069,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
-                let _this = Rule.orthogonal.greaterThanOrEqual;
+                let _this = Rule.pair.greaterThanOrEqual;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];
@@ -1034,7 +1085,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0]);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return hint;
                     default:
                         return null;
@@ -1057,7 +1108,7 @@ class Rule {
             },
 
             solveHint(binaries: number[], hintValues: number[]): number[] {
-                let hint = Rule.orthogonal.kropki.getHint(binaries, false);
+                let hint = Rule.pair.kropki.getHint(binaries, false);
                 if (hint < 3) {
                     return hintValues.indexOf(hint) === -1 ? [] : [hint];
                 } else if (hint === 3) {
@@ -1127,7 +1178,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.kropki;
+                let _this = Rule.pair.kropki;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries, true)];
@@ -1138,7 +1189,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1162,7 +1213,7 @@ class Rule {
             },
 
             solveHint(binaries: number[], hintValues: number[]): number[] {
-                let hint = Rule.orthogonal.kropkiSquared.getHint(binaries, false);
+                let hint = Rule.pair.kropkiSquared.getHint(binaries, false);
                 if (hint < 3 || hint === 4) {
                     return hintValues.indexOf(hint) === -1 ? [] : [hint];
                 } else {
@@ -1237,12 +1288,12 @@ class Rule {
                     binaries[0] = newFirst;
                     binaries[1] = newSecond;
                 } else {
-                    Rule.orthogonal.kropki.solveBinaries(binaries, hintValue, digitsRepeat);
+                    Rule.pair.kropki.solveBinaries(binaries, hintValue, digitsRepeat);
                 }
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.kropkiSquared;
+                let _this = Rule.pair.kropkiSquared;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries, true)];
@@ -1253,7 +1304,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1294,7 +1345,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.XV;
+                let _this = Rule.pair.XV;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];
@@ -1310,7 +1361,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1343,7 +1394,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.sum;
+                let _this = Rule.pair.sum;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];
@@ -1359,7 +1410,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1394,7 +1445,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.difference
+                let _this = Rule.pair.difference
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];
@@ -1410,7 +1461,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1450,7 +1501,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.product;
+                let _this = Rule.pair.product;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];
@@ -1466,7 +1517,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1518,7 +1569,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.quotient;
+                let _this = Rule.pair.quotient;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];
@@ -1534,7 +1585,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.orthogonal.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
                     default:
                         return null;
@@ -1616,7 +1667,7 @@ class Rule {
                 let newHint: number[] = [];
                 for (let i = 0; i < hint.length; i++) {
                     let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.orthogonal.makodoku.solveBinaries(copy, hint[i], maxSize, digitsRepeat);
+                    Rule.pair.makodoku.solveBinaries(copy, hint[i], maxSize, digitsRepeat);
                     if (copy[0] !== 0) {
                         newHint.push(hint[i]);
                         newBinaries[0] |= copy[0];
@@ -1635,7 +1686,7 @@ class Rule {
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, maxSize: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.orthogonal.makodoku;
+                let _this = Rule.pair.makodoku;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries, maxSize)];

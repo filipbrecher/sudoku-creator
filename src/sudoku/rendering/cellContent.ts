@@ -332,7 +332,7 @@ class CellContent {
         let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, 1, rotation, shapeMultiplier);
 
         shapeWrapper.appendChild(div);
-        shapeWrapper.style.setProperty("z-index", "5");
+        shapeWrapper.style.setProperty("z-index", "15");
 
         return shapeWrapper;
     }

@@ -37,4 +37,4 @@ div { padding: 0; }
     .sudoku { page-break-inside: avoid; display: inline-block; }
 }
 
-/* z index - outskirt/border shape 5, text 10, shape 5 */
+/* z index - basic shape 5, outskirt region 10, outskirt/border shape 15, text 20,  */

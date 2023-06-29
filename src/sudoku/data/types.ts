@@ -5,6 +5,16 @@ type SudokuBoardPreset = "fullBinary" | "solution" | "task";
 // Sudoku.updateGivens
 type SudokuGivensType = "binaries" | "cluesWithHints" | "cluesWithoutHints";
 
+// Main
+type BasicRuleType = InsideRuleType | OutsideRuleType;
+
+type InsideRuleType = "diagonal" | "killer" | "antiking" | "antiknight" |
+    "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
+    "XV" | "sum" | "difference" | "product" | "quotient" | "makodoku5" | "makodoku6" | "makodoku9" |
+    "quadro";
+
+type OutsideRuleType = "skyscraper" | "xSkyscraperVisible";
+
 // Clue.rule.solve
 type ClueRuleSolve =
     // => number[] are values of possible hints. If it returns null, then nothing changed
@@ -17,8 +27,8 @@ type RegionHintDisplay = (frame: Frame, region: [number, number][], hintValues: 
 // Rule
 type GetHintFunction = (binaries: number[]) => number;
 type AssessHintLimitFunction = (binaries: number[], hintValue: number) => boolean;
-type OrthogonalSolveBinaries = (binaries: number[], hintValue: number, digitsRepeat: boolean) => void;
-// type OrthogonalRule = {
+type PairSolveBinaries = (binaries: number[], hintValue: number, digitsRepeat: boolean) => void;
+// type PairRule = {
 //     getHint(binaries: number[], determinate: boolean): number,
 //     solveHint(binaries: number[], hintValues: number[]): number[],
 //     solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void,
