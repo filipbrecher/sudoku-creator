@@ -77,6 +77,21 @@ class ArrayUtils {
         return -1;
     }
 
+    public static indexOfDoubleArrayNotSorted(array: [number, number][], notSortedElement: number[]): number {
+        if (notSortedElement.length !== 2) {
+            throw "IndexOfDoubleArrayException: can't check for an element of length !== 2";
+        }
+        for (let i = 0; i < array.length; i++) {
+            if (
+                (array[i][0] === notSortedElement[0] && array[i][1] === notSortedElement[1]) ||
+                (array[i][0] === notSortedElement[1] && array[i][1] === notSortedElement[0])
+            ) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     public static getPosXYofLowestIdValue(array: [number, number][]): [number, number] {
         if (array.length === 0) {
             throw "Cannot find posXY of lowest id value in an array with no length";

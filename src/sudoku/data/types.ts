@@ -15,6 +15,19 @@ type InsideRuleType = "diagonal" | "killer" | "antiking" | "antiknight" |
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible";
 
+type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular", rules: string[], y: number, x: number};
+type FourConnectDataType = {
+    glues: string[], glueWeights: number[], glue: string, glueableNames: string[], checkForConnectionGlues: string[],
+    regionType: string[], regionTypeWeights: number[],
+    ruleCounts: number[], ruleCountChance: number[], similarRuleTolerance: number,
+    rules: string[], ruleWeights: number[], rulesNames: string[], noRulesName: string,
+    incompatibleRules: string[][], increaseSizeRules: string[],
+    haveNoTaskBinaries: string[],
+    sizeIncrease: number[],
+    areas: number[][],
+    glueOrthogonals: [number, number][],
+};
+
 // Clue.rule.solve
 type ClueRuleSolve =
     // => number[] are values of possible hints. If it returns null, then nothing changed

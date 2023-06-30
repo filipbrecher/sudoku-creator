@@ -70,10 +70,10 @@ class Renderer {
             container.appendChild(name);
             container.appendChild(table);
 
-            body!.appendChild(container);
+            body?.appendChild(container);
         } else {
             table.classList.add("sudoku");
-            body!.appendChild(table);
+            body?.appendChild(table);
         }
 
         let frame = new Frame(state, table, cellHeight, cellWidth);
@@ -81,5 +81,12 @@ class Renderer {
         Renderer.renderBinaries(frame);
         Renderer.renderCustom(frame);
         Renderer.renderClues(frame);
+    }
+
+    public static addPageBreak(): void {
+        let body = document.getElementById("body");
+        let pagebreak = document.createElement("div");
+        pagebreak.classList.add("pagebreak");
+        body?.appendChild(pagebreak);
     }
 }

@@ -114,12 +114,19 @@ class CellContent {
         color: string | null = null,
         fontWeight: string | null = null
     ): HTMLDivElement {
+        let textWrapper = document.createElement("div");
+        textWrapper.classList.add("text-wrapper");
+        textWrapper.style.setProperty("z-index", "25");
+
+        let sizeMultiplier = 0.85;
         let gridSize = Math.ceil(Math.sqrt(texts.length));
-        let gridCellWidth = square.width / gridSize;
-        let gridCellHeight = square.height / gridSize;
+        let gridCellWidth = square.width / gridSize * sizeMultiplier;
+        let gridCellHeight = square.height / gridSize * sizeMultiplier;
 
         let wrapper = document.createElement("div");
         wrapper.classList.add("multi-text-wrapper");
+        wrapper.style.setProperty("height", `${100 * sizeMultiplier}%`);
+        wrapper.style.setProperty("width", `${100 * sizeMultiplier}%`);
 
         let gridTemplateColumn = (GraphicUtils.getPxSize(gridCellWidth) + " ").toString().repeat(gridSize);
         let gridTemplateRow = (GraphicUtils.getPxSize(gridCellHeight) + " ").toString().repeat(gridSize);
@@ -147,7 +154,8 @@ class CellContent {
             wrapper.appendChild(div);
         }
 
-        return wrapper;
+        textWrapper.appendChild(wrapper);
+        return textWrapper;
     }
 
 

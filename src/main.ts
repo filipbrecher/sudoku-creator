@@ -1,75 +1,115 @@
 class Main {
 
-    public static printImportant(sudoku: Sudoku, renderSolution: boolean = false, renderName: boolean = false, nameSize: number = Style.DEFAULT_NAME_FONT_SIZE): void {
-        // Renderer.render(sudoku.solutionWithTaskClues);
-        // Renderer.render(sudoku.solutionWithTaskClues, 21*9);
-        // Renderer.render(sudoku.solutionWithTaskClues, 20*9);
-        // Renderer.render(sudoku.solutionWithTaskClues, 19*9);
-        // Renderer.render(sudoku.solutionWithTaskClues, 15*9);
-        // Renderer.render(sudoku.solutionWithTaskClues, 14*9);
-        // Renderer.render(sudoku.solutionWithTaskClues, 50);
-        // Renderer.render(sudoku.solutionWithTaskClues, 700);
-        // Renderer.render(sudoku.solutionWithTaskClues, 300, 299);
-        // Renderer.render(sudoku.solutionWithTaskClues, 299, 300);
-        // Renderer.render(sudoku.solutionWithTaskClues, 300, 200);
-        // Renderer.render(sudoku.solutionWithTaskClues, 300, 100);
-        // Renderer.render(sudoku.task, 271, 300);
-        // Renderer.render(sudoku.task, 269, 300);
-        // Renderer.render(sudoku.task, 200, 300);
-        // Renderer.render(sudoku.task, 100, 300);
+    public static print = {
+        important(sudoku: Sudoku, renderSolution: boolean = false, renderName: boolean = false, nameSize: number = Style.DEFAULT_NAME_FONT_SIZE): void {
+            // Renderer.render(sudoku.solutionWithTaskClues);
+            // Renderer.render(sudoku.solutionWithTaskClues, 21*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 20*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 19*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 15*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 14*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 50);
+            // Renderer.render(sudoku.solutionWithTaskClues, 700);
+            // Renderer.render(sudoku.solutionWithTaskClues, 300, 299);
+            // Renderer.render(sudoku.solutionWithTaskClues, 299, 300);
+            // Renderer.render(sudoku.solutionWithTaskClues, 300, 200);
+            // Renderer.render(sudoku.solutionWithTaskClues, 300, 100);
+            // Renderer.render(sudoku.task, 271, 300);
+            // Renderer.render(sudoku.task, 269, 300);
+            // Renderer.render(sudoku.task, 200, 300);
+            // Renderer.render(sudoku.task, 100, 300);
 
-        renderName = true;
-        renderSolution = true;
-        console.log("");
-        console.log("NEXT");
-        if (sudoku.hasSolution && sudoku.hasTask) {
-            if (sudoku.height < 6 && sudoku.width < 6) {
-                if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 150, null, renderName, nameSize);
+            renderName = true;
+            renderSolution = true;
+            console.log("");
+            console.log("NEXT");
+            if (sudoku.hasSolution && sudoku.hasTask) {
+                if (sudoku.height < 6 && sudoku.width < 6) {
+                    if (renderSolution) {
+                        Renderer.render(sudoku.solutionWithTaskClues, 150, null, renderName, nameSize);
+                    }
+                    Renderer.render(sudoku.task, 150, null, renderName, nameSize);
+                } else if (sudoku.height < 8 && sudoku.width < 8) {
+                    if (renderSolution) {
+                        Renderer.render(sudoku.solutionWithTaskClues, 200, null, renderName, nameSize);
+                    }
+                    Renderer.render(sudoku.task, 200, null, renderName, nameSize);
+                } else if (sudoku.height < 11 && sudoku.width < 11) {
+                    if (renderSolution) {
+                        Renderer.render(sudoku.solutionWithTaskClues, 300, null, renderName, nameSize);
+                    }
+                    Renderer.render(sudoku.task, 300, null, renderName, nameSize);
+                } else if (sudoku.height > 25 || sudoku.width > 19) {
+                    if (renderSolution) {
+                        Renderer.render(sudoku.solutionWithTaskClues, 950, null, renderName, nameSize);
+                    }
+                    Renderer.render(sudoku.task, 950, null, renderName, nameSize);
+                } else {
+                    if (renderSolution) {
+                        Renderer.render(sudoku.solutionWithTaskClues, null, null, renderName, nameSize);
+                    }
+                    Renderer.render(sudoku.task, null, null, renderName, nameSize);
                 }
-                Renderer.render(sudoku.task, 150, null, renderName, nameSize);
-            } else if (sudoku.height < 8 && sudoku.width < 8) {
-                if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 200, null, renderName, nameSize);
-                }
-                Renderer.render(sudoku.task, 200, null, renderName, nameSize);
-            } else if (sudoku.height < 11 && sudoku.width < 11) {
-                if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 300, null, renderName, nameSize);
-                }
-                Renderer.render(sudoku.task, 300, null, renderName, nameSize);
-            } else if (sudoku.height > 25 || sudoku.width > 19) {
-                if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, 950, null, renderName, nameSize);
-                }
-                Renderer.render(sudoku.task, 950, null, renderName, nameSize);
-            } else {
-                if (renderSolution) {
-                    Renderer.render(sudoku.solutionWithTaskClues, null, null, renderName, nameSize);
-                }
-                Renderer.render(sudoku.task, null, null, renderName, nameSize);
             }
-        }
 
-        // // Console rendering
-        // console.log("--SOLUTION");
-        // console.log(sudoku.solution.board);
-        // console.log("--TASK");
-        // console.log(sudoku.task.board);
-        //
-        // console.log("--CLUES HINTS")
-        // for (let i = 0; i < sudoku.task.clues.length; i++) {
-        //     let clue = sudoku.task.clues[i];
-        //     if (clue.hasHint) {
-        //         console.log("  ---value:", clue.getHintValues(sudoku.task.board));
-        //         console.log("     region", clue.region);
-        //         console.log("");
-        //     }
-        // }
+            // // Console rendering
+            // console.log("--SOLUTION");
+            // console.log(sudoku.solution.board);
+            // console.log("--TASK");
+            // console.log(sudoku.task.board);
+            //
+            // console.log("--CLUES HINTS")
+            // for (let i = 0; i < sudoku.task.clues.length; i++) {
+            //     let clue = sudoku.task.clues[i];
+            //     if (clue.hasHint) {
+            //         console.log("  ---value:", clue.getHintValues(sudoku.task.board));
+            //         console.log("     region", clue.region);
+            //         console.log("");
+            //     }
+            // }
+        },
+        
+        state(state: State, renderName: boolean = false, nameSize: number = Style.DEFAULT_NAME_FONT_SIZE, height: number | null = null, width: number | null = null): void {
+            if (height !== null || width !== null) {
+                Renderer.render(state, height, width, renderName, nameSize);
+                return;
+            }
+            height = state.sudoku.height;
+            width = state.sudoku.width;
+            if (height < 6 && width < 6) {
+                Renderer.render(state, 150, null, renderName, nameSize);
+            } else if (height < 8 && width < 8) {
+                Renderer.render(state, 200, null, renderName, nameSize);
+            } else if (height < 11 && width < 11) {
+                Renderer.render(state, 300, null, renderName, nameSize);
+            } else if (height > 25 || width > 19) {
+                Renderer.render(state, 950, null, renderName, nameSize);
+            } else {
+                Renderer.render(state, null, null, renderName, nameSize);
+            }
+        },
+        
+        withSolutionsForMorePeople(
+            sudokus: Sudoku[], copyCount: number, renderName: boolean = false, nameSize: number | null = null,
+            heights: (number | null)[] | null = null, widths: (number | null)[] | null = null
+        ): void {
+            if (nameSize === null) {
+                nameSize = Style.DEFAULT_NAME_FONT_SIZE;
+            }
+            for (let i = 0; i < sudokus.length; i++) {
+                Main.print.state(sudokus[i].solutionWithTaskClues, renderName, nameSize, heights === null ? null : heights[i], widths === null ? null : widths[i]);
+            }
+            for (let j = 0; j < copyCount; j++) {
+                Renderer.addPageBreak();
+                for (let i = 0; i < sudokus.length; i++) {
+                    Main.print.state(sudokus[i].task, renderName, nameSize, heights === null ? null : heights[i], widths === null ? null : widths[i]);
+                }
+            }
+        },
     }
 
     public static custom = {
-        createBasic(
+        getBasic(
             size: number,
             binarySize: number,
             rules: BasicRuleType[] | BasicRuleType | null,
@@ -77,7 +117,7 @@ class Main {
             subHeight: number | null = null,
             subWidth: number | null = null,
             noTaskBinaries: boolean = false,
-        ): void {
+        ): Sudoku {
             let additionalSize = 0;
             if (rules !== null) {
                 if ( !Array.isArray(rules)) {
@@ -126,16 +166,67 @@ class Main {
             }
 
             sudoku.updateBuilderTries(200, 2, 400);
-
-            Builder.build(sudoku);
             if (sudoku.name === "") {
                 sudoku.name = null;
             }
-            Main.printImportant(sudoku);
+
+            Builder.build(sudoku);
+            return sudoku;
+        },
+        
+        createBasic(
+            size: number,
+            binarySize: number,
+            rules: BasicRuleType[] | BasicRuleType | null,
+            regionType: "none" | "region" | "irregular",
+            subHeight: number | null = null,
+            subWidth: number | null = null,
+            noTaskBinaries: boolean = false,
+        ): void {
+            let sudoku = Main.custom.getBasic(size, binarySize, rules, regionType, subHeight, subWidth, noTaskBinaries);
+
+            Main.print.important(sudoku);
         },
     }
 
     public static create = {
+        turnaj: {
+            small66(copyCount: number): void {
+                let sudokus: Sudoku[] = [];
+                let heights: (number | null)[] = [];
+                let width: (number | null)[] = [];
+                sudokus.push(Main.custom.getBasic(6, 6, null, "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, null, "none"));
+                sudokus.push(Main.custom.getBasic(6, 6, "diagonal", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, null, "irregular"));
+                sudokus.push(Main.custom.getBasic(6, 6, "killer", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antiking", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antiknight", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "nonconsecutive", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "consecutive", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "skyscraper", "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, "XV", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "quotient", "region", 2, 3, true));
+                for (let i = 0; i < 12; i++) {
+                    heights.push(200);
+                    width.push(null);
+                }
+                let left = 2;
+                while (left > 0) {
+                    let sudoku = Main.create.fourConnected.random6666()
+                    console.log("SUDOKU", sudoku === null ? "null" : "NOT NULL");
+                    if (sudoku !== null) {
+                        sudokus.push(sudoku);
+                        heights.push(415);
+                        width.push(415);
+                        left--;
+                    }
+                }
+
+                Main.print.withSolutionsForMorePeople(sudokus, copyCount, true, null, heights, width);
+            },
+        },
+        
         normal: {
             _99region33BruteforceTest(): void {
                 let sudoku = new Sudoku(9, 9);
@@ -172,7 +263,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
         },
 
@@ -188,7 +279,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             _99699(): void {
@@ -205,7 +296,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             _99999(): void {
@@ -219,7 +310,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             stretched9999(): void {
@@ -245,7 +336,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             skyscraperMiddleRecursion9999region33(): void {
@@ -314,7 +405,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             stretched6666(): void {
@@ -343,438 +434,523 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
         },
 
         fourConnected: {
-            random6666(): Sudoku | null {
-                let glues = ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                    "XV", "sum", "difference", "product", "quotient", "makodoku6"];
-                let glueWeights = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1];
-                let glueableNames = ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
-                    "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"];
-                let regionType = ["none", "wide", "tall", "irregular"]; // wide is 2x3, tall is 3x2
-                let regionTypeWeights = [2, 15, 10, 3];
-                let ruleCounts = [0, 1, 2];
-                let ruleCountChance = [6, 14, 1]; // how many without rules, with 1 rule and with 2 rules proportionately
-                let rules = ["diagonal", "skyscraper", "xSkyscraperVisible", "killer", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
-                    "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"];
-                let ruleWeights = [2, 2, 2, 4, 2, 2, 2, 2, 4, 2, 1, 2, 2, 2, 2, 2, 1, 1];
-                let rulesNames = ["diagonální", "mrakodrapy", "X viditelné mrakodrapy", "killer", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
-                    "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"];
-                let noRulesName = "normální";
-                let incompatibleRules = [
-                    ["skyscraper", "xSkyscraperVisible"],
-                    ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
-                    ["diagonal", "antiking", "antiknight"],
-                ];
-                let increaseSizeRules = ["skyscraper", "xSkyscraperVisible"];
-                let haveNoTaskBinaries = [
-                    "killer", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6"
-                ];
-
-                let glue = ArrayUtils.getRandomElementWithWeights(glues, glueWeights);
-                let sudokus: {
-                    regionType: string, rules: string[], y: number, x: number,
-                }[] = [
-                    {
-                        regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
-                        rules: [],
-                        y: 0,
-                        x: 0,
-                    },
-                    {
-                        regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
-                        rules: [],
-                        y: 0,
-                        x: 0,
-                    },
-                    {
-                    regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
-                        rules: [],
-                        y: 0,
-                        x: 0,
-                    },
-                    {
-                        regionType: ArrayUtils.getRandomElementWithWeights(regionType, regionTypeWeights),
-                        rules: [],
-                        y: 0,
-                        x: 0,
+            functions : {
+                getData(): FourConnectDataType {
+                    let data: FourConnectDataType = {
+                        glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+                            "XV", "sum", "difference", "product", "quotient", "makodoku6"],
+                        glueWeights: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1],
+                        glue: "",
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
+                            "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"],
+                        checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
+                        regionType: ["none", "wide", "tall", "irregular"], // wide is 2x3, tall is 3x2
+                        regionTypeWeights: [2, 15, 10, 3],
+                        ruleCounts: [0, 1, 2],
+                        ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
+                        similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
+                        rules: ["diagonal", "skyscraper", "xSkyscraperVisible", "killer", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
+                            "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
+                        ruleWeights: [2, 2, 2, 4, 2, 2, 2, 2, 4, 2, 1, 2, 2, 2, 2, 2, 1, 1],
+                        rulesNames: ["diagonální", "mrakodrapy", "X viditelné mrakodrapy", "killer", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
+                            "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
+                        noRulesName: "normální",
+                        incompatibleRules: [
+                            ["skyscraper", "xSkyscraperVisible"],
+                            ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
+                            ["diagonal", "antiking", "antiknight"],
+                        ],
+                        increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
+                        haveNoTaskBinaries: [
+                            "killer", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6"
+                        ],
+                        sizeIncrease: [],
+                        areas: [],
+                        glueOrthogonals: [],
                     }
-                ]; // first is top-left, then top-right, bottom-right, bottom-left,
+                    return data!;
+                },
 
-                let sizeIncrease = [0, 0, 0, 0];
-                for (let i = 0; i < sudokus.length; i++) {
-                    let ruleCount = ArrayUtils.getRandomElementWithWeights(ruleCounts, ruleCountChance);
-                    if (ruleCount > 0) {
-                        sudokus[i].rules.push(ArrayUtils.getRandomElementWithWeights(rules, ruleWeights));
-                        if (increaseSizeRules.indexOf(sudokus[i].rules[0]) !== -1) {
-                            sizeIncrease[i] = 1;
-                            sizeIncrease[(i + 3) % 4] = 1;
+                getSudokus(data: FourConnectDataType): FourConnectSudokuType[] {
+                    let sudokus: FourConnectSudokuType[] = []; // first is top-left, then top-right, bottom-right, bottom-left,
+                    for (let i = 0; i < 4; i++) {
+                        sudokus.push({
+                            regionType: ArrayUtils.getRandomElementWithWeights(data.regionType, data.regionTypeWeights),
+                            rules: [],
+                            y: 0,
+                            x: 0,
+                        });
+                    }
+                    Main.create.fourConnected.functions.setRulesAndSizeIncrease(sudokus, data);
+
+                    sudokus[0].y = data.sizeIncrease[0];
+                    sudokus[0].x = data.sizeIncrease[3];
+                    sudokus[1].y = data.sizeIncrease[0];
+                    sudokus[1].x = data.sizeIncrease[3] + 7;
+                    sudokus[2].y = data.sizeIncrease[0] + 7;
+                    sudokus[2].x = data.sizeIncrease[3] + 7;
+                    sudokus[3].y = data.sizeIncrease[0] + 7;
+                    sudokus[3].x = data.sizeIncrease[3];
+
+                    return sudokus;
+                },
+
+                setRulesAndSizeIncrease(sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
+                    let tooSame = true;
+                    let rulesToAdd: string[][] = [[], [], [], []];
+                    while (tooSame) {
+                        data.sizeIncrease = [0, 0, 0, 0];
+                        for (let i = 0; i < sudokus.length; i++) {
+                            let ruleCount = ArrayUtils.getRandomElementWithWeights(data.ruleCounts, data.ruleCountChance);
+                            let areRulesCompatible: boolean[] = ArrayUtils.createArray1d(data.rules.length, true);
+                            rulesToAdd[i] = [];
+                            while (ruleCount > 0) {
+                                let possibleRules: string[] = [];
+                                let possibleWeights: number[] = [];
+                                for (let j = 0; j < data.rules.length; j++) {
+                                    if (areRulesCompatible[j]) {
+                                        possibleRules.push(data.rules[j]);
+                                        possibleWeights.push(data.ruleWeights[j]);
+                                    }
+                                }
+                                if (possibleRules.length === 0) {
+                                    break;
+                                }
+                                let nextRule = ArrayUtils.getRandomElementWithWeights(possibleRules, possibleWeights);
+                                areRulesCompatible[data.rules.indexOf(nextRule)] = false;
+                                for (let j = 0; j < data.rules.length; j++) {
+                                    if (areRulesCompatible[j]) {
+                                        for (let k = 0; k < data.incompatibleRules.length; k++) {
+                                            if (data.incompatibleRules[k].indexOf(nextRule) !== -1 && data.incompatibleRules[k].indexOf(data.rules[j]) !== -1) {
+                                                areRulesCompatible[j] = false;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                rulesToAdd[i].push(nextRule);
+                                if (data.increaseSizeRules.indexOf(nextRule) !== -1) {
+                                    data.sizeIncrease[i] = 1;
+                                    data.sizeIncrease[(i + 3) % 4] = 1;
+                                }
+                                ruleCount--;
+                            }
                         }
-                    }
-                    if (ruleCount === 2) {
-                        let secondRule: string = "";
-                        let isCompatible = false;
-                        while ( !isCompatible) {
-                            isCompatible = true;
-                            secondRule = ArrayUtils.getRandomElementWithWeights(rules, ruleWeights);
-                            for (let j = 0; j < incompatibleRules.length; j++) {
-                                if (incompatibleRules[j].indexOf(sudokus[i].rules[0]) !== -1 && incompatibleRules[j].indexOf(secondRule) !== -1) {
-                                    isCompatible = false;
-                                } else if (sudokus[i].rules[0] === secondRule) {
-                                    isCompatible = false;
+
+                        let used = [];
+                        let repeatedCount = 0;
+                        for (let i = 0; i < sudokus.length; i++) {
+                            for (let j = 0; j < rulesToAdd[i].length; j++) {
+                                if (used.indexOf(rulesToAdd[i][j]) === -1) {
+                                    used.push(rulesToAdd[i][j]);
+                                } else {
+                                    repeatedCount++;
                                 }
                             }
                         }
-                        sudokus[i].rules.push(secondRule);
-                        if (increaseSizeRules.indexOf(secondRule) !== -1) {
-                            sizeIncrease[i] = 1;
-                            sizeIncrease[(i + 3) % 4] = 1;
+                        if (Math.random() < data.similarRuleTolerance**repeatedCount) {
+                            tooSame = false;
                         }
                     }
-                }
-
-                sudokus[0].y = sizeIncrease[0];
-                sudokus[0].x = sizeIncrease[3];
-                sudokus[1].y = sizeIncrease[0];
-                sudokus[1].x = sizeIncrease[3] + 7;
-                sudokus[2].y = sizeIncrease[0] + 7;
-                sudokus[2].x = sizeIncrease[3] + 7;
-                sudokus[3].y = sizeIncrease[0] + 7;
-                sudokus[3].x = sizeIncrease[3];
-
-                let sudoku = new Sudoku(13 + sizeIncrease[0] + sizeIncrease[2], 13 + sizeIncrease[1] + sizeIncrease[3]);
-                let sudokuName = "";
-                let arrows = ["↖ ", "↗ ", "↘ ", "↙ "];
-                for (let i = 0; i < sudokus.length; i++) {
-                    sudokuName += arrows[i];
-                    if (sudokus[i].rules.length === 0) {
-                        sudokuName += noRulesName;
+                    for (let i = 0; i < sudokus.length; i++) {
+                        sudokus[i].rules = rulesToAdd[i];
                     }
-                    for (let j = 0; j < sudokus[i].rules.length; j++) {
-                        if (j !== 0) {
-                            sudokuName += " + ";
+                },
+
+                setSudokuName(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
+                    let sudokuName = "";
+                    let arrows = ["↖ ", "↗ ", "↘ ", "↙ "];
+                    for (let i = 0; i < sudokus.length; i++) {
+                        sudokuName += arrows[i];
+                        if (sudokus[i].rules.length === 0) {
+                            sudokuName += data.noRulesName;
                         }
-                        sudokuName += rulesNames[rules.indexOf(sudokus[i].rules[j])];
+                        for (let j = 0; j < sudokus[i].rules.length; j++) {
+                            if (j !== 0) {
+                                sudokuName += " + ";
+                            }
+                            sudokuName += data.rulesNames[data.rules.indexOf(sudokus[i].rules[j])];
+                        }
+                        sudokuName += " ・ ";
                     }
-                    sudokuName += " ・ ";
-                }
-                sudokuName += `spojené ${glueableNames[glues.indexOf(glue)]}`;
-                sudoku.name = sudokuName;
-                console.log("4 - sudoku.name:", sudoku.name, "dimensions:", sudoku.height, sudoku.width);
+                    sudokuName += `spojené ${data.glueableNames[data.glues.indexOf(data.glue)]}`;
+                    sudoku.name = sudokuName;
+                    console.log("4 - sudoku.name:", sudoku.name, "dimensions:", sudoku.height, sudoku.width);
+                },
 
-                let areas = [
+                getGlueOrthogonals(sudoku: Sudoku, sizeIncrease: number[]): [number, number][] {
+                    let glueOrthogonalsXY: [number, number][][] = [
+                        [[0, 5], [0, 7]], [[1, 5], [1, 7]], [[2, 5], [2, 7]], [[3, 5], [3, 7]], [[4, 5], [4, 7]], [[5, 5], [5, 7]], // top
+                        [[5, 7], [7, 7]], [[5, 8], [7, 8]], [[5, 9], [7, 9]],[[5, 10], [7, 10]], [[5, 11], [7, 11]], [[5, 12], [7, 12]], // right
+                        [[7, 5], [7, 7]], [[8, 5], [8, 7]], [[9, 5], [9, 7]], [[10, 5], [10, 7]], [[11, 5], [11, 7]], [[12, 5], [12, 7]], // down
+                        [[5, 0], [7, 0]], [[5, 1], [7, 1]], [[5, 2], [7, 2]],[[5, 3], [7, 3]], [[5, 4], [7, 4]], [[5, 5], [7, 5]], // left
+                    ];
+                    let glueOrthogonals: [number, number][] = [];
+                    for (let i = 0; i < glueOrthogonalsXY.length; i++) {
+                        let next: [number, number] = [0, 0];
+                        next[0] = (glueOrthogonalsXY[i][0][0] + sizeIncrease[0]) * sudoku.width + (glueOrthogonalsXY[i][0][1] + sizeIncrease[3]);
+                        next[1] = (glueOrthogonalsXY[i][1][0] + sizeIncrease[0]) * sudoku.width + (glueOrthogonalsXY[i][1][1] + sizeIncrease[3]);
+                        glueOrthogonals.push(next);
+                    }
+                    return glueOrthogonals;
+                },
+
+                tryBuildEachSudoku(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): [Sudoku, boolean] {
+                    for (let i = 0; i < sudokus.length; i++) {
+                        let oneSudoku = sudokus[i];
+                        let area = data.areas[i];
+
+                        let subHeight = oneSudoku.regionType === "wide" ? 2 : 3;
+                        let subWidth = oneSudoku.regionType === "wide" ? 3 : 2;
+                        let regionType: "none" | "region" | "irregular";
+                        if (oneSudoku.regionType === "wide" || oneSudoku.regionType === "tall") {
+                            regionType = "region";
+                        } else {
+                            regionType = oneSudoku.regionType;
+                        }
+                        let normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, regionType, subHeight, subWidth);
+
+                        for (let j = 0; j < oneSudoku.rules.length; j++) {
+                            let nextRule = oneSudoku.rules[j];
+                            let regs: number[][];
+                            if (data.increaseSizeRules.indexOf(nextRule) !== -1) {
+                                let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
+                                switch (nextRule) {
+                                    case "skyscraper":
+                                        regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
+                                        sudoku.addClues(
+                                            regs.length,
+                                            Rule.solve.clue.skyscraper.solve,
+                                            null,
+                                            Display.clue.skyscraper.display,
+                                            false,
+                                            false,
+                                            regs,
+                                            true
+                                        );
+                                        break;
+                                    case "xSkyscraperVisible":
+                                        regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
+                                        sudoku.addClues(
+                                            regs.length,
+                                            Rule.solve.clue.xSkyscraperVisible.solve,
+                                            null,
+                                            Display.clue.xSkyscraperVisible.display,
+                                            false,
+                                            true,
+                                            regs,
+                                            true
+                                        );
+                                        break;
+                                    default:
+                                        throw "Invalid increasesSizeRule type:" + nextRule;
+                                }
+                            } else if (nextRule === "killer") {
+                                sudoku.updateBuilderTries(5, 2, 10);
+                                let killerTriesLeft = 20;
+                                sudoku.hasTask = false;
+                                let copy = sudoku.deepcopy();
+                                while ( !sudoku.hasTask && killerTriesLeft > 0) {
+                                    sudoku = copy.deepcopy();
+                                    let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 3, 5);
+                                    if (killerRegions !== null) {
+                                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                                            sudoku, normalRegions, false, false,
+                                            Rule.solve.clue.killer.solve,
+                                            Rule.solve.clue.killer.solveDigitsRepeat,
+                                            null,
+                                            Display.clue.killer.display,
+                                            false,
+                                            true,
+                                            killerRegions,
+                                            true
+                                        );
+                                        Builder.build(sudoku);
+                                    }
+                                    killerTriesLeft--;
+                                }
+                                if ( !sudoku.hasTask) {
+                                    console.log("killer region creation was unsuccessful");
+                                    return [sudoku, false];
+                                }
+                                sudoku.updateBoardPreset("task", area, 0);
+                            } else {
+                                if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
+                                    throw "Invalid rule type:" + nextRule;
+                                }
+                                // @ts-ignore
+                                SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false);
+                                if (data.haveNoTaskBinaries.indexOf(nextRule) !== -1) {
+                                    sudoku.updateBoardPreset("task", area, 0);
+                                }
+                            }
+                        }
+                    }
+                    return [sudoku, true];
+                },
+
+                checkForGlueConnection(sudoku: Sudoku, data: FourConnectDataType): boolean {
+                    if (data.checkForConnectionGlues.indexOf(data.glue) === -1) {
+                        return true;
+                    }
+                    let isInDirection = [false, false, false, false];
+                    for (let i = 0; i < sudoku.task.clues.length; i++) {
+                        let clue = sudoku.task.clues[i];
+                        if (clue.region.length === 2) {
+                            let index = ArrayUtils.indexOfDoubleArrayNotSorted(data.glueOrthogonals, clue.region);
+                            if (index !== -1) {
+                                isInDirection[Math.floor(index / 6)] = true;
+                            }
+                        }
+                    }
+                    for (let i = 0; i < isInDirection.length; i++) {
+                        if ( !isInDirection[i]) {
+                            return false;
+                        }
+                    }
+                    return true;
+                },
+
+                tryBuildGlue(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): Sudoku {
+                    let glueOrthogonals = data.glueOrthogonals
+                    let isConnected = false;
+                    let triesLeft = 20;
+                    let copy = sudoku.deepcopy();
+                    while ( !isConnected && triesLeft > 0) {
+                        sudoku = copy.deepcopy();
+                        switch (data.glue) {
+                            case "stretched":
+                                let stretchedArea = RegionUtils.getRectangleStretched([sudokus[0].y + 1, sudokus[0].x + 1], sudoku.width, 6, 6, 2, 2);
+                                sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
+                                let onlyRegions = RegionUtils.getRegionsForRectangle(stretchedArea, 2, 3);
+                                let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.region.normal.solve,
+                                    Solver.flags.BASIC_STRATEGY,
+                                    Display.region.normal.displayGreyBackground,
+                                    true,
+                                    true,
+                                    stretchedRegions
+                                )
+                                sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[0]);
+                                sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[3]);
+                                sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[4]);
+                                break;
+                            case "skyscraper":
+                                let regions = [
+                                    RegionUtils.getGridlinesForArea(data.areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
+                                    RegionUtils.getGridlinesForArea(data.areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
+                                    RegionUtils.getGridlinesForArea(data.areas[2], sudoku.width, RegionUtils.DOWN | RegionUtils.RIGHT),
+                                    RegionUtils.getGridlinesForArea(data.areas[3], sudoku.width, RegionUtils.DOWN | RegionUtils.LEFT)
+                                ];
+
+                                let hints = [
+                                    RegionUtils.getHintPosForDirectionalRegions(regions[0]),
+                                    RegionUtils.getHintPosForDirectionalRegions(regions[1]),
+                                    RegionUtils.getHintPosForDirectionalRegions(regions[2]),
+                                    RegionUtils.getHintPosForDirectionalRegions(regions[3]),
+                                ];
+
+                                let allRegs = regions[0].concat(regions[1], regions[2], regions[3]);
+                                let allHints = hints[0].concat(hints[1], hints[2], hints[3]);
+                                sudoku.updateBoardPreset("fullBinary", allHints, 63);
+                                for (let i = 0; i < 4; i++) {
+                                    if (sudokus[i].rules.indexOf("nonconsecutive") !== -1) {
+                                        sudoku.updateBoardPreset("fullBinary", hints[i], 15);
+                                    }
+                                }
+                                sudoku.addClues(
+                                    allRegs.length,
+                                    Rule.solve.clue.skyscraper.solve,
+                                    null,
+                                    Display.clue.skyscraper.display,
+                                    true,
+                                    true,
+                                    allRegs,
+                                    true,
+                                    allHints,
+                                    null
+                                )
+                                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, allHints);
+                                break;
+                            case "nonconsecutive":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                                    null,
+                                    null,
+                                    true,
+                                    true,
+                                    glueOrthogonals
+                                );
+                                break;
+                            case "consecutive":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.consecutive.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.consecutive.displayInOneCellGap,
+                                    false,
+                                    true,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "greaterThanOrEqual":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.greaterThanOrEqual.solve,
+                                    null,
+                                    Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
+                                    false,
+                                    false,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "kropki":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.kropki.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.kropki.displayInOneCellGap,
+                                    false,
+                                    true,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "kropkiSquared":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.kropkiSquared.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.kropkiSquared.displayInOneCellGap,
+                                    false,
+                                    true,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "XV":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.XV.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.XV.displayInOneCellGap,
+                                    false,
+                                    true,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "sum":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.sum.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.sum.displayInOneCellGap,
+                                    false,
+                                    false,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "difference":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.difference.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.difference.displayInOneCellGap,
+                                    false,
+                                    false,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "product":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.product.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.product.displayInOneCellGap,
+                                    false,
+                                    false,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "quotient":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.quotient.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.quotient.displayInOneCellGap,
+                                    false,
+                                    false,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "makodoku6":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.makodoku6.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.makodoku.displayInOneCellGap,
+                                    false,
+                                    true,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            default:
+                                throw "Invalid glue type: " + data.glue;
+                        }
+
+                        console.log("4 - TRY BUILD");
+                        Builder.build(sudoku);
+                        if (sudoku.hasTask) {
+                            isConnected = Main.create.fourConnected.functions.checkForGlueConnection(sudoku, data);
+                            triesLeft--;
+                        } else {
+                            triesLeft = 0;
+                        }
+                    }
+                    if ( !isConnected) {
+                        sudoku.hasTask = false;
+                    }
+                    return sudoku;
+                },
+            },
+
+            random6666(): Sudoku | null {
+                let _this = Main.create.fourConnected.functions;
+
+                let data = _this.getData();
+
+                data.glue = ArrayUtils.getRandomElementWithWeights(data.glues, data.glueWeights);
+
+                let sudokus = _this.getSudokus(data);
+
+                let sudoku = new Sudoku(13 + data.sizeIncrease[0] + data.sizeIncrease[2], 13 + data.sizeIncrease[1] + data.sizeIncrease[3]);
+                _this.setSudokuName(sudoku, sudokus, data);
+
+                data.areas = [
                     RegionUtils.getRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6),
                     RegionUtils.getRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6),
                     RegionUtils.getRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6),
                     RegionUtils.getRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6)
                 ];
 
-                let glueOrthogonalsXY: [number, number][][] = [
-                    [[0, 5], [0, 7]], [[1, 5], [1, 7]], [[2, 5], [2, 7]], [[3, 5], [3, 7]], [[4, 5], [4, 7]], [[5, 5], [5, 7]],
-                    [[7, 5], [7, 7]], [[8, 5], [8, 7]], [[9, 5], [9, 7]], [[10, 5], [10, 7]], [[11, 5], [11, 7]], [[12, 5], [12, 7]],
-                    [[5, 0], [7, 0]], [[5, 1], [7, 1]], [[5, 2], [7, 2]],[[5, 3], [7, 3]], [[5, 4], [7, 4]], [[5, 5], [7, 5]],
-                    [[5, 7], [7, 7]], [[5, 8], [7, 8]], [[5, 9], [7, 9]],[[5, 10], [7, 10]], [[5, 11], [7, 11]], [[5, 12], [7, 12]],
-                ];
-                let glueOrthogonals: number[][] = [];
-                for (let i = 0; i < glueOrthogonalsXY.length; i++) {
-                    let next = [];
-                    for (let j = 0; j < 2; j++) {
-                        next.push((glueOrthogonalsXY[i][j][0] + sizeIncrease[0]) * sudoku.width + (glueOrthogonalsXY[i][j][1] + sizeIncrease[3]));
-                    }
-                    glueOrthogonals.push(next);
-                }
+                data.glueOrthogonals = _this.getGlueOrthogonals(sudoku, data.sizeIncrease);
 
+                let successful: boolean;
                 console.log("4 - FOR EACH");
-                // building each sudoku
-                for (let i = 0; i < sudokus.length; i++) {
-                    let oneSudoku = sudokus[i];
-                    let area = areas[i];
-
-                    let normalRegions: number[][] = [];
-                    switch (oneSudoku.regionType) {
-                        case "none":
-                            normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, "none");
-                            break;
-                        case "wide":
-                            normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, "region", 2, 3);
-                            break;
-                        case "tall":
-                            normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, "region", 3, 2);
-                            break;
-                        case "irregular":
-                            normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, "irregular");
-                            break;
-                        default:
-                            throw "Invalid regionType: " + regionType;
-                    }
-
-                    for (let j = 0; j < oneSudoku.rules.length; j++) {
-                        let nextRule = oneSudoku.rules[j];
-                        let regs: number[][];
-                        if (increaseSizeRules.indexOf(nextRule) !== -1) {
-                            let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
-                            switch (nextRule) {
-                                case "skyscraper":
-                                    regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
-                                    sudoku.addClues(
-                                        regs.length,
-                                        Rule.solve.clue.skyscraper.solve,
-                                        null,
-                                        Display.clue.skyscraper.display,
-                                        false,
-                                        false,
-                                        regs,
-                                        true
-                                    );
-                                    break;
-                                case "xSkyscraperVisible":
-                                    regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
-                                    sudoku.addClues(
-                                        regs.length,
-                                        Rule.solve.clue.xSkyscraperVisible.solve,
-                                        null,
-                                        Display.clue.xSkyscraperVisible.display,
-                                        false,
-                                        true,
-                                        regs,
-                                        true
-                                    );
-                                    break;
-                                default:
-                                    throw "Invalid increasesSizeRule type:" + nextRule;
-                            }
-                        } else if (nextRule === "killer") {
-                            sudoku.updateBuilderTries(5, 2, 10);
-                            let killerTriesLeft = 15;
-                            sudoku.hasSolution = false;
-                            let copy = sudoku.deepcopy();
-                            while ( !sudoku.hasSolution && killerTriesLeft > 0) {
-                                sudoku = copy.deepcopy();
-                                let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 3, 5);
-                                if (killerRegions !== null) {
-                                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
-                                        sudoku, normalRegions, false, false,
-                                        Rule.solve.clue.killer.solve,
-                                        Rule.solve.clue.killer.solveDigitsRepeat,
-                                        null,
-                                        Display.clue.killer.display,
-                                        false,
-                                        true,
-                                        killerRegions,
-                                        true
-                                    );
-                                    Builder.buildOnlySolution(sudoku);
-                                }
-                                killerTriesLeft--;
-                            }
-                            if ( !sudoku.hasSolution) {
-                                console.log("  killer region creation was unsuccessful");
-                                return null;
-                            }
-                            sudoku.updateBoardPreset("task", area, 0);
-                        } else {
-                            if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
-                                throw "Invalid rule type:" + nextRule;
-                            }
-                            // @ts-ignore
-                            SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false);
-                            if (haveNoTaskBinaries.indexOf(nextRule) !== -1) {
-                                sudoku.updateBoardPreset("task", area, 0);
-                            }
-                        }
-                    }
-                }
-
-
-                console.log("4 - GLUE");
-                // building the glue
-                switch (glue) {
-                    case "stretched":
-                        let stretchedArea = RegionUtils.getRectangleStretched([sudokus[0].y + 1, sudokus[0].x + 1], sudoku.width, 6, 6, 2, 2);
-                        sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
-                        let onlyRegions = RegionUtils.getRegionsForRectangle(stretchedArea, 2, 3);
-                        let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.region.normal.solve,
-                            Solver.flags.BASIC_STRATEGY,
-                            Display.region.normal.displayGreyBackground,
-                            true,
-                            true,
-                            stretchedRegions
-                        )
-                        sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[0]);
-                        sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[3]);
-                        sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, onlyRegions[4]);
-                        break;
-                    case "skyscraper":
-                        let regions = [
-                            RegionUtils.getGridlinesForArea(areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
-                            RegionUtils.getGridlinesForArea(areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
-                            RegionUtils.getGridlinesForArea(areas[2], sudoku.width, RegionUtils.DOWN | RegionUtils.RIGHT),
-                            RegionUtils.getGridlinesForArea(areas[3], sudoku.width, RegionUtils.DOWN | RegionUtils.LEFT)
-                        ];
-
-                        let hints = [
-                            RegionUtils.getHintPosForDirectionalRegions(regions[0]),
-                            RegionUtils.getHintPosForDirectionalRegions(regions[1]),
-                            RegionUtils.getHintPosForDirectionalRegions(regions[2]),
-                            RegionUtils.getHintPosForDirectionalRegions(regions[3]),
-                        ];
-
-                        let allRegs = regions[0].concat(regions[1], regions[2], regions[3]);
-                        let allHints = hints[0].concat(hints[1], hints[2], hints[3]);
-                        sudoku.updateBoardPreset("fullBinary", allHints, 63);
-                        for (let i = 0; i < 4; i++) {
-                            if (sudokus[i].rules.indexOf("nonconsecutive") !== -1) {
-                                sudoku.updateBoardPreset("fullBinary", hints[i], 15);
-                            }
-                        }
-                        sudoku.addClues(
-                            allRegs.length,
-                            Rule.solve.clue.skyscraper.solve,
-                            null,
-                            Display.clue.skyscraper.display,
-                            true,
-                            true,
-                            allRegs,
-                            true,
-                            allHints,
-                            null
-                        )
-                        sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, allHints);
-                        break;
-                    case "nonconsecutive":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
-                            null,
-                            null,
-                            true,
-                            true,
-                            glueOrthogonals
-                        );
-                        break;
-                    case "consecutive":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.consecutive.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.consecutive.displayInOneCellGap,
-                            false,
-                            true,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "greaterThanOrEqual":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.greaterThanOrEqual.solve,
-                            null,
-                            Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
-                            false,
-                            false,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "kropki":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.kropki.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.kropki.displayInOneCellGap,
-                            false,
-                            true,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "kropkiSquared":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.kropkiSquared.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.kropkiSquared.displayInOneCellGap,
-                            false,
-                            true,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "XV":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.XV.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.XV.displayInOneCellGap,
-                            false,
-                            true,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "sum":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.sum.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.sum.displayInOneCellGap,
-                            false,
-                            false,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "difference":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.difference.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.difference.displayInOneCellGap,
-                            false,
-                            false,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "product":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.product.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.product.displayInOneCellGap,
-                            false,
-                            false,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "quotient":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.quotient.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.quotient.displayInOneCellGap,
-                            false,
-                            false,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    case "makodoku6":
-                        sudoku.addSameCluesDiffRegions(
-                            Rule.solve.pair.makodoku6.solveDigitsRepeat,
-                            null,
-                            Display.orthogonal.makodoku.displayInOneCellGap,
-                            false,
-                            true,
-                            glueOrthogonals,
-                            true
-                        );
-                        break;
-                    default:
-                        throw "Invalid glue type: " + glue;
-                }
+                [sudoku, successful] = _this.tryBuildEachSudoku(sudoku, sudokus, data);
+                if ( !successful) { return null; }
 
                 sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY);
-                sudoku.updateBuilderTries(500, 10, 5000);
+                sudoku.updateBuilderTries(100, 10, 1000);
 
-                console.log("4 - BUILD");
-                Builder.build(sudoku);
+                console.log("4 - GLUE");
+                sudoku = _this.tryBuildGlue(sudoku, sudokus, data);
+
                 if (sudoku.hasTask) {
                     return sudoku;
                 }
@@ -816,7 +992,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             differentBinary6_4(): void {
@@ -839,7 +1015,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             sizes99to11(): void {
@@ -932,7 +1108,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main. printImportant(sudoku);
+                Main. print.important(sudoku);
             },
         },
 
@@ -975,7 +1151,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             recursionTopLeft66region23(): void {
@@ -1019,7 +1195,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             recursion99region33(): void {
@@ -1068,7 +1244,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             recursion66region23(): void {
@@ -1114,7 +1290,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             recursion44region22(): void {
@@ -1159,7 +1335,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
         },
@@ -1216,7 +1392,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             topLeft66region23(): void {
@@ -1242,7 +1418,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             noClues66IrregularRegion(): void {
@@ -1271,7 +1447,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             noClues66region23Diagonal(): void {
@@ -1288,7 +1464,7 @@ class Main {
                 sudoku.updateBuilderTries(3000, 1, 3000);
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             noClues55(): void {
@@ -1304,7 +1480,7 @@ class Main {
                 sudoku.updateBuilderTries(1000, 1, 1000);
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             noClues55Diagonal(): void {
@@ -1320,7 +1496,7 @@ class Main {
                 sudoku.updateBoardPreset("task", area, 0);
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             noClues44region22(): void {
@@ -1335,7 +1511,7 @@ class Main {
                 sudoku.updateBoardPreset("task", area, 0);
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             noClues44(): void {
@@ -1350,7 +1526,7 @@ class Main {
                 sudoku.updateBoardPreset("task", area, 0);
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             quadrupleSkyscraperRecursionQuadruple66region23(): void {
@@ -1422,7 +1598,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
         },
 
@@ -1459,7 +1635,7 @@ class Main {
                     triesLeft--;
                 }
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             noClues99region33(): void {
@@ -1495,7 +1671,7 @@ class Main {
                     triesLeft--;
                 }
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             customDonut99region33(): void {
@@ -1532,7 +1708,7 @@ class Main {
                 }
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             customHoles99region33(): void {
@@ -1575,7 +1751,7 @@ class Main {
                 }
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
         },
 
@@ -1600,7 +1776,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             regions66region23(): void {
@@ -1624,7 +1800,7 @@ class Main {
 
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             diagonally99(): void {
@@ -1649,7 +1825,7 @@ class Main {
                 sudoku.updateBuilderTries(500, null, null);
                 Builder.build(sudoku);
 
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             diagonally66(): void {
@@ -1672,7 +1848,7 @@ class Main {
                 );
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             diagonallyDownRight99region33(): void {
@@ -1695,7 +1871,7 @@ class Main {
                 );
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
 
             diagonallyDownRight66region23(): void {
@@ -1718,7 +1894,7 @@ class Main {
                 );
 
                 Builder.build(sudoku);
-                Main.printImportant(sudoku);
+                Main.print.important(sudoku);
             },
         },
     }
@@ -1775,7 +1951,7 @@ class Main {
         let then = new Date().getTime();
 
         // this.custom.createBasic(9, 9, ["killer", "quotient", "diagonal"], "region", 3, 3, false);
-
+        this.create.turnaj.small66(2);
 
         // this.custom.createBasic(4, 4, null, "region", 2, 2);
         // this.custom.createBasic(6, 6, null, "region", 2, 3);
@@ -1796,6 +1972,7 @@ class Main {
         // this.custom.createBasic(6, 7, null, "region", 2, 3);
         // this.custom.createBasic(6, 8, null, "region", 2, 3);
         // this.custom.createBasic(6, 5, "skyscraper", "region", 2, 3);
+        // this.custom.createBasic(4, 4, "killer", "none");
         // this.custom.createBasic(6, 5, "killer", "region", 2, 3, true);
         // this.custom.createBasic(6, 6, "killer", "region", 2, 3, true);
         // this.custom.createBasic(6, 7, "killer", "region", 2, 3, true);
@@ -1853,7 +2030,7 @@ class Main {
 
         // let random: Sudoku[] = [];
         // let i = 1;
-        // while (random.length < 2) {
+        // while (random.length < 4) {
         //     let sudoku = this.create.fourConnected.random6666()
         //     if (sudoku !== null) {
         //         sudoku.name = `${i}. ${sudoku.name}`;
@@ -1901,8 +2078,7 @@ class Main {
         // this.create.nonconsecutive.diagonally66();
         // this.create.nonconsecutive.diagonallyDownRight99region33();
         // this.create.nonconsecutive.diagonallyDownRight66region23()
-
-
+        
 
         // this.testing();
 

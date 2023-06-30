@@ -171,7 +171,7 @@ class Clue {
             this.region,
             this.hasHint,
             this.hintPos,
-            null,
+            (this.isDefault && this.hasHint && this.hintPos === null) ? ArrayUtils.deepcopy(this.hintValues) : null,
         );
         if (this.hasHint && this.hintPos === null) { // if this has a hint whose values are saved in this object
             clue.setObjectHint(ArrayUtils.deepcopy(this.hintValues));
