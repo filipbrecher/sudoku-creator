@@ -1823,18 +1823,24 @@ class Main {
                 let sudoku = new Sudoku(6, 6);
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                let noRenbanCopy = sudoku.deepcopy();
 
-                let renbanRegion = [7, 14, 21];
-                sudoku.addClue(
+                let renbanRegions = [[0, 1, 6], [29, 34, 35], [4, 5, 11], [24, 30, 31]];
+                sudoku.addSameCluesDiffRegions(
                     Rule.solve.region.renban.solve,
                     null,
                     Display.region.normal.displayGreyBackground,
                     true,
                     true,
-                    renbanRegion
+                    renbanRegions
                 );
+                let renbanCells = renbanRegions[0].concat(renbanRegions[1], renbanRegions[2], renbanRegions[3]);
+                sudoku.updateBoardPreset("task", renbanCells, 0);
+                sudoku.updateGivens("binaries", null, 4);
+                sudoku.updateBuilderTries(100, 10, 1000);
 
-                Builder.build(sudoku);
+                SudokuUtils.getTaskWithForcedClueUsage(sudoku, noRenbanCopy, 10);
+
                 Main.print.important(sudoku);
             },
         },

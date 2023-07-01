@@ -405,6 +405,27 @@ class SudokuUtils {
         return sudoku;
     }
 
+    // GET TASK THAT CAN'T BE SOLVED WITHOUT SOME RULES
+
+    public static getTaskWithForcedClueUsage(sudoku: Sudoku, unsolvableTarget: Sudoku, tries: number = 100): void {
+        let isSolvableNormally = true;
+        while (isSolvableNormally && tries > 0) {
+            let copy = unsolvableTarget.deepcopy();
+
+            Builder.build(sudoku);
+            copy.task = sudoku.task.deepcopy();
+            copy.task.clues = [];
+            for (let i = 0; i < copy.clues.length; i++) {
+                copy.task.clues.push(copy.clues[i].deepcopy());
+            }
+            let solutionCount = Solver.countSolutionsBruteforce(copy.task, copy.solverFlags, 0);
+            if (solutionCount > 1) {
+                isSolvableNormally = false;
+            }
+            tries--;
+        }
+    }
+
     // IRREGULAR REGIONS
 
     public static getPossibleIrregularRegionClues(

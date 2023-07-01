@@ -82,36 +82,7 @@ class Rule {
         region: {
             normal: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
-                    let binarySize = BinaryUtils.countBits32(fullBinary);
-
-                    let _this = Rule.region.normal;
-                    _this.solveNakedSingle(binaries, fullBinary);
-                    if (binarySize < binaries.length) { // every value must be present at least once
-                        _this.solveHiddenSingle(binaries, fullBinary);
-                        if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
-                            _this.solveHiddenDouble(binaries);
-                        }
-                        if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
-                            _this.solveHiddenTriple(binaries);
-                        }
-                    } else if (binarySize > binaries.length) { // every value must be present at most once
-                        if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
-                            _this.solveNakedDouble(binaries);
-                        }
-                        if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
-                            _this.solveNakedTriple(binaries);
-                        }
-                    } else { // normal case
-                        _this.solveHiddenSingle(binaries, fullBinary);
-                        if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
-                            _this.solveHiddenDouble(binaries);
-                            _this.solveNakedDouble(binaries);
-                        }
-                        if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
-                            _this.solveHiddenTriple(binaries);
-                            _this.solveNakedTriple(binaries);
-                        }
-                    }
+                    Rule.region.normal.solve(flags, binaries, fullBinary);
                 },
             },
 
@@ -918,45 +889,77 @@ class Rule {
                 Rule.region.normal.solveNakedTriple(binaries);
                 BinaryUtils.diagonallyReflectBits32Array1d(binaries);
             },
+
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                let binarySize = BinaryUtils.countBits32(fullBinary);
+
+                let _this = Rule.region.normal;
+                _this.solveNakedSingle(binaries, fullBinary);
+                if (binarySize < binaries.length) { // every value must be present at least once
+                    _this.solveHiddenSingle(binaries, fullBinary);
+                    if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                        _this.solveHiddenDouble(binaries);
+                    }
+                    if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                        _this.solveHiddenTriple(binaries);
+                    }
+                } else if (binarySize > binaries.length) { // every value must be present at most once
+                    if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                        _this.solveNakedDouble(binaries);
+                    }
+                    if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                        _this.solveNakedTriple(binaries);
+                    }
+                } else { // normal case
+                    _this.solveHiddenSingle(binaries, fullBinary);
+                    if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                        _this.solveHiddenDouble(binaries);
+                        _this.solveNakedDouble(binaries);
+                    }
+                    if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                        _this.solveHiddenTriple(binaries);
+                        _this.solveNakedTriple(binaries);
+                    }
+                }
+            },
         },
 
         renban: {
-            solveORWise(binaries: number[]): void {
+            solve(binaries: number[]): void {
                 let commonBits = 0;
                 for (let i = 0; i < binaries.length; i++) {
                     commonBits |= binaries[i];
                 }
-                console.log("before", commonBits.toString(2));
-                let possibleBitMask = 0;
-                let nextMask = 0;
-                for (let i = 0; i < 32; i++) {
-                    let bit = 1 << i;
-                    if ((commonBits & bit) === 0) {
-                        if (BinaryUtils.countBits32(nextMask) >= binaries.length) {
-                            possibleBitMask |= nextMask;
+                let firstBitShift = BinaryUtils.getFirstBitShift(commonBits);
+                let lastBitShift = BinaryUtils.getLastBitShift(commonBits);
+                let mask = (1 << binaries.length) - 1;
+                mask <<= firstBitShift;
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = firstBitShift; i < lastBitShift - binaries.length + 2; i++) {
+                    if (BinaryUtils.countBits32(commonBits & mask) === binaries.length) {
+                        let copy = ArrayUtils.deepcopy(binaries);
+                        for (let j = 0; j < copy.length; j++) {
+                            copy[j] &= mask;
                         }
-                        nextMask = 0;
-                    } else {
-                        nextMask |= bit;
-                        commonBits &= ~bit;
-                        if (commonBits === 0) {
-                            break;
+                        let extraBitCount = BinaryUtils.countExtraBits32(copy);
+                        let previousBitCount = -2;
+                        while (previousBitCount !== extraBitCount) {
+                            Rule.region.normal.solveNakedSingle(copy, mask);
+                            previousBitCount = extraBitCount;
+                            extraBitCount = BinaryUtils.countExtraBits32(copy);
+                        }
+                        if (extraBitCount !== -1) {
+                            for (let j = 0; j < copy.length; j++) {
+                                newBinaries[j] |= copy[j];
+                            }
                         }
                     }
-                }
-                if (BinaryUtils.countBits32(nextMask) >= binaries.length) {
-                    possibleBitMask |= nextMask;
+                    mask <<= 1;
                 }
 
-                console.log("   aft", possibleBitMask.toString(2));
                 for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= possibleBitMask;
+                    binaries[i] &= newBinaries[i];
                 }
-            },
-
-            solve(binaries: number[]): void {
-                let _this = Rule.region.renban;
-                _this.solveORWise(binaries);
             },
         },
     }
