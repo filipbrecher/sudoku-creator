@@ -9,22 +9,23 @@ class Rule {
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
 
-    public static BASIC_RULES = ["diagonal", "skyscraper", "xSkyscraperVisible", "killer", "antiking", "antiknight",
-        "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-        "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
-        "quadro"]
-    public static INSIDE_RULES = ["diagonal", "killer", "antiking", "antiknight",
-        "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+    public static INSIDE_RULES = ["antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
+        "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
+        "diagonal", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
         "quadro"]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
+    public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
-        {en: "diagonal", cz: "diagonální"}, {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
-        {en: "killer", cz: "killer"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"}, {en: "nonconsecutive", cz: "nesousledné"},
-        {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"}, {en: "kropki", cz: "kropki"},
-        {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
-        {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"},
-        {en: "quadro", cz: "quadro"},
+        {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"}, {en: "antiferz", cz: "antiferz"},
+        {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"}, {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"},
+        {en: "antielephant", cz: "antielephant"}, {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"},
+        {en: "antizebra", cz: "antizebra"}, {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"},
+        {en: "antiwizard", cz: "antiwizard"}, {en: "diagonal", cz: "diagonální"}, {en: "killer", cz: "killer"},
+        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"},
+        {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"},
+        {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"},
+        {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"}, {en: "quadro", cz: "quadro"},
     ]
 
     public static getCzechName(ruleName: string): string {
@@ -112,7 +113,13 @@ class Rule {
                         }
                     }
                 },
-            }
+            },
+
+            renban: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.region.renban.solve(binaries);
+                }
+            },
         },
 
         pair: {
@@ -910,6 +917,46 @@ class Rule {
                 BinaryUtils.diagonallyReflectBits32Array1d(binaries);
                 Rule.region.normal.solveNakedTriple(binaries);
                 BinaryUtils.diagonallyReflectBits32Array1d(binaries);
+            },
+        },
+
+        renban: {
+            solveORWise(binaries: number[]): void {
+                let commonBits = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    commonBits |= binaries[i];
+                }
+                console.log("before", commonBits.toString(2));
+                let possibleBitMask = 0;
+                let nextMask = 0;
+                for (let i = 0; i < 32; i++) {
+                    let bit = 1 << i;
+                    if ((commonBits & bit) === 0) {
+                        if (BinaryUtils.countBits32(nextMask) >= binaries.length) {
+                            possibleBitMask |= nextMask;
+                        }
+                        nextMask = 0;
+                    } else {
+                        nextMask |= bit;
+                        commonBits &= ~bit;
+                        if (commonBits === 0) {
+                            break;
+                        }
+                    }
+                }
+                if (BinaryUtils.countBits32(nextMask) >= binaries.length) {
+                    possibleBitMask |= nextMask;
+                }
+
+                console.log("   aft", possibleBitMask.toString(2));
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= possibleBitMask;
+                }
+            },
+
+            solve(binaries: number[]): void {
+                let _this = Rule.region.renban;
+                _this.solveORWise(binaries);
             },
         },
     }

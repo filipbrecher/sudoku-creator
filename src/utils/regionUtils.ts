@@ -12,9 +12,22 @@ class RegionUtils {
     public static readonly ALL_DIRS_DIAGONAL = this.UP_LEFT | this.UP_RIGHT | this.DOWN_RIGHT | this.DOWN_LEFT;
     public static readonly ALL_DIRS_8 = this.ALL_DIRS_4 | this.ALL_DIRS_DIAGONAL;
 
-    private static ANTIKNIGHT_DIRS = [
-        {y: 1, x: -2}, {y: 1, x: 2}, {y: 2, x: -1}, {y: 2, x: 1}
-    ]
+    // !must be all leading to ids bigger than the origin id, must be following after each other like in text (row by row, from left to right)
+    public static PAIR_VARIANTS = {
+        ferz: [{y: 1, x: -1}, {y: 1, x: 1}], // for binarySize !== size
+        king: [{y: 0, x: 1}, {y: 1, x: -1}, {y: 1, x: 0}, {y: 1, x: 1}],
+        knight: [{y: 1, x: -2}, {y: 1, x: 2}, {y: 2, x: -1}, {y: 2, x: 1}],
+        camel: [{y: 1, x: -3}, {y: 1, x: 3}, {y: 3, x: -1}, {y: 3, x: 1}],
+        gnu: [{y: 1, x: -3}, {y: 1, x: -2}, {y: 1, x: 2}, {y: 1, x: 3}, {y: 2, x: -1}, {y: 2, x: 1}, {y: 3, x: -1}, {y: 3, x: 1}], // knight + camel
+        elephant: [{y: 2, x: -2}, {y: 2, x: 2}],
+        kangaroo: [{y: 1, x: -2}, {y: 1, x: 2}, {y: 2, x: -2}, {y: 2, x: -1}, {y: 2, x: 1}, {y: 2, x: 2}], // knight + elephant
+        giraffe: [{y: 1, x: -4}, {y: 1, x: 4}, {y: 4, x: -1}, {y: 4, x: 1}],
+        zebra: [{y: 2, x: -3}, {y: 2, x: 3}, {y: 3, x: -2}, {y: 3, x: 2}],
+        bison: [{y: 1, x: -3}, {y: 1, x: 3}, {y: 2, x: -3}, {y: 2, x: 3}, {y: 3, x: -2}, {y: 3, x: -1}, {y: 3, x: 1}, {y: 3, x: 2}], // camel + zebra
+        antelope: [{y: 3, x: -4}, {y: 3, x: 4}, {y: 4, x: -3}, {y: 4, x: 3}],
+        wizard: [{y: 1, x: -3}, {y: 1, x: -1}, {y: 1, x: 1}, {y: 1, x: 3}, {y: 3, x: -1}, {y: 3, x: 1}], // ferz + camel
+    }
+
 
     // CELL IDS - id's of cells in a 1d array
     // RECTANGLE - id's of cells in a 1d array that would make a rectangle in a 2d array with the width of masterWidth
@@ -307,9 +320,8 @@ class RegionUtils {
         return pairs;
     }
 
-    public static getPairsForKnightForArea(ids: number[], masterWidth: number): number[][] {
+    public static getPairsForVariantForArea(ids: number[], masterWidth: number, variant: {y: number, x: number}[]): number[][] {
         let pairs: number[][] = [];
-        let dirs = RegionUtils.ANTIKNIGHT_DIRS;
         for (let i = 0; i < ids.length; i++) {
             let thisId = ids[i];
             let dir = -1;
@@ -318,13 +330,13 @@ class RegionUtils {
                 let tryindId = ids[j];
                 if (tryindId > nextId) {
                     dir++;
-                    if (dir === dirs.length) {
+                    if (dir === variant.length) {
                         break;
                     }
-                    nextId = thisId + dirs[dir].y * masterWidth + dirs[dir].x;
+                    nextId = thisId + variant[dir].y * masterWidth + variant[dir].x;
                     j--;
                 } else if (tryindId === nextId) {
-                    if (dirs[dir].x + (thisId % masterWidth) < 0 || dirs[dir].x + (thisId % masterWidth) >= masterWidth) {
+                    if (variant[dir].x + (thisId % masterWidth) < 0 || variant[dir].x + (thisId % masterWidth) >= masterWidth) {
                         j--;
                         nextId = -1;
                         continue;

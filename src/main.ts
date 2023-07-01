@@ -91,18 +91,22 @@ class Main {
         
         withSolutionsForMorePeople(
             sudokus: Sudoku[], copyCount: number, renderName: boolean = false, nameSize: number | null = null,
-            heights: (number | null)[] | null = null, widths: (number | null)[] | null = null
+            heights: (number | null)[] | (number | null) = null, widths: (number | null)[] | (number | null) = null
         ): void {
             if (nameSize === null) {
                 nameSize = Style.DEFAULT_NAME_FONT_SIZE;
             }
             for (let i = 0; i < sudokus.length; i++) {
-                Main.print.state(sudokus[i].solutionWithTaskClues, renderName, nameSize, heights === null ? null : heights[i], widths === null ? null : widths[i]);
+                let height = Array.isArray(heights) ? heights[i] : heights;
+                let width = Array.isArray(widths) ? widths[i] : widths;
+                Main.print.state(sudokus[i].solutionWithTaskClues, renderName, nameSize, height, width);
             }
             for (let j = 0; j < copyCount; j++) {
                 Renderer.addPageBreak();
                 for (let i = 0; i < sudokus.length; i++) {
-                    Main.print.state(sudokus[i].task, renderName, nameSize, heights === null ? null : heights[i], widths === null ? null : widths[i]);
+                    let height = Array.isArray(heights) ? heights[i] : heights;
+                    let width = Array.isArray(widths) ? widths[i] : widths;
+                    Main.print.state(sudokus[i].task, renderName, nameSize, height, width);
                 }
             }
         },
@@ -117,6 +121,7 @@ class Main {
             subHeight: number | null = null,
             subWidth: number | null = null,
             noTaskBinaries: boolean = false,
+            solutionTries: number | null = null,
         ): Sudoku {
             let additionalSize = 0;
             if (rules !== null) {
@@ -165,7 +170,10 @@ class Main {
                 sudoku.updateBoardPreset("task", area, 0);
             }
 
-            sudoku.updateBuilderTries(200, 2, 400);
+            if (solutionTries === null) {
+                solutionTries = 200;
+            }
+            sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
             if (sudoku.name === "") {
                 sudoku.name = null;
             }
@@ -182,8 +190,9 @@ class Main {
             subHeight: number | null = null,
             subWidth: number | null = null,
             noTaskBinaries: boolean = false,
+            solutionTries: number | null = null,
         ): void {
-            let sudoku = Main.custom.getBasic(size, binarySize, rules, regionType, subHeight, subWidth, noTaskBinaries);
+            let sudoku = Main.custom.getBasic(size, binarySize, rules, regionType, subHeight, subWidth, noTaskBinaries, solutionTries);
 
             Main.print.important(sudoku);
         },
@@ -221,6 +230,46 @@ class Main {
                         width.push(415);
                         left--;
                     }
+                }
+
+                Main.print.withSolutionsForMorePeople(sudokus, copyCount, true, null, heights, width);
+            },
+
+            antiVariants(copyCount: number): void {
+                let sudokus: Sudoku[] = [];
+                let heights: (number | null)[] = [];
+                let width: (number | null)[] = [];
+                sudokus.push(Main.custom.getBasic(6, 6, "diagonal", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 5, "antiferz", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 5, "antiking", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antiking", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antiknight", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "anticamel", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antignu", "none"));
+                sudokus.push(Main.custom.getBasic(6, 6, "antielephant", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antigiraffe", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antizebra", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antibison", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "antiantelope", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(9, 9, null, "region", 3, 3));
+                sudokus.push(Main.custom.getBasic(9, 9, "diagonal", "region", 3, 3));
+                sudokus.push(Main.custom.getBasic(9, 9, "antiking", "region", 3, 3));
+                sudokus.push(Main.custom.getBasic(9, 9, "antiknight", "region", 3, 3));
+                sudokus.push(Main.custom.getBasic(9, 9, "anticamel", "region", 3, 3, false, 2000));
+                sudokus.push(Main.custom.getBasic(9, 9, "antielephant", "region", 3, 3));
+                sudokus.push(Main.custom.getBasic(9, 9, "antikangaroo", "region", 3, 3, false, 1000));
+                sudokus.push(Main.custom.getBasic(9, 9, "antigiraffe", "region", 3, 3, false, 500));
+                sudokus.push(Main.custom.getBasic(9, 9, "antizebra", "region", 3, 3, false, 1000));
+                sudokus.push(Main.custom.getBasic(9, 9, "antibison", "region", 3, 3, false, 500));
+                sudokus.push(Main.custom.getBasic(9, 9, "antiantelope", "region", 3, 3, false, 500));
+                sudokus.push(Main.custom.getBasic(9, 9, "antiwizard", "region", 3, 3, false, 500));
+                for (let i = 0; i < 12; i++) {
+                    heights.push(200);
+                    width.push(null);
+                }
+                for (let i = 0; i < 11; i++) {
+                    heights.push(290);
+                    width.push(null);
                 }
 
                 Main.print.withSolutionsForMorePeople(sudokus, copyCount, true, null, heights, width);
@@ -955,6 +1004,20 @@ class Main {
                     return sudoku;
                 }
                 return null;
+            },
+
+            turnaj(copyCount: number, sudokuCount: number): void {
+                let random: Sudoku[] = [];
+                let i = 1;
+                while (random.length < sudokuCount) {
+                    let sudoku = Main.create.fourConnected.random6666()
+                    if (sudoku !== null) {
+                        sudoku.name = `${i}. ${sudoku.name}`;
+                        random.push(sudoku);
+                        i++;
+                    }
+                }
+                Main.print.withSolutionsForMorePeople(random, copyCount, true, 13, 415, 415);
             },
         },
 
@@ -1755,6 +1818,27 @@ class Main {
             },
         },
 
+        renban: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let renbanRegion = [7, 14, 21];
+                sudoku.addClue(
+                    Rule.solve.region.renban.solve,
+                    null,
+                    Display.region.normal.displayGreyBackground,
+                    true,
+                    true,
+                    renbanRegion
+                );
+
+                Builder.build(sudoku);
+                Main.print.important(sudoku);
+            },
+        },
+
         nonconsecutive: {
             rows99region33(): void {
                 let sudoku = new Sudoku(9, 9);
@@ -1950,8 +2034,9 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.custom.createBasic(9, 9, ["killer", "quotient", "diagonal"], "region", 3, 3, false);
-        this.create.turnaj.small66(2);
+        // this.create.fourConnected.turnaj(2, 3);
+        // this.create.turnaj.small66(2);
+        // this.create.turnaj.antiVariants(2);
 
         // this.custom.createBasic(4, 4, null, "region", 2, 2);
         // this.custom.createBasic(6, 6, null, "region", 2, 3);
@@ -1980,8 +2065,29 @@ class Main {
         // this.custom.createBasic(16, 16, "skyscraper", "region", 4, 4);
         // this.custom.createBasic(7, 7, "xSkyscraperVisible", "irregular");
         // this.custom.createBasic(6, 6, "xSkyscraperVisible", "region", 2, 3);
+        // this.custom.createBasic(6, 5, "antiferz", "region", 2, 3);
         // this.custom.createBasic(6, 5, "antiking", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "antiking", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "antiking", "region", 3, 3);
         // this.custom.createBasic(6, 6, "antiknight", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "antiknight", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "anticamel", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "anticamel", "region", 3, 3, false, 1000);
+        // this.custom.createBasic(6, 6, "antignu", "none");
+        // this.custom.createBasic(10, 10, "antignu", "none");
+        // this.custom.createBasic(6, 6, "antielephant", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "antielephant", "region", 3, 3);
+        // this.custom.createBasic(8, 8, "antikangaroo", "none");
+        // this.custom.createBasic(9, 9, "antikangaroo", "region", 3, 3, false, 1000);
+        // this.custom.createBasic(6, 6, "antigiraffe", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "antigiraffe", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "antizebra", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "antizebra", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "antibison", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "antibison", "region", 3, 3, false, 500);
+        // this.custom.createBasic(6, 6, "antiantelope", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "antiantelope", "region", 3, 3, false, 500);
+        // this.custom.createBasic(9, 9, "antiwizard", "region", 3, 3, false, 500);
         // this.custom.createBasic(6, 6, "nonconsecutive", "region", 2, 3);
         // this.custom.createBasic(6, 6, ["nonconsecutive", "skyscraper"], "region", 2, 3);
         // this.custom.createBasic(6, 6, "consecutive", "region", 2, 3);
@@ -2020,32 +2126,12 @@ class Main {
         // this.custom.createBasic(9, 9, "quadro", "region", 3, 3);
 
 
-
         // this.create.samurai._66666region23_32();
         // this.create.samurai._99699();
         // this.create.samurai._99999();
         // this.create.samurai.inception9999();
         // this.create.samurai.skyscraperMiddleRecursion9999region33();
         // this.create.samurai.inception6666();
-
-        // let random: Sudoku[] = [];
-        // let i = 1;
-        // while (random.length < 4) {
-        //     let sudoku = this.create.fourConnected.random6666()
-        //     if (sudoku !== null) {
-        //         sudoku.name = `${i}. ${sudoku.name}`;
-        //         random.push(sudoku);
-        //         i++;
-        //     }
-        // }
-        // for (let i = 0; i < random.length; i++) {
-        //     Renderer.render(random[i].solutionWithTaskClues, 415, 415, true, 13);
-        // }
-        // for (let j = 0; j < 2; j++) {
-        //     for (let i = 0; i < random.length; i++) {
-        //         Renderer.render(random[i].task, 415, 415, true, 13);
-        //     }
-        // }
 
         // this.create.mashup.ultimate16_9_6_4();
         // this.create.mashup.differentBinary6_4();
@@ -2078,7 +2164,10 @@ class Main {
         // this.create.nonconsecutive.diagonally66();
         // this.create.nonconsecutive.diagonallyDownRight99region33();
         // this.create.nonconsecutive.diagonallyDownRight66region23()
-        
+
+
+        this.create.renban._66region23();
+
 
         // this.testing();
 

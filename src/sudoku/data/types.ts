@@ -8,8 +8,9 @@ type SudokuGivensType = "binaries" | "cluesWithHints" | "cluesWithoutHints";
 // Main
 type BasicRuleType = InsideRuleType | OutsideRuleType;
 
-type InsideRuleType = "diagonal" | "killer" | "antiking" | "antiknight" |
-    "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
+type InsideRuleType = "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" |
+    "antielephant" | "antikangaroo" | "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
+    "diagonal" | "killer" | "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro";
 

@@ -211,13 +211,21 @@ class SudokuUtils {
                     return copy;
                 }
                 break;
+            case "antiferz":
             case "antiking":
             case "antiknight":
-                if (rule === "antiking") {
-                    regions = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.UP | RegionUtils.RIGHT | RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT );
-                } else {
-                    regions = RegionUtils.getPairsForKnightForArea(area, sudoku.width);
-                }
+            case "anticamel":
+            case "antignu":
+            case "antielephant":
+            case "antikangaroo":
+            case "antigiraffe":
+            case "antizebra":
+            case "antibison":
+            case "antiantelope":
+            case "antiwizard":
+                let variant = rule.slice(4);
+                // @ts-ignore
+                regions = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS[variant]);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, normalRegions, digitsRepeatInNormalRegions, false,
                     Rule.solve.pair.anti.solve,
