@@ -291,6 +291,16 @@ class Display {
             }
         },
 
+        renban: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
+            },
+
+            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.region.normal.displayGreyBackground(frame, region);
+            },
+        },
+
         diagonal: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 // TODO

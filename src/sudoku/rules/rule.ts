@@ -11,7 +11,7 @@ class Rule {
 
     public static INSIDE_RULES = ["antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
-        "diagonal", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+        "diagonal", "renban", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
         "quadro"]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
@@ -21,7 +21,7 @@ class Rule {
         {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"}, {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"},
         {en: "antielephant", cz: "antielephant"}, {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"},
         {en: "antizebra", cz: "antizebra"}, {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"},
-        {en: "antiwizard", cz: "antiwizard"}, {en: "diagonal", cz: "diagonální"}, {en: "killer", cz: "killer"},
+        {en: "antiwizard", cz: "antiwizard"}, {en: "diagonal", cz: "diagonální"}, {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"},
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"},
         {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"},
         {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"},

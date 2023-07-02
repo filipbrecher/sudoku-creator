@@ -38,4 +38,4 @@ div { padding: 0; }
     .pagebreak { clear: both; break-after: page; width: 100%; height: 0; }
 }
 
-/* z index - basic shape 5, outskirt region 10, outskirt/border shape 15, text 20, text wrapper with multi text 25  */
+/* z index - basic shape 5, outskirt region + lines(diagonal, palindrome, etc.) 10, outskirt/border shape 15, text 20, text wrapper with multi text 25  */

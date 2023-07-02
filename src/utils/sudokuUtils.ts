@@ -182,6 +182,22 @@ class SudokuUtils {
                     regions
                 );
                 break;
+            case "renban":
+                let min = Math.min(3, area.length);
+                let max = Math.ceil(area.length**(0.4));
+                let count = area.length < 30 ? 1 : Math.floor(area.length**0.25);
+                let renbanRegions = RegionUtils.getRenbanRegionsForArea(area, sudoku.width, min, max, count, false);
+                if (renbanRegions !== null) {
+                    sudoku.addSameCluesDiffRegions(
+                        Rule.solve.region.renban.solve,
+                        null,
+                        Display.region.renban.displayGreyBackground,
+                        true,
+                        true,
+                        renbanRegions
+                    );
+                }
+                break;
             case "killer":
                 sudoku.updateBuilderTries(5, 2, 10);
                 let killerTriesLeft = Math.floor((1.6)**(area.length**0.5));
