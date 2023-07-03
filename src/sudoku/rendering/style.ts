@@ -98,16 +98,24 @@ class Style {
             dotted: "dotted",
             double: "double"
         },
-        color: Style.color
     }
 
     public static text = {
         fontWeight: {
             normal: "normal",
-            bold: "bold",
+            bold: "bold"
         },
-        color: Style.color,
     }
+
+    public static line = {
+        width: {
+            normal: 1/50,
+            stronger: 3/50,
+            strong: 5/50,
+            wide: 7/50,
+        },
+        style: Style.border.style
+    };
 
     public static shape = {
         circle: "circle",
@@ -139,19 +147,27 @@ class Style {
         border: {
             width: Style.border.width.none,
             style: Style.border.style.solid,
-            color: Style.border.color.black,
+            color: Style.color.black,
         },
         text: {
             fontWeight: Style.text.fontWeight.bold,
-            color: Style.text.color.black,
-            bgColor: Style.text.color.white,
+            color: Style.color.black,
+            bgColor: Style.color.white,
         },
         outskirtRegion: {
             bWidth: Style.border.width.normal,
             bStyle: Style.border.style.solid,
-            bColor: Style.border.color.black,
+            bColor: Style.color.black,
+        },
+        line: {
+            width: Style.line.width.normal,
+            color: Style.color.black,
+            style: Style.line.style.solid,
+            opacity: 1,
         },
         shape: {
+            opacity: 1,
+            rotation: 0,
             multiplier: 1,
         },
     }

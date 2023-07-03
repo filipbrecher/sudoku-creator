@@ -43,11 +43,19 @@ class GraphicUtils {
         }
     }
 
-    public static getRotationDegrees(degrees: number): string {
-        if (degrees === 0) {
+    public static getRotationDegrees(deg: number): string {
+        if (deg === 0) {
             return "0";
         } else {
-            return `${degrees}deg`;
+            return `${deg}deg`;
+        }
+    }
+
+    public static getRotationRadians(rad: number): string {
+        if (rad === 0) {
+            return "0";
+        } else {
+            return `${rad}rad`;
         }
     }
 

@@ -2,22 +2,23 @@ class Main {
 
     public static print = {
         important(sudoku: Sudoku, renderSolution: boolean = false, renderName: boolean = false, nameSize: number = Style.DEFAULT_NAME_FONT_SIZE): void {
-            // Renderer.render(sudoku.solutionWithTaskClues);
-            // Renderer.render(sudoku.solutionWithTaskClues, 21*9);
-            // Renderer.render(sudoku.solutionWithTaskClues, 20*9);
-            // Renderer.render(sudoku.solutionWithTaskClues, 19*9);
-            // Renderer.render(sudoku.solutionWithTaskClues, 15*9);
-            // Renderer.render(sudoku.solutionWithTaskClues, 14*9);
-            // Renderer.render(sudoku.solutionWithTaskClues, 50);
-            // Renderer.render(sudoku.solutionWithTaskClues, 700);
-            // Renderer.render(sudoku.solutionWithTaskClues, 300, 299);
-            // Renderer.render(sudoku.solutionWithTaskClues, 299, 300);
-            // Renderer.render(sudoku.solutionWithTaskClues, 300, 200);
-            // Renderer.render(sudoku.solutionWithTaskClues, 300, 100);
-            // Renderer.render(sudoku.task, 271, 300);
-            // Renderer.render(sudoku.task, 269, 300);
-            // Renderer.render(sudoku.task, 200, 300);
-            // Renderer.render(sudoku.task, 100, 300);
+            Renderer.render(sudoku.solutionWithTaskClues);
+            Renderer.render(sudoku.solutionWithTaskClues, 21*9);
+            Renderer.render(sudoku.solutionWithTaskClues, 20*9);
+            Renderer.render(sudoku.solutionWithTaskClues, 19*9);
+            Renderer.render(sudoku.solutionWithTaskClues, 15*9);
+            Renderer.render(sudoku.solutionWithTaskClues, 14*9);
+            Renderer.render(sudoku.solutionWithTaskClues, 50);
+            Renderer.render(sudoku.solutionWithTaskClues, 700);
+            Renderer.render(sudoku.task, 700);
+            Renderer.render(sudoku.solutionWithTaskClues, 300, 299);
+            Renderer.render(sudoku.solutionWithTaskClues, 299, 300);
+            Renderer.render(sudoku.solutionWithTaskClues, 300, 200);
+            Renderer.render(sudoku.solutionWithTaskClues, 300, 100);
+            Renderer.render(sudoku.task, 271, 300);
+            Renderer.render(sudoku.task, 269, 300);
+            Renderer.render(sudoku.task, 200, 300);
+            Renderer.render(sudoku.task, 100, 300);
 
             renderName = true;
             renderSolution = true;
@@ -199,6 +200,20 @@ class Main {
     }
 
     public static create = {
+        testing: {
+            _44region22(): void {
+                let sudoku = new Sudoku(4, 4);
+
+                SudokuUtils.addRegionSudoku(sudoku, 15, 0, 4, 4, 2, 2);
+
+                sudoku.addCustomDisplay(Display.custom.testDisplayLine, [0]);
+                sudoku.updateBoardPreset("task", [0], 0);
+
+                Builder.build(sudoku);
+                Main.print.important(sudoku);
+            },
+        },
+
         turnaj: {
             small66(copyCount: number): void {
                 let sudokus: Sudoku[] = [];
@@ -1891,6 +1906,33 @@ class Main {
             },
         },
 
+        palindrome: {
+            _66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                let noPalindromeCopy = sudoku.deepcopy();
+
+                let palindromeReg = [0, 6, 13, 14];
+                sudoku.addClue(
+                    Rule.solve.region.palindrome.solve,
+                    null,
+                    Display.region.palindrome.display,
+                    true,
+                    true,
+                    palindromeReg
+                );
+
+                let leftSide = RegionUtils.getRectangle(0, sudoku.width, 2, 6).concat([13, 14, 15, 17]);
+                sudoku.updateBoardPreset("task", leftSide, 0);
+                sudoku.updateBuilderTries(1000, 20, 20000)
+                sudoku.updateGivens("binaries", null, 7);
+
+                SudokuUtils.getTaskWithForcedClueUsage(sudoku, noPalindromeCopy);
+                Main.print.important(sudoku);
+            },
+        },
+
         nonconsecutive: {
             rows99region33(): void {
                 let sudoku = new Sudoku(9, 9);
@@ -2091,6 +2133,7 @@ class Main {
         // this.create.turnaj.antiVariants(2);
 
         // this.custom.createBasic(4, 4, null, "region", 2, 2);
+        // this.custom.createBasic(4, 4, "diagonal", "region", 2, 2);
         // this.custom.createBasic(6, 6, null, "region", 2, 3);
         // this.custom.createBasic(9, 9, null, "region", 3, 3);
         // this.create.normal._99region33BruteforceTest();
@@ -2179,6 +2222,8 @@ class Main {
         // this.custom.createBasic(9, 9, "quadro", "region", 3, 3);
 
 
+        // this.create.testing._44region22();
+
         // this.create.samurai._66666region23_32();
         // this.create.samurai._99699();
         // this.create.samurai._99999();
@@ -2219,8 +2264,10 @@ class Main {
         // this.create.nonconsecutive.diagonallyDownRight66region23()
 
 
-        this.create.renban._66region23();
-        this.create.renban.random66region23();
+        // this.create.renban._66region23();
+        // this.create.renban.random66region23();
+
+        this.create.palindrome._66region23();
 
 
         // this.testing();

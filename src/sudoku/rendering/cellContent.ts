@@ -83,9 +83,9 @@ class CellContent {
 
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = (width + 2) / 2 * rSign;
-        let down = (height + 2) / 2 * dSign;
-        textWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
+        let right = GraphicUtils.getPxSize((width + 2) / 2 * rSign);
+        let down = GraphicUtils.getPxSize((height + 2) / 2 * dSign);
+        textWrapper.style.setProperty("transform", `translate(${right}, ${down})`);
 
         return textWrapper;
     }
@@ -261,9 +261,9 @@ class CellContent {
         regDiv.style.setProperty("width", GraphicUtils.getPxSize(width));
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = (borderDistance + bWidth + 1) * rSign;
-        let down = (borderDistance + bWidth + 1) * dSign;
-        regDiv.style.setProperty("transform", `translate(${right}px, ${down}px)`);
+        let right = GraphicUtils.getPxSize((borderDistance + bWidth + 1) * rSign);
+        let down = GraphicUtils.getPxSize((borderDistance + bWidth + 1) * dSign);
+        regDiv.style.setProperty("transform", `translate(${right}, ${down})`);
 
         regDiv.style.setProperty("border-style", bStyle);
         regDiv.style.setProperty("border-color", bColor);
@@ -276,6 +276,75 @@ class CellContent {
         wrapper.appendChild(regDiv);
 
         return wrapper;
+    }
+
+    // LINE
+
+    private static getLineDiv(
+        wrapperHeight: number,
+        wrapperWidth: number,
+        lengthDown: number, // in wrapperHeight units
+        lengthRight: number, // in wrapperWidth units
+        moveDown: number, // in wrapperHeight units // by default the line starts at the center of the div
+        moveRight: number, // in wrapperWidth units
+        width: number | null = null,
+        color: string | null = null,
+        style: string | null = null,
+        opacity: number | null = null,
+    ): HTMLDivElement {
+        if (width === null) {
+            width = Style.default.line.width;
+        }
+        if (color === null) {
+            color = Style.default.line.color;
+        }
+        if (style === null) {
+            style = Style.default.line.style;
+        }
+        if (opacity === null) {
+            opacity = Style.default.line.opacity;
+        }
+
+        let div = document.createElement("div");
+        div.classList.add("shape");
+        div.classList.add("line");
+
+        let actualWidth = width * Math.min(wrapperHeight, wrapperWidth);
+        div.style.setProperty("border", `${GraphicUtils.getPxSize(actualWidth)} ${style} ${color}`);
+        div.style.setProperty("border-radius", GraphicUtils.getPxSize(actualWidth));
+        div.style.setProperty("--opacity", `${opacity}`);
+
+        let length = Math.sqrt((lengthDown * wrapperHeight)**2 + (lengthRight * wrapperWidth)**2);
+        div.style.setProperty("--length", GraphicUtils.getPxSize(length));
+
+        let downOffset = (lengthDown * wrapperHeight) / 2;
+        let rightOffset = (lengthRight * wrapperWidth) / 2;
+        let down = GraphicUtils.getPxSize(moveDown * wrapperHeight + moveDown % 1 + downOffset);
+        let right = GraphicUtils.getPxSize(moveRight * wrapperWidth + moveRight % 1 + rightOffset);
+        let rad = GraphicUtils.getRotationRadians(Math.atan(- (lengthRight * wrapperWidth) / (lengthDown * wrapperHeight)));
+        div.style.setProperty("transform", `translate(${right}, ${down}) rotate(${rad})`);
+
+        return div;
+    }
+
+    public static getLine(
+        square: Square,
+        lengthDown: number, // in wrapperHeight units
+        lengthRight: number, // in wrapperWidth units
+        moveDown: number, // in wrapperHeight units // by default the line starts at the center of the div
+        moveRight: number, // in wrapperWidth units
+        width: number | null = null,
+        color: string | null = null,
+        style: string | null = null,
+        opacity: number | null = null,
+    ): HTMLDivElement {
+        let shapeWrapper = document.createElement("div");
+        shapeWrapper.classList.add("shape-wrapper");
+
+        let div = CellContent.getLineDiv(square.height, square.width, lengthDown, lengthRight, moveDown, moveRight, width, color, style, opacity);
+
+        shapeWrapper.appendChild(div);
+        return shapeWrapper
     }
 
     // SHAPE
@@ -294,10 +363,10 @@ class CellContent {
             borderColor = color;
         }
         if (opacity === null) {
-            opacity = 1;
+            opacity = Style.default.shape.opacity;
         }
         if (rotation === null) {
-            rotation = 0;
+            rotation = Style.default.shape.rotation;
         }
         if (shapeMultiplier === null) {
             shapeMultiplier = Style.default.shape.multiplier;
@@ -359,9 +428,9 @@ class CellContent {
 
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = (width + 2) / 2 * rSign;
-        let down = (height + 2) / 2 * dSign;
-        shapeWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
+        let right = GraphicUtils.getPxSize((width + 2) / 2 * rSign);
+        let down = GraphicUtils.getPxSize((height + 2) / 2 * dSign);
+        shapeWrapper.style.setProperty("transform", `translate(${right}, ${down})`);
 
         return shapeWrapper;
     }
@@ -436,8 +505,5 @@ class CellContent {
 
         return wrapper;
     }
-
-
-    // TODO add custom line generator (for diagonal, palindromes, etc.)
 }
 

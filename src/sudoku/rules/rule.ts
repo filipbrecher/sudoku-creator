@@ -89,7 +89,13 @@ class Rule {
             renban: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.renban.solve(binaries);
-                }
+                },
+            },
+
+            palindrome: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.region.palindrome.solve(binaries);
+                },
             },
         },
 
@@ -959,6 +965,18 @@ class Rule {
 
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
+                }
+            },
+        },
+
+        // cells are in the order they follow each other
+        palindrome: {
+            solve(binaries: number[]): void {
+                let half = Math.ceil(binaries.length / 2);
+                for (let i = 0; i < half; i++) {
+                    let common = binaries[i] & binaries[binaries.length - 1 - i];
+                    binaries[i] = common;
+                    binaries[binaries.length - 1 - i] = common;
                 }
             },
         },

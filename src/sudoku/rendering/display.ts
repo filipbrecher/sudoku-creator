@@ -17,10 +17,10 @@ class Display {
                     if (binaryCount === 0) {
                         text = "☒";
                     }
-                    div = CellContent.getSingleText(square, text, isNotSameInTask ? Style.text.color.darkgray : Style.text.color.black);
+                    div = CellContent.getSingleText(square, text, isNotSameInTask ? Style.color.darkgray : Style.color.black);
                 } else {
                     let text = BinaryUtils.binary32ToNumbers(square.binary);
-                    div = CellContent.getMultiText(square, text, Style.text.color.darkgray);
+                    div = CellContent.getMultiText(square, text, Style.color.darkgray);
                 }
                 square.addContent(div);
             },
@@ -55,7 +55,7 @@ class Display {
         displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             let square = frame.squares[region[0][0]][region[0][1]];
             let text = region.length;
-            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.text.color.black, Style.color.gray, null, null, 0.4, 1.5);
+            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null, 0.4, 1.5);
             square.addContent(div);
         },
 
@@ -68,6 +68,20 @@ class Display {
             let rotation = 0;
             let shapeMultiplier = 0.9;
             let div = CellContent.getShape(square, shape, color, borderColor, opacity, rotation, shapeMultiplier);
+            square.addContent(div);
+        },
+
+        testDisplayLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            let square = frame.squares[region[0][0]][region[0][1]];
+            let lengthDown = 1;
+            let lengthRight = 2;
+            let moveDown = -0.5;
+            let moveRight = -0.5;
+            let width = Style.line.width.normal;
+            let color = Style.color.darkgray;
+            let style = Style.line.style.dashed;
+            let opacity = 0.5;
+            let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, width, color, style, opacity);
             square.addContent(div);
         },
     }
@@ -303,8 +317,38 @@ class Display {
 
         diagonal: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                // TODO
-                Display.region.normal.displayGreyBackground(frame, region, hintValues, hintPos);
+                if (region.length < 2) {
+                    return;
+                }
+                let lengthDown = region[1][0] > region[0][0] ? 1 : -1;
+                let lengthRight = region[1][1] > region[0][1] ? 1 : -1;
+                let moveDown = -lengthDown / 2;
+                let moveRight = -lengthRight / 2;
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, null, Style.color.darkgray, Style.line.style.dashed);
+                    square.addContent(div);
+                }
+                let first = region[0];
+                let last = region[region.length - 1];
+            },
+        },
+
+        palindrome: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length - 1; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let lengthDown = region[i + 1][0] > region[i][0] ? 1.05 : -1.05;
+                    if (region[i + 1][0] === region[i][0]) {
+                        lengthDown = 0;
+                    }
+                    let lengthRight = region[i + 1][1] > region[i][1] ? 1.05 : -1.05;
+                    if (region[i + 1][1] === region[i][1]) {
+                        lengthRight = 0;
+                    }
+                    let div = CellContent.getLine(square, lengthDown, lengthRight, 0, 0, Style.line.width.normal, Style.color.black, Style.line.style.solid);
+                    square.addContent(div);
+                }
             },
         },
     }
