@@ -340,6 +340,7 @@ class CellContent {
     ): HTMLDivElement {
         let shapeWrapper = document.createElement("div");
         shapeWrapper.classList.add("shape-wrapper");
+        shapeWrapper.style.setProperty("z-index", "10");
 
         let div = CellContent.getLineDiv(square.height, square.width, lengthDown, lengthRight, moveDown, moveRight, width, color, style, opacity);
 

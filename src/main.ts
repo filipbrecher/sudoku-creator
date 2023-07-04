@@ -508,7 +508,7 @@ class Main {
                     let data: FourConnectDataType = {
                         glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "makodoku6"],
-                        glueWeights: [4, 4, 4, 4, 4, 4, 1, 4, 4, 4, 4, 4, 1],
+                        glueWeights: [4000, 4, 4, 4, 4, 4, 1, 4, 4, 4, 4, 4, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
                             "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"],
@@ -520,7 +520,7 @@ class Main {
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "renban", "killer", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
-                        ruleWeights: [3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 1, 1],
+                        ruleWeights: [3, 3, 3, 3000, 3, 4, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 1, 1],
                         rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindrom", "renban", "killer", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
                             "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
                         noRulesName: "normální",
@@ -667,7 +667,6 @@ class Main {
                 },
 
                 tryBuildEachSudoku(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): [Sudoku, boolean] {
-                    // TODO fix stretched glue and palindrome line - palindrome line partially invisible
                     for (let i = 0; i < sudokus.length; i++) {
                         let oneSudoku = sudokus[i];
                         let area = data.areas[i];
@@ -2334,7 +2333,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 2);
+        this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.antiVariants(2);
 

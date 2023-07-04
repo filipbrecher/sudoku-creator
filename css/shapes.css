@@ -4,7 +4,7 @@
 
 div.shape:not(.line) {
     --height: 50px; --width: 50px; --color: darkgray; --border-color: gray; --opacity: 1;
-    height: var(--height); width: var(--width); background-color: var(--color); opacity: var(--opacity);
+    height: var(--height); width: var(--width); background-color: var(--color); opacity: var(--opacity); z-index: inherit;
 }
 
 div.shape.square {
@@ -86,6 +86,6 @@ div.shape.multiplication-sign-thick {
 
 div.shape.line {
     --length: 50px; --opacity: 1;
-    height: var(--length); width: 0; background-color: transparent; opacity: var(--opacity); z-index: 10;
+    height: var(--length); width: 0; background-color: transparent; opacity: var(--opacity);
     border: 1px solid black; border-radius: 1px;
 }
