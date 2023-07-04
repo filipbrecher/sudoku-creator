@@ -92,6 +92,23 @@ class ArrayUtils {
         return -1;
     }
 
+    // array must be sorted
+    public static indexOfNumberSorted(array: number[], number: number): number {
+        let min = 0;
+        let max = array.length - 1;
+        while (min < max) {
+            let id = Math.floor((min + max) / 2);
+            if (array[id] > number) {
+                max = id - 1;
+            } else if (array[id] < number) {
+                min = id + 1;
+            } else {
+                return id;
+            }
+        }
+        return array[min] === number ? min : -1;
+    }
+
     public static getPosXYofLowestIdValue(array: [number, number][]): [number, number] {
         if (array.length === 0) {
             throw "Cannot find posXY of lowest id value in an array with no length";
@@ -131,6 +148,18 @@ class ArrayUtils {
             (a: number ,b: number) => { return asc ? a - b : b - a; }
         );
         return array;
+    }
+
+    public static isSortedNumerically(array: number[], asc: boolean = true): boolean {
+        for (let i = 0; i < array.length - 1; i++) {
+            if (asc && array[i] > array[i + 1]) {
+                return false;
+            }
+            if (!asc && array[i] < array[i + 1]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static shuffle(array: any[]) {

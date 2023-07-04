@@ -2,26 +2,26 @@ class Main {
 
     public static print = {
         important(sudoku: Sudoku, renderSolution: boolean = false, renderName: boolean = false, nameSize: number = Style.DEFAULT_NAME_FONT_SIZE): void {
-            Renderer.render(sudoku.solutionWithTaskClues);
-            Renderer.render(sudoku.solutionWithTaskClues, 21*9);
-            Renderer.render(sudoku.solutionWithTaskClues, 20*9);
-            Renderer.render(sudoku.solutionWithTaskClues, 19*9);
-            Renderer.render(sudoku.solutionWithTaskClues, 15*9);
-            Renderer.render(sudoku.solutionWithTaskClues, 14*9);
-            Renderer.render(sudoku.solutionWithTaskClues, 50);
-            Renderer.render(sudoku.solutionWithTaskClues, 700);
-            Renderer.render(sudoku.task, 700);
-            Renderer.render(sudoku.solutionWithTaskClues, 300, 299);
-            Renderer.render(sudoku.solutionWithTaskClues, 299, 300);
-            Renderer.render(sudoku.solutionWithTaskClues, 300, 200);
-            Renderer.render(sudoku.solutionWithTaskClues, 300, 100);
-            Renderer.render(sudoku.task, 271, 300);
-            Renderer.render(sudoku.task, 269, 300);
-            Renderer.render(sudoku.task, 200, 300);
-            Renderer.render(sudoku.task, 100, 300);
+            // Renderer.render(sudoku.solutionWithTaskClues);
+            // Renderer.render(sudoku.solutionWithTaskClues, 21*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 20*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 19*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 15*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 14*9);
+            // Renderer.render(sudoku.solutionWithTaskClues, 50);
+            // Renderer.render(sudoku.solutionWithTaskClues, 700);
+            // Renderer.render(sudoku.task, 700);
+            // Renderer.render(sudoku.solutionWithTaskClues, 300, 299);
+            // Renderer.render(sudoku.solutionWithTaskClues, 299, 300);
+            // Renderer.render(sudoku.solutionWithTaskClues, 300, 200);
+            // Renderer.render(sudoku.solutionWithTaskClues, 300, 100);
+            // Renderer.render(sudoku.task, 271, 300);
+            // Renderer.render(sudoku.task, 269, 300);
+            // Renderer.render(sudoku.task, 200, 300);
+            // Renderer.render(sudoku.task, 100, 300);
 
             renderName = true;
-            renderSolution = true;
+            // renderSolution = true;
             console.log("");
             console.log("NEXT");
             if (sudoku.hasSolution && sudoku.hasTask) {
@@ -518,10 +518,10 @@ class Main {
                         ruleCounts: [0, 1, 2],
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
-                        rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "renban", "killer", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
+                        rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "renban", "killer", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
-                        ruleWeights: [3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 1, 1],
-                        rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "renban", "killer", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
+                        ruleWeights: [3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 1, 1],
+                        rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindrom", "renban", "killer", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
                             "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -667,6 +667,7 @@ class Main {
                 },
 
                 tryBuildEachSudoku(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): [Sudoku, boolean] {
+                    // TODO fix stretched glue and palindrome line - palindrome line partially invisible
                     for (let i = 0; i < sudokus.length; i++) {
                         let oneSudoku = sudokus[i];
                         let area = data.areas[i];
@@ -759,6 +760,36 @@ class Main {
                                         true,
                                         renbanRegions
                                     );
+                                }
+                            } else if (nextRule === "palindrome") {
+                                let min = Math.min(4, area.length);
+                                let max = Math.min(Math.floor(2 * Math.sqrt(area.length)), Math.floor(Math.sqrt(area.length)));
+                                let count = Math.floor(Math.random()*Math.ceil(area.length / 25) + 1);
+
+                                sudoku.updateBuilderTries(5, 2, 10);
+                                let palindromeTriesLeft = Math.floor((1.6)**(area.length**0.5));
+                                sudoku.hasSolution = false;
+                                let copy = sudoku.deepcopy();
+                                while ( !sudoku.hasSolution && palindromeTriesLeft > 0) {
+                                    sudoku = copy.deepcopy();
+                                    let palindromeRegions = RegionUtils.getPalindromeLinesForArea(area, sudoku.width, normalRegions, min, max, count);
+                                    for (let i = 0; i < palindromeRegions.length; i++) {
+                                        sudoku.addClue(
+                                            Rule.solve.region.palindrome.solve,
+                                            null,
+                                            palindromeRegions[i].length > 8 ? Display.region.palindrome.displayNumbered : Display.region.palindrome.display,
+                                            true,
+                                            true,
+                                            palindromeRegions[i]
+                                        );
+                                        sudoku.updateBoardPreset("task", palindromeRegions[i], 0);
+                                    }
+                                    Builder.buildOnlySolution(sudoku);
+                                    palindromeTriesLeft--;
+                                }
+                                if ( !sudoku.hasSolution) {
+                                    console.log("  palindrome line creation was unsuccessful");
+                                    return [sudoku, false];
                                 }
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
@@ -1852,6 +1883,7 @@ class Main {
         renban: {
             _66region23(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "renban";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
                 let noRenbanCopy = sudoku.deepcopy();
@@ -1876,6 +1908,7 @@ class Main {
 
             random66region23(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "renban";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
                 let noRenbanCopy = sudoku.deepcopy();
@@ -1904,14 +1937,45 @@ class Main {
                 SudokuUtils.getTaskWithForcedClueUsage(sudoku, noRenbanCopy, 10);
                 Main.print.important(sudoku);
             },
+
+            random99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "renban";
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+                let renbanRegions = RegionUtils.getRenbanRegionsForArea(area, sudoku.width, 3, 6, 5);
+                if (renbanRegions === null) {
+                    return;
+                }
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.region.renban.solve,
+                    null,
+                    Display.region.renban.displayGreyBackground,
+                    true,
+                    true,
+                    renbanRegions
+                );
+                let renbanCells: number[] = [];
+                for (let i = 0; i < renbanRegions.length; i++) {
+                    renbanCells = renbanCells.concat(renbanRegions[i]);
+                }
+                sudoku.updateBoardPreset("task", renbanCells, 0);
+                sudoku.updateGivens("binaries", null, 15);
+                sudoku.updateBuilderTries(1000, 20, 20000);
+
+                Builder.build(sudoku);
+                Main.print.important(sudoku);
+            },
         },
 
         palindrome: {
             _66region23(): void {
                 let sudoku = new Sudoku(6, 6);
+                sudoku.name = "palindrom";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
-                let noPalindromeCopy = sudoku.deepcopy();
 
                 let palindromeReg = [0, 6, 13, 14];
                 sudoku.addClue(
@@ -1928,7 +1992,105 @@ class Main {
                 sudoku.updateBuilderTries(1000, 20, 20000)
                 sudoku.updateGivens("binaries", null, 7);
 
-                SudokuUtils.getTaskWithForcedClueUsage(sudoku, noPalindromeCopy);
+                Builder.build(sudoku);
+                Main.print.important(sudoku);
+            },
+
+            custom66(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "palindrom";
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let palindromeReg = [30, 25, 18, 19, 14, 15, 10, 17, 11];
+                sudoku.addClue(
+                    Rule.solve.region.palindrome.solve,
+                    null,
+                    Display.region.palindrome.display,
+                    true,
+                    true,
+                    palindromeReg
+                );
+
+                sudoku.updateBoardPreset("task", palindromeReg, 0);
+
+                Builder.build(sudoku);
+                Main.print.important(sudoku);
+            },
+
+            custom99(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "palindrom + renban + killer";
+
+                let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                let palindromeReg = [29, 21, 11, 19];
+                sudoku.addClue(
+                    Rule.solve.region.palindrome.solve,
+                    null,
+                    Display.region.palindrome.display,
+                    true,
+                    true,
+                    palindromeReg
+                );
+                let renbanReg = [15, 23, 24, 25, 33];
+                sudoku.addClue(
+                    Rule.solve.region.renban.solve,
+                    null,
+                    Display.region.renban.displayGreyBackground,
+                    true,
+                    true,
+                    renbanReg
+                );
+
+                let killerArea = [46, 47, 51, 52, 55, 56, 57, 58, 59, 60, 61, 65, 66, 67, 68, 69];
+                sudoku.updateBoardPreset("task", palindromeReg.concat(renbanReg, killerArea), 0);
+
+                let triesLeft = 100;
+                let copy = sudoku.deepcopy();
+                while ( !sudoku.hasTask && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    let killerRegions = RegionUtils.getKillerRegionsForArea(killerArea, sudoku.width, 2, 4);
+                    if (killerRegions !== null) {
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                            sudoku, normalRegions, false, false,
+                            Rule.solve.clue.killer.solve,
+                            Rule.solve.clue.killer.solveDigitsRepeat,
+                            null,
+                            Display.clue.killer.display,
+                            false,
+                            true,
+                            killerRegions,
+                            true,
+                            null
+                        );
+                    }
+                    Builder.build(sudoku);
+                    triesLeft--;
+                }
+
+                Main.print.important(sudoku);
+            },
+
+            customTwo99(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "palindrom";
+
+                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                let palindromeReg = [73, 65, 56, 48, 49, 39, 29, 21, 31, 23, 33, 42, 43, 52, 60, 70];
+                sudoku.addClue(
+                    Rule.solve.region.palindrome.solve,
+                    null,
+                    Display.region.palindrome.display,
+                    true,
+                    true,
+                    palindromeReg
+                );
+
+                sudoku.updateBoardPreset("task", palindromeReg, 0);
+
+                Builder.build(sudoku);
                 Main.print.important(sudoku);
             },
         },
@@ -1942,7 +2104,7 @@ class Main {
 
                 SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-                let orthogonalRegs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.RIGHT);
+                let orthogonalRegs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.RIGHT);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.pair.nonconsecutive.solve,
                     null,
@@ -1966,7 +2128,7 @@ class Main {
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
                 let sudokuRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
-                let orthogonalRegs = RegionUtils.getPairsForRegions(sudokuRegions, sudoku.width);
+                let orthogonalRegs = RegionUtils.getNeighborPairsForRegions(sudokuRegions, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.pair.nonconsecutive.solve,
                     null,
@@ -1988,7 +2150,7 @@ class Main {
                 let regions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
-                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+                let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
                     Rule.solve.pair.nonconsecutive.solve,
@@ -2013,7 +2175,7 @@ class Main {
                 let regions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+                let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
                     Rule.solve.pair.nonconsecutive.solve,
@@ -2036,7 +2198,7 @@ class Main {
                 let regions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
-                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
+                let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
                     Rule.solve.pair.nonconsecutive.solve,
@@ -2059,7 +2221,7 @@ class Main {
                 let regions =SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-                let diagonalPairs = RegionUtils.getPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
+                let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
                     Rule.solve.pair.nonconsecutive.solve,
@@ -2070,6 +2232,50 @@ class Main {
                     true,
                     diagonalPairs,
                 );
+
+                Builder.build(sudoku);
+                Main.print.important(sudoku);
+            },
+
+            knight66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "nesousledný velbloud (3,1)";
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+                let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    null,
+                    null,
+                    true,
+                    true,
+                    pairs
+                );
+
+                sudoku.updateBuilderTries(1000, 1, 1000);
+
+                Builder.build(sudoku);
+                Main.print.important(sudoku, false, true, 12);
+            },
+
+            camel99(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "nesousledný velbloud (3, 1)";
+                SudokuUtils.addNonRegionSudoku(sudoku, 511, 0, 9, 9);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+                let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    null,
+                    null,
+                    true,
+                    true,
+                    pairs
+                );
+
+                sudoku.updateBuilderTries(10000, 1, 10000);
 
                 Builder.build(sudoku);
                 Main.print.important(sudoku);
@@ -2151,12 +2357,14 @@ class Main {
         // this.custom.createBasic(6, 5, null, "region", 2, 3);
         // this.custom.createBasic(6, 7, null, "region", 2, 3);
         // this.custom.createBasic(6, 8, null, "region", 2, 3);
+        // this.custom.createBasic(6, 6, "palindrome", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3);
         // this.custom.createBasic(6, 6, "renban", "region", 2, 3);
         // this.custom.createBasic(6, 5, "skyscraper", "region", 2, 3);
         // this.custom.createBasic(4, 4, "killer", "none");
-        // this.custom.createBasic(6, 5, "killer", "region", 2, 3, true);
+        // this.custom.createBasic(6, 5, "killer", "region", 2, 3, false);
         // this.custom.createBasic(6, 6, "killer", "region", 2, 3, true);
-        // this.custom.createBasic(6, 7, "killer", "region", 2, 3, true);
+        // this.custom.createBasic(6, 7, "killer", "region", 2, 3);
         // this.custom.createBasic(9, 9, "skyscraper", "region", 3, 3);
         // this.custom.createBasic(16, 16, "skyscraper", "region", 4, 4);
         // this.custom.createBasic(7, 7, "xSkyscraperVisible", "irregular");
@@ -2262,12 +2470,18 @@ class Main {
         // this.create.nonconsecutive.diagonally66();
         // this.create.nonconsecutive.diagonallyDownRight99region33();
         // this.create.nonconsecutive.diagonallyDownRight66region23()
+        // this.create.nonconsecutive.knight66region23();
+        // this.create.nonconsecutive.camel99();
 
 
         // this.create.renban._66region23();
         // this.create.renban.random66region23();
+        // this.create.renban.random99region33();
 
-        this.create.palindrome._66region23();
+        // this.create.palindrome._66region23();
+        // this.create.palindrome.custom66();
+        // this.create.palindrome.custom99();
+        // this.create.palindrome.customTwo99();
 
 
         // this.testing();

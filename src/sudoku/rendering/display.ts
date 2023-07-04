@@ -338,15 +338,27 @@ class Display {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length - 1; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let lengthDown = region[i + 1][0] > region[i][0] ? 1.05 : -1.05;
+                    let lengthDown = region[i + 1][0] > region[i][0] ? 1.08 : -1.08;
                     if (region[i + 1][0] === region[i][0]) {
                         lengthDown = 0;
                     }
-                    let lengthRight = region[i + 1][1] > region[i][1] ? 1.05 : -1.05;
+                    let lengthRight = region[i + 1][1] > region[i][1] ? 1.08 : -1.08;
                     if (region[i + 1][1] === region[i][1]) {
                         lengthRight = 0;
                     }
-                    let div = CellContent.getLine(square, lengthDown, lengthRight, 0, 0, Style.line.width.normal, Style.color.black, Style.line.style.solid);
+                    let div = CellContent.getLine(square, lengthDown, lengthRight, 0, 0, Style.line.width.normal, Style.color.darkgray, Style.line.style.solid);
+                    square.addContent(div);
+                }
+            },
+            displayNumbered(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.region.palindrome.display(frame, region, hintValues, hintPos);
+                for (let i = 0; i < region.length; i++) {
+                    if (i === (region.length - 1) / 2) {
+                        continue;
+                    }
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let text = i > (region.length - 1) / 2 ? region.length - i : i + 1;
+                    let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text);
                     square.addContent(div);
                 }
             },

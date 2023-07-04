@@ -39,6 +39,18 @@ class RegionUtils {
     //      - although it doesn't have to be a connected graph
     // REGION SUDOKU - sudoku with rows, columns and regionCreator(as in normal sudoku) - all of those are called SUDOKU REGIONS
 
+    private static getSpacing(masterWidth: number, direction: number): number {
+        let spacing = (direction & (RegionUtils.RIGHT | RegionUtils.LEFT)) !== 0 ? 1 : masterWidth;
+        if ((direction & (RegionUtils.UP | RegionUtils.LEFT | RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) !== 0) {
+            spacing *= -1;
+        }
+        if ((direction & (RegionUtils.UP_LEFT | RegionUtils.DOWN_LEFT)) !== 0) {
+            spacing -= 1;
+        } else if ((direction & (RegionUtils.UP_RIGHT | RegionUtils.DOWN_RIGHT)) !== 0) {
+            spacing += 1;
+        }
+        return spacing;
+    }
 
     // get indexes of a rectangle within a larger rectangle(of certain width with the starting index of 0)
     public static getRectangle(from: number | [y: number, x: number], masterWidth: number, height: number, width: number): number[] {
@@ -50,8 +62,8 @@ class RegionUtils {
         masterWidth: number, height: number, width: number,
         verticalStretch: number, horizontalStretch: number
     ): number[] {
-        if (horizontalStretch === 0 || verticalStretch === 0) {
-            throw "GetRectangleStretchedException: stretch can not be 0 in any direction.";
+        if (horizontalStretch < 1 || verticalStretch < 1) {
+            throw "GetRectangleStretchedException: stretch can not be smaller than 1 in any direction.";
         }
         if (typeof from !== "number") {
             from = from[0] * masterWidth + from[1];
@@ -178,15 +190,7 @@ class RegionUtils {
             throw "InvalidRegionSingleDirection: " + direction;
         }
 
-        let spacing = (direction & (RegionUtils.RIGHT | RegionUtils.LEFT)) !== 0 ? 1 : masterWidth;
-        if ((direction & (RegionUtils.UP | RegionUtils.LEFT | RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) !== 0) {
-            spacing *= -1;
-        }
-        if ((direction & (RegionUtils.UP_LEFT | RegionUtils.DOWN_LEFT)) !== 0) {
-            spacing -= 1;
-        } else if ((direction & (RegionUtils.UP_RIGHT | RegionUtils.DOWN_RIGHT)) !== 0) {
-            spacing += 1;
-        }
+        let spacing = RegionUtils.getSpacing(masterWidth, direction);
 
         if (from + (length - 1) * spacing < 0) {
             throw "OutOfArea: Line would reach into the negative numbers.";
@@ -247,27 +251,12 @@ class RegionUtils {
     // PAIRS
 
     private static getPairsByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
-        let spacing: number;
-        let sign: (-1 | 1);
-        switch (direction) {
-            case RegionUtils.UP:
-                spacing = -masterWidth; sign = -1; break;
-            case RegionUtils.RIGHT:
-                spacing = 1; sign = 1; break;
-            case RegionUtils.DOWN:
-                spacing = masterWidth; sign = 1; break;
-            case RegionUtils.LEFT:
-                spacing = -1; sign = -1; break;
-            case RegionUtils.UP_LEFT:
-                spacing = -masterWidth - 1; sign = -1; break;
-            case RegionUtils.UP_RIGHT:
-                spacing = -masterWidth + 1; sign = -1; break;
-            case RegionUtils.DOWN_RIGHT:
-                spacing = masterWidth + 1; sign = 1; break;
-            case RegionUtils.DOWN_LEFT:
-                spacing = masterWidth - 1; sign = 1; break;
-            default: return [];
+        if (BinaryUtils.countBits32(direction) !== 1 || (direction & RegionUtils.ALL_DIRS_8) === 0) {
+            throw "InvalidRegionSingleDirection: " + direction;
         }
+
+        let sign = (direction & (RegionUtils.UP | RegionUtils.LEFT | RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) === 0 ? 1 : -1;
+        let spacing = RegionUtils.getSpacing(masterWidth, direction);
 
         let pairs: number[][] = [];
         let sortedIds = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(ids));
@@ -292,7 +281,7 @@ class RegionUtils {
     }
 
     // get pairs of all adjacent cells
-    public static getPairsForArea(
+    public static getNeighborPairsForArea(
         ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
         if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
@@ -307,7 +296,7 @@ class RegionUtils {
         return pairs;
     }
 
-    public static getPairsForRegions(
+    public static getNeighborPairsForRegions(
         regions: number[][], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
         if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
@@ -315,7 +304,7 @@ class RegionUtils {
         }
         let pairs: number[][] = [];
         for (let i = 0; i < regions.length; i++) {
-            pairs = pairs.concat(RegionUtils.getPairsForArea(regions[i], masterWidth, directions));
+            pairs = pairs.concat(RegionUtils.getNeighborPairsForArea(regions[i], masterWidth, directions));
         }
         return pairs;
     }
@@ -491,5 +480,149 @@ class RegionUtils {
             triesLeft--;
         }
         return null;
+    }
+
+    // PALINDROME LINE
+
+    // returns ids of elements of the input array
+    private static getAvailableNeighborIndex(sortedArray: number[], isAvailable: boolean[], masterWidth: number, originValue: number, canBeDiagonal: boolean): number[] {
+        let neighbors: number[] = [];
+        for (let i = 0; i < (canBeDiagonal ? 8 : 4); i++) {
+            let dir = 1 << i;
+            let spacing = RegionUtils.getSpacing(masterWidth, dir);
+            let newValue = originValue + spacing;
+            if ((dir & (RegionUtils.RIGHT | RegionUtils.UP_RIGHT | RegionUtils.DOWN_RIGHT)) !== 0 && originValue % masterWidth === masterWidth - 1) {
+                continue;
+            } else if ((dir & (RegionUtils.LEFT | RegionUtils.UP_LEFT | RegionUtils.DOWN_LEFT)) !== 0 && originValue % masterWidth === 0) {
+                continue;
+            }
+
+            let id = ArrayUtils.indexOfNumberSorted(sortedArray, newValue);
+            if (id !== -1 && isAvailable[id]) {
+                neighbors.push(id);
+            }
+        }
+        return neighbors;
+    }
+
+    private static twoIdsAreSubregion(regions: number[][], firstId: number, secondId: number): boolean {
+        for (let i = 0; i < regions.length; i++) {
+            let region = regions[i];
+            let firstIsIn = false;
+            let secondIsIn = false;
+            for (let j = 0; j < region.length; j++) {
+                if (firstId === region[j]) {
+                    if (secondIsIn) {
+                        return true;
+                    }
+                    firstIsIn = true;
+                }
+                if (secondId === region[j]) {
+                    if (firstIsIn) {
+                        return true;
+                    }
+                    secondIsIn = true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // numbers should not repeat in normal regions
+    public static getPalindromeLineForArea(ids: number[], masterWidth: number, normalRegions: number[][], length: number): number[] {
+        let line: number[] = [];
+        let spacings = [];
+        for (let i = 0; i < 8; i++) {
+            spacings.push(this.getSpacing(masterWidth, 1 << i));
+        }
+
+        let triesLeft = 10*length + 1;
+        while (triesLeft > 0) {
+            triesLeft--;
+            line = [];
+            let isIdAvailable = ArrayUtils.createArray1d(ids.length, true);
+
+            let randomIndex = Math.floor(Math.random() * ids.length);
+            let firstCell = ids[randomIndex];
+            isIdAvailable[randomIndex] = false;
+            line.push(firstCell);
+
+            let lastCell = firstCell;
+            if (length % 2 === 0) {
+                let neighborIndexes = RegionUtils.getAvailableNeighborIndex(ids, isIdAvailable, masterWidth, firstCell, true);
+                ArrayUtils.shuffle(neighborIndexes);
+                for (let i = 0; i < neighborIndexes.length; i++) {
+                    if (
+                        !RegionUtils.twoIdsAreSubregion(normalRegions, firstCell, ids[neighborIndexes[i]])
+                    ) {
+                        lastCell = ids[neighborIndexes[i]];
+                        isIdAvailable[neighborIndexes[i]] = false;
+                        line.push(lastCell);
+                        break;
+                    }
+                }
+                if (firstCell === lastCell) {
+                    continue;
+                }
+            }
+
+            while (line.length < length) {
+                let nbIndexesFirst = RegionUtils.getAvailableNeighborIndex(ids, isIdAvailable, masterWidth, line[0], true);
+                let nbIndexesLast = RegionUtils.getAvailableNeighborIndex(ids, isIdAvailable, masterWidth, line[line.length - 1], true);
+                ArrayUtils.shuffle(nbIndexesFirst);
+                ArrayUtils.shuffle(nbIndexesLast);
+                let found = false;
+                for (let i = 0; i < nbIndexesFirst.length; i++) {
+                    let firstIndex = nbIndexesFirst[i];
+                    for (let j = 0; j < nbIndexesLast.length; j++) {
+                        let lastIndex = nbIndexesLast[j];
+                        if (firstIndex === lastIndex) {
+                            continue;
+                        }
+                        if (
+                            !RegionUtils.twoIdsAreSubregion(normalRegions, ids[firstIndex], ids[lastIndex])
+                        ) {
+                            isIdAvailable[firstIndex] = false;
+                            isIdAvailable[lastIndex] = false;
+                            line.unshift(ids[firstIndex]);
+                            line.push(ids[lastIndex]);
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) {
+                        break;
+                    }
+                }
+                if ( !found) {
+                    break;
+                }
+            }
+            if (line.length === length) {
+                return line;
+            }
+        }
+        return line;
+    }
+
+    public static getPalindromeLinesForArea(ids: number[], masterWidth: number, normalRegions: number[][], minLength: number, maxLength: number, count: number): number[][] {
+        let lines: number[][] = [];
+        let freeIds = ids;
+        while (count > 0) {
+            let length = Math.floor(Math.random() * (maxLength - minLength + 1)) + minLength;
+            let newLine = RegionUtils.getPalindromeLineForArea(freeIds, masterWidth, normalRegions, length);
+            lines.push(newLine);
+            count--;
+            if (count > 0) {
+                let newFreeIds = [];
+                for (let i = 0; i < freeIds.length; i++) {
+                    if (newLine.indexOf(freeIds[i]) === -1) {
+                        newFreeIds.push(freeIds[i]);
+                    }
+                }
+                freeIds = newFreeIds;
+            }
+        }
+        return lines;
     }
 }
