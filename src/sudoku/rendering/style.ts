@@ -120,9 +120,11 @@ class Style {
     public static shape = {
         circle: "circle",
         square: "square",
+        squareHollow: "square-hollow",
         heptagon: "heptagon",
         octagon: "octagon",
-        octagonLikeSquare: "octagon-like-square",
+        octagonSquare: "octagon-square",
+        octagonSquareHollow: "octagon-square-hollow",
         triangleUp: "triangle-up",
         smallerThanSignThin: "smaller-than-sign-thin",
         smallerThanSign: "smaller-than-sign",

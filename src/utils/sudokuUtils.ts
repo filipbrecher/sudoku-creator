@@ -162,10 +162,11 @@ class SudokuUtils {
         width: number,
         normalRegions: number[][],
         rule: InsideRuleType,
-        digitsRepeatInNormalRegions: boolean
+        digitsRepeatInNormalRegions: boolean,
+        noTaskBinariesInClues: boolean
     ): Sudoku {
         let copy: Sudoku;
-        let regions: number[][];
+        let regions: number[][] = [];
         let solve: ClueRuleSolve;
         let min: number; let max: number; let count: number;
         switch (rule) {
@@ -186,7 +187,7 @@ class SudokuUtils {
                 break;
             case "palindrome":
                 min = Math.min(4, area.length);
-                max = Math.min(Math.floor(2 * Math.sqrt(area.length)), Math.floor(Math.sqrt(area.length)));
+                max = Math.min(Math.floor(3 * Math.sqrt(area.length)), Math.floor(area.length / 4));
                 count = Math.floor(Math.random()*Math.ceil(area.length / 25) + 1);
 
                 sudoku.updateBuilderTries(5, 2, 10);
@@ -195,7 +196,7 @@ class SudokuUtils {
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasSolution && palindromeTriesLeft > 0) {
                     sudoku = copy.deepcopy();
-                    regions = RegionUtils.getPalindromeLinesForArea(area, sudoku.width, normalRegions, min, max, count);
+                    regions = RegionUtils.getPalindromeCurvesForArea(area, sudoku.width, normalRegions, min, max, count);
                     for (let i = 0; i < regions.length; i++) {
                         sudoku.addClue(
                             Rule.solve.region.palindrome.solve,
@@ -220,13 +221,14 @@ class SudokuUtils {
                 count = area.length < 30 ? 1 : Math.floor(area.length**0.25);
                 let renbanRegions = RegionUtils.getRenbanRegionsForArea(area, sudoku.width, min, max, count, false);
                 if (renbanRegions !== null) {
+                    regions = renbanRegions;
                     sudoku.addSameCluesDiffRegions(
                         Rule.solve.region.renban.solve,
                         null,
                         Display.region.renban.displayGreyBackground,
                         true,
                         true,
-                        renbanRegions
+                        regions
                     );
                 }
                 break;
@@ -239,6 +241,7 @@ class SudokuUtils {
                     sudoku = copy.deepcopy();
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, Math.min(2, area.length), Math.ceil(area.length**(0.4)));
                     if (killerRegions !== null) {
+                        regions = killerRegions;
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, digitsRepeatInNormalRegions, false,
                             Rule.solve.clue.killer.solve,
@@ -247,7 +250,7 @@ class SudokuUtils {
                             Display.clue.killer.display,
                             false,
                             true,
-                            killerRegions,
+                            regions,
                             true
                         );
                         Builder.buildOnlySolution(sudoku);
@@ -279,16 +282,6 @@ class SudokuUtils {
                     Rule.solve.pair.anti.solve,
                     regions
                 );
-                // SudokuUtils.addOptimisedCluesWithRepeatableDigits(
-                //     sudoku, normalRegions, digitsRepeatInNormalRegions, false,
-                //     Rule.solve.pair.anti.solve,
-                //     Rule.solve.pair.anti.solve,
-                //     null,
-                //     null,
-                //     true,
-                //     true,
-                //     regions
-                // );
                 break;
             case "nonconsecutive":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
@@ -454,6 +447,11 @@ class SudokuUtils {
                 break;
             default:
                 throw "Invalid rule type:" + rule;
+        }
+        if (noTaskBinariesInClues) {
+            for (let i = 0; i < regions.length; i++) {
+                sudoku.updateBoardPreset("task", regions[i], 0);
+            }
         }
         return sudoku;
     }

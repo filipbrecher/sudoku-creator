@@ -312,6 +312,7 @@ class CellContent {
         let actualWidth = width * Math.min(wrapperHeight, wrapperWidth);
         div.style.setProperty("border", `${GraphicUtils.getPxSize(actualWidth)} ${style} ${color}`);
         div.style.setProperty("border-radius", GraphicUtils.getPxSize(actualWidth));
+        div.style.setProperty("background-color", color);
         div.style.setProperty("--opacity", `${opacity}`);
 
         let length = Math.sqrt((lengthDown * wrapperHeight)**2 + (lengthRight * wrapperWidth)**2);

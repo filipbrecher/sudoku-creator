@@ -36,9 +36,14 @@ class Display {
         displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             for (let i = 0; i < region.length; i++) {
                 let square = frame.squares[region[i][0]][region[i][1]];
-                let div = CellContent.getShape(square, Style.shape.octagonLikeSquare, Style.color.darkgray, null, null, null, 0.85);
+                let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, null, null, null, 0.9);
                 square.addContent(div);
-                div = CellContent.getShape(square, Style.shape.octagonLikeSquare, Style.color.gray, null, null, null, 0.75);
+            }
+        },
+        displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            for (let i = 0; i < region.length; i++) {
+                let square = frame.squares[region[i][0]][region[i][1]];
+                let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, null, null, null, 0.9);
                 square.addContent(div);
             }
         },
@@ -338,15 +343,15 @@ class Display {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length - 1; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let lengthDown = region[i + 1][0] > region[i][0] ? 1.08 : -1.08;
+                    let lDown = region[i + 1][0] > region[i][0] ? 1.15 : -1.15;
                     if (region[i + 1][0] === region[i][0]) {
-                        lengthDown = 0;
+                        lDown = 0;
                     }
-                    let lengthRight = region[i + 1][1] > region[i][1] ? 1.08 : -1.08;
+                    let lRight = region[i + 1][1] > region[i][1] ? 1.15 : -1.15;
                     if (region[i + 1][1] === region[i][1]) {
-                        lengthRight = 0;
+                        lRight = 0;
                     }
-                    let div = CellContent.getLine(square, lengthDown, lengthRight, 0, 0, Style.line.width.normal, Style.color.darkgray, Style.line.style.solid);
+                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, Style.line.width.wide, Style.color.darkgray, Style.line.style.solid, 0.7);
                     square.addContent(div);
                 }
             },

@@ -12,6 +12,14 @@ class RegionUtils {
     public static readonly ALL_DIRS_DIAGONAL = this.UP_LEFT | this.UP_RIGHT | this.DOWN_RIGHT | this.DOWN_LEFT;
     public static readonly ALL_DIRS_8 = this.ALL_DIRS_4 | this.ALL_DIRS_DIAGONAL;
 
+    public static TURNABILITY = {
+        _0: 1,
+        _45: 2,
+        _90: 1 << 2,
+        _135: 1 << 3,
+        all: (1 << 4) - 1,
+    }
+
     // !must be all leading to ids bigger than the origin id, must be following after each other like in text (row by row, from left to right)
     public static PAIR_VARIANTS = {
         ferz: [{y: 1, x: -1}, {y: 1, x: 1}], // for binarySize !== size
@@ -38,6 +46,8 @@ class RegionUtils {
     // AREA - an array of cell ids - usually meaning that there are regionCreator inside
     //      - although it doesn't have to be a connected graph
     // REGION SUDOKU - sudoku with rows, columns and regionCreator(as in normal sudoku) - all of those are called SUDOKU REGIONS
+    // LINE - is straight
+    // CURVE - can be straight, can bend
 
     private static getSpacing(masterWidth: number, direction: number): number {
         let spacing = (direction & (RegionUtils.RIGHT | RegionUtils.LEFT)) !== 0 ? 1 : masterWidth;
@@ -482,13 +492,16 @@ class RegionUtils {
         return null;
     }
 
-    // PALINDROME LINE
+    // CURVE
 
-    // returns ids of elements of the input array
-    private static getAvailableNeighborIndex(sortedArray: number[], isAvailable: boolean[], masterWidth: number, originValue: number, canBeDiagonal: boolean): number[] {
+    // return indexes of elements of the input array
+    private static getNbIndexesByDirections(sortedArray: number[], isAvailable: boolean[], masterWidth: number, originValue: number, directions: number): number[] {
         let neighbors: number[] = [];
-        for (let i = 0; i < (canBeDiagonal ? 8 : 4); i++) {
+        for (let i = 0; i < 8; i++) {
             let dir = 1 << i;
+            if ((directions & dir) === 0) {
+                continue;
+            }
             let spacing = RegionUtils.getSpacing(masterWidth, dir);
             let newValue = originValue + spacing;
             if ((dir & (RegionUtils.RIGHT | RegionUtils.UP_RIGHT | RegionUtils.DOWN_RIGHT)) !== 0 && originValue % masterWidth === masterWidth - 1) {
@@ -504,6 +517,96 @@ class RegionUtils {
         }
         return neighbors;
     }
+
+    public static getCurveForArea(ids: number[], masterWidth: number, turnability: number, length: number): number[] {
+        if ((turnability & 15) === 0) {
+            throw "Invalid turnability: " + turnability;
+        }
+        let turns = [];
+        for (let i = 0; i < 4; i++) {
+            if ((turnability & (1 << i)) !== 0) {
+                turns.push(i);
+                if (i !== 0) {
+                    turns.push(8 - i);
+                }
+            }
+        }
+        let curve: number[] = [];
+        let triesLeft = 10 * length + 1;
+        while (triesLeft > 0) {
+            triesLeft--;
+            curve = [];
+            let isIdAvailable = ArrayUtils.createArray1d(ids.length, true);
+
+            let randomIndex = Math.floor(Math.random() * ids.length);
+            curve.push(ids[randomIndex]);
+            isIdAvailable[randomIndex] = false;
+            let dir = Math.floor(Math.random()*8); // 0 - top left, and continues clockwise
+            while (curve.length < length) {
+                let dirs = 0;
+                for (let i = 0; i < turns.length; i++) {
+                    let nextDir = (dir + turns[i]) % 8;
+                    if (nextDir % 2 === 1) {
+                        dirs |= 1 << ((nextDir - 1) / 2);
+                    } else {
+                        dirs |= 1 << (nextDir / 2 + 4);
+                    }
+                }
+
+                let nbIndexes = RegionUtils.getNbIndexesByDirections(ids, isIdAvailable, masterWidth, curve[curve.length - 1], dirs);
+                if (nbIndexes.length === 0) {
+                    break;
+                }
+                let index = ArrayUtils.getRandomElement(nbIndexes);
+                isIdAvailable[index] = false;
+                curve.push(ids[index]);
+
+                let secondLast = curve[curve.length - 2];
+                let last = curve[curve.length - 1]
+                let difference = last - secondLast;
+                if (difference === masterWidth) { dir = 5;
+                } else if (difference === -masterWidth) { dir = 1;
+                } else if (difference === masterWidth + 1) { dir = 4;
+                } else if (difference === -masterWidth - 1) { dir = 0;
+                } else if (difference === 1 && secondLast % masterWidth !== masterWidth - 1) { dir = 3;
+                } else if (difference === -1 && secondLast % masterWidth !== 0) { dir = 7;
+                } else if (difference === masterWidth - 1) { dir = 6;
+                } else { dir = 2;
+                }
+            }
+            if (curve.length === length) {
+                break;
+            }
+        }
+
+        return curve;
+    }
+
+    public static getCurvesForArea(ids: number[], masterWidth: number, turnability: number, minLength: number, maxLength: number, count: number): number[][] {
+        if ((turnability & 15) === 0) {
+            throw "Invalid turnability: " + turnability;
+        }
+        let curves: number[][] = [];
+        let freeIds = ids;
+        while (count > 0) {
+            let length = Math.floor(Math.random() * (maxLength - minLength + 1)) + minLength;
+            let newCurve = RegionUtils.getCurveForArea(freeIds, masterWidth, turnability, length);
+            curves.push(newCurve);
+            count--;
+            if (count > 0) {
+                let newFreeIds = [];
+                for (let i = 0; i < freeIds.length; i++) {
+                    if (newCurve.indexOf(freeIds[i]) === -1) {
+                        newFreeIds.push(freeIds[i]);
+                    }
+                }
+                freeIds = newFreeIds;
+            }
+        }
+        return curves;
+    }
+
+    // PALINDROME CURVE
 
     private static twoIdsAreSubregion(regions: number[][], firstId: number, secondId: number): boolean {
         for (let i = 0; i < regions.length; i++) {
@@ -529,27 +632,27 @@ class RegionUtils {
     }
 
     // numbers should not repeat in normal regions
-    public static getPalindromeLineForArea(ids: number[], masterWidth: number, normalRegions: number[][], length: number): number[] {
-        let line: number[] = [];
+    public static getPalindromeCurveForArea(ids: number[], masterWidth: number, normalRegions: number[][], length: number): number[] {
+        let curve: number[] = [];
         let spacings = [];
         for (let i = 0; i < 8; i++) {
             spacings.push(this.getSpacing(masterWidth, 1 << i));
         }
 
-        let triesLeft = 10*length + 1;
+        let triesLeft = 10 * length * ids.length / length * 10 + 1;
         while (triesLeft > 0) {
             triesLeft--;
-            line = [];
+            curve = [];
             let isIdAvailable = ArrayUtils.createArray1d(ids.length, true);
 
             let randomIndex = Math.floor(Math.random() * ids.length);
             let firstCell = ids[randomIndex];
             isIdAvailable[randomIndex] = false;
-            line.push(firstCell);
+            curve.push(firstCell);
 
             let lastCell = firstCell;
             if (length % 2 === 0) {
-                let neighborIndexes = RegionUtils.getAvailableNeighborIndex(ids, isIdAvailable, masterWidth, firstCell, true);
+                let neighborIndexes = RegionUtils.getNbIndexesByDirections(ids, isIdAvailable, masterWidth, firstCell, RegionUtils.ALL_DIRS_8);
                 ArrayUtils.shuffle(neighborIndexes);
                 for (let i = 0; i < neighborIndexes.length; i++) {
                     if (
@@ -557,7 +660,7 @@ class RegionUtils {
                     ) {
                         lastCell = ids[neighborIndexes[i]];
                         isIdAvailable[neighborIndexes[i]] = false;
-                        line.push(lastCell);
+                        curve.push(lastCell);
                         break;
                     }
                 }
@@ -566,9 +669,9 @@ class RegionUtils {
                 }
             }
 
-            while (line.length < length) {
-                let nbIndexesFirst = RegionUtils.getAvailableNeighborIndex(ids, isIdAvailable, masterWidth, line[0], true);
-                let nbIndexesLast = RegionUtils.getAvailableNeighborIndex(ids, isIdAvailable, masterWidth, line[line.length - 1], true);
+            while (curve.length < length) {
+                let nbIndexesFirst = RegionUtils.getNbIndexesByDirections(ids, isIdAvailable, masterWidth, curve[0], RegionUtils.ALL_DIRS_8);
+                let nbIndexesLast = RegionUtils.getNbIndexesByDirections(ids, isIdAvailable, masterWidth, curve[curve.length - 1], RegionUtils.ALL_DIRS_8);
                 ArrayUtils.shuffle(nbIndexesFirst);
                 ArrayUtils.shuffle(nbIndexesLast);
                 let found = false;
@@ -584,8 +687,8 @@ class RegionUtils {
                         ) {
                             isIdAvailable[firstIndex] = false;
                             isIdAvailable[lastIndex] = false;
-                            line.unshift(ids[firstIndex]);
-                            line.push(ids[lastIndex]);
+                            curve.unshift(ids[firstIndex]);
+                            curve.push(ids[lastIndex]);
                             found = true;
                             break;
                         }
@@ -598,31 +701,31 @@ class RegionUtils {
                     break;
                 }
             }
-            if (line.length === length) {
-                return line;
+            if (curve.length === length) {
+                return curve;
             }
         }
-        return line;
+        return curve;
     }
 
-    public static getPalindromeLinesForArea(ids: number[], masterWidth: number, normalRegions: number[][], minLength: number, maxLength: number, count: number): number[][] {
-        let lines: number[][] = [];
+    public static getPalindromeCurvesForArea(ids: number[], masterWidth: number, normalRegions: number[][], minLength: number, maxLength: number, count: number): number[][] {
+        let curves: number[][] = [];
         let freeIds = ids;
         while (count > 0) {
             let length = Math.floor(Math.random() * (maxLength - minLength + 1)) + minLength;
-            let newLine = RegionUtils.getPalindromeLineForArea(freeIds, masterWidth, normalRegions, length);
-            lines.push(newLine);
+            let newCurve = RegionUtils.getPalindromeCurveForArea(freeIds, masterWidth, normalRegions, length);
+            curves.push(newCurve);
             count--;
             if (count > 0) {
                 let newFreeIds = [];
                 for (let i = 0; i < freeIds.length; i++) {
-                    if (newLine.indexOf(freeIds[i]) === -1) {
+                    if (newCurve.indexOf(freeIds[i]) === -1) {
                         newFreeIds.push(freeIds[i]);
                     }
                 }
                 freeIds = newFreeIds;
             }
         }
-        return lines;
+        return curves;
     }
 }

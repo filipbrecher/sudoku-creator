@@ -23,7 +23,7 @@ type FourConnectDataType = {
     ruleCounts: number[], ruleCountChance: number[], similarRuleTolerance: number,
     rules: string[], ruleWeights: number[], rulesNames: string[], noRulesName: string,
     incompatibleRules: string[][], increaseSizeRules: string[],
-    haveNoTaskBinaries: string[],
+    haveNoTaskBinariesInClues: string[],
     sizeIncrease: number[],
     areas: number[][],
     glueOrthogonals: [number, number][],
