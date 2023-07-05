@@ -98,6 +98,9 @@ class Main {
                 nameSize = Style.DEFAULT_NAME_FONT_SIZE;
             }
             for (let i = 0; i < sudokus.length; i++) {
+                if ( !sudokus[i].hasTask) {
+                    continue;
+                }
                 let height = Array.isArray(heights) ? heights[i] : heights;
                 let width = Array.isArray(widths) ? widths[i] : widths;
                 Main.print.state(sudokus[i].solutionWithTaskClues, renderName, nameSize, height, width);
@@ -105,6 +108,9 @@ class Main {
             for (let j = 0; j < copyCount; j++) {
                 Renderer.addPageBreak();
                 for (let i = 0; i < sudokus.length; i++) {
+                    if ( !sudokus[i].hasTask) {
+                        continue;
+                    }
                     let height = Array.isArray(heights) ? heights[i] : heights;
                     let width = Array.isArray(widths) ? widths[i] : widths;
                     Main.print.state(sudokus[i].task, renderName, nameSize, height, width);
@@ -189,10 +195,10 @@ class Main {
             regionType: "none" | "region" | "irregular",
             subHeight: number | null = null,
             subWidth: number | null = null,
-            noTaskBinaries: boolean = false,
+            noTaskBinariesInClues: boolean = false,
             solutionTries: number | null = null,
         ): void {
-            let sudoku = Main.custom.getBasic(size, binarySize, rules, regionType, subHeight, subWidth, noTaskBinaries, solutionTries);
+            let sudoku = Main.custom.getBasic(size, binarySize, rules, regionType, subHeight, subWidth, noTaskBinariesInClues, solutionTries);
 
             Main.print.important(sudoku);
         },
@@ -244,6 +250,30 @@ class Main {
                         width.push(415);
                         left--;
                     }
+                }
+
+                Main.print.withSolutionsForMorePeople(sudokus, copyCount, true, null, heights, width);
+            },
+
+            regionAndLineSmall66(copyCount: number): void {
+                let sudokus: Sudoku[] = [];
+                let heights: (number | null)[] = [];
+                let width: (number | null)[] = [];
+                sudokus.push(Main.custom.getBasic(6, 6, null, "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "diagonal", "region", 2, 3));
+                sudokus.push(Main.custom.getBasic(6, 6, "renban", "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, "killer", "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, "palindrome", "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, "sequence", "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, "sumArrow", "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, ["palindrome", "sumArrow"], "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, ["palindrome", "sequence"], "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, ["renban", "sequence"], "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, ["renban", "palindrome"], "region", 2, 3, true));
+                sudokus.push(Main.custom.getBasic(6, 6, ["renban", "sumArrow"], "region", 2, 3, true));
+                for (let i = 0; i < 12; i++) {
+                    heights.push(200);
+                    width.push(null);
                 }
 
                 Main.print.withSolutionsForMorePeople(sudokus, copyCount, true, null, heights, width);
@@ -505,9 +535,11 @@ class Main {
             functions : {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
+                        // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
                         glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "makodoku6"],
-                        glueWeights: [4, 4, 4, 4, 4, 4, 1, 4, 4, 4, 4, 4, 1],
+                        glueWeights: [4, 2, 4, 4, 4, 4, 1,
+                            4, 4, 4, 4, 4, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
                             "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"],
@@ -518,17 +550,21 @@ class Main {
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "renban",
-                            "killer", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
+                            "killer", "sumArrow", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
-                        ruleWeights: [3, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 1, 1],
+                        ruleWeights: [3, 3, 30, 30, 30, 30,
+                            4, 30, 3, 3, 3, 3, 3,
+                            3, 1, 3, 3, 3, 3, 3, 1, 1],
                         rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "renban",
-                            "killer", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
+                            "killer", "součtové šipky", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
                             "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "xSkyscraperVisible"],
                             ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
                             ["diagonal", "antiking", "antiknight"],
+                            ["killer", "sumArrow"],
+                            ["sequence", "sumArrow"], // have the same line width
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         haveNoTaskBinariesInClues: [
@@ -723,7 +759,8 @@ class Main {
                                 let noTaskBinariesInClues = data.haveNoTaskBinariesInClues.indexOf(nextRule) !== -1;
                                 // @ts-ignore
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
-                                if ((nextRule === "killer" || nextRule === "sequence") && !sudoku.hasTask) {
+                                if ((nextRule === "killer" || nextRule === "sequence" || nextRule === "palindrome") && !sudoku.hasTask) {
+                                    // for rules that generate until they have a task (look in SudokuUtils.addBasicInsideRule)
                                     return [sudoku, false];
                                 }
                             }
@@ -2212,8 +2249,9 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 1);
+        // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
+        this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
 
         // this.create.normal._99region33BruteforceTest();
@@ -2238,8 +2276,8 @@ class Main {
         // this.custom.createBasic(6, 8, null, "region", 2, 3);
         // this.custom.createBasic(6, 6, "palindrome", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3, true);
-        // this.custom.createBasic(6, 6, "sequence", "region", 2, 3);
-        // this.custom.createBasic(9, 9, "sequence", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "sequence", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "sequence", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "renban", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "renban", "region", 3, 3, true);
         // this.custom.createBasic(6, 5, "skyscraper", "region", 2, 3);
@@ -2247,6 +2285,8 @@ class Main {
         // this.custom.createBasic(6, 5, "killer", "region", 2, 3, false);
         // this.custom.createBasic(6, 6, "killer", "region", 2, 3, true);
         // this.custom.createBasic(6, 7, "killer", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "sumArrow", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "sumArrow", "region", 3, 3, true);
         // this.custom.createBasic(9, 9, "skyscraper", "region", 3, 3);
         // this.custom.createBasic(16, 16, "skyscraper", "region", 4, 4);
         // this.custom.createBasic(7, 7, "xSkyscraperVisible", "irregular");

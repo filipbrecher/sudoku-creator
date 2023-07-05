@@ -174,6 +174,7 @@ class Style {
             opacity: 1,
             rotation: 0,
             multiplier: 1,
+            bWidth: 4/50,
         },
     }
 

@@ -408,8 +408,10 @@ class CellContent {
         div.style.setProperty("--height", GraphicUtils.getPxSize(wrapperHeight * shapeMultiplier));
         div.style.setProperty("--width", GraphicUtils.getPxSize(wrapperWidth * shapeMultiplier));
 
+        let bWidth = Style.default.shape.bWidth * (wrapperHeight < wrapperWidth ? wrapperHeight : wrapperWidth);
         div.style.setProperty("--color", color);
         div.style.setProperty("--border-color", borderColor);
+        div.style.setProperty("border-width", GraphicUtils.getPxSize(bWidth));
         div.style.setProperty("--opacity", `${opacity}`);
 
         if (rotation !== 0) {

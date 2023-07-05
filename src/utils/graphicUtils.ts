@@ -69,4 +69,24 @@ class GraphicUtils {
         }
         throw `Invalid two positions: Aren't diagonally or orthogonally adjacent: [${first[0]}, ${first[1]}] [${second[0]}, ${second[1]}].`;
     }
+
+    public static getNextDirClockwise(dir: number): number {
+        if (dir > Style.LEFT) {
+            return dir - 4;
+        } else if (dir === Style.LEFT) {
+            return Style.TOP_LEFT;
+        } else {
+            return dir + 5;
+        }
+    }
+
+    public static getNextDirAnticlockwise(dir: number): number {
+        if (dir < Style.TOP_LEFT) {
+            return dir + 4;
+        } else if (dir === Style.TOP_LEFT) {
+            return Style.LEFT;
+        } else {
+            return dir - 5;
+        }
+    }
 }

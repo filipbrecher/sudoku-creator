@@ -118,6 +118,7 @@ class SudokuUtils {
         isDiagonal: boolean = false,
         hasHintPos: boolean = false,
     ): void {
+        // TODO add choice to specify which sides (all four by default) and merge with random four connected
         let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
         if (isDiagonal) {
             skyscraperRegs = skyscraperRegs.concat(RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, RegionUtils.ALL_DIRS_DIAGONAL));
@@ -193,10 +194,10 @@ class SudokuUtils {
                 count = Math.floor(Math.random()*Math.ceil(area.length / 25)) + 1;
 
                 sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5));
-                sudoku.hasSolution = false;
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                sudoku.hasTask = false;
                 copy = sudoku.deepcopy();
-                while ( !sudoku.hasSolution && triesLeft > 0) {
+                while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     regions = RegionUtils.getPalindromeCurvesForArea(area, sudoku.width, normalRegions, min, max, count);
                     for (let i = 0; i < regions.length; i++) {
@@ -208,11 +209,18 @@ class SudokuUtils {
                             true,
                             regions[i]
                         );
-                        Builder.buildOnlySolution(sudoku);
+                    }
+                    if (regions.length > 0) {
+                        if (noTaskBinariesInClues) { // important
+                            for (let i = 0; i < regions.length; i++) {
+                                sudoku.updateBoardPreset("task", regions[i], 0);
+                            }
+                        }
+                        Builder.build(sudoku);
                     }
                     triesLeft--;
                 }
-                if ( !sudoku.hasSolution) {
+                if ( !sudoku.hasTask) {
                     console.log("  palindrome curve creation was unsuccessful");
                     return copy;
                 }
@@ -224,20 +232,20 @@ class SudokuUtils {
                 count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
 
                 sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5));
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
                 sudoku.hasTask = false;
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
-                    for (let i = 0; i < regions.length; i++) {
-                        sudoku.addClue(
+                    if (regions.length > 0) {
+                        sudoku.addSameCluesDiffRegions(
                             Rule.solve.region.sequence.solve,
                             null,
                             Display.region.sequence.display,
                             true,
                             true,
-                            regions[i]
+                            regions
                         );
                         Builder.build(sudoku);
                     }
@@ -254,7 +262,7 @@ class SudokuUtils {
                 count = area.length < 30 ? 1 : Math.floor(area.length**0.25);
 
                 sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5) * 2);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 4);
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasSolution && triesLeft > 0) {
@@ -307,6 +315,48 @@ class SudokuUtils {
                 }
                 if ( !sudoku.hasTask) {
                     console.log("  killer region creation was unsuccessful");
+                    return copy;
+                }
+                break;
+            case "sumArrow":
+                turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+                min = Math.min(3, area.length);
+                max = Math.ceil(area.length**0.25 * 2);
+                count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    if (Math.random() < 0.1) {
+                        count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+                    }
+                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    for (let i = 0; i < regions.length; i++) {
+                        let sumRegion = ArrayUtils.deepcopy(regions[i]);
+                        let sumPos = sumRegion.shift();
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                            sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                            Rule.solve.clue.sumArrow.solve,
+                            Rule.solve.clue.sumArrow.solveDigitsRepeat,
+                            null,
+                            Display.clue.sumArrow.display,
+                            true,
+                            true,
+                            [sumRegion],
+                            true,
+                            sumPos
+                        );
+                    }
+                    if (regions.length > 0) {
+                        Builder.buildOnlySolution(sudoku);
+                    }
+                    triesLeft--;
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  sumArrow curve creation was unsuccessful");
                     return copy;
                 }
                 break;

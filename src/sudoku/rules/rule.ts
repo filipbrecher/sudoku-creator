@@ -11,7 +11,7 @@ class Rule {
 
     public static INSIDE_RULES = ["antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
-        "diagonal", "palindrome", "sequence", "renban", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+        "diagonal", "palindrome", "sequence", "renban", "killer", "sumArrow", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
         "quadro"]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
@@ -22,7 +22,7 @@ class Rule {
         {en: "antielephant", cz: "antielephant"}, {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"},
         {en: "antizebra", cz: "antizebra"}, {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"},
         {en: "antiwizard", cz: "antiwizard"}, {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"},
-        {en: "sequence", cz: "aritmetické posloupnosti"}, {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"},
+        {en: "sequence", cz: "aritmetické posloupnosti"}, {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"},
         {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"},
         {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"},
@@ -70,6 +70,16 @@ class Rule {
             },
 
             killer: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+
+            sumArrow: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
                 },
