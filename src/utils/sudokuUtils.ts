@@ -168,7 +168,9 @@ class SudokuUtils {
         let copy: Sudoku;
         let regions: number[][] = [];
         let solve: ClueRuleSolve;
+        let turnability: number;
         let min: number; let max: number; let count: number;
+        let triesLeft;
         switch (rule) {
             case "diagonal":
                 if (height === width) {
@@ -188,13 +190,13 @@ class SudokuUtils {
             case "palindrome":
                 min = Math.min(4, area.length);
                 max = Math.min(Math.floor(3 * Math.sqrt(area.length)), Math.floor(area.length / 4));
-                count = Math.floor(Math.random()*Math.ceil(area.length / 25) + 1);
+                count = Math.floor(Math.random()*Math.ceil(area.length / 25)) + 1;
 
                 sudoku.updateBuilderTries(5, 2, 10);
-                let palindromeTriesLeft = Math.floor((1.6)**(area.length**0.5));
+                triesLeft = Math.floor((1.6)**(area.length**0.5));
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
-                while ( !sudoku.hasSolution && palindromeTriesLeft > 0) {
+                while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     regions = RegionUtils.getPalindromeCurvesForArea(area, sudoku.width, normalRegions, min, max, count);
                     for (let i = 0; i < regions.length; i++) {
@@ -206,12 +208,43 @@ class SudokuUtils {
                             true,
                             regions[i]
                         );
+                        Builder.buildOnlySolution(sudoku);
                     }
-                    Builder.buildOnlySolution(sudoku);
-                    palindromeTriesLeft--;
+                    triesLeft--;
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log("  palindrome line creation was unsuccessful");
+                    console.log("  palindrome curve creation was unsuccessful");
+                    return copy;
+                }
+                break;
+            case "sequence":
+                turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+                min = Math.min(3, area.length);
+                max = Math.ceil(Math.sqrt(area.length) * 2/3);
+                count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5));
+                sudoku.hasTask = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasTask && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    for (let i = 0; i < regions.length; i++) {
+                        sudoku.addClue(
+                            Rule.solve.region.sequence.solve,
+                            null,
+                            Display.region.sequence.display,
+                            true,
+                            true,
+                            regions[i]
+                        );
+                        Builder.build(sudoku);
+                    }
+                    triesLeft--;
+                }
+                if ( !sudoku.hasTask) {
+                    console.log("  sequence curve creation was unsuccessful");
                     return copy;
                 }
                 break;
@@ -219,26 +252,41 @@ class SudokuUtils {
                 min = Math.min(3, area.length);
                 max = Math.ceil(area.length**(0.4));
                 count = area.length < 30 ? 1 : Math.floor(area.length**0.25);
-                let renbanRegions = RegionUtils.getRenbanRegionsForArea(area, sudoku.width, min, max, count, false);
-                if (renbanRegions !== null) {
-                    regions = renbanRegions;
-                    sudoku.addSameCluesDiffRegions(
-                        Rule.solve.region.renban.solve,
-                        null,
-                        Display.region.renban.displayGreyBackground,
-                        true,
-                        true,
-                        regions
-                    );
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 2);
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    let renbanRegions = RegionUtils.getRenbanRegionsForArea(area, sudoku.width, min, max, count, false);
+                    if (renbanRegions !== null) {
+                        regions = renbanRegions;
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.region.renban.solve,
+                            null,
+                            Display.region.renban.displayGreyBackground,
+                            true,
+                            true,
+                            regions
+                        );
+                        Builder.buildOnlySolution(sudoku);
+                    }
+                    triesLeft--;
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  renban region creation was unsuccessful");
+                    return copy;
                 }
                 break;
             case "killer":
                 sudoku.updateBuilderTries(5, 2, 10);
-                let killerTriesLeft = Math.floor((1.6)**(area.length**0.5));
-                sudoku.hasSolution = false;
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 2);
+                sudoku.hasTask = false;
                 copy = sudoku.deepcopy();
-                while ( !sudoku.hasSolution && killerTriesLeft > 0) {
+                while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
+                    sudoku.updateBoardPreset("task", area, 0);
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, Math.min(2, area.length), Math.ceil(area.length**(0.4)));
                     if (killerRegions !== null) {
                         regions = killerRegions;
@@ -253,11 +301,11 @@ class SudokuUtils {
                             regions,
                             true
                         );
-                        Builder.buildOnlySolution(sudoku);
+                        Builder.build(sudoku);
                     }
-                    killerTriesLeft--;
+                    triesLeft--;
                 }
-                if ( !sudoku.hasSolution) {
+                if ( !sudoku.hasTask) {
                     console.log("  killer region creation was unsuccessful");
                     return copy;
                 }

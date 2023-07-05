@@ -113,6 +113,7 @@ class Style {
             stronger: 3/50,
             strong: 5/50,
             wide: 7/50,
+            fat: 9/50,
         },
         style: Style.border.style
     };
@@ -155,6 +156,8 @@ class Style {
             fontWeight: Style.text.fontWeight.bold,
             color: Style.color.black,
             bgColor: Style.color.white,
+            shadowColor: Style.color.white,
+            shadowWidth: 2/50,
         },
         outskirtRegion: {
             bWidth: Style.border.width.normal,

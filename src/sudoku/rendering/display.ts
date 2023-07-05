@@ -17,10 +17,11 @@ class Display {
                     if (binaryCount === 0) {
                         text = "☒";
                     }
-                    div = CellContent.getSingleText(square, text, isNotSameInTask ? Style.color.darkgray : Style.color.black);
+                    div = CellContent.getSingleText(square, text, isNotSameInTask ? Style.color.darkgray : Style.color.black, null, null,
+                        isNotSameInTask, Style.color.white);
                 } else {
                     let text = BinaryUtils.binary32ToNumbers(square.binary);
-                    div = CellContent.getMultiText(square, text, Style.color.darkgray);
+                    div = CellContent.getMultiText(square, text, Style.color.darkgray, null, true, Style.color.white);
                 }
                 square.addContent(div);
             },
@@ -60,7 +61,8 @@ class Display {
         displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             let square = frame.squares[region[0][0]][region[0][1]];
             let text = region.length;
-            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null, 0.4, 1.5);
+            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null,
+                null, null, 0.4, 1.5);
             square.addContent(div);
         },
 
@@ -351,10 +353,11 @@ class Display {
                     if (region[i + 1][1] === region[i][1]) {
                         lRight = 0;
                     }
-                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, Style.line.width.wide, Style.color.darkgray, Style.line.style.solid, 0.7);
+                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, Style.line.width.wide, Style.color.black, Style.line.style.solid, 0.2);
                     square.addContent(div);
                 }
             },
+
             displayNumbered(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 Display.region.palindrome.display(frame, region, hintValues, hintPos);
                 for (let i = 0; i < region.length; i++) {
@@ -364,6 +367,24 @@ class Display {
                     let square = frame.squares[region[i][0]][region[i][1]];
                     let text = i > (region.length - 1) / 2 ? region.length - i : i + 1;
                     let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text);
+                    square.addContent(div);
+                }
+            },
+        },
+
+        sequence: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length - 1; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let lDown = region[i + 1][0] > region[i][0] ? 1.08 : -1.08;
+                    if (region[i + 1][0] === region[i][0]) {
+                        lDown = 0;
+                    }
+                    let lRight = region[i + 1][1] > region[i][1] ? 1.08 : -1.08;
+                    if (region[i + 1][1] === region[i][1]) {
+                        lRight = 0;
+                    }
+                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, Style.line.width.normal, Style.color.black, Style.line.style.solid, 0.6);
                     square.addContent(div);
                 }
             },
@@ -487,8 +508,8 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]), null, Style.color.white,
-                null, null,null, 1.8);
+                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]), null, Style.color.transparent,
+                null, null, true, Style.color.white, null, 1.8);
                 square.addContent(div);
             },
 
@@ -562,7 +583,8 @@ class Display {
                     let denominator = hintValues[0] % 100;
                     text = `${numerator}/${denominator}`;
                 }
-                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null, null, 2);
+                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null,
+                    null, null, null, 2);
                 square.addContent(div);
                 div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.6);
                 square.addContent(div);

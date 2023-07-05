@@ -11,7 +11,7 @@ class Rule {
 
     public static INSIDE_RULES = ["antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
-        "diagonal", "palindrome", "renban", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+        "diagonal", "palindrome", "sequence", "renban", "killer", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
         "quadro"]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
@@ -21,8 +21,8 @@ class Rule {
         {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"}, {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"},
         {en: "antielephant", cz: "antielephant"}, {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"},
         {en: "antizebra", cz: "antizebra"}, {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"},
-        {en: "antiwizard", cz: "antiwizard"}, {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindrom"},
-        {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"},
+        {en: "antiwizard", cz: "antiwizard"}, {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"},
+        {en: "sequence", cz: "aritmetické posloupnosti"}, {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"},
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"},
         {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"},
         {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"},
@@ -96,6 +96,12 @@ class Rule {
             palindrome: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.palindrome.solve(binaries);
+                },
+            },
+
+            sequence: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.region.sequence.solve(binaries);
                 },
             },
         },
@@ -931,6 +937,7 @@ class Rule {
             },
         },
 
+        // region - cells can be in any order
         renban: {
             solve(binaries: number[]): void {
                 let commonBits = 0;
@@ -970,7 +977,7 @@ class Rule {
             },
         },
 
-        // cells are in the order they follow each other
+        // line - cells are in the order they follow each other
         palindrome: {
             solve(binaries: number[]): void {
                 let half = Math.ceil(binaries.length / 2);
@@ -978,6 +985,43 @@ class Rule {
                     let common = binaries[i] & binaries[binaries.length - 1 - i];
                     binaries[i] = common;
                     binaries[binaries.length - 1 - i] = common;
+                }
+            },
+        },
+
+        //line - cells are in the order they follow each other
+        sequence: {
+            solve(binaries: number[]): void {
+                if (binaries.length < 3) {
+                    return;
+                }
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < first.length; i++) {
+                    for (let j = 0; j < second.length; j++) {
+                        let start = first[i];
+                        let difference = second[j] - first[i];
+                        let end = start + difference * (binaries.length - 1);
+                        if (end > 32 || end < 1) {
+                            continue;
+                        }
+                        let isPossible = true;
+                        for (let k = 0; k < binaries.length; k++) {
+                            if ((binaries[k] & (1 << (start + difference * k - 1))) === 0) {
+                                isPossible = false;
+                                break;
+                            }
+                        }
+                        if (isPossible) {
+                            for (let k = 0; k < binaries.length; k++) {
+                                newBinaries[k] |= 1 << (start + difference * k - 1);
+                            }
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] = newBinaries[i];
                 }
             },
         },

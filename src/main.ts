@@ -21,7 +21,7 @@ class Main {
             // Renderer.render(sudoku.task, 100, 300);
 
             renderName = true;
-            // renderSolution = true;
+            renderSolution = true;
             console.log("");
             console.log("NEXT");
             if (sudoku.hasSolution && sudoku.hasTask) {
@@ -507,7 +507,7 @@ class Main {
                     let data: FourConnectDataType = {
                         glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "makodoku6"],
-                        glueWeights: [400, 4, 4, 4, 4, 4, 1, 4, 4, 4, 4, 4, 1],
+                        glueWeights: [4, 4, 4, 4, 4, 4, 1, 4, 4, 4, 4, 4, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
                             "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"],
@@ -517,23 +517,22 @@ class Main {
                         ruleCounts: [0, 1, 2],
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
-                        rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "renban", "killer", "antiking", "antiknight",
-                            "nonconsecutive", "consecutive", "greaterThanOrEqual",
+                        rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "renban",
+                            "killer", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
-                        ruleWeights: [3, 3, 3, 300, 300, 400, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 1, 1],
-                        rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindrom", "renban", "killer", "antiking", "antiknight",
-                            "nesousledné", "sousledné", "větší/menší",
+                        ruleWeights: [3, 3, 3, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 1, 1],
+                        rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "renban",
+                            "killer", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
                             "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "xSkyscraperVisible"],
                             ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
                             ["diagonal", "antiking", "antiknight"],
-                            ["killer", "renban"],
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         haveNoTaskBinariesInClues: [
-                            "palindrom", "renban", "killer", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6"
+                            "palindrom", "sequence", "renban", "killer", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6"
                         ],
                         sizeIncrease: [],
                         areas: [],
@@ -717,75 +716,15 @@ class Main {
                                     default:
                                         throw "Invalid increasesSizeRule type:" + nextRule;
                                 }
-                            } else if (nextRule === "killer") {
-                                sudoku.updateBuilderTries(5, 2, 10);
-                                let killerTriesLeft = 20;
-                                sudoku.hasTask = false;
-                                let copy = sudoku.deepcopy();
-                                while ( !sudoku.hasTask && killerTriesLeft > 0) {
-                                    sudoku = copy.deepcopy();
-                                    let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 3, 5);
-                                    if (killerRegions !== null) {
-                                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
-                                            sudoku, normalRegions, false, false,
-                                            Rule.solve.clue.killer.solve,
-                                            Rule.solve.clue.killer.solveDigitsRepeat,
-                                            null,
-                                            Display.clue.killer.display,
-                                            false,
-                                            true,
-                                            killerRegions,
-                                            true
-                                        );
-                                        Builder.build(sudoku);
-                                    }
-                                    killerTriesLeft--;
-                                }
-                                if ( !sudoku.hasTask) {
-                                    console.log("killer region creation was unsuccessful");
-                                    return [sudoku, false];
-                                }
-                                sudoku.updateBoardPreset("task", area, 0);
-                            } else if (nextRule === "palindrome") {
-                                let count = Math.floor(Math.random() * 2 + 1);
-
-                                sudoku.updateBuilderTries(5, 2, 10);
-                                let palindromeTriesLeft = 50;
-                                sudoku.hasSolution = false;
-                                let copy = sudoku.deepcopy();
-                                let palindromeRegions: number[][] = [];
-                                while ( !sudoku.hasSolution && palindromeTriesLeft > 0) {
-                                    sudoku = copy.deepcopy();
-                                    palindromeRegions = RegionUtils.getPalindromeCurvesForArea(area, sudoku.width, normalRegions, 4, 9, count);
-                                    for (let i = 0; i < palindromeRegions.length; i++) {
-                                        sudoku.addClue(
-                                            Rule.solve.region.palindrome.solve,
-                                            null,
-                                            palindromeRegions[i].length > 8 ? Display.region.palindrome.displayNumbered : Display.region.palindrome.display,
-                                            true,
-                                            true,
-                                            palindromeRegions[i]
-                                        );
-                                        sudoku.updateBoardPreset("task", palindromeRegions[i], 0);
-                                    }
-                                    Builder.buildOnlySolution(sudoku);
-                                    palindromeTriesLeft--;
-                                }
-                                if ( !sudoku.hasSolution) {
-                                    console.log("  palindrome line creation was unsuccessful");
-                                    return [sudoku, false];
-                                }
-                                for (let i = 0; i < palindromeRegions.length; i++) {
-                                    sudoku.updateBoardPreset("task", palindromeRegions[i], 0);
-                                }
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
+                                let noTaskBinariesInClues = data.haveNoTaskBinariesInClues.indexOf(nextRule) !== -1;
                                 // @ts-ignore
-                                SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false);
-                                if (data.haveNoTaskBinariesInClues.indexOf(nextRule) !== -1) {
-                                    sudoku.updateBoardPreset("task", area, 0);
+                                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
+                                if ((nextRule === "killer" || nextRule === "sequence") && !sudoku.hasTask) {
+                                    return [sudoku, false];
                                 }
                             }
                         }
@@ -2252,7 +2191,7 @@ class Main {
         let then = new Date().getTime();
         for (let i = 0; i < 1000; i++) {
             deep = ArrayUtils.deepcopy(arrs[i]);
-            Rule.region.normal.solveNakedTriple(deep);
+            Rule.region.sequence.solve(deep);
         }
         let now = new Date().getTime();
         console.log("bef", arrs[999]);
@@ -2266,7 +2205,7 @@ class Main {
         now = new Date().getTime();
         console.log("bef", arrs[999]);
         console.log("aft", deep);
-        console.log("BRUTEFORCE time", (now - then) / 1000, "s");
+        console.log("NEW time", (now - then) / 1000, "s");
 
     }
 
@@ -2299,6 +2238,8 @@ class Main {
         // this.custom.createBasic(6, 8, null, "region", 2, 3);
         // this.custom.createBasic(6, 6, "palindrome", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "sequence", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "sequence", "region", 3, 3);
         // this.custom.createBasic(6, 6, "renban", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "renban", "region", 3, 3, true);
         // this.custom.createBasic(6, 5, "skyscraper", "region", 2, 3);
@@ -2420,6 +2361,7 @@ class Main {
         // this.create.nonconsecutive.diagonallyDownRight66region23()
         // this.create.nonconsecutive.knight66region23();
         // this.create.nonconsecutive.camel99();
+
 
 
         // this.testing();

@@ -10,7 +10,7 @@ type BasicRuleType = InsideRuleType | OutsideRuleType;
 
 type InsideRuleType = "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" |
     "antielephant" | "antikangaroo" | "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
-    "diagonal" | "palindrome" | "renban" | "killer" | "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
+    "diagonal" | "palindrome" | "sequence" | "renban" | "killer" | "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro";
 
