@@ -162,7 +162,7 @@ class Main {
                         sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rules[i], digitsRepeat, noTaskBinariesInClues);
                     } else if (Rule.OUTSIDE_RULES.indexOf(rules[i]) !== -1) {
                         // @ts-ignore
-                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, rules[i], digitsRepeat, false, false, false);
+                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, rules[i], digitsRepeat, false, RegionUtils.ALL_DIRS_4);
                         if (noTaskBinariesInClues) {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
@@ -552,7 +552,7 @@ class Main {
                         rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "renban",
                             "killer", "sumArrow", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
-                        ruleWeights: [3, 3, 30, 30, 30, 30,
+                        ruleWeights: [3, 3, 3, 3, 3, 3,
                             4, 30, 3, 3, 3, 3, 3,
                             3, 1, 3, 3, 3, 3, 3, 1, 1],
                         rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "renban",
@@ -722,36 +722,15 @@ class Main {
                             let regs: number[][];
                             if (data.increaseSizeRules.indexOf(nextRule) !== -1) {
                                 let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
-                                switch (nextRule) {
-                                    case "skyscraper":
-                                        regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
-                                        sudoku.addClues(
-                                            regs.length,
-                                            Rule.solve.clue.skyscraper.solve,
-                                            null,
-                                            Display.clue.skyscraper.display,
-                                            false,
-                                            false,
-                                            regs,
-                                            true
-                                        );
-                                        break;
-                                    case "xSkyscraperVisible":
-                                        regs = RegionUtils.getGridlinesForArea(area, sudoku.width, skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4]);
-                                        sudoku.addClues(
-                                            regs.length,
-                                            Rule.solve.clue.xSkyscraperVisible.solve,
-                                            null,
-                                            Display.clue.xSkyscraperVisible.display,
-                                            false,
-                                            true,
-                                            regs,
-                                            true
-                                        );
-                                        break;
-                                    default:
-                                        throw "Invalid increasesSizeRule type:" + nextRule;
+                                let isForced: boolean;
+                                if (nextRule === "skyscraper") {
+                                    isForced = true!;
+                                } else {
+                                    isForced = false;
                                 }
+                                let dirs = skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4];
+                                // @ts-ignore
+                                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, nextRule, false, false, dirs);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
@@ -1481,8 +1460,8 @@ class Main {
                     true,
                 );
 
+                sudoku.updateBuilderTries(100, 2, 200);
                 Builder.build(sudoku);
-
                 Main.print.important(sudoku);
             },
 
@@ -1490,25 +1469,12 @@ class Main {
                 let sudoku = new Sudoku(7, 7);
                 sudoku.name = "X viditelné mrakodrapy";
 
-                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-
                 SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-                let xSkyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width);
-                sudoku.addSameCluesDiffRegions(
-                    Rule.solve.clue.xSkyscraperVisible.solve,
-                    null,
-                    Display.clue.xSkyscraperVisible.display,
-                    false,
-                    true,
-                    xSkyscraperRegs,
-                    true,
-                    null,
-                    null
-                );
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, "xSkyscraperVisible", false, false, RegionUtils.DOWN | RegionUtils.RIGHT);
 
                 Builder.build(sudoku);
-
                 Main.print.important(sudoku);
             },
 
@@ -1519,7 +1485,7 @@ class Main {
                 SudokuUtils.addNonRegionSudoku(sudoku, 63, [1, 1], 6, 6);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, "xSkyscraperVisible", false, true);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(2000, 1, 2000);
@@ -1549,7 +1515,7 @@ class Main {
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
                 SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, "diagonal", false, true);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, "xSkyscraperVisible", false, true, true, false);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(3000, 1, 3000);
@@ -1565,7 +1531,7 @@ class Main {
                 SudokuUtils.addNonRegionSudoku(sudoku, 31, [1, 1], 5, 5);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, "xSkyscraperVisible", false, true, false, false);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(1000, 1, 1000);
@@ -1582,7 +1548,7 @@ class Main {
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
                 SudokuUtils.addBasicInsideRule(sudoku, area, 5, 5, normalRegions, "diagonal", false, true);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, "xSkyscraperVisible", false, true, true, false);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
 
                 sudoku.updateBoardPreset("task", area, 0);
 
@@ -1597,7 +1563,7 @@ class Main {
                 SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4)
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, "xSkyscraperVisible", false, true, false, false);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
 
@@ -1612,7 +1578,7 @@ class Main {
                 SudokuUtils.addNonRegionSudoku(sudoku, 15, [1, 1], 4, 4);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, "xSkyscraperVisible", false, true, false, false);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
 
@@ -2251,7 +2217,7 @@ class Main {
 
         // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
-        this.create.turnaj.regionAndLineSmall66(2);
+        // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
 
         // this.create.normal._99region33BruteforceTest();

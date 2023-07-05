@@ -114,20 +114,22 @@ class SudokuUtils {
         width: number,
         rule: OutsideRuleType,
         digitsRepeat: boolean,
-        isForced: boolean = false,
-        isDiagonal: boolean = false,
         hasHintPos: boolean = false,
+        directions: number = RegionUtils.ALL_DIRS_4,
     ): void {
-        // TODO add choice to specify which sides (all four by default) and merge with random four connected
-        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
-        if (isDiagonal) {
-            skyscraperRegs = skyscraperRegs.concat(RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, RegionUtils.ALL_DIRS_DIAGONAL));
-        }
+        let orthogonals = directions & RegionUtils.ALL_DIRS_4;
+        let diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
+
+        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, orthogonals);
+        skyscraperRegs = skyscraperRegs.concat(RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, diagonals));
+
         let hintPos: number[] | null = null;
         if (hasHintPos) {
             hintPos = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
         }
+
         let solve: ClueRuleSolve;
+        let isForced: boolean;
         switch (rule) {
             case "skyscraper":
             case "xSkyscraperVisible":
@@ -135,9 +137,11 @@ class SudokuUtils {
                 if (rule === "skyscraper") {
                     solve = digitsRepeat ? Rule.solve.clue.skyscraper.solveDigitsRepeat : Rule.solve.clue.skyscraper.solve;
                     display = Display.clue.skyscraper.display;
+                    isForced = false;
                 } else {
                     solve = digitsRepeat ? Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.clue.xSkyscraperVisible.solve;
                     display = Display.clue.xSkyscraperVisible.display;
+                    isForced = true;
                 }
                 sudoku.addClues(
                     skyscraperRegs.length,
