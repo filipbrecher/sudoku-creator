@@ -148,8 +148,8 @@ class SudokuUtils {
                     solve,
                     null,
                     display,
-                    false,
-                    isForced,
+                    hasHintPos,
+                    hasHintPos ? true : isForced,
                     skyscraperRegs,
                     true,
                     hintPos

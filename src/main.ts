@@ -1408,6 +1408,60 @@ class Main {
                 Main.print.important(sudoku);
             },
 
+            renbanRegionsInHintsRecursion66region23(): void {
+                let sudoku = new Sudoku(8, 8);
+                sudoku.name = "renban rekurzivní mrakodrapy";
+
+                let allArea = RegionUtils.getRectangle(0, sudoku.width, 8, 8);
+                sudoku.updateBoardPreset("fullBinary", allArea, 63);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, "skyscraper", false, true);
+
+                let skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
+                    [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
+                sudoku.addClues(
+                    8,
+                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    null,
+                    Display.clue.skyscraper.displayForRecursion,
+                    true,
+                    true,
+                    skyscraperRegs,
+                    true,
+                    [0, 0, 7, 7, 63, 63, 56, 56],
+                    null
+                );
+
+                sudoku.updateBuilderTries(5, 1, 10);
+                let triesLeft = 1000;
+                sudoku.hasTask = false;
+                let copy = sudoku.deepcopy();
+                while ( !sudoku.hasTask && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    let renbanRegions = RegionUtils.getRenbanRegionsForArea(allArea, sudoku.width, 4, 6, 3, false);
+                    if (renbanRegions !== null) {
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.region.renban.solve,
+                            null,
+                            Display.region.renban.displayGreyBackground,
+                            true,
+                            true,
+                            renbanRegions
+                        );
+                        Builder.build(sudoku);
+                    }
+                    triesLeft--;
+                }
+                if ( !sudoku.hasTask) {
+                    console.log("  renban region creation was unsuccessful");
+                    return;
+                }
+
+                Main.print.important(sudoku);
+            },
         },
 
         xSkyscraperVisible: {
@@ -2336,6 +2390,7 @@ class Main {
         // this.create.skyscraper.recursion99region33();
         // this.create.skyscraper.recursion66region23();
         // this.create.skyscraper.recursion44region22();
+        // this.create.skyscraper.renbanRegionsInHintsRecursion66region23();
 
         // this.create.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce();
         // this.create.xSkyscraperVisible.topLeft66region23();
