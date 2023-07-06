@@ -10,7 +10,7 @@ class Rule {
 
 
     public static INSIDE_RULES = ["antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
-        "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
+        "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard", "evenOdd",
         "diagonal", "palindrome", "sequence", "renban", "killer", "sumArrow", "nonconsecutive", "consecutive", "greaterThanOrEqual",
         "fortress", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
@@ -22,7 +22,7 @@ class Rule {
         {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"}, {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"},
         {en: "antielephant", cz: "antielephant"}, {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"},
         {en: "antizebra", cz: "antizebra"}, {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"},
-        {en: "antiwizard", cz: "antiwizard"}, {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"},
+        {en: "antiwizard", cz: "antiwizard"}, {en: "evenOdd", cz: "sudoliché"}, {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"},
         {en: "sequence", cz: "aritmetické posloupnosti"}, {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"},
         {en: "fortress", cz: "pevnosti"},
@@ -115,6 +115,14 @@ class Rule {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.sequence.solve(binaries);
                 },
+            },
+        },
+
+        single: {
+            evenOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.single.evenOdd.solve(binaries, hint, solveType);
+                }
             },
         },
 
@@ -1034,6 +1042,46 @@ class Rule {
                 }
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] = newBinaries[i];
+                }
+            },
+        },
+    }
+
+    public static single = {
+        // 0 means even, 1 means odd
+        evenOdd: {
+            getHint(binaries: number[]): number {
+                return BinaryUtils.getEvenBits(binaries[0]) === 0 ? 1 : 0;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number): void {
+                if (hintValue === 0) {
+                    binaries[0] = BinaryUtils.getEvenBits(binaries[0]);
+                } else {
+                    binaries[0] = BinaryUtils.getOddBits(binaries[0]);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
+                let _this = Rule.single.evenOdd;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0]);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        return null;
+                    default:
+                        return null;
                 }
             },
         },

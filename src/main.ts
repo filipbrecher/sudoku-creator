@@ -550,13 +550,13 @@ class Main {
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "renban",
-                            "killer", "sumArrow", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress",
+                            "killer", "sumArrow", "evenOdd", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
                         ruleWeights: [3, 3, 3, 3, 3, 3,
-                            4, 3, 3, 3, 3, 3, 3, 3,
+                            4, 3, 3, 3, 3, 3, 3, 3, 3,
                             3, 1, 3, 3, 3, 3, 3, 1, 1],
                         rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "renban",
-                            "killer", "součtové šipky", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší", "pevnosti",
+                            "killer", "součtové šipky", "sudoliché", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší", "pevnosti",
                             "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -565,7 +565,7 @@ class Main {
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
                             ["sequence", "sumArrow"], // have similar line width
-                            ["renban", "fortress"] // both have grey background
+                            ["renban", "fortress", "evenOdd"] // have grey background
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         haveNoTaskBinariesInClues: [
@@ -2217,6 +2217,105 @@ class Main {
                 Main.print.important(sudoku);
             },
         },
+
+        consecutive: {
+            snake66region23(): void {
+                let sudoku = new Sudoku(6, 6);
+                sudoku.name = "sousledný had";
+
+                let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+
+                sudoku.updateBuilderTries(10, 10, 100);
+                let snakes: number[][] = [];
+                let copy = sudoku.deepcopy();
+                let triesLeft = 10000;
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    triesLeft--;
+                    sudoku = copy.deepcopy();
+                    snakes = RegionUtils.getCurvesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 25, 1);
+                    if (snakes[0].length < 15) {
+                        continue;
+                    }
+                    let pairs = [];
+                    for (let i = 0; i < snakes.length; i++) {
+                        for (let j = 0; j < snakes[i].length - 1; j++) {
+                            pairs.push([snakes[i][j], snakes[i][j + 1]]);
+                        }
+                    }
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        sudoku, normalRegions, false, true,
+                        Rule.solve.pair.consecutive.solve,
+                        Rule.solve.pair.consecutive.solveDigitsRepeat,
+                        null,
+                        null,
+                        true,
+                        true,
+                        pairs,
+                        true,
+                        null,
+                        [1]
+                    );
+                    for (let i = 0; i < snakes.length; i++) {
+                        sudoku.addCustomDisplay(Display.region.sequence.display, snakes[i]);
+                        sudoku.updateBoardPreset("task", snakes[i], 0);
+                    }
+                    sudoku.updateGivens("binaries", null, 3);
+                    Builder.build(sudoku);
+                }
+
+                Main.print.important(sudoku);
+            },
+
+            snake99region33(): void {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "sousledný had";
+
+                let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+
+                sudoku.updateBuilderTries(5, 1, 5);
+                let snakes: number[][] = [];
+                let copy = sudoku.deepcopy();
+                let triesLeft = 10000;
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    triesLeft--;
+                    sudoku = copy.deepcopy();
+                    snakes = RegionUtils.getCurvesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 20, 2);
+                    if ((snakes[0].length < 15 || snakes[1].length < 15) ) {
+                        continue;
+                    }
+                    let pairs = [];
+                    for (let i = 0; i < snakes.length; i++) {
+                        for (let j = 0; j < snakes[i].length - 1; j++) {
+                            pairs.push([snakes[i][j], snakes[i][j + 1]]);
+                        }
+                    }
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        sudoku, normalRegions, false, true,
+                        Rule.solve.pair.consecutive.solve,
+                        Rule.solve.pair.consecutive.solveDigitsRepeat,
+                        null,
+                        null,
+                        true,
+                        true,
+                        pairs,
+                        true,
+                        null,
+                        [1]
+                    );
+                    for (let i = 0; i < snakes.length; i++) {
+                        sudoku.addCustomDisplay(Display.region.sequence.display, snakes[i]);
+                        sudoku.updateBoardPreset("task", snakes[i], 0);
+                    }
+                    Builder.build(sudoku);
+                }
+
+                Main.print.important(sudoku);
+            },
+        },
     }
 
     public static testing(): void {
@@ -2270,7 +2369,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        this.create.fourConnected.turnaj(2, 2);
+        // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2312,6 +2411,7 @@ class Main {
         // this.custom.createBasic(16, 16, "skyscraper", "region", 4, 4);
         // this.custom.createBasic(7, 7, "xSkyscraperVisible", "irregular");
         // this.custom.createBasic(6, 6, "xSkyscraperVisible", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "evenOdd", "region", 2, 3);
         // this.custom.createBasic(6, 5, "antiferz", "region", 2, 3);
         // this.custom.createBasic(6, 5, "antiking", "region", 2, 3);
         // this.custom.createBasic(6, 6, "antiking", "region", 2, 3);
@@ -2341,6 +2441,8 @@ class Main {
         // this.custom.createBasic(6, 5, "consecutive", "region", 2, 3);
         // this.custom.createBasic(6, 5, "greaterThanOrEqual", "region", 2, 3);
         // this.custom.createBasic(9, 9, "greaterThanOrEqual", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
         // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
         // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
         // this.custom.createBasic(6, 6, "kropki", "region", 2, 3, true);
@@ -2373,7 +2475,6 @@ class Main {
         // this.custom.createBasic(6, 6, "quadro", "none");
         // this.custom.createBasic(6, 6, "quadro", "region", 2, 3);
         // this.custom.createBasic(9, 9, "quadro", "region", 3, 3);
-
 
         // this.create.testing._44region22();
 
@@ -2425,6 +2526,10 @@ class Main {
         // this.create.nonconsecutive.diagonallyDownRight66region23()
         // this.create.nonconsecutive.knight66region23();
         // this.create.nonconsecutive.camel99();
+
+
+        // this.create.consecutive.snake66region23();
+        // this.create.consecutive.snake99region33();
 
 
         // this.testing();

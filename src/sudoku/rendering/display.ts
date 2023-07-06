@@ -459,6 +459,19 @@ class Display {
         },
     }
 
+    public static single = {
+        evenOdd: {
+            // 0 even, 1 odd
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintValues.length === 2 || (hintValues.length === 1 && hintValues[0] === 1)) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                square.setBackgroundColor(Style.color.gray);
+            },
+        },
+    }
+
     public static orthogonal = {
         consecutive: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

@@ -298,7 +298,9 @@ class SudokuUtils {
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
-                    sudoku.updateBoardPreset("task", area, 0);
+                    if (noTaskBinariesInClues) {
+                        sudoku.updateBoardPreset("task", area, 0);
+                    }
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, Math.min(2, area.length), Math.ceil(area.length**(0.4)));
                     if (killerRegions !== null) {
                         regions = killerRegions;
@@ -364,6 +366,21 @@ class SudokuUtils {
                     return copy;
                 }
                 break;
+            case "evenOdd":
+                for (let i = 0; i < area.length; i++) {
+                    sudoku.addClue(
+                        Rule.solve.single.evenOdd.solve,
+                        null,
+                        Display.single.evenOdd.display,
+                        false,
+                        true,
+                        [area[i]],
+                        true,
+                        null,
+                        null
+                    );
+                }
+                break;
             case "antiferz":
             case "antiking":
             case "antiknight":
@@ -423,25 +440,37 @@ class SudokuUtils {
                 );
                 break;
             case "fortress":
-                let fortressArea: number[] | null;
-                let fortressPairs: [number, number][] | null;
-                [fortressPairs, fortressArea] = RegionUtils.getFortressForArea(area, sudoku.width, 0.4);
-                if (fortressPairs === null || fortressArea === null) {
-                    console.log("  fortress creation was unsuccessful");
-                    return sudoku;
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 2) + 1;
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    triesLeft--;
+                    sudoku = copy.deepcopy();
+                    let fortressArea: number[] | null;
+                    let fortressPairs: [number, number][] | null;
+                    [fortressPairs, fortressArea] = RegionUtils.getFortressForArea(area, sudoku.width, 0.4);
+                    if (fortressPairs === null || fortressArea === null) {
+                        continue;
+                    }
+                    sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, fortressArea);
+                    sudoku.addSameCluesDiffRegions(
+                        Rule.solve.pair.greaterThanOrEqual.solve,
+                        null,
+                        null,
+                        true,
+                        true,
+                        fortressPairs,
+                        true,
+                        null,
+                        [1]
+                    );
+                    Builder.buildOnlySolution(sudoku);
                 }
-                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, fortressArea);
-                sudoku.addSameCluesDiffRegions(
-                    Rule.solve.pair.greaterThanOrEqual.solve,
-                    null,
-                    null,
-                    true,
-                    true,
-                    fortressPairs,
-                    true,
-                    null,
-                    [1]
-                );
+                if ( !sudoku.hasSolution) {
+                    console.log("  fortress creation was unsuccessful");
+                    return copy;
+                }
                 break;
             case "kropki":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
