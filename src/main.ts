@@ -550,13 +550,13 @@ class Main {
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "renban",
-                            "killer", "sumArrow", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual",
+                            "killer", "sumArrow", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
                         ruleWeights: [3, 3, 3, 3, 3, 3,
-                            4, 30, 3, 3, 3, 3, 3,
+                            4, 3, 3, 3, 3, 3, 3, 3,
                             3, 1, 3, 3, 3, 3, 3, 1, 1],
                         rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "renban",
-                            "killer", "součtové šipky", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší",
+                            "killer", "součtové šipky", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší", "pevnosti",
                             "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -564,7 +564,8 @@ class Main {
                             ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
-                            ["sequence", "sumArrow"], // have the same line width
+                            ["sequence", "sumArrow"], // have similar line width
+                            ["renban", "fortress"] // both have grey background
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         haveNoTaskBinariesInClues: [
@@ -2269,7 +2270,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 2);
+        this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2340,6 +2341,8 @@ class Main {
         // this.custom.createBasic(6, 5, "consecutive", "region", 2, 3);
         // this.custom.createBasic(6, 5, "greaterThanOrEqual", "region", 2, 3);
         // this.custom.createBasic(9, 9, "greaterThanOrEqual", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
         // this.custom.createBasic(6, 6, "kropki", "region", 2, 3, true);
         // this.custom.createBasic(6, 7, "kropki", "region", 2, 3, true);
         // this.custom.createBasic(6, 8, "kropki", "irregular", null, null, true);
@@ -2422,7 +2425,6 @@ class Main {
         // this.create.nonconsecutive.diagonallyDownRight66region23()
         // this.create.nonconsecutive.knight66region23();
         // this.create.nonconsecutive.camel99();
-
 
 
         // this.testing();

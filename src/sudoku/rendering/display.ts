@@ -25,7 +25,6 @@ class Display {
                 }
                 square.addContent(div);
             },
-
         },
     }
 

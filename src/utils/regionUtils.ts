@@ -440,7 +440,7 @@ class RegionUtils {
         return false;
     }
 
-    public static getNonTouchingRegionsForRegions(masterWidth: number, regions: number[][], canTouchDiagonally: boolean): number[][] {
+    private static getNonTouchingRegionsForRegions(masterWidth: number, regions: number[][], canTouchDiagonally: boolean): number[][] {
         ArrayUtils.shuffle(regions);
         let neighbors: number[][] = [];
         for (let i = 0; i < regions.length; i++) {
@@ -490,6 +490,68 @@ class RegionUtils {
             triesLeft--;
         }
         return null;
+    }
+
+    // FORTRESS PAIRS AND REGION
+
+    // for fortress area, fillInPercent is of a value between 0 a 1;
+    private static getFortressAreaForArea(ids: number[], masterWidth: number, fillInPercent: number): number[] | null {
+        let regCreator = new RegionCreator(ids, masterWidth);
+        regCreator.setRegionConditions(0.4, 0, true, 1, 1, 4);
+        regCreator.createNewRegionSizes();
+        regCreator.createNewBoard();
+        if ( !regCreator.hasBoard) {
+            return null;
+        }
+        let regions = regCreator.regions;
+        ArrayUtils.shuffle(regions);
+        let leftCellsCount = ids.length;
+        let threshold = fillInPercent * leftCellsCount;
+        while (threshold < leftCellsCount) {
+            if (regions.length === 0) {
+                return null;
+            }
+            leftCellsCount -= regions.pop()!.length;
+        }
+        let fortressArea: number[] = [];
+        for (let i = 0; i < regions.length; i++) {
+            for (let j = 0; j < regions[i].length; j++) {
+                fortressArea.push(regions[i][j]);
+            }
+        }
+        return fortressArea;
+    }
+
+    // return pairs(first cell is the bigger one) and the occupied area
+    public static getFortressForArea(ids: number[], masterWidth: number, fillInPercent: number): [[number, number][], number[]] | [null, null] {
+        let fortressArea = RegionUtils.getFortressAreaForArea(ids, masterWidth, fillInPercent);
+        if (fortressArea === null) {
+            return [null, null];
+        }
+        let spacings = [];
+        for (let i = 0; i < 4; i++) {
+            spacings.push(RegionUtils.getSpacing(masterWidth, 1 << i));
+        }
+        ArrayUtils.sortNumbers(fortressArea);
+        let pairs: [number, number][] = [];
+        for (let i = 0; i < fortressArea.length; i++) {
+            let nextId = fortressArea[i];
+            for (let i = 0; i < 4; i++) {
+                let spacing = spacings[i];
+                let dir = 1 << i;
+                if (
+                    ((dir & RegionUtils.LEFT) !== 0 && nextId % masterWidth === 0) ||
+                    ((dir & RegionUtils.RIGHT) !== 0 && nextId % masterWidth === masterWidth - 1)
+                ) {
+                    continue;
+                }
+                if (ArrayUtils.indexOfNumberSorted(ids, nextId + spacing) !== -1 &&
+                    ArrayUtils.indexOfNumberSorted(fortressArea, nextId + spacing) === -1) {
+                    pairs.push([nextId, nextId + spacing]);
+                }
+            }
+        }
+        return [pairs, fortressArea]
     }
 
     // CURVE

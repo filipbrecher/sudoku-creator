@@ -422,6 +422,27 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "fortress":
+                let fortressArea: number[] | null;
+                let fortressPairs: [number, number][] | null;
+                [fortressPairs, fortressArea] = RegionUtils.getFortressForArea(area, sudoku.width, 0.4);
+                if (fortressPairs === null || fortressArea === null) {
+                    console.log("  fortress creation was unsuccessful");
+                    return sudoku;
+                }
+                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, fortressArea);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.pair.greaterThanOrEqual.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    fortressPairs,
+                    true,
+                    null,
+                    [1]
+                );
+                break;
             case "kropki":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.kropki.solveDigitsRepeat : Rule.solve.pair.kropki.solve;
