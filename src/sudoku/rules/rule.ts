@@ -12,7 +12,7 @@ class Rule {
     public static INSIDE_RULES = ["evenOrOdd", "evenAndOdd", "even", "odd",
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
-        "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+        "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
         "quadro",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
@@ -27,7 +27,8 @@ class Rule {
         {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"}, {en: "antielephant", cz: "antielephant"},
         {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"}, {en: "antizebra", cz: "antizebra"},
         {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"}, {en: "antiwizard", cz: "antiwizard"},
-        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti/nerovnosti"},
+        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"},
+        {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "rovnosti/nerovnosti"},
         {en: "fortress", cz: "pevnosti"}, {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
         {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"},
         {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"},
@@ -158,7 +159,6 @@ class Rule {
                 },
             },
 
-            // no hint
             nonconsecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.pair.nonconsecutive.solve(binaries, false);
@@ -170,7 +170,6 @@ class Rule {
                 },
             },
 
-            // with hint, 0 means not consecutive, 1 means yes
             consecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.consecutive.solve(binaries, fullBinary, hint, solveType, false);
@@ -182,7 +181,17 @@ class Rule {
                 },
             },
 
-            // with hint, -1 means first is smaller, 0 is equal and 1 means the first one is larger
+            greaterThanConsecutive: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.greaterThanConsecutive.solve(binaries, fullBinary, hint, solveType, false);
+                },
+
+                // recommended with bruteforce
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.greaterThanConsecutive.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+
             greaterThanOrEqual: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.greaterThanOrEqual.solve(binaries, hint, solveType);
@@ -1208,7 +1217,7 @@ class Rule {
             },
         },
 
-        // with hint
+        // with hint, 0 means nonconsecutive, 1 means consecutive
         consecutive: {
             getHint(binaries: number[]): number {
                 return (binaries[0] << 1 === binaries[1]) || (binaries[1] << 1 === binaries[0]) ? 1 : 0;
@@ -1247,7 +1256,55 @@ class Rule {
             },
         },
 
-        // with hint
+        //with hint, -1 means the first one is smaller by exactly one, 0 means nonconsecutive, 1 means the first one is larger by exactly one
+        greaterThanConsecutive: {
+            getHint(binaries: number[]): number {
+                if (binaries[0] === binaries[1] >> 1) {
+                    return -1;
+                } else if (binaries[0] === binaries[1] << 1) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    Rule.pair.nonconsecutive.solve(binaries, digitsRepeat);
+                } else if (hintValue === -1) {
+                    binaries[1] &= (binaries[0] << 1);
+                    binaries[0] &= (binaries[1] >> 1);
+                } else if (hintValue === 1) {
+                    binaries[1] &= (binaries[0] >> 1);
+                    binaries[0] &= (binaries[1] << 1);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.pair.greaterThanConsecutive;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint, -1 means first is smaller, 0 is equal and 1 means the first one is larger
         greaterThanOrEqual: {
             getHint(binaries: number[]): number {
                 if (binaries[0] === binaries[1]) {

@@ -11,7 +11,7 @@ type BasicRuleType = InsideRuleType | OutsideRuleType;
 type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
-    "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
+    "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro" |
     "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "sumArrow" |

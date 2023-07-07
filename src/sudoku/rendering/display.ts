@@ -551,21 +551,16 @@ class Display {
     public static orthogonal = {
         consecutive: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 ||(hintValues.length === 1 && hintValues[0] === 0)) {
+                if (hintValues === null || region.length < 2 || hintValues.length > 1 || hintValues[0] === 0) {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                if (hintValues.length === 2) {
-                    let div = CellContent.getBorderText(square, dir, "?");
-                    square.addContent(div);
-                } else {
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black)
-                    square.addContent(div);
-                }
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black)
+                square.addContent(div);
             },
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2 || hintValues[0] === 0) {
+                if (hintValues === null || region.length < 2 || hintValues.length > 1 || hintValues[0] === 0) {
                     return;
                 }
                 let y = (region[0][0] + region[1][0]) / 2;
@@ -573,6 +568,44 @@ class Display {
                 let square = frame.squares[y][x];
                 let div = CellContent.getShape(square, Style.shape.circle, Style.color.white, Style.color.black, 1, null, 0.5);
                 square.addContent(div);
+            },
+        },
+        greaterThanConsecutive: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                if (hintValues.length > 1) {
+                    let div = CellContent.getBorderText(square, dir, "?");
+                    square.addContent(div);
+                } else {
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, 1.2);
+                    square.addContent(div);
+                    let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollow : Style.shape.triangleUpHollow;
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, Style.color.black, rotation);
+                    square.addContent(div);
+                }
+            },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], [y, x]);
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                if (hintValues.length > 1) {
+                    let div = CellContent.getSingleText(square, "?");
+                    square.addContent(div);
+                } else {
+                    let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollow : Style.shape.triangleUpHollow;
+                    let div = CellContent.getShape(square, shape, Style.color.black, Style.color.black, null, rotation, 0.4);
+                    square.addContent(div);
+                }
             },
         },
         greaterThanOrEqual: {

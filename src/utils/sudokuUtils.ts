@@ -247,12 +247,19 @@ class SudokuUtils {
                 );
                 break;
             case "consecutive":
+            case "greaterThanConsecutive":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.consecutive.solveDigitsRepeat : Rule.solve.pair.consecutive.solve;
+                if (rule === "consecutive") {
+                    solve = digitsRepeatInNormalRegions ? Rule.solve.pair.consecutive.solveDigitsRepeat : Rule.solve.pair.consecutive.solve;
+                    display = Display.orthogonal.consecutive.display;
+                } else {
+                    solve = digitsRepeatInNormalRegions ? Rule.solve.pair.greaterThanConsecutive.solveDigitsRepeat : Rule.solve.pair.greaterThanConsecutive.solve;
+                    display = Display.orthogonal.greaterThanConsecutive.display;
+                }
                 sudoku.addSameCluesDiffRegions(
                     solve,
                     null,
-                    Display.orthogonal.consecutive.display,
+                    display,
                     false,
                     true,
                     regions,

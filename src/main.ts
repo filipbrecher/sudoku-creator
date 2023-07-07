@@ -536,12 +536,12 @@ class Main {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
                         // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
-                        glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                            "XV", "sum", "difference", "product", "quotient", "makodoku6"],
-                        glueWeights: [4, 1, 4, 4, 4, 4, 1,
-                            4, 4, 4, 4, 4, 1],
+                        glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
+                            "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6"],
+                        glueWeights: [4, 1, 4, 4, 4, 4,
+                            4, 1, 4, 4, 4, 4, 4, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi/nerovnostmi", "kropkami", "kropkami na druhou",
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi", "kropkami", "kropkami na druhou",
                             "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
                         regionType: ["none", "wide", "tall", "irregular"], // wide is 2x3, tall is 3x2
@@ -551,20 +551,21 @@ class Main {
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
                             "skyscraper", "xSkyscraperVisible", "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
-                            "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
+                            "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3, 3, 1,
+                            3, 3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1,
                             3, 3, 3, 3, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "xSkyscraperVisible"],
-                            ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
+                            ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
+                                "XV", "sum", "difference", "product", "makodoku6", "quotient"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
@@ -576,7 +577,8 @@ class Main {
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         haveNoTaskBinariesInClues: [
-                            "palindrom", "sequence", "thermometer", "renban", "killer", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6"
+                            "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6",
+                            "palindrom", "sequence", "thermometer", "killer", "renban",
                         ],
                         sizeIncrease: [],
                         areas: [],
@@ -858,6 +860,17 @@ class Main {
                                     Rule.solve.pair.consecutive.solveDigitsRepeat,
                                     null,
                                     Display.orthogonal.consecutive.displayInOneCellGap,
+                                    false,
+                                    true,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "greaterThanConsecutive":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair.greaterThanConsecutive.solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.greaterThanConsecutive.displayInOneCellGap,
                                     false,
                                     true,
                                     glueOrthogonals,
@@ -2441,6 +2454,8 @@ class Main {
         // this.custom.createBasic(6, 6, ["nonconsecutive", "skyscraper"], "region", 2, 3);
         // this.custom.createBasic(6, 6, "consecutive", "region", 2, 3);
         // this.custom.createBasic(6, 5, "consecutive", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "greaterThanConsecutive", "region", 2, 3, true);
+        // this.custom.createBasic(6, 6, "greaterThanConsecutive", "region", 2, 3, true);
         // this.custom.createBasic(6, 5, "greaterThanOrEqual", "region", 2, 3);
         // this.custom.createBasic(9, 9, "greaterThanOrEqual", "region", 3, 3);
         // this.custom.createBasic(6, 6, "kropki", "region", 2, 3, true);
