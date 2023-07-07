@@ -11,8 +11,8 @@ class Rule {
 
     public static INSIDE_RULES = ["antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard", "evenOdd",
-        "diagonal", "palindrome", "sequence", "renban", "killer", "sumArrow", "nonconsecutive", "consecutive", "greaterThanOrEqual",
-        "fortress", "kropki", "kropkiSquared",
+        "diagonal", "palindrome", "sequence", "renban", "killer", "sumArrow", "nonconsecutive", "consecutive",
+        "thermometer", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
         "quadro"]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
@@ -24,8 +24,8 @@ class Rule {
         {en: "antizebra", cz: "antizebra"}, {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"},
         {en: "antiwizard", cz: "antiwizard"}, {en: "evenOdd", cz: "sudoliché"}, {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"},
         {en: "sequence", cz: "aritmetické posloupnosti"}, {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"}, {en: "sumArrow", cz: "součtové šipky"},
-        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"},
-        {en: "fortress", cz: "pevnosti"},
+        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "thermometer", cz: "teploměry"},
+        {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"}, {en: "fortress", cz: "pevnosti"},
         {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"},
         {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"},
         {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"}, {en: "quadro", cz: "quadro"},
@@ -114,6 +114,12 @@ class Rule {
             sequence: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.sequence.solve(binaries);
+                },
+            },
+
+            thermometer: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.region.thermometer.solve(binaries);
                 },
             },
         },
@@ -1042,6 +1048,16 @@ class Rule {
                 }
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] = newBinaries[i];
+                }
+            },
+        },
+
+        thermometer: {
+            // first binary is the bulb
+            solve(binaries: number[]): void {
+                for (let i = 0; i < binaries.length - 1; i++) {
+                    binaries[i + 1] &= ~((BinaryUtils.getFirstBit(binaries[i]) << 1) - 1);
+                    binaries[i] &= ~(-1 - BinaryUtils.getLastBit(binaries[i + 1]) + 1);
                 }
             },
         },

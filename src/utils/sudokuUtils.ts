@@ -366,6 +366,40 @@ class SudokuUtils {
                     return copy;
                 }
                 break;
+            case "thermometer":
+                turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+                min = Math.min(3, area.length);
+                max = Math.ceil(area.length**0.25 * 2);
+                count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5));
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    if (Math.random() < 0.1) {
+                        count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+                    }
+                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    if (regions.length > 0) {
+                        sudoku.addSameCluesDiffRegions(
+                            Rule.solve.region.thermometer.solve,
+                            null,
+                            Display.region.thermometer.display,
+                            true,
+                            true,
+                            regions
+                        );
+                        Builder.buildOnlySolution(sudoku);
+                    }
+                    triesLeft--;
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  thermometer curve creation was unsuccessful");
+                    return copy;
+                }
+                break;
             case "evenOdd":
                 for (let i = 0; i < area.length; i++) {
                     sudoku.addClue(

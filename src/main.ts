@@ -538,7 +538,7 @@ class Main {
                         // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
                         glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "makodoku6"],
-                        glueWeights: [4, 2, 4, 4, 4, 4, 1,
+                        glueWeights: [4, 1, 4, 4, 4, 4, 1,
                             4, 4, 4, 4, 4, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
@@ -549,13 +549,13 @@ class Main {
                         ruleCounts: [0, 1, 2],
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
-                        rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "renban",
+                        rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "thermometer", "renban",
                             "killer", "sumArrow", "evenOdd", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
-                        ruleWeights: [3, 3, 3, 3, 3, 3,
+                        ruleWeights: [3, 3, 3, 3, 3, 3, 3,
                             4, 3, 3, 3, 3, 3, 3, 3, 3,
                             3, 1, 3, 3, 3, 3, 3, 1, 1],
-                        rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "renban",
+                        rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "teploměry", "renban",
                             "killer", "součtové šipky", "sudoliché", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší", "pevnosti",
                             "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
                         noRulesName: "normální",
@@ -565,11 +565,12 @@ class Main {
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
                             ["sequence", "sumArrow"], // have similar line width
+                            ["palindrome", "thermometer"], // have similar line width
                             ["renban", "fortress", "evenOdd"] // have grey background
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         haveNoTaskBinariesInClues: [
-                            "palindrom", "sequence", "renban", "killer", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6"
+                            "palindrom", "sequence", "thermometer", "renban", "killer", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6"
                         ],
                         sizeIncrease: [],
                         areas: [],
@@ -2369,7 +2370,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 2);
+        this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2398,6 +2399,7 @@ class Main {
         // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "sequence", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "sequence", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "thermometer", "region", 2, 3, true);
         // this.custom.createBasic(6, 6, "renban", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "renban", "region", 3, 3, true);
         // this.custom.createBasic(6, 5, "skyscraper", "region", 2, 3);

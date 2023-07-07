@@ -316,7 +316,7 @@ class Display {
                         nextCell = region[0];
                         square = hintSquare;
                     } else {
-                        square = frame.squares[region[i][0]][thisCell[1]];
+                        square = frame.squares[thisCell[0]][thisCell[1]];
                     }
 
                     let lDown = nextCell[0] > thisCell[0] ? 1 : -1;
@@ -404,15 +404,15 @@ class Display {
                     let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, null, Style.color.darkgray, Style.line.style.dashed);
                     square.addContent(div);
                 }
-                let first = region[0];
-                let last = region[region.length - 1];
             },
         },
 
         palindrome: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                let lineWidth = Style.line.width.wide;
                 for (let i = 0; i < region.length - 1; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
+
                     let lDown = region[i + 1][0] > region[i][0] ? 1.15 : -1.15;
                     if (region[i + 1][0] === region[i][0]) {
                         lDown = 0;
@@ -421,7 +421,7 @@ class Display {
                     if (region[i + 1][1] === region[i][1]) {
                         lRight = 0;
                     }
-                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, Style.line.width.wide, Style.color.black, Style.line.style.solid, 0.2);
+                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, lineWidth, Style.color.black, Style.line.style.solid, 0.2);
                     square.addContent(div);
                 }
             },
@@ -453,6 +453,54 @@ class Display {
                         lRight = 0;
                     }
                     let div = CellContent.getLine(square, lDown, lRight, 0, 0, Style.line.width.normal, Style.color.black, Style.line.style.solid, 0.6);
+                    square.addContent(div);
+                }
+            },
+        },
+
+        thermometer: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                let shapeMultiplier = 0.7;
+                let lineWidth = Style.line.width.fat;
+
+                let firstSquare = frame.squares[region[0][0]][region[0][1]];
+                let div = CellContent.getShape(firstSquare, Style.shape.circle, Style.color.black, Style.color.black, 0.3, null, shapeMultiplier);
+                firstSquare.addContent(div);
+
+                let square: Square;
+                for (let i = 0; i < region.length - 1; i++) {
+                    let thisCell = region[i];
+                    let nextCell = region[i + 1];
+                    square = frame.squares[thisCell[0]][thisCell[1]];
+
+                    let downSign = nextCell[0] > thisCell[0] ? 1 : -1;
+                    if (nextCell[0] === thisCell[0]) {
+                        downSign = 0;
+                    }
+                    let rightSign = nextCell[1] > thisCell[1] ? 1 : -1;
+                    if (nextCell[1] === thisCell[1]) {
+                        rightSign = 0;
+                    }
+                    let lDown = downSign;
+                    let lRight = rightSign;
+                    if (i === 0) {
+                        let lToEdge = ((downSign === 0 || rightSign === 0) ? (1 - shapeMultiplier) : (1 - shapeMultiplier / 1.414)) / 2;
+                        lDown *= (lToEdge + 0.5);
+                        lRight *= (lToEdge + 0.5);
+                    }
+                    lDown += downSign * lineWidth * 1.5;
+                    lRight += rightSign * lineWidth * 1.5;
+
+                    let mDown = -1 * downSign * lineWidth * 0.75;
+                    let mRight = -1 * rightSign * lineWidth * 0.75;
+                    if (i === 0) {
+                        let lToCircumference = ((lDown === 0 || lRight === 0) ? shapeMultiplier : shapeMultiplier / 1.414) / 2;
+                        mDown += (lDown === 0 ? 0 : lToCircumference) * downSign;
+                        mRight += (lRight === 0 ? 0 : lToCircumference) * rightSign;
+                    }
+                    console.log(lRight, lDown, lineWidth);
+
+                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, lineWidth, Style.color.black, Style.line.style.solid, 0.3);
                     square.addContent(div);
                 }
             },
