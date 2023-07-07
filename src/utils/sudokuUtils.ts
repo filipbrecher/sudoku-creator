@@ -472,7 +472,7 @@ class SudokuUtils {
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
                 max = Math.ceil(Math.sqrt(area.length) * 2/3);
-                count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+                count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
 
                 sudoku.updateBuilderTries(5, 2, 10);
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
@@ -546,7 +546,7 @@ class SudokuUtils {
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
                 max = Math.ceil(area.length**0.25 * 2);
-                count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+                count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
 
                 sudoku.updateBuilderTries(5, 2, 10);
                 triesLeft = Math.floor((1.6)**(area.length**0.5));
@@ -555,7 +555,7 @@ class SudokuUtils {
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     if (Math.random() < 0.1) {
-                        count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+                        count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
                     }
                     regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
                     if (regions.length > 0) {
@@ -580,16 +580,17 @@ class SudokuUtils {
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
                 max = Math.ceil(area.length**0.25 * 2);
-                count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+                count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
+                console.log("count", count);
 
                 sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 100);
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     if (Math.random() < 0.1) {
-                        count = Math.floor((Math.random() * (area.length**0.25 * 2))**0.9) + 1;
+                        count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
                     }
                     regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
                     for (let i = 0; i < regions.length; i++) {
@@ -653,9 +654,12 @@ class SudokuUtils {
                 break;
             case "killer":
                 sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5) * 2);
+                if (noTaskBinariesInClues) {
+                    sudoku.updateBuilderTries(5, 1, 5);
+                }
                 sudoku.hasTask = false;
                 copy = sudoku.deepcopy();
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     if (noTaskBinariesInClues) {

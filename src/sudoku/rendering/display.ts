@@ -464,7 +464,7 @@ class Display {
                 let lineWidth = Style.line.width.fat;
 
                 let firstSquare = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getShape(firstSquare, Style.shape.circle, Style.color.black, Style.color.black, 0.3, null, shapeMultiplier);
+                let div = CellContent.getShape(firstSquare, Style.shape.circle, Style.color.black, Style.color.black, 0.22, null, shapeMultiplier);
                 firstSquare.addContent(div);
 
                 let square: Square;
@@ -498,9 +498,8 @@ class Display {
                         mDown += (lDown === 0 ? 0 : lToCircumference) * downSign;
                         mRight += (lRight === 0 ? 0 : lToCircumference) * rightSign;
                     }
-                    console.log(lRight, lDown, lineWidth);
 
-                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, lineWidth, Style.color.black, Style.line.style.solid, 0.3);
+                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
                     square.addContent(div);
                 }
             },

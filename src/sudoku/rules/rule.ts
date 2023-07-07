@@ -8,6 +8,11 @@ class Rule {
     private static SOLVE_BINARIES = 3; // we know the hint and want to solve binaries
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
+    public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
+        "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
+        "makodoku5", "makodoku6", "makodoku9",
+        "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban"
+    ];
 
     public static INSIDE_RULES = [
         "evenOrOdd", "evenAndOdd", "even", "odd",

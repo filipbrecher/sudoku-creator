@@ -21,7 +21,7 @@ class Main {
             // Renderer.render(sudoku.task, 100, 300);
 
             renderName = true;
-            renderSolution = true;
+            // renderSolution = true;
             console.log("");
             console.log("NEXT");
             if (sudoku.hasSolution && sudoku.hasTask) {
@@ -318,9 +318,113 @@ class Main {
 
                 Main.print.withSolutionsForMorePeople(sudokus, copyCount, true, null, heights, width);
             },
+
+            forSimon(): void {
+                // // (evenOrOdd, fortress), (antiking, antiknight), (nonconsecutive, consecutive)
+                // // (greaterThanConsecutive, greaterThanOrEqual),  (sum, difference), (product, quotient), (quadro, fullOrHalf)
+                // // (palindrome, thermometer), (sequence, consecutiveLine), (sumArrow, renban)
+                // let two: [BasicRuleType, BasicRuleType][] = [["evenOrOdd", "fortress"], ["antiking", "antiknight"], ["nonconsecutive", "consecutive"],
+                //     ["greaterThanConsecutive", "greaterThanOrEqual"], ["sum", "difference"], ["product", "quotient"], ["quadro", "fullOrHalf"],
+                //     ["palindrome", "thermometer"], ["sequence", "consecutiveLine"], ["sumArrow", "renban"]];
+                // for (let i = 0; i < two.length; i++) {
+                //     let noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(two[i][0]) !== -1;
+                //     for (let j = 0; j < 6; j++) {
+                //         Main.custom.createBasic(6, 6, two[i][0], "region", 2, 3, noTaskBins, 1000);
+                //     }
+                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(two[i][1]) !== -1;
+                //     for (let j = 0; j < 6; j++) {
+                //         Main.custom.createBasic(6, 6, two[i][1], "region", 2, 3, noTaskBins, 1000);
+                //     }
+                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(two[i][0]) !== -1;
+                //     for (let j = 0; j < 3; j++) {
+                //         Main.custom.createBasic(9, 9, two[i][0], "region", 3, 3, noTaskBins, 20000);
+                //     }
+                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(two[i][1]) !== -1;
+                //     for (let j = 0; j < 3; j++) {
+                //         Main.custom.createBasic(9, 9, two[i][1], "region", 3, 3, noTaskBins, 20000);
+                //     }
+                // }
+
+                // // kropki, XV, killer
+                // let one: BasicRuleType[] = ["kropki", "XV", "killer"];
+                // for (let i = 2; i < 3; i++) {
+                //     let noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(one[i]) !== -1;
+                //     for (let j = 0; j < 12; j++) {
+                //         Main.custom.createBasic(6, 6, one[i], "region", 2, 3, noTaskBins, 1000);
+                //     }
+                //     for (let j = 0; j < 6; j++) {
+                //         Main.custom.createBasic(9, 9, one[i], "region", 3, 3, noTaskBins, 2000);
+                //     }
+                // }
+
+                // // one paper - 1st side nonconsecutive + evenOrOdd(jen 9x9), 2nd side nonconsecutive, no region (7x7)
+                // for (let i = 0; i < 12; i++) {
+                //     Main.custom.createBasic(7, 7, "nonconsecutive", "none", null, null, false, 500);
+                // }
+                // for (let i = 0; i < 6; i++) {
+                //     Main.custom.createBasic(9, 9, ["nonconsecutive", "evenOrOdd"], "region", 3, 3, false, 20000);
+                // }
+
+                // // (disjoint groups, diagonal, irregular)
+                // for (let i = 0; i < 4; i++) {
+                //     Main.create.normal.disjointGroups(6);
+                // }
+                // for (let i = 0; i < 4; i++) {
+                //     Main.custom.createBasic(6, 6, "diagonal", "region", 2, 3);
+                // }
+                // for (let i = 0; i < 4; i++) {
+                //     Main.custom.createBasic(6, 6, null, "irregular");
+                // }
+                // for (let i = 0; i < 2; i++) {
+                //     Main.create.normal.disjointGroups(9);
+                // }
+                // for (let i = 0; i < 2; i++) {
+                //     Main.custom.createBasic(9, 9, "diagonal", "region", 3, 3);
+                // }
+                // for (let i = 0; i < 2; i++) {
+                //     Main.custom.createBasic(9, 9, null, "irregular", null, null, false, 1000);
+                // }
+
+            },
         },
         
         normal: {
+            disjointGroups(size: 4 | 6 | 8 | 9): void {
+                let sudoku = new Sudoku(size, size);
+                sudoku.name = "duhové";
+                let fullBinary = (1 << size) - 1;
+
+                let subHeight = 2;
+                let subWidth = 2;
+                if (size === 9) {
+                    subHeight = 3;
+                }
+                if (size === 6 || size === 9) {
+                    subWidth = 3;
+                } else if (size === 8) {
+                    subWidth = 4;
+                }
+                SudokuUtils.addRegionSudoku(sudoku, fullBinary, 0, size, size, subHeight, subWidth);
+
+                let disjointRegions = [];
+                for (let i = 0; i < subHeight; i++) {
+                    for (let j = 0; j < subWidth; j++) {
+                        disjointRegions.push(RegionUtils.getRectangleStretched([i, j], sudoku.width, subWidth!, subHeight!, subHeight, subWidth));
+                    }
+                }
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.region.normal.solve,
+                    null,
+                    null,
+                    true,
+                    true,
+                    disjointRegions
+                )
+
+                Builder.build(sudoku);
+                Main.print.important(sudoku);
+            },
+
             _99region33BruteforceTest(): void {
                 let sudoku = new Sudoku(9, 9);
 
@@ -577,10 +681,6 @@ class Main {
                             ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
-                        haveNoTaskBinariesInClues: [
-                            "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient", "makodoku6",
-                            "palindrom", "sequence", "thermometer", "killer", "renban",
-                        ],
                         sizeIncrease: [],
                         areas: [],
                         glueOrthogonals: [],
@@ -745,7 +845,7 @@ class Main {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
-                                let noTaskBinariesInClues = data.haveNoTaskBinariesInClues.indexOf(nextRule) !== -1;
+                                let noTaskBinariesInClues = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(nextRule) !== -1;
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
                                 if ((nextRule === "killer" || nextRule === "sequence" || nextRule === "palindrome") && !sudoku.hasTask) {
                                     // for rules that generate until they have a task (look in SudokuUtils.addBasicInsideRule)
@@ -2388,10 +2488,11 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        this.create.fourConnected.turnaj(2, 2);
+        // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
+        // this.create.turnaj.forSimon();
 
         // this.create.normal._99region33BruteforceTest();
 
@@ -2564,9 +2665,6 @@ class Main {
         // this.create.consecutive.line66region23();
         // this.create.consecutive.line99region33();
 
-        let bins = [1, 3, 1, 1];
-        Rule.quad.fullOrHalf.solveBinaries(bins, 1);
-        console.log(bins);
 
 
         // this.testing();
