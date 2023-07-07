@@ -8,7 +8,7 @@ type SudokuGivensType = "binaries" | "cluesWithHints" | "cluesWithoutHints";
 // Main
 type BasicRuleType = InsideRuleType | OutsideRuleType;
 
-type InsideRuleType = "evenOdd" |
+type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
     "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |

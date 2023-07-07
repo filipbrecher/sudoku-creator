@@ -9,7 +9,7 @@ class Rule {
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
 
-    public static INSIDE_RULES = ["evenOdd",
+    public static INSIDE_RULES = ["evenOrOdd", "evenAndOdd", "even", "odd",
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
@@ -21,7 +21,8 @@ class Rule {
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
-        {en: "evenOdd", cz: "sudoliché"},
+        {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
+        {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
         {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"}, {en: "antielephant", cz: "antielephant"},
         {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"}, {en: "antizebra", cz: "antizebra"},
@@ -133,7 +134,19 @@ class Rule {
         single: {
             evenOdd: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.single.evenOdd.solve(binaries, hint, solveType);
+                    return Rule.single.evenOdd.solve(binaries, hint, solveType, true, true);
+                }
+            },
+
+            even: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.single.evenOdd.solve(binaries, hint, solveType, true, false);
+                }
+            },
+
+            odd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.single.evenOdd.solve(binaries, hint, solveType, false, true);
                 }
             },
         },
@@ -1070,21 +1083,21 @@ class Rule {
     }
 
     public static single = {
-        // 0 means even, 1 means odd
+        // 1 means odd, 2 means even
         evenOdd: {
             getHint(binaries: number[]): number {
-                return BinaryUtils.getEvenBits(binaries[0]) === 0 ? 1 : 0;
+                return BinaryUtils.getEvenBits(binaries[0]) === 0 ? 1 : 2;
             },
 
-            solveBinaries(binaries: number[], hintValue: number): void {
-                if (hintValue === 0) {
-                    binaries[0] = BinaryUtils.getEvenBits(binaries[0]);
-                } else {
+            solveBinaries(binaries: number[], hintValue: number, solveEven: boolean, solveOdd: boolean): void {
+                if (hintValue === 1 && solveOdd) {
                     binaries[0] = BinaryUtils.getOddBits(binaries[0]);
+                } else if (hintValue === 2 && solveEven) {
+                    binaries[0] = BinaryUtils.getEvenBits(binaries[0]);
                 }
             },
 
-            solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
+            solve(binaries: number[], hint: number[] | null, solveType: number, solveEven: boolean, solveOdd: boolean): number[] | null {
                 let _this = Rule.single.evenOdd;
                 switch (solveType) {
                     case (Rule.GET_HINT):
@@ -1098,7 +1111,7 @@ class Rule {
                         }
                         return [newHint];
                     case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, hint![0]);
+                        _this.solveBinaries(binaries, hint![0], solveEven, solveOdd);
                         return null;
                     case (Rule.SOLVE_ALL):
                         return null;

@@ -550,16 +550,16 @@ class Main {
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "xSkyscraperVisible", "evenOdd", "antiking", "antiknight",
+                            "skyscraper", "xSkyscraperVisible", "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
-                            3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1,
-                            3, 3, 3, 3000, 3, 3, 4, 3,
+                            3, 3, 3, 3, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -567,9 +567,12 @@ class Main {
                             ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
+                            ["evenOrOdd", "evenAndOdd", "even", "odd"],
+                            ["greaterThanOrEqual", "thermometer"],
+                            ["consecutive", "consecutiveLine"],
                             ["sequence", "sumArrow", "consecutiveLine"], // have similar line width
                             ["palindrome", "thermometer"], // have similar line width
-                            ["renban", "fortress", "evenOdd"] // have grey background
+                            ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
                         increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         haveNoTaskBinariesInClues: [
@@ -2373,7 +2376,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 2);
+        this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2403,7 +2406,14 @@ class Main {
         // this.custom.createBasic(16, 16, "skyscraper", "region", 4, 4);
         // this.custom.createBasic(7, 7, "xSkyscraperVisible", "irregular");
         // this.custom.createBasic(6, 6, "xSkyscraperVisible", "region", 2, 3);
-        // this.custom.createBasic(6, 6, "evenOdd", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "evenOrOdd", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "evenOrOdd", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "evenAndOdd", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "evenAndOdd", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "even", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "even", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "odd", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "odd", "region", 3, 3);
         // this.custom.createBasic(6, 5, "antiferz", "region", 2, 3);
         // this.custom.createBasic(6, 5, "antiking", "region", 2, 3);
         // this.custom.createBasic(6, 6, "antiking", "region", 2, 3);

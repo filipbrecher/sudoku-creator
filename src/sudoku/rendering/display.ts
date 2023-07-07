@@ -508,14 +508,42 @@ class Display {
     }
 
     public static single = {
-        evenOdd: {
-            // 0 even, 1 odd
+        evenOrOdd: { // all even cells are highlighted
+            // 1 odd, 2 even
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || hintValues.length === 2 || (hintValues.length === 1 && hintValues[0] === 1)) {
+                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 1) {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 square.setBackgroundColor(Style.color.gray);
+            },
+        },
+
+        evenAndOdd: { // cells with squares are even, cells with circles are odd
+            // 1 odd, 2 even
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintValues.length !== 1) {
+                    return;
+                }
+                if (hintValues[0] === 1) {
+                    let square = frame.squares[region[0][0]][region[0][1]];
+                    let div = CellContent.getShape(square, Style.shape.circle, Style.color.black, Style.color.black, 0.22, null, 1);
+                    square.addContent(div);
+                } else {
+                    Display.single.evenOrOdd.display(frame, region, hintValues, hintPos);
+                }
+            },
+        },
+
+        even: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.single.evenAndOdd.display(frame, region, hintValues, hintPos);
+            },
+        },
+
+        odd: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.single.evenAndOdd.display(frame, region, hintValues, hintPos);
             },
         },
     }

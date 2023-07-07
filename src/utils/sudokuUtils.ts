@@ -128,12 +128,12 @@ class SudokuUtils {
             hintPos = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
         }
 
+        let display: RegionHintDisplay;
         let solve: ClueRuleSolve;
         let isForced: boolean;
         switch (rule) {
             case "skyscraper":
             case "xSkyscraperVisible":
-                let display: RegionHintDisplay;
                 if (rule === "skyscraper") {
                     solve = digitsRepeat ? Rule.solve.clue.skyscraper.solveDigitsRepeat : Rule.solve.clue.skyscraper.solve;
                     display = Display.clue.skyscraper.display;
@@ -172,19 +172,40 @@ class SudokuUtils {
     ): Sudoku {
         let copy: Sudoku;
         let regions: number[][] = [];
-        let solve: ClueRuleSolve;
+        let solve: ClueRuleSolve; let display: RegionHintDisplay;
         let turnability: number;
         let min: number; let max: number; let count: number;
         let triesLeft;
         switch (rule) {
-            case "evenOdd":
+            case "evenOrOdd":
+            case "evenAndOdd":
+            case "even":
+            case "odd":
+                let isForced: boolean;
+                if (rule === "evenOrOdd") {
+                    solve = Rule.solve.single.evenOdd.solve;
+                    display = Display.single.evenOrOdd.display;
+                    isForced = true;
+                } else if (rule === "evenAndOdd") {
+                    solve = Rule.solve.single.evenOdd.solve;
+                    display = Display.single.evenAndOdd.display;
+                    isForced = false;
+                } else if (rule === "even") {
+                    solve = Rule.solve.single.even.solve;
+                    display = Display.single.even.display;
+                    isForced = false;
+                } else {
+                    solve = Rule.solve.single.odd.solve;
+                    display = Display.single.odd.display;
+                    isForced = false;
+                }
                 for (let i = 0; i < area.length; i++) {
                     sudoku.addClue(
-                        Rule.solve.single.evenOdd.solve,
+                        solve,
                         null,
-                        Display.single.evenOdd.display,
+                        display,
                         false,
-                        true,
+                        isForced,
                         [area[i]],
                         true,
                         null,
