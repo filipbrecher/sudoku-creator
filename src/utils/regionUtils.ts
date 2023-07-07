@@ -584,6 +584,9 @@ class RegionUtils {
         if ((turnability & 15) === 0) {
             throw "Invalid turnability: " + turnability;
         }
+        if (length < 2) {
+            throw "Invalid curve length: Must be 2 or more. Given length: " + length;
+        }
         let turns = [];
         for (let i = 0; i < 4; i++) {
             if ((turnability & (1 << i)) !== 0) {
@@ -595,7 +598,7 @@ class RegionUtils {
         }
         let curve: number[] = [];
         let triesLeft = 10 * length + 1;
-        while (triesLeft > 0) {
+        while (triesLeft > 0 || curve.length < 2) {
             triesLeft--;
             curve = [];
             let isIdAvailable = ArrayUtils.createArray1d(ids.length, true);

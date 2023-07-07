@@ -11,10 +11,11 @@ type BasicRuleType = InsideRuleType | OutsideRuleType;
 type InsideRuleType = "evenOdd" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
-    "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "fortress" | "kropki" | "kropkiSquared" |
+    "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro" |
-    "diagonal" | "palindrome" | "sequence" | "thermometer" | "sumArrow" | "killer" | "renban";
+    "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "sumArrow" |
+    "fortress" | "killer" | "renban";
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible";
 

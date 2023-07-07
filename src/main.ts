@@ -553,13 +553,13 @@ class Main {
                             "skyscraper", "xSkyscraperVisible", "evenOdd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro",
-                            "diagonal", "palindrome", "sequence", "thermometer", "sumArrow", "killer", "renban",
+                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1,
-                            3, 3, 3, 3, 3, 4, 3,
+                            3, 3, 3, 3000, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -567,7 +567,7 @@ class Main {
                             ["nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "makodoku6", "quotient"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
-                            ["sequence", "sumArrow"], // have similar line width
+                            ["sequence", "sumArrow", "consecutiveLine"], // have similar line width
                             ["palindrome", "thermometer"], // have similar line width
                             ["renban", "fortress", "evenOdd"] // have grey background
                         ],
@@ -2223,9 +2223,9 @@ class Main {
         },
 
         consecutive: {
-            snake66region23(): void {
+            line66region23(): void {
                 let sudoku = new Sudoku(6, 6);
-                sudoku.name = "sousledný had";
+                sudoku.name = "sousledné na čáře";
 
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
@@ -2272,9 +2272,9 @@ class Main {
                 Main.print.important(sudoku);
             },
 
-            snake99region33(): void {
+            line99region33(): void {
                 let sudoku = new Sudoku(9, 9);
-                sudoku.name = "sousledný had";
+                sudoku.name = "sousledné na čáře";
 
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
@@ -2373,7 +2373,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        this.create.fourConnected.turnaj(2, 2);
+        // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2398,20 +2398,7 @@ class Main {
         // this.custom.createBasic(6, 5, null, "region", 2, 3);
         // this.custom.createBasic(6, 7, null, "region", 2, 3);
         // this.custom.createBasic(6, 8, null, "region", 2, 3);
-        // this.custom.createBasic(6, 6, "palindrome", "region", 2, 3, true);
-        // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3, true);
-        // this.custom.createBasic(6, 6, "sequence", "region", 2, 3, true);
-        // this.custom.createBasic(9, 9, "sequence", "region", 3, 3, true);
-        // this.custom.createBasic(6, 6, "thermometer", "region", 2, 3, true);
-        // this.custom.createBasic(6, 6, "renban", "region", 2, 3, true);
-        // this.custom.createBasic(9, 9, "renban", "region", 3, 3, true);
         // this.custom.createBasic(6, 5, "skyscraper", "region", 2, 3);
-        // this.custom.createBasic(4, 4, "killer", "none");
-        // this.custom.createBasic(6, 5, "killer", "region", 2, 3, false);
-        // this.custom.createBasic(6, 6, "killer", "region", 2, 3, true);
-        // this.custom.createBasic(6, 7, "killer", "region", 2, 3);
-        // this.custom.createBasic(6, 6, "sumArrow", "region", 2, 3, true);
-        // this.custom.createBasic(9, 9, "sumArrow", "region", 3, 3, true);
         // this.custom.createBasic(9, 9, "skyscraper", "region", 3, 3);
         // this.custom.createBasic(16, 16, "skyscraper", "region", 4, 4);
         // this.custom.createBasic(7, 7, "xSkyscraperVisible", "irregular");
@@ -2446,10 +2433,6 @@ class Main {
         // this.custom.createBasic(6, 5, "consecutive", "region", 2, 3);
         // this.custom.createBasic(6, 5, "greaterThanOrEqual", "region", 2, 3);
         // this.custom.createBasic(9, 9, "greaterThanOrEqual", "region", 3, 3);
-        // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
-        // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
-        // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
-        // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
         // this.custom.createBasic(6, 6, "kropki", "region", 2, 3, true);
         // this.custom.createBasic(6, 7, "kropki", "region", 2, 3, true);
         // this.custom.createBasic(6, 8, "kropki", "irregular", null, null, true);
@@ -2480,6 +2463,25 @@ class Main {
         // this.custom.createBasic(6, 6, "quadro", "none");
         // this.custom.createBasic(6, 6, "quadro", "region", 2, 3);
         // this.custom.createBasic(9, 9, "quadro", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "palindrome", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "sequence", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "sequence", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "consecutiveLine", "region", 2, 3);
+        // this.custom.createBasic(6, 5, "consecutiveLine", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "thermometer", "region", 2, 3, true);
+        // this.custom.createBasic(6, 6, "sumArrow", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "sumArrow", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
+        // this.custom.createBasic(4, 4, "killer", "none");
+        // this.custom.createBasic(6, 5, "killer", "region", 2, 3, false);
+        // this.custom.createBasic(6, 6, "killer", "region", 2, 3, true);
+        // this.custom.createBasic(6, 7, "killer", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "renban", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "renban", "region", 3, 3, true);
 
         // this.create.testing._44region22();
 
@@ -2533,8 +2535,8 @@ class Main {
         // this.create.nonconsecutive.camel99();
 
 
-        // this.create.consecutive.snake66region23();
-        // this.create.consecutive.snake99region33();
+        // this.create.consecutive.line66region23();
+        // this.create.consecutive.line99region33();
 
 
         // this.testing();

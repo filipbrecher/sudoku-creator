@@ -250,39 +250,6 @@ class SudokuUtils {
                     true
                 );
                 break;
-            case "fortress":
-                sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5) * 2) + 1;
-                sudoku.hasSolution = false;
-                copy = sudoku.deepcopy();
-                while ( !sudoku.hasSolution && triesLeft > 0) {
-                    triesLeft--;
-                    sudoku = copy.deepcopy();
-                    let fortressArea: number[] | null;
-                    let fortressPairs: [number, number][] | null;
-                    [fortressPairs, fortressArea] = RegionUtils.getFortressForArea(area, sudoku.width, 0.4);
-                    if (fortressPairs === null || fortressArea === null) {
-                        continue;
-                    }
-                    sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, fortressArea);
-                    sudoku.addSameCluesDiffRegions(
-                        Rule.solve.pair.greaterThanOrEqual.solve,
-                        null,
-                        null,
-                        true,
-                        true,
-                        fortressPairs,
-                        true,
-                        null,
-                        [1]
-                    );
-                    Builder.buildOnlySolution(sudoku);
-                }
-                if ( !sudoku.hasSolution) {
-                    console.log("  fortress creation was unsuccessful");
-                    return copy;
-                }
-                break;
             case "kropki":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.kropki.solveDigitsRepeat : Rule.solve.pair.kropki.solve;
@@ -491,6 +458,49 @@ class SudokuUtils {
                     return copy;
                 }
                 break;
+            case "consecutiveLine":
+                turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+                min = Math.min(4, area.length);
+                max = Math.min(Math.floor(3 * Math.sqrt(area.length)), Math.floor(area.length / 4));
+                count = Math.floor(Math.random()*Math.ceil(area.length / 25)) + 1;
+
+                sudoku.updateBuilderTries(5, 1, 5);
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    let pairs = [];
+                    for (let i = 0; i < regions.length; i++) {
+                        for (let j = 0; j < regions[i].length - 1; j++) {
+                            pairs.push([regions[i][j], regions[i][j + 1]]);
+                        }
+                    }
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        sudoku, normalRegions, false, true,
+                        Rule.solve.pair.consecutive.solve,
+                        Rule.solve.pair.consecutive.solveDigitsRepeat,
+                        null,
+                        null,
+                        true,
+                        true,
+                        pairs,
+                        true,
+                        null,
+                        [1]
+                    );
+                    Builder.buildOnlySolution(sudoku);
+                    triesLeft--;
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  consecutiveLine curve creation was unsuccessful");
+                    return copy;
+                }
+                for (let i = 0; i < regions.length; i++) {
+                    sudoku.addCustomDisplay(Display.region.sequence.display, regions[i]);
+                }
+                break;
             case "thermometer":
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
@@ -564,6 +574,39 @@ class SudokuUtils {
                 }
                 if ( !sudoku.hasSolution) {
                     console.log("  sumArrow curve creation was unsuccessful");
+                    return copy;
+                }
+                break;
+            case "fortress":
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 2) + 1;
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    triesLeft--;
+                    sudoku = copy.deepcopy();
+                    let fortressArea: number[] | null;
+                    let fortressPairs: [number, number][] | null;
+                    [fortressPairs, fortressArea] = RegionUtils.getFortressForArea(area, sudoku.width, 0.4);
+                    if (fortressPairs === null || fortressArea === null) {
+                        continue;
+                    }
+                    sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, fortressArea);
+                    sudoku.addSameCluesDiffRegions(
+                        Rule.solve.pair.greaterThanOrEqual.solve,
+                        null,
+                        null,
+                        true,
+                        true,
+                        fortressPairs,
+                        true,
+                        null,
+                        [1]
+                    );
+                    Builder.buildOnlySolution(sudoku);
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  fortress creation was unsuccessful");
                     return copy;
                 }
                 break;

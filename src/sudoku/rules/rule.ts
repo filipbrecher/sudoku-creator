@@ -12,10 +12,11 @@ class Rule {
     public static INSIDE_RULES = ["evenOdd",
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
-        "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
+        "nonconsecutive", "consecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
         "quadro",
-        "diagonal", "palindrome", "sequence", "thermometer", "sumArrow", "killer", "renban",]
+        "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
+        "fortress", "killer", "renban",]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
@@ -32,8 +33,8 @@ class Rule {
         {en: "makodoku9", cz: "makodoku9"},
         {en: "quadro", cz: "quadro"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
-        {en: "thermometer", cz: "teploměry"}, {en: "sumArrow", cz: "součtové šipky"}, {en: "killer", cz: "killer"},
-        {en: "renban", cz: "renban"},
+        {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"}, {en: "sumArrow", cz: "součtové šipky"},
+        {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
     ]
 
     public static getCzechName(ruleName: string): string {
