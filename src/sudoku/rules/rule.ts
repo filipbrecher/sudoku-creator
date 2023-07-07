@@ -9,26 +9,31 @@ class Rule {
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
 
-    public static INSIDE_RULES = ["antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
-        "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard", "evenOdd",
-        "diagonal", "palindrome", "sequence", "renban", "killer", "sumArrow", "nonconsecutive", "consecutive",
-        "thermometer", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
+    public static INSIDE_RULES = ["evenOdd",
+        "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
+        "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
+        "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
-        "quadro"]
+        "quadro",
+        "diagonal", "palindrome", "sequence", "thermometer", "sumArrow", "killer", "renban",]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
-        {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"}, {en: "antiferz", cz: "antiferz"},
-        {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"}, {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"},
-        {en: "antielephant", cz: "antielephant"}, {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"},
-        {en: "antizebra", cz: "antizebra"}, {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"},
-        {en: "antiwizard", cz: "antiwizard"}, {en: "evenOdd", cz: "sudoliché"}, {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"},
-        {en: "sequence", cz: "aritmetické posloupnosti"}, {en: "renban", cz: "renban"}, {en: "killer", cz: "killer"}, {en: "sumArrow", cz: "součtové šipky"},
-        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "thermometer", cz: "teploměry"},
-        {en: "greaterThanOrEqual", cz: "rovnosti a nerovnosti"}, {en: "fortress", cz: "pevnosti"},
-        {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"},
-        {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"}, {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"},
-        {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"}, {en: "quadro", cz: "quadro"},
+        {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
+        {en: "evenOdd", cz: "sudoliché"},
+        {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
+        {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"}, {en: "antielephant", cz: "antielephant"},
+        {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"}, {en: "antizebra", cz: "antizebra"},
+        {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"}, {en: "antiwizard", cz: "antiwizard"},
+        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"}, {en: "greaterThanOrEqual", cz: "rovnosti/nerovnosti"},
+        {en: "fortress", cz: "pevnosti"}, {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
+        {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"},
+        {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"},
+        {en: "makodoku9", cz: "makodoku9"},
+        {en: "quadro", cz: "quadro"},
+        {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
+        {en: "thermometer", cz: "teploměry"}, {en: "sumArrow", cz: "součtové šipky"}, {en: "killer", cz: "killer"},
+        {en: "renban", cz: "renban"},
     ]
 
     public static getCzechName(ruleName: string): string {

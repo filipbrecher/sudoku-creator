@@ -541,7 +541,7 @@ class Main {
                         glueWeights: [4, 1, 4, 4, 4, 4, 1,
                             4, 4, 4, 4, 4, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi a nerovnostmi", "kropkami", "kropkami na druhou",
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "rovnostmi/nerovnostmi", "kropkami", "kropkami na druhou",
                             "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
                         regionType: ["none", "wide", "tall", "irregular"], // wide is 2x3, tall is 3x2
@@ -549,15 +549,18 @@ class Main {
                         ruleCounts: [0, 1, 2],
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
-                        rules: ["skyscraper", "xSkyscraperVisible", "diagonal", "palindrome", "sequence", "thermometer", "renban",
-                            "killer", "sumArrow", "evenOdd", "antiking", "antiknight", "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress",
-                            "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro"],
-                        ruleWeights: [3, 3, 3, 3, 3, 3, 3,
-                            4, 3, 3, 3, 3, 3, 3, 3, 3,
-                            3, 1, 3, 3, 3, 3, 3, 1, 1],
-                        rulesNames: ["mrakodrapy", "X viditelné mrakodrapy", "diagonální", "palindromy", "aritmetické posloupnosti", "teploměry", "renban",
-                            "killer", "součtové šipky", "sudoliché", "antiking", "antiknight", "nesousledné", "sousledné", "větší/menší", "pevnosti",
-                            "kropki", "kropki na druhou", "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6", "quadro"],
+                        rules: [
+                            "skyscraper", "xSkyscraperVisible", "evenOdd", "antiking", "antiknight",
+                            "nonconsecutive", "consecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
+                            "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro",
+                            "diagonal", "palindrome", "sequence", "thermometer", "sumArrow", "killer", "renban",
+                            ],
+                        ruleWeights: [
+                            3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 1,
+                            3, 3, 3, 3, 3, 1, 1,
+                            3, 3, 3, 3, 3, 4, 3,
+                        ],
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "xSkyscraperVisible"],
@@ -678,7 +681,7 @@ class Main {
                             if (j !== 0) {
                                 sudokuName += " + ";
                             }
-                            sudokuName += data.rulesNames[data.rules.indexOf(sudokus[i].rules[j])];
+                            sudokuName += Rule.getCzechName(sudokus[i].rules[j]);
                         }
                         sudokuName += " ・ ";
                     }

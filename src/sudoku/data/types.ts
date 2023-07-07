@@ -8,12 +8,13 @@ type SudokuGivensType = "binaries" | "cluesWithHints" | "cluesWithoutHints";
 // Main
 type BasicRuleType = InsideRuleType | OutsideRuleType;
 
-type InsideRuleType = "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" |
-    "antielephant" | "antikangaroo" | "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
-    "evenOdd" | "diagonal" | "palindrome" | "sequence" | "renban" | "killer" | "sumArrow" | "nonconsecutive" | "consecutive" |
-    "thermometer" | "greaterThanOrEqual" | "fortress" | "kropki" | "kropkiSquared" |
+type InsideRuleType = "evenOdd" |
+    "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
+    "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
+    "nonconsecutive" | "consecutive" | "greaterThanOrEqual" | "fortress" | "kropki" | "kropkiSquared" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "makodoku5" | "makodoku6" | "makodoku9" |
-    "quadro";
+    "quadro" |
+    "diagonal" | "palindrome" | "sequence" | "thermometer" | "sumArrow" | "killer" | "renban";
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible";
 
@@ -22,7 +23,7 @@ type FourConnectDataType = {
     glues: string[], glueWeights: number[], glue: string, glueableNames: string[], checkForConnectionGlues: string[],
     regionType: string[], regionTypeWeights: number[],
     ruleCounts: number[], ruleCountChance: number[], similarRuleTolerance: number,
-    rules: string[], ruleWeights: number[], rulesNames: string[], noRulesName: string,
+    rules: string[], ruleWeights: number[], noRulesName: string,
     incompatibleRules: string[][], increaseSizeRules: string[],
     haveNoTaskBinariesInClues: string[],
     sizeIncrease: number[],

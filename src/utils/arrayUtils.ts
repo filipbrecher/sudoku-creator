@@ -191,6 +191,20 @@ class ArrayUtils {
         }
     }
 
+    // array must contain array[i].weight: number AND array[i].elementIdentifier: any
+    public static getRandomElementWithWeightsInObject(array: any[], elementIdentifier: string): any {
+        let chanceLeft = 0;
+        for (let i = 0; i < array.length; i++) {
+            chanceLeft += array[i].weight;
+        }
+        for (let i = 0; i < array.length; i++) {
+            if (Math.random() < array[i].weight / chanceLeft) {
+                return array[i][elementIdentifier];
+            }
+            chanceLeft -= array[i].weight;
+        }
+    }
+
     // copies all arrays in an array recursively, but stops at non-array elements
     public static deepcopy(array: any): any {
         if (Array.isArray(array)) {
