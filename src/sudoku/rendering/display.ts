@@ -840,4 +840,24 @@ class Display {
             },
         },
     }
+
+    public static quad = {
+        fullOrHalf: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 4 || (hintValues.length === 1 && hintValues[0] === 1)) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = Style.BOTTOM_RIGHT;
+                if (hintValues.length > 1) {
+                    let div = CellContent.getBorderText(square, dir, "?");
+                    square.addContent(div);
+                } else {
+                    let color = hintValues[0] === 0 ? Style.color.black : Style.color.white
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, Style.color.black);
+                    square.addContent(div);
+                }
+            },
+        },
+    }
 }

@@ -21,7 +21,9 @@ class RegionUtils {
     }
 
     // !must be all leading to ids bigger than the origin id, must be following after each other like in text (row by row, from left to right)
-    public static PAIR_VARIANTS = {
+    public static PAIR_VARIANTS: {
+        [key: string]: { y: number, x: number }[];
+    } = {
         ferz: [{y: 1, x: -1}, {y: 1, x: 1}], // for binarySize !== size
         king: [{y: 0, x: 1}, {y: 1, x: -1}, {y: 1, x: 0}, {y: 1, x: 1}],
         knight: [{y: 1, x: -2}, {y: 1, x: 2}, {y: 2, x: -1}, {y: 2, x: 1}],

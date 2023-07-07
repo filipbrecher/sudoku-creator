@@ -172,7 +172,7 @@ class SudokuUtils {
     ): Sudoku {
         let copy: Sudoku;
         let regions: number[][] = [];
-        let solve: ClueRuleSolve; let display: RegionHintDisplay;
+        let solve: ClueRuleSolve; let display: RegionHintDisplay | null;
         let turnability: number;
         let min: number; let max: number; let count: number;
         let triesLeft;
@@ -226,7 +226,6 @@ class SudokuUtils {
             case "antiantelope":
             case "antiwizard":
                 let variant = rule.slice(4);
-                // @ts-ignore
                 regions = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS[variant]);
                 SudokuUtils.addAntiRulePairs(
                     sudoku, normalRegions, digitsRepeatInNormalRegions,
@@ -401,6 +400,20 @@ class SudokuUtils {
                     true,
                     true,
                     regions
+                );
+                break;
+            case "fullOrHalf":
+                regions = RegionUtils.getQuadsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.quad.fullOrHalf.solve,
+                    null,
+                    Display.quad.fullOrHalf.display,
+                    false,
+                    true,
+                    regions,
+                    true,
+                    null,
+                    null
                 );
                 break;
             case "diagonal":

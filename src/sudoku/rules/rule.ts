@@ -9,14 +9,16 @@ class Rule {
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
 
-    public static INSIDE_RULES = ["evenOrOdd", "evenAndOdd", "even", "odd",
+    public static INSIDE_RULES = [
+        "evenOrOdd", "evenAndOdd", "even", "odd",
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
-        "quadro",
+        "quadro", "fullOrHalf",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
-        "fortress", "killer", "renban",]
+        "fortress", "killer", "renban"
+    ]
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
@@ -33,7 +35,7 @@ class Rule {
         {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"},
         {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"},
         {en: "makodoku9", cz: "makodoku9"},
-        {en: "quadro", cz: "quadro"},
+        {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
         {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
@@ -301,11 +303,16 @@ class Rule {
         },
 
         quad: {
-            // no hint
             quadro: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.quad.quadro.solve(binaries);
                 },
+            },
+
+            fullOrHalf: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.quad.fullOrHalf.solve(binaries, hint, solveType);
+                }
             },
         },
     }
@@ -1977,6 +1984,32 @@ class Rule {
     }
 
     public static quad = {
+        // common is for fullOrHalf
+        solveAllCommon(solveBinaries: QuadSolveBinaries, binaries: number[], hint: number[]): void {
+            let newBinaries = [0, 0, 0, 0];
+            let newHint: number[] = [];
+            for (let i = 0; i < hint.length; i++) {
+                let copy = ArrayUtils.deepcopy(binaries);
+                solveBinaries(copy, hint[i]);
+                if (copy[0] !== 0) {
+                    newHint.push(hint[i]);
+                    for (let j = 0; j < 4; j++) {
+                        newBinaries[j] |= copy[j];
+                    }
+                }
+            }
+
+            for (let i = 0; i < 4; i++) {
+                binaries[i] &= newBinaries[i];
+            }
+            while (hint.length > 0) {
+                hint.pop()
+            }
+            for (let i = 0; i < newHint.length; i++) {
+                hint.push(newHint[i]);
+            }
+        },
+
         // no hint - there is at least one odd and one even number in a 2x2 region
         quadro: {
             solve(binaries: number[]): void {
@@ -2004,6 +2037,140 @@ class Rule {
                     if (evenCount === 1 && BinaryUtils.getEvenBits(binaries[i]) !== 0) {
                         binaries[i] = BinaryUtils.getEvenBits(binaries[i]);
                     }
+                }
+            },
+        },
+
+        // with hint - 0 means all four numbers are either odd or even, 1 means there is exactly one even or one odd number,
+        // 2 means that two numbers are odd and two numbers are even
+        fullOrHalf: {
+            getHint(binaries: number[]): number {
+                let oddCount = 0;
+                let evenCount = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (BinaryUtils.getOddBits(binaries[i]) === 0) {
+                        evenCount++;
+                    } else {
+                        oddCount++;
+                    }
+                }
+                if (oddCount === 2) {
+                    return 2;
+                } else if (oddCount === 0 || oddCount === 4) {
+                    return 0;
+                } else {
+                    return 1;
+                }
+            },
+
+            solveBinaries(binaries: number[], hintValue: number): void {
+                if (hintValue === 1) {
+                    let oddCount = 0;
+                    let evenCount = 0;
+                    let onlyOdd = 0;
+                    let onlyEven = 0;
+                    for (let i = 0; i < 4; i++) {
+                        if (BinaryUtils.getOddBits(binaries[i]) === 0) {
+                            onlyEven++;
+                        } else {
+                            oddCount++;
+                        }
+                        if (BinaryUtils.getEvenBits(binaries[i]) === 0) {
+                            onlyOdd++;
+                        } else {
+                            evenCount++;
+                        }
+                    }
+                    if ((oddCount < 3 && evenCount < 3) || oddCount === 0 || evenCount === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    if (oddCount + evenCount === 5) {
+                        let noMoreOdd = (onlyOdd === 1 || onlyOdd === 3);
+                        for (let i = 0; i < 4; i++) {
+                            if (BinaryUtils.getOddBits(binaries[i]) !== 0 && BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                                if (noMoreOdd) {
+                                    binaries[i] = BinaryUtils.getEvenBits(binaries[i]);
+                                } else {
+                                    binaries[i] = BinaryUtils.getOddBits(binaries[i]);
+                                }
+                            }
+                        }
+                    }
+                } else if (hintValue === 0) {
+                    let mustBeOdd = false;
+                    let mustBeEven = false;
+                    for (let i = 0; i < 4; i++) {
+                        if (BinaryUtils.getOddBits(binaries[i]) === 0) {
+                            mustBeEven = true;
+                        } else if (BinaryUtils.getEvenBits(binaries[i]) === 0) {
+                            mustBeOdd = true;
+                        }
+                    }
+                    if (mustBeEven || mustBeOdd) {
+                        for (let i = 0; i < 4; i++) {
+                            if (mustBeOdd) {
+                                binaries[i] = BinaryUtils.getOddBits(binaries[i]);
+                            }
+                            if (mustBeEven) {
+                                binaries[i] = BinaryUtils.getEvenBits(binaries[i]);
+                            }
+                        }
+                    }
+                } else { // hintValue === 2
+                    let oddCount = 0;
+                    let evenCount = 0;
+                    for (let i = 0; i < 4; i++) {
+                        if (BinaryUtils.getOddBits(binaries[i]) !== 0) {
+                            oddCount++;
+                        }
+                        if (BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                            evenCount++;
+                        }
+                    }
+                    if (oddCount < 2 || evenCount < 2) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    if (oddCount === 2) {
+                        for (let i = 0; i < 4; i++) {
+                            let oddBits = BinaryUtils.getOddBits(binaries[i]);
+                            if (oddBits !== 0) {
+                                binaries[i] = oddBits;
+                            }
+                        }
+                    } else if (evenCount === 2) {
+                        for (let i = 0; i < 4; i++) {
+                            let evenBits = BinaryUtils.getEvenBits(binaries[i]);
+                            if (evenBits !== 0) {
+                                binaries[i] = evenBits;
+                            }
+                        }
+                    }
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
+                let _this = Rule.quad.fullOrHalf;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0]);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.quad.solveAllCommon(_this.solveBinaries, binaries, hint!);
+                        return null;
+                    default:
+                        return null;
                 }
             },
         },

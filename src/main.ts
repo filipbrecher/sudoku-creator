@@ -158,11 +158,11 @@ class Main {
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
                     if (Rule.INSIDE_RULES.indexOf(rules[i]) !== -1) {
-                        // @ts-ignore
-                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rules[i], digitsRepeat, noTaskBinariesInClues);
+                        let rule: any = rules[i];
+                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskBinariesInClues);
                     } else if (Rule.OUTSIDE_RULES.indexOf(rules[i]) !== -1) {
-                        // @ts-ignore
-                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, rules[i], digitsRepeat, false, RegionUtils.ALL_DIRS_4);
+                        let rule: any = rules[i];
+                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4);
                         if (noTaskBinariesInClues) {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
@@ -552,13 +552,13 @@ class Main {
                         rules: [
                             "skyscraper", "xSkyscraperVisible", "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
-                            "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro",
+                            "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro", "fullOrHalf",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3, 1,
-                            3, 3, 3, 3, 3, 1, 1,
+                            3, 3, 3, 3, 3, 1, 1, 2,
                             3, 3, 3, 3, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
@@ -566,6 +566,7 @@ class Main {
                             ["skyscraper", "xSkyscraperVisible"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "sum", "difference", "product", "makodoku6", "quotient"],
+                            ["quadro", "fullOrHalf"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
@@ -728,7 +729,7 @@ class Main {
                         let normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, regionType, subHeight, subWidth);
 
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
-                            let nextRule = oneSudoku.rules[j];
+                            let nextRule: any = oneSudoku.rules[j];
                             let regs: number[][];
                             if (data.increaseSizeRules.indexOf(nextRule) !== -1) {
                                 let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
@@ -739,14 +740,12 @@ class Main {
                                     isForced = false;
                                 }
                                 let dirs = skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4];
-                                // @ts-ignore
                                 SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, nextRule, false, false, dirs);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
                                 let noTaskBinariesInClues = data.haveNoTaskBinariesInClues.indexOf(nextRule) !== -1;
-                                // @ts-ignore
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
                                 if ((nextRule === "killer" || nextRule === "sequence" || nextRule === "palindrome") && !sudoku.hasTask) {
                                     // for rules that generate until they have a task (look in SudokuUtils.addBasicInsideRule)
@@ -2488,6 +2487,8 @@ class Main {
         // this.custom.createBasic(6, 6, "quadro", "none");
         // this.custom.createBasic(6, 6, "quadro", "region", 2, 3);
         // this.custom.createBasic(9, 9, "quadro", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "fullOrHalf", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "fullOrHalf", "region", 3, 3);
         // this.custom.createBasic(6, 6, "palindrome", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "sequence", "region", 2, 3, true);
@@ -2562,6 +2563,10 @@ class Main {
 
         // this.create.consecutive.line66region23();
         // this.create.consecutive.line99region33();
+
+        let bins = [1, 3, 1, 1];
+        Rule.quad.fullOrHalf.solveBinaries(bins, 1);
+        console.log(bins);
 
 
         // this.testing();

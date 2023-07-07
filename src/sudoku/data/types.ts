@@ -13,7 +13,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
     "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" | "kropki" | "kropkiSquared" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "makodoku5" | "makodoku6" | "makodoku9" |
-    "quadro" |
+    "quadro" | "fullOrHalf" |
     "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "sumArrow" |
     "fortress" | "killer" | "renban";
 
@@ -50,3 +50,5 @@ type PairSolveBinaries = (binaries: number[], hintValue: number, digitsRepeat: b
 //     solveHint(binaries: number[], hintValues: number[]): number[],
 //     solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void,
 // };
+
+type QuadSolveBinaries = (binaries: number[], hintValue: number) => void;
