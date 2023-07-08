@@ -129,8 +129,9 @@ class SudokuUtils {
             hintPos = RegionUtils.getHintPosForDirectionalRegions(regions);
         }
 
-        let display: RegionHintDisplay;
+        let outsideRegs: number[][];
         let solve: ClueRuleSolve;
+        let display: RegionHintDisplay | null;
         let isForced: boolean;
         switch (rule) {
             case "skyscraper":
@@ -160,11 +161,11 @@ class SudokuUtils {
             case "outsideSumOfThree":
                 let regionLength = rule === "outsideSumOfTwo" ? 2 : 3;
                 solve = digitsRepeatInNormalRegions ? Rule.solve.clue.outsideSum.solveDigitsRepeat : Rule.solve.clue.outsideSum.solve;
-                let outsideSumRegs: number[][] = [];
+                outsideRegs = [];
                 for (let i = 0; i < regions.length; i++) {
-                    outsideSumRegs.push(regions[i].slice(0, regionLength));
+                    outsideRegs.push(regions[i].slice(0, regionLength));
                 }
-                regions = outsideSumRegs;
+                regions = outsideRegs;
                 sudoku.addClues(
                     regions.length,
                     solve,
@@ -186,6 +187,25 @@ class SudokuUtils {
                     Display.clue.xSum.display,
                     hasHintPos,
                     false,
+                    regions,
+                    true,
+                    hintPos
+                );
+                break;
+            case "rossini":
+                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.rossini.solveDigitsRepeat : Rule.solve.clue.rossini.solve;
+                outsideRegs = [];
+                for (let i = 0; i < regions.length; i++) {
+                    outsideRegs.push(regions[i].slice(0, 3));
+                }
+                regions = outsideRegs;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    null,
+                    Display.clue.rossini.display,
+                    hasHintPos,
+                    true,
                     regions,
                     true,
                     hintPos

@@ -52,12 +52,12 @@ class Rule {
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
         "fortress", "killer", "renban"
     ];
-    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum"];
+    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini"];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
-        {en: "xSum", cz: "X sumy"},
+        {en: "xSum", cz: "X sumy"}, {en: "rossini", cz: "rossini"},
         {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
         {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
@@ -154,6 +154,16 @@ class Rule {
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+
+            rossini: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.rossini.solve(binaries, hint, solveType, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.rossini.solve(binaries, hint, solveType, true);
                 },
             },
         },
@@ -1041,6 +1051,144 @@ class Rule {
                 }
             },
         },
+
+        // first free cells in order from the edge, -1 means the cells go in ascending order, 0 means neither -1 nor 1,
+        // 1 means the cells go in descending order
+        rossini: {
+            getHint(binaries: number[]): number {
+                let first = binaries[0];
+                let second = binaries[1];
+                let third = binaries[2];
+                if (((second - 1) & first) !== 0 && ((third - 1) & second) !== 0) {
+                    return -1;
+                }
+                if (((first - 1) & second) !== 0 && ((second - 1) & third) !== 0) {
+                    return 1;
+                }
+                return 0;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    let newBinaries = [0, 0, 0];
+                    let middle = binaries[1];
+                    let firstBits: [number, number]; let thirdBits: [number, number]; // [smallerBits, biggerBits]
+                    while (middle !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(middle);
+                        middle &= ~nextBit;
+
+                        firstBits = [0, 0];
+                        thirdBits = [0, 0];
+                        if (digitsRepeat) {
+                            if (nextBit === 1 << 31) {
+                                firstBits[0] = binaries[0];
+                                thirdBits[0] = binaries[2];
+                            } else {
+                                firstBits[0] = ((nextBit << 1) - 1) & binaries[0];
+                                thirdBits[0] = ((nextBit << 1) - 1) & binaries[2];
+                            }
+                            firstBits[1] = ~(nextBit - 1) & binaries[0];
+                            thirdBits[1] = ~(nextBit - 1) & binaries[2];
+                        } else { // !digitsRepeat
+                            firstBits[0] = (nextBit - 1) & binaries[0];
+                            thirdBits[0] = (nextBit - 1) & binaries[2];
+                            if (nextBit === 1 << 31) {
+                                firstBits[1] = 0;
+                                thirdBits[1] = 0;
+                            } else {
+                                firstBits[1] = ~((nextBit << 1) - 1) & binaries[0];
+                                thirdBits[1] = ~((nextBit << 1) - 1) & binaries[2];
+                            }
+                        }
+
+                        let isPossible = false;
+                        for (let i = 0; i < 2; i++) { // smaller and bigger
+                            let first = firstBits[i];
+                            let third = thirdBits[i];
+                            let firstBitCount = BinaryUtils.countBits32(first);
+                            let thirdBitCount = BinaryUtils.countBits32(third);
+                            if (firstBitCount !== 0 && thirdBitCount !== 0) {
+                                if (BinaryUtils.countBits32(first | third) !== 1 || digitsRepeat) {
+                                    newBinaries[2] |= (firstBitCount === 1 && !digitsRepeat) ? third & ~first : third;
+                                    newBinaries[0] |= (thirdBitCount === 1 && !digitsRepeat) ? first & ~third : first;
+                                    isPossible = true;
+                                }
+                            }
+                        }
+                        if (isPossible) {
+                            newBinaries[1] |= nextBit;
+                        }
+                    }
+                    for (let i = 0; i < 3; i++) {
+                        binaries[i] = newBinaries[i];
+                    }
+                } else if (hintValue === -1) {
+                    binaries[1] &= BinaryUtils.getLastBit(binaries[2]) - 1;
+                    binaries[0] &= BinaryUtils.getLastBit(binaries[1]) - 1;
+                    binaries[1] &= ~((BinaryUtils.getFirstBit(binaries[0]) << 1) - 1)
+                    binaries[2] &= ~((BinaryUtils.getFirstBit(binaries[1]) << 1) - 1)
+                } else if (hintValue === 1) {
+                    binaries[1] &= BinaryUtils.getLastBit(binaries[0]) - 1;
+                    binaries[2] &= BinaryUtils.getLastBit(binaries[1]) - 1;
+                    binaries[1] &= ~((BinaryUtils.getFirstBit(binaries[2]) << 1) - 1)
+                    binaries[0] &= ~((BinaryUtils.getFirstBit(binaries[1]) << 1) - 1)
+                }
+                if (binaries[1] === 0 || binaries[2] === 0) {
+                    binaries[0] = 0;
+                }
+            },
+
+            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
+                if (hint.length === 3) {
+                    return;
+                }
+                let newBinaries = [0, 0, 0];
+                let newHint: number[] = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.clue.rossini.solveBinaries(binaries, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i]);
+                        for (let j = 0; j < 3; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < 3; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.clue.rossini;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
     }
 
     // no hint
@@ -1563,13 +1711,13 @@ class Rule {
                     binaries[0] &= binaries[1];
                     binaries[1] = binaries[0];
                     return;
+                } else if (hintValue === -1) {
+                    binaries[1] &= ~((BinaryUtils.getFirstBit(binaries[0]) << 1) - 1)
+                    binaries[0] &= BinaryUtils.getLastBit(binaries[1]) - 1;
+                } else if (hintValue === 1) {
+                    binaries[0] &= ~((BinaryUtils.getFirstBit(binaries[1]) << 1) - 1)
+                    binaries[1] &= BinaryUtils.getLastBit(binaries[0]) - 1;
                 }
-                let smaller = hintValue === -1 ? binaries[0] : binaries[1];
-                let bigger = hintValue === 1 ? binaries[0] : binaries[1];
-                bigger &= ~((BinaryUtils.getFirstBit(smaller) << 1) - 1);
-                smaller &= ~(-1 - BinaryUtils.getLastBit(bigger) + 1);
-                binaries[0] = hintValue === -1 ? smaller : bigger;
-                binaries[1] = hintValue === 1 ? smaller : bigger;
                 if (binaries[1] === 0) {
                     binaries[0] = 0;
                 }

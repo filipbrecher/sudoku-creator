@@ -660,7 +660,7 @@ class Main {
                         ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum",
+                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
@@ -668,7 +668,7 @@ class Main {
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
-                            3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
@@ -677,7 +677,7 @@ class Main {
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum"],
+                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6"],
                             ["quadro", "fullOrHalf", "groupSum"],
@@ -2528,7 +2528,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        this.create.fourConnected.turnaj(2, 2);
+        // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2565,6 +2565,8 @@ class Main {
         // this.custom.createBasic(9, 9, "outsideSumOfThree", "region", 3, 3);
         // this.custom.createBasic(6, 6, "xSum", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "xSum", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "rossini", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "rossini", "region", 3, 3);
         // this.custom.createBasic(6, 6, "evenOrOdd", "region", 2, 3);
         // this.custom.createBasic(9, 9, "evenOrOdd", "region", 3, 3);
         // this.custom.createBasic(6, 6, "evenAndOdd", "region", 2, 3);
@@ -2714,6 +2716,7 @@ class Main {
 
         // this.create.consecutive.line66region23();
         // this.create.consecutive.line99region33();
+
 
 
         // this.testing();

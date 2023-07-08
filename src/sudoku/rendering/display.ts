@@ -363,6 +363,26 @@ class Display {
                 }
             },
         },
+
+        rossini: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null || (hintValues.length === 1 && hintValues[0] === 0)) {
+                    return;
+                }
+                let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
+                let square = frame.squares[y][x];
+                if (hintValues.length > 1) {
+                    let div = CellContent.getSingleText(square, "?");
+                    square.addContent(div);
+                } else {
+                    let dir = GraphicUtils.getDirForTwoPositions([y, x], region[0]);
+                    let rotation = Style.cellContent.orthogonal.rotation[dir];
+                    let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollowThin : Style.shape.triangleUpHollowThin;
+                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, rotation, 0.7);
+                    square.addContent(div);
+                }
+            },
+        },
     }
 
     public static region = {
