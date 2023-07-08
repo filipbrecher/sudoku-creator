@@ -37,7 +37,7 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
-        "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
+        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban"
     ];
@@ -52,11 +52,12 @@ class Rule {
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
         "fortress", "killer", "renban"
     ];
-    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree"];
+    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum"];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
+        {en: "xSum", cz: "X sumy"},
         {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
         {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
@@ -123,6 +124,16 @@ class Rule {
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+
+            xSum: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.xSum.solve(binaries, fullBinary, hint, solveType, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.xSum.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
 
@@ -766,6 +777,145 @@ class Rule {
             },
         },
 
+        // hint is the sum of the first x numbers, where x is the first number
+        xSum: {
+            getHint(binaries: number[]): number {
+                let sum = 0;
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                if (first > binaries.length) {
+                    throw "Can't have xSum for binary values that exceed the binaries length.";
+                }
+                for (let i = 0; i < first; i++) {
+                    sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                }
+                return sum;
+            },
+
+            getHintLimit(binaries: number[]): [number, number] {
+                let minCount = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let maxCount = BinaryUtils.getLastBitShift(binaries[0]) + 1;
+                let minSum = minCount;
+                let maxSum = maxCount;
+                for (let i = 1; i < binaries.length; i++) {
+                    if (i < minCount) {
+                        minSum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                        maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                    } else if (i < maxCount) {
+                        maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                    } else {
+                        break;
+                    }
+                }
+                return [minSum, maxSum];
+            },
+
+            assessHintLimit(binaries: number[], hintValue: number): boolean {
+                let [minHint, maxHint] = Rule.clue.xSum.getHintLimit(binaries);
+                if (hintValue < minHint || hintValue > maxHint) {
+                    return false;
+                }
+                return true!;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
+                if (possible === null) {
+                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+                } else {
+                    // check if the hint has any solution
+                    let solution = Rule.clue.solveBruteforceCommon(
+                        binaries, fullBinary, hintValue, digitsRepeat, Rule.clue.xSum.getHint, Rule.clue.xSum.assessHintLimit
+                    );
+                    if (solution[0] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else {
+                        for (let i = 0; i < solution.length; i++) {
+                            possible[i] |= solution[i];
+                        }
+                    }
+                }
+
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            let solution = Rule.clue.solveBruteforceCommon(
+                                copy, fullBinary, hintValue, digitsRepeat, Rule.clue.xSum.getHint, Rule.clue.xSum.assessHintLimit
+                            );
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+
+                    // get all possible binaries for a hint;
+                    Rule.clue.xSum.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                // update binaries
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                // update hintValues
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.clue.xSum;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return hint;
+                    default:
+                        return null;
+                }
+            },
+        },
+
         killer : {
             getHint(binaries: number[]): number {
                 let sum = 0;
@@ -790,7 +940,7 @@ class Rule {
                 if (hintValue < minHint || hintValue > maxHint) {
                     return false;
                 }
-                return true!
+                return true!;
             },
 
             solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {

@@ -271,6 +271,12 @@ class Display {
             },
         },
 
+        xSum: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.outsideSum.display(frame, region, hintValues, hintPos);
+            },
+        },
+
         killer: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null) {

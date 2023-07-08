@@ -116,6 +116,7 @@ class SudokuUtils {
         digitsRepeatInNormalRegions: boolean,
         hasHintPos: boolean = false,
         directions: number = RegionUtils.ALL_DIRS_4,
+        noTaskBinariesInClues: boolean = false,
     ): void {
         let orthogonals = directions & RegionUtils.ALL_DIRS_4;
         let diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
@@ -170,7 +171,21 @@ class SudokuUtils {
                     null,
                     Display.clue.outsideSum.display,
                     hasHintPos,
+                    false,
+                    regions,
                     true,
+                    hintPos
+                );
+                break;
+            case "xSum":
+                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.xSum.solveDigitsRepeat : Rule.solve.clue.xSum.solve;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    null,
+                    Display.clue.xSum.display,
+                    hasHintPos,
+                    false,
                     regions,
                     true,
                     hintPos
@@ -178,6 +193,11 @@ class SudokuUtils {
                 break;
             default:
                 throw "Invalid OutsideRuleType: " + rule;
+        }
+        if (noTaskBinariesInClues) {
+            for (let i = 0; i < regions.length; i++) {
+                sudoku.updateBoardPreset("task", regions[i], 0);
+            }
         }
     }
 

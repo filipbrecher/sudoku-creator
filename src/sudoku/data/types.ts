@@ -18,7 +18,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "sumArrow" |
     "fortress" | "killer" | "renban";
 
-type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree";
+type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum";
 
 type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular", rules: string[], y: number, x: number};
 type FourConnectDataType = {

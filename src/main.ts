@@ -640,16 +640,16 @@ class Main {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
                         // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
-                        glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree",
+                        glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree", "xSum",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
-                        glueWeights: [4, 1, 4, 4,
+                        glueWeights: [4, 1, 3, 3, 3,
                             4, 4, 4, 4,
                             4, 1, 4, 4, 4, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty", "X sumami",
                             "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi",
                             "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
@@ -657,10 +657,10 @@ class Main {
                         regionType: ["none", "wide", "tall", "irregular"], // wide is 2x3, tall is 3x2
                         regionTypeWeights: [2, 15, 10, 3],
                         ruleCounts: [0, 1, 2],
-                        ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
+                        ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
+                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
@@ -668,7 +668,7 @@ class Main {
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
-                            3, 3, 3, 3,
+                            3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
@@ -677,7 +677,7 @@ class Main {
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree"],
+                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6"],
                             ["quadro", "fullOrHalf", "groupSum"],
@@ -840,6 +840,7 @@ class Main {
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
                             let nextRule: any = oneSudoku.rules[j];
                             let regs: number[][];
+                            let noTaskBinariesInClues = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(nextRule) !== -1;
                             if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                                 let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
                                 let isForced: boolean;
@@ -849,12 +850,11 @@ class Main {
                                     isForced = false;
                                 }
                                 let dirs = skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4];
-                                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, nextRule, false, false, dirs);
+                                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, nextRule, false, false, dirs, noTaskBinariesInClues);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
-                                let noTaskBinariesInClues = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(nextRule) !== -1;
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
                                 if ((nextRule === "killer" || nextRule === "sequence" || nextRule === "palindrome") && !sudoku.hasTask) {
                                     // for rules that generate until they have a task (look in SudokuUtils.addBasicInsideRule)
@@ -892,6 +892,7 @@ class Main {
                     let glueOrthogonals = data.glueOrthogonals
                     let isConnected = false;
                     let triesLeft = 20;
+                    let solve: ClueRuleSolve;
                     let copy = sudoku.deepcopy();
                     while ( !isConnected && triesLeft > 0) {
                         sudoku = copy.deepcopy();
@@ -919,6 +920,7 @@ class Main {
                             case "skyscraper":
                             case "outsideSumOfTwo":
                             case "outsideSumOfThree":
+                            case "xSum":
                                 let regions = [
                                     RegionUtils.getGridlinesForArea(data.areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
                                     RegionUtils.getGridlinesForArea(data.areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
@@ -942,38 +944,31 @@ class Main {
                                             sudoku.updateBoardPreset("fullBinary", hints[i], 15);
                                         }
                                     }
-                                    sudoku.addClues(
-                                        allRegs.length,
-                                        Rule.solve.clue.skyscraper.solve,
-                                        null,
-                                        null,
-                                        true,
-                                        true,
-                                        allRegs,
-                                        true,
-                                        allHints,
-                                        null
-                                    )
-                                } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
+                                    solve = Rule.solve.clue.skyscraper.solve;
+                                } else if (data.glue === "xSum") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1 - 1);
+                                    solve = Rule.solve.clue.xSum.solve;
+                                } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
+                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 1);
                                     let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
                                     let outsideSumRegs: number[][] = [];
                                     for (let i = 0; i < allRegs.length; i++) {
                                         outsideSumRegs.push(allRegs[i].slice(0, regionLength));
                                     }
                                     allRegs = outsideSumRegs;
-                                    sudoku.addClues(
-                                        allRegs.length,
-                                        Rule.solve.clue.outsideSum.solveDigitsRepeat,
-                                        null,
-                                        null,
-                                        true,
-                                        true,
-                                        allRegs,
-                                        true,
-                                        allHints
-                                    );
+                                    solve = Rule.solve.clue.outsideSum.solve;
                                 }
+                                sudoku.addClues(
+                                    allRegs.length,
+                                    solve,
+                                    null,
+                                    null,
+                                    true,
+                                    true,
+                                    allRegs,
+                                    true,
+                                    allHints
+                                )
                                 sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, allHints);
                                 break;
                             case "nonconsecutive":
@@ -2533,7 +2528,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 2);
+        this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2568,6 +2563,8 @@ class Main {
         // this.custom.createBasic(9, 9, "outsideSumOfTwo", "region", 3, 3);
         // this.custom.createBasic(6, 6, "outsideSumOfThree", "region", 2, 3);
         // this.custom.createBasic(9, 9, "outsideSumOfThree", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "xSum", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "xSum", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "evenOrOdd", "region", 2, 3);
         // this.custom.createBasic(9, 9, "evenOrOdd", "region", 3, 3);
         // this.custom.createBasic(6, 6, "evenAndOdd", "region", 2, 3);
