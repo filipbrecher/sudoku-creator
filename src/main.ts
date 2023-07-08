@@ -21,7 +21,7 @@ class Main {
             // Renderer.render(sudoku.task, 100, 300);
 
             renderName = true;
-            // renderSolution = true;
+            renderSolution = true;
             console.log("");
             console.log("NEXT");
             if (sudoku.hasSolution && sudoku.hasTask) {
@@ -641,12 +641,15 @@ class Main {
                     let data: FourConnectDataType = {
                         // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
                         glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-                            "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient", "makodoku6"],
+                            "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient",
+                            "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 1, 4, 4, 4, 4,
-                            4, 1, 4, 4, 4, 4, 4, 1],
+                            4, 1, 4, 4, 4, 4, 4,
+                            1000, 1000, 1000, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi", "kropkami", "kropkami na druhou",
-                            "XV", "součty", "rozdíly", "součiny", "podíly", "makodoku6"],
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi",
+                            "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
+                            "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
                         regionType: ["none", "wide", "tall", "irregular"], // wide is 2x3, tall is 3x2
                         regionTypeWeights: [2, 15, 10, 3],
@@ -656,20 +659,22 @@ class Main {
                         rules: [
                             "skyscraper", "xSkyscraperVisible", "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
-                            "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro", "fullOrHalf", "groupSum",
+                            "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
+                            "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3, 1,
-                            3, 3, 3, 3, 3, 1, 1, 2, 2,
+                            3, 3, 3, 3, 3, 1000, 1000, 1000, 1,
+                            1, 2, 2,
                             3, 3, 3, 3, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "xSkyscraperVisible"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                                "XV", "sum", "difference", "product", "makodoku6", "quotient"],
+                                "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6"],
                             ["quadro", "fullOrHalf", "groupSum"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
@@ -1060,6 +1065,19 @@ class Main {
                                     Display.orthogonal.quotient.displayInOneCellGap,
                                     false,
                                     false,
+                                    glueOrthogonals,
+                                    true
+                                );
+                                break;
+                            case "square":
+                            case "prime":
+                            case "squarePrime":
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.pair[data.glue].solveDigitsRepeat,
+                                    null,
+                                    Display.orthogonal.squarePrime.displayInOneCellGap,
+                                    false,
+                                    true,
                                     glueOrthogonals,
                                     true
                                 );
@@ -2581,6 +2599,9 @@ class Main {
         // this.custom.createBasic(6, 6, "quotient", "region", 2, 3, true);
         // this.custom.createBasic(6, 5, "quotient", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "quotient", "region", 3, 3, true);
+        // this.custom.createBasic(9, 9, "square", "region", 3, 3);
+        // this.custom.createBasic(9, 9, "prime", "region", 3, 3);
+        // this.custom.createBasic(9, 9, "squarePrime", "region", 3, 3);
         // this.custom.createBasic(6, 6, "makodoku6", "region", 2, 3);
         // this.custom.createBasic(6, 5, "makodoku6", "region", 2, 3);
         // this.custom.createBasic(6, 5, "makodoku5", "region", 2, 3);
@@ -2665,7 +2686,6 @@ class Main {
 
         // this.create.consecutive.line66region23();
         // this.create.consecutive.line99region33();
-
 
 
         // this.testing();

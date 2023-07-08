@@ -126,6 +126,8 @@ class Style {
         octagon: "octagon",
         octagonSquare: "octagon-square",
         octagonSquareHollow: "octagon-square-hollow",
+        star: "star",
+        starHollow: "star-hollow",
         triangleUp: "triangle-up",
         triangleUpHollow: "triangle-up-hollow",
         triangleDown: "triangle-down",

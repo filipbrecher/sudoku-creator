@@ -368,6 +368,21 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "square":
+            case "prime":
+            case "squarePrime":
+                solve = digitsRepeatInNormalRegions ? Rule.solve.pair[rule].solveDigitsRepeat : Rule.solve.pair[rule].solve;
+                regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    solve,
+                    null,
+                    Display.orthogonal.squarePrime.display,
+                    false,
+                    true,
+                    regions,
+                    true
+                );
+                break;
             case "makodoku5":
             case "makodoku6":
             case "makodoku9":

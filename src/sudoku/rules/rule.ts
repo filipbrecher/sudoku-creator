@@ -8,6 +8,34 @@ class Rule {
     private static SOLVE_BINARIES = 3; // we know the hint and want to solve binaries
     private static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
 
+    // without 0, 1, 4, 9, 100, 361, 400, 441, 484, 576, 676, 784, 841, 900, 961, 1089, 1156, 1296, 1369, 1444,
+    // 1600, 1681, 1764, 1849, 1936, 2209, 2304, 2401, 2500, 2601, 2704, 2809, 3025, 3136,
+    private static NUMBER_SQUARES_3232: number[] = [
+        16, 25, 36, 49, 64, 81, 121, 144, 169, 196, 225, 256, 289, 324, 529, 625, 729, 1024, 1225, 1521, 2025, 2116, 2916
+    ];
+
+    // without those that do repeat + 11
+    private static PRIMES_3232: number[] = [
+        13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,
+        163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,
+        317,331,419,421,431,521,523,613,617,619,631,719,727,811,821,823,827,829,911,919,929,1013,1019,1021,1031,1117,
+        1123,1129,1213,1217,1223,1229,1231,1319,1321,1327,1423,1427,1429,1511,1523,1531,1613,1619,1621,1627,1721,1723,
+        1811,1823,1831,1913,1931,2011,2017,2027,2029,2111,2113,2129,2131,2213,2221,2311,2411,2417,2423,2521,2531,2617,
+        2621,2711,2713,2719,2729,2731,2819,2917,2927,3011,3019,3023,3119,3121,3217,3221,3229
+    ];
+    // without 2,3,5,7,337-409,433-509,541-607,641-709,733-809,839-907,937-1009,1033-1109,1151-1201,1237-1307,1361-1409,
+    // 1433-1499,1543-1609,1637-1709,1733-1801,1847-1907,1933-2003,2039-2099,2137-2207,2237-2309,2333-2399,2437-2503,
+    // 2539-2609,2633-2707,2741-2803,2833-2909,2939-3001,3037-3109,3137-3209,
+    private static PRIMES_3232_DIGITS_REPEAT: number[] = [
+        11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,
+        163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311,313,
+        317,331,419,421,431,521,523,613,617,619,631,719,727,811,821,823,827,829,911,919,929,1013,1019,1021,1031,1117,
+        1123,1129,1213,1217,1223,1229,1231,1319,1321,1327,1423,1427,1429,1511,1523,1531,1613,1619,1621,1627,1721,1723,
+        1811,1823,1831,1913,1931,2011,2017,2027,2029,2111,2113,2129,2131,2213,2221,2311,2411,2417,2423,2521,2531,2617,
+        2621,2711,2713,2719,2729,2731,2819,2917,2927,3011,3019,3023,3119,3121,3217,3221,3229
+    ];
+
+    // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
@@ -19,12 +47,12 @@ class Rule {
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-        "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
+        "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
         "fortress", "killer", "renban"
-    ]
-    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"]
+    ];
+    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible"];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
@@ -38,13 +66,14 @@ class Rule {
         {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "rovnosti/nerovnosti"},
         {en: "fortress", cz: "pevnosti"}, {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
         {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"},
-        {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"},
-        {en: "makodoku9", cz: "makodoku9"},
+        {en: "quotient", cz: "podíly"}, {en: "square", cz: "druhé mocniny"}, {en: "prime", cz: "prvočísla"},
+        {en: "squarePrime", cz: "druhé mocniny a prvočísla"},
+        {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"},
         {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"}, {en: "groupSum", cz: "2x2 součty"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
         {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
-    ]
+    ];
 
     public static getCzechName(ruleName: string): string {
         if (Rule.BASIC_RULES.indexOf(ruleName) === -1) {
@@ -273,6 +302,36 @@ class Rule {
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.quotient.solve(binaries, hint, solveType, true);
+                },
+            },
+
+            square: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, false, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, false, true);
+                },
+            },
+
+            prime: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.squarePrime.solve(binaries, hint, solveType, false, true, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.squarePrime.solve(binaries, hint, solveType, false, true, true);
+                },
+            },
+
+            squarePrime: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, true, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, true, true);
                 },
             },
 
@@ -1154,7 +1213,7 @@ class Rule {
 
     // region - always a pair of two adjacent cells
     public static pair = {
-        // common is for greaterThanOrEqual, kropki, kropkiSquared, sum, difference
+        // common is for greaterThanOrEqual, kropki, kropkiSquared, sum, difference, product, quotient
         solveAllCommon(solveBinaries: PairSolveBinaries, binaries: number[], hint: number[], digitsRepeat: boolean): void {
             let newBinaries = [0, 0];
             let newHint: number[] = [];
@@ -1289,7 +1348,7 @@ class Rule {
                 }
             },
 
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
                 if (hintValue === 0) {
                     Rule.pair.nonconsecutive.solve(binaries, digitsRepeat);
                 } else if (hintValue === -1) {
@@ -1315,9 +1374,10 @@ class Rule {
                         }
                         return [newHint];
                     case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;
@@ -1873,6 +1933,123 @@ class Rule {
                     case (Rule.SOLVE_ALL):
                         Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                         return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint - 0 not desired(depending on doSquare and doPrime), 1 square, 2 prime - one of doSquare and doPrime must be true
+        squarePrime: {
+            getHint(binaries: number[], doSquare: boolean, doPrime: boolean): number {
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                let joined: number;
+                if (second < 10) {
+                    joined = first * 10 + second;
+                } else {
+                    joined = first * 100 + second;
+                }
+                if ( !doSquare) { // doPrime only
+                    return ArrayUtils.indexOfNumberSorted(Rule.PRIMES_3232_DIGITS_REPEAT, joined) === -1 ? 0 : 2;
+                } else if ( !doPrime) { // doSquare only
+                    return ArrayUtils.indexOfNumberSorted(Rule.NUMBER_SQUARES_3232, joined) === -1 ? 0 : 1;
+                } else { /// doSquare && doPrime
+                    if (ArrayUtils.indexOfNumberSorted(Rule.NUMBER_SQUARES_3232, joined) !== -1) {
+                        return 1;
+                    } else if (ArrayUtils.indexOfNumberSorted(Rule.PRIMES_3232_DIGITS_REPEAT, joined) !== -1) {
+                        return 2;
+                    } else {
+                        return 0;
+                    }
+                }
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): void {
+                let newFirst = 0;
+                let newSecond = 0;
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                for (let i = 0; i < first.length; i++) {
+                    for (let j = 0; j < second.length; j++) {
+                        let multiplier = second[j] < 10 ? 10 : 100;
+                        let joined = first[i] * multiplier + second[j];
+                        let isPossible = false;
+                        if (hintValue === 0) {
+                            if ( !doSquare) { // only doPrime
+                                if (ArrayUtils.indexOfNumberSorted((digitsRepeat ? Rule.PRIMES_3232_DIGITS_REPEAT : Rule.PRIMES_3232), joined) === -1) {
+                                    isPossible = true;
+                                }
+                            } else if ( !doPrime) { // only doSquare
+                                if (ArrayUtils.indexOfNumberSorted(Rule.NUMBER_SQUARES_3232, joined) === -1) {
+                                    isPossible = true;
+                                }
+                            } else { // doSquare && doPrime
+                                if (ArrayUtils.indexOfNumberSorted((digitsRepeat ? Rule.PRIMES_3232_DIGITS_REPEAT : Rule.PRIMES_3232), joined) === -1 &&
+                                    ArrayUtils.indexOfNumberSorted(Rule.NUMBER_SQUARES_3232, joined) === -1) {
+                                    isPossible = true;
+                                }
+                            }
+                        } else if (hintValue === 1) {
+                            if (ArrayUtils.indexOfNumberSorted(Rule.NUMBER_SQUARES_3232, joined) !== -1) {
+                                isPossible = true;
+                            }
+                        } else { // hintValue === 2
+                            if (ArrayUtils.indexOfNumberSorted((digitsRepeat ? Rule.PRIMES_3232_DIGITS_REPEAT : Rule.PRIMES_3232), joined) !== -1) {
+                                isPossible = true;
+                            }
+                        }
+                        if (isPossible) {
+                            newFirst |= 1 << (first[i] - 1);
+                            newSecond |= 1 << (second[j] - 1);
+                        }
+                    }
+                }
+                binaries[0] = newFirst;
+                binaries[1] = newSecond;
+            },
+
+            solveAll(binaries: number[], hint: number[], doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): void {
+                let newBinaries = [0, 0];
+                let newHint: number[] = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.pair.squarePrime.solveBinaries(copy, hint[i], doSquare, doPrime, digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i]);
+                        newBinaries[0] |= copy[0];
+                        newBinaries[1] |= copy[1];
+                    }
+                }
+                binaries[0] &= newBinaries[0];
+                binaries[1] &= newBinaries[1];
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.pair.squarePrime;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, doSquare, doPrime)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries, doSquare, doPrime);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], doSquare, doPrime, digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, hint!, doSquare, doPrime, digitsRepeat);
+                        return hint;
                     default:
                         return null;
                 }

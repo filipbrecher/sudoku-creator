@@ -798,6 +798,43 @@ class Display {
                 square.addContent(div);
             },
         },
+        squarePrime: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                if (hintValues.length > 1) {
+                    let div = CellContent.getBorderText(square, dir, "?");
+                    square.addContent(div);
+                } else {
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, 1.2);
+                    square.addContent(div);
+                    let shape = hintValues[0] === 1 ? Style.shape.square : Style.shape.starHollow;
+                    let shapeMultiplier = hintValues[0] === 1 ? 0.7 : 1;
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, Style.color.black, null, null, shapeMultiplier);
+                    square.addContent(div);
+                }
+            },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2 || hintValues.length > 1 || hintValues[0] === 0) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                if (hintValues.length > 1) {
+                    let div = CellContent.getSingleText(square, "?");
+                    square.addContent(div);
+                } else {
+                    let shape = hintValues[0] === 1 ? Style.shape.square : Style.shape.starHollow;
+                    let shapeMultiplier = hintValues[0] === 1 ? 0.35 : 0.5;
+                    let div = CellContent.getShape(square, shape, Style.color.black, Style.color.black, 1, null, shapeMultiplier);
+                    square.addContent(div);
+                }
+            },
+        },
         makodoku: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
