@@ -10,7 +10,7 @@ class Rule {
 
     public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
-        "makodoku5", "makodoku6", "makodoku9",
+        "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban"
     ];
 
@@ -20,7 +20,7 @@ class Rule {
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "makodoku5", "makodoku6", "makodoku9",
-        "quadro", "fullOrHalf",
+        "quadro", "fullOrHalf", "groupSum",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
         "fortress", "killer", "renban"
     ]
@@ -40,7 +40,7 @@ class Rule {
         {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"},
         {en: "quotient", cz: "podíly"}, {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"},
         {en: "makodoku9", cz: "makodoku9"},
-        {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"},
+        {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"}, {en: "groupSum", cz: "2x2 součty"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
         {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
@@ -317,7 +317,16 @@ class Rule {
             fullOrHalf: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.quad.fullOrHalf.solve(binaries, hint, solveType);
-                }
+                },
+            },
+
+            groupSum: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
             },
         },
     }

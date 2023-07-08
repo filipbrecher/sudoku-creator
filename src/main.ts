@@ -656,13 +656,13 @@ class Main {
                         rules: [
                             "skyscraper", "xSkyscraperVisible", "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
-                            "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro", "fullOrHalf",
+                            "XV", "sum", "difference", "product", "quotient", "makodoku6", "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3, 1,
-                            3, 3, 3, 3, 3, 1, 1, 2,
+                            3, 3, 3, 3, 3, 1, 1, 2, 2,
                             3, 3, 3, 3, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
@@ -670,7 +670,7 @@ class Main {
                             ["skyscraper", "xSkyscraperVisible"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "sum", "difference", "product", "makodoku6", "quotient"],
-                            ["quadro", "fullOrHalf"],
+                            ["quadro", "fullOrHalf", "groupSum"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
@@ -2590,6 +2590,7 @@ class Main {
         // this.custom.createBasic(9, 9, "quadro", "region", 3, 3);
         // this.custom.createBasic(6, 6, "fullOrHalf", "region", 2, 3);
         // this.custom.createBasic(9, 9, "fullOrHalf", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "groupSum", "region", 2, 3, true);
         // this.custom.createBasic(6, 6, "palindrome", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "palindrome", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "sequence", "region", 2, 3, true);

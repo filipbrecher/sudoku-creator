@@ -858,5 +858,18 @@ class Display {
                 }
             },
         },
+        groupSum: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 4) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = Style.BOTTOM_RIGHT;
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, 1.6);
+                square.addContent(div);
+                div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], null, Style.color.transparent);
+                square.addContent(div);
+            },
+        },
     }
 }

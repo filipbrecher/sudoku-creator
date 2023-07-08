@@ -411,9 +411,21 @@ class SudokuUtils {
                     false,
                     true,
                     regions,
-                    true,
+                    true
+                );
+                break;
+            case "groupSum":
+                regions = RegionUtils.getQuadsForArea(area, sudoku.width);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.quad.groupSum.solve,
+                    Rule.solve.quad.groupSum.solveDigitsRepeat,
                     null,
-                    null
+                    Display.quad.groupSum.display,
+                    false,
+                    false,
+                    regions,
+                    true
                 );
                 break;
             case "diagonal":
