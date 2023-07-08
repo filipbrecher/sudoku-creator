@@ -228,28 +228,29 @@ class Display {
             square.addContent(div);
         },
 
+        getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
+            if (region.length < 2) {
+                throw "Display.clue.skyscraper: Cannot find out a hintPos for a region of size smaller than 2.";
+            }
+            let ys = [region[0][0], region[1][0]];
+            let xs = [region[0][1], region[1][1]];
+            return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
+        },
+
         skyscraper: {
-            getHintPosForRegion(region: [number, number][]): [number, number] {
-                if (region.length < 2) {
-                    throw "Display.clue.skyscraper: Cannot find out a hintPos for a region of size smaller than 2.";
-                }
-                let ys = [region[0][0], region[1][0]];
-                let xs = [region[0][1], region[1][1]];
-                return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
-            },
 
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null) {
                     return;
                 }
-                let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
+                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
                 Display.clue.displayHintValues(frame.squares[y][x], hintValues);
             },
 
             displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.skyscraper.display(frame, region, hintValues, hintPos);
                 if (hintPos === null) {
-                    hintPos = Display.clue.skyscraper.getHintPosForRegion(region);
+                    hintPos = Display.clue.getHintPosForDirectionalRegion(region);
                 }
                 Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
             },
@@ -260,7 +261,7 @@ class Display {
                 if (hintPos !== null || hintValues === null) {
                     return;
                 }
-                let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
+                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
                 Display.clue.display01BoolValue(frame.squares[y][x], hintValues[0]);
             },
         },
@@ -369,7 +370,7 @@ class Display {
                 if (hintPos !== null || hintValues === null || (hintValues.length === 1 && hintValues[0] === 0)) {
                     return;
                 }
-                let [y, x] = Display.clue.skyscraper.getHintPosForRegion(region);
+                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
                 let square = frame.squares[y][x];
                 if (hintValues.length > 1) {
                     let div = CellContent.getSingleText(square, "?");
@@ -379,6 +380,35 @@ class Display {
                     let rotation = Style.cellContent.orthogonal.rotation[dir];
                     let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollowThin : Style.shape.triangleUpHollowThin;
                     let div = CellContent.getShape(square, shape, Style.color.black, null, null, rotation, 0.7);
+                    square.addContent(div);
+                }
+            },
+        },
+
+        firstSeenEvenOdd: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null) {
+                    return;
+                }
+                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+                let square = frame.squares[y][x];
+                if (hintValues.length > 1) {
+                    let div = CellContent.getSingleText(square, "?");
+                    square.addContent(div);
+                } else {
+                    let even = Math.floor(hintValues[0] / 100);
+                    let odd = hintValues[0] % 100;
+                    let text = "";
+                    if (even !== 0) {
+                        text += even;
+                    }
+                    if (odd !== 0) {
+                        if (text !== "") {
+                            text += " ";
+                        }
+                        text += odd;
+                    }
+                    let div = CellContent.getSingleText(square, text, null, null, null, null, null);
                     square.addContent(div);
                 }
             },

@@ -655,29 +655,29 @@ class Main {
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
-                        regionTypeWeights: [2, 15, 10, 3, 2],
+                        regionTypeWeights: [2, 15, 10, 3, 200000],
                         ruleCounts: [0, 1, 2],
                         ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
+                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini", "firstSeenEvenOdd",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
-                            "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
+                            "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
-                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
+                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "fortress", "killer", "renban",
                             ],
                         ruleWeights: [
+                            3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3, 3, 3, 1,
+                            3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
-                            3, 3, 3, 3, 3, 3, 4, 3,
+                            3, 3, 3, 3, 3, 3, 30000, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini"],
+                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini", "firstSeenEvenOdd"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6"],
                             ["quadro", "fullOrHalf", "groupSum"],
@@ -856,6 +856,13 @@ class Main {
                                     throw "Invalid rule type:" + nextRule;
                                 }
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
+                                if ((nextRule === "consecutiveLine" || nextRule === "thermometer" || nextRule === "sumArrow" || nextRule === "fortress" ||
+                                    nextRule === "renban") &&
+                                    !sudoku.hasSolution) {
+                                    // TODO move all the rules that do this to a new array in rule + the same with .hasTask
+                                    // for rules that generate until they have a solution (look in SudokuUtils.addBasicInsideRule)
+                                    return [sudoku, false];
+                                }
                                 if ((nextRule === "killer" || nextRule === "sequence" || nextRule === "palindrome") && !sudoku.hasTask) {
                                     // for rules that generate until they have a task (look in SudokuUtils.addBasicInsideRule)
                                     return [sudoku, false];
@@ -946,10 +953,10 @@ class Main {
                                     }
                                     solve = Rule.solve.clue.skyscraper.solve;
                                 } else if (data.glue === "xSum") {
-                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1 - 1);
+                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
                                     solve = Rule.solve.clue.xSum.solve;
                                 } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
-                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 1);
+                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 3);
                                     let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
                                     let outsideSumRegs: number[][] = [];
                                     for (let i = 0; i < allRegs.length; i++) {
@@ -2528,7 +2535,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 2);
+        this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2568,6 +2575,8 @@ class Main {
         // this.custom.createBasic(9, 9, "xSum", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "rossini", "region", 2, 3);
         // this.custom.createBasic(9, 9, "rossini", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "firstSeenEvenOdd", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "firstSeenEvenOdd", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "evenOrOdd", "region", 2, 3);
         // this.custom.createBasic(9, 9, "evenOrOdd", "region", 3, 3);
         // this.custom.createBasic(6, 6, "evenAndOdd", "region", 2, 3);
@@ -2719,6 +2728,19 @@ class Main {
         // this.create.consecutive.line99region33();
 
 
+        // let sudoku = new Sudoku(11, 11);
+        // let fullBinary = 42;
+        // for (let i = 0; i < 6; i++) {
+        //     fullBinary |= 1 << (2 * i);
+        // }
+        // console.log(fullBinary.toString(2));
+        // SudokuUtils.addRegionSudoku(sudoku, fullBinary, [1, 1], 9, 9, 3, 3);
+        // let area = RegionUtils.getRectangle([1, 1], sudoku.width, 9, 9);
+        // let noBins = false;
+        // SudokuUtils.addBasicOutsideRule(sudoku, area, 9, 9, "firstSeenEvenOdd", false, null, null, noBins);
+        // sudoku.updateBuilderTries(1, 1, 1);
+        // Builder.build(sudoku);
+        // Main.print.important(sudoku);
 
         // this.testing();
 

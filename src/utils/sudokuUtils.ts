@@ -130,10 +130,16 @@ class SudokuUtils {
         width: number,
         rule: OutsideRuleType,
         digitsRepeatInNormalRegions: boolean,
-        hasHintPos: boolean = false,
-        directions: number = RegionUtils.ALL_DIRS_4,
+        hasHintPos: boolean | null = null,
+        directions: number | null = null,
         noTaskBinariesInClues: boolean = false,
     ): void {
+        if (hasHintPos === null) {
+            hasHintPos = false;
+        }
+        if (directions === null) {
+            directions = RegionUtils.ALL_DIRS_4;
+        }
         let orthogonals = directions & RegionUtils.ALL_DIRS_4;
         let diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
 
@@ -225,6 +231,22 @@ class SudokuUtils {
                     regions,
                     true,
                     hintPos
+                );
+                break;
+            case "firstSeenEvenOdd":
+                if (hasHintPos) {
+                    throw "AddBasicOutsideRuleError: firstSeenEvenOdd can't have a hintPos";
+                }
+                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.firstSeenEvenOdd.solveDigitsRepeat : Rule.solve.clue.firstSeenEvenOdd.solve;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    null,
+                    Display.clue.firstSeenEvenOdd.display,
+                    false,
+                    true,
+                    regions,
+                    true
                 );
                 break;
             default:

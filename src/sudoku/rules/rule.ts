@@ -37,7 +37,8 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
-        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
+        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd",
+        "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban"
     ];
@@ -52,12 +53,13 @@ class Rule {
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
         "fortress", "killer", "renban"
     ];
-    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini"];
+    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
+    "firstSeenEvenOdd"];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
-        {en: "xSum", cz: "X sumy"}, {en: "rossini", cz: "rossini"},
+        {en: "xSum", cz: "X sumy"}, {en: "rossini", cz: "rossini"}, {en: "firstSeenEvenOdd", cz: "první sudé a liché"},
         {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
         {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
@@ -164,6 +166,16 @@ class Rule {
 
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.rossini.solve(binaries, hint, solveType, true);
+                },
+            },
+
+            firstSeenEvenOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, false);
+                },
+
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
         },
@@ -1080,25 +1092,15 @@ class Rule {
                         firstBits = [0, 0];
                         thirdBits = [0, 0];
                         if (digitsRepeat) {
-                            if (nextBit === 1 << 31) {
-                                firstBits[0] = binaries[0];
-                                thirdBits[0] = binaries[2];
-                            } else {
-                                firstBits[0] = ((nextBit << 1) - 1) & binaries[0];
-                                thirdBits[0] = ((nextBit << 1) - 1) & binaries[2];
-                            }
+                            firstBits[0] = ((nextBit << 1) - 1) & binaries[0];
+                            thirdBits[0] = ((nextBit << 1) - 1) & binaries[2];
                             firstBits[1] = ~(nextBit - 1) & binaries[0];
                             thirdBits[1] = ~(nextBit - 1) & binaries[2];
                         } else { // !digitsRepeat
                             firstBits[0] = (nextBit - 1) & binaries[0];
                             thirdBits[0] = (nextBit - 1) & binaries[2];
-                            if (nextBit === 1 << 31) {
-                                firstBits[1] = 0;
-                                thirdBits[1] = 0;
-                            } else {
-                                firstBits[1] = ~((nextBit << 1) - 1) & binaries[0];
-                                thirdBits[1] = ~((nextBit << 1) - 1) & binaries[2];
-                            }
+                            firstBits[1] = ((~(nextBit - 1)) << 1) & binaries[0];
+                            thirdBits[1] = ((~(nextBit - 1)) << 1) & binaries[2];
                         }
 
                         let isPossible = false;
@@ -1183,6 +1185,145 @@ class Rule {
                         return null;
                     case (Rule.SOLVE_ALL):
                         _this.solveAll(binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // saved as one number, where the first two digits are the even number, the second two digits are the odd number
+        // if one number is zero, there is no odd or even number. So 1 and 2 would be 201
+        firstSeenEvenOdd: {
+            getHint(binaries: number[]): number {
+                let firstEven = 0;
+                let firstOdd = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    if (firstEven === 0) {
+                        let evenBits = BinaryUtils.getEvenBits(binaries[i]);
+                        if (evenBits !== 0) {
+                            firstEven = BinaryUtils.getFirstBitShift(evenBits) + 1;
+                        }
+                    }
+                    if (firstOdd === 0) {
+                        let oddBits = BinaryUtils.getOddBits(binaries[i]);
+                        if (oddBits !== 0) {
+                            firstOdd = BinaryUtils.getFirstBitShift(oddBits) + 1;
+                        }
+                    }
+                }
+                return firstEven * 100 + firstOdd;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                let firstEven = Math.floor(hintValue / 100);
+                let firstOdd = hintValue % 100;
+                let firstEvenBit = firstEven === 0 ? 0 : 1 << (firstEven - 1);
+                let firstOddBit = firstOdd === 0 ? 0 : 1 << (firstOdd - 1);
+                let evenFound = false;
+                let oddFound = false;
+                for (let i = 0; i < binaries.length; i++) {
+                    if ( !evenFound) {
+                        let presence = binaries[i] & firstEvenBit;
+                        if (presence !== 0) {
+                            evenFound = true;
+                        }
+                        binaries[i] = BinaryUtils.getOddBits(binaries[i]) | presence;
+                    }
+                    if ( !oddFound) {
+                        let presence = binaries[i] & firstOddBit;
+                        if (presence !== 0) {
+                            oddFound = true;
+                        }
+                        binaries[i] = BinaryUtils.getEvenBits(binaries[i]) | presence;
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    if (evenFound && oddFound) {
+                        break;
+                    }
+                }
+                if (( !evenFound && firstEvenBit !== 0) || ( !oddFound && firstOddBit !== 0)) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (digitsRepeat) {
+                    return;
+                }
+                // from the other side
+                let fullEven = BinaryUtils.getEvenBits(fullBinary);
+                let fullOdd = BinaryUtils.getOddBits(fullBinary);
+                let fullOtherEven = fullEven & ~firstEvenBit;
+                let fullOtherOdd = fullOdd & ~firstOddBit;
+                // surplus - at least how many of those bits must be before the first bit;
+                let evenBitsSurplus = binaries.length - BinaryUtils.countBits32(fullOdd) - 1;
+                let oddBitsSurplus = binaries.length - BinaryUtils.countBits32(fullEven) - 1;
+                let evenSoFar = 0;
+                let oddSoFar = 0;
+                let evenSurplusFound = 0;
+                let oddSurplusFound = 0;
+                for (let i = binaries.length - 1; i > -1; i--) {
+                    if (evenSurplusFound < evenBitsSurplus) {
+                        binaries[i] &= fullOdd | fullOtherEven;
+                    }
+                    if (oddSurplusFound < oddBitsSurplus) {
+                        binaries[i] &= fullEven | fullOtherOdd;
+                    }
+                    evenSoFar |= binaries[i] & fullOtherEven;
+                    oddSoFar |= binaries[i] & fullOtherOdd;
+                    if (evenSurplusFound < BinaryUtils.countBits32(evenSoFar)) {
+                        evenSurplusFound++;
+                    }
+                    if (oddSurplusFound < BinaryUtils.countBits32(oddSoFar)) {
+                        oddSurplusFound++;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.clue.firstSeenEvenOdd.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.clue.firstSeenEvenOdd;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;
@@ -1354,10 +1495,10 @@ class Rule {
                 if (binarySize < binaries.length) { // every value must be present at least once
                     _this.solveHiddenSingle(binaries, fullBinary);
                     if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
-                        _this.solveHiddenDouble(binaries);
+                        // _this.solveHiddenDouble(binaries); // TODO fix for binary not being (1 << n) - 1
                     }
                     if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
-                        _this.solveHiddenTriple(binaries);
+                        // _this.solveHiddenTriple(binaries); // TODO fix for binary not being (1 << n) - 1
                     }
                 } else if (binarySize > binaries.length) { // every value must be present at most once
                     if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
@@ -1369,11 +1510,11 @@ class Rule {
                 } else { // normal case
                     _this.solveHiddenSingle(binaries, fullBinary);
                     if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
-                        _this.solveHiddenDouble(binaries);
+                        // _this.solveHiddenDouble(binaries); // TODO fix for binary not being (1 << n) - 1
                         _this.solveNakedDouble(binaries);
                     }
                     if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
-                        _this.solveHiddenTriple(binaries);
+                        // _this.solveHiddenTriple(binaries); // TODO fix for binary not being (1 << n) - 1
                         _this.solveNakedTriple(binaries);
                     }
                 }
