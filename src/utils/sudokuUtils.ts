@@ -56,7 +56,7 @@ class SudokuUtils {
         fullBinary: number,
         height: number,
         width: number,
-        regionType: "none" | "region" | "irregular",
+        regionType: NormalRegionType,
         subHeight: number | null = null,
         subWidth: number | null = null,
         irregularRegionSize: number | null = null,
@@ -93,12 +93,28 @@ class SudokuUtils {
                     Display.region.normal.display,
                     true,
                     true
-                )
+                );
                 if ( !sudoku.hasSolution) {
                     console.log("  irregular region creation was unsuccessful");
                     return normalRegions;
                 }
                 normalRegions = normalRegions.concat(irregularRegions);
+                break;
+            case "scattered":
+                if (height === width) {
+                    irregularRegionSize = height;
+                }
+                if (irregularRegionSize === null) {
+                    throw "IrregularRegionSize must not be null when creating an irregular region sudoku.";
+                }
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
+
+                let scatteredRegions = SudokuUtils.buildSudokuWithScatteredRegion(sudoku, area, irregularRegionSize, irregularRegionSize, irregularRegionSize, null);
+                if ( !sudoku.hasSolution) {
+                    console.log("  scattered region creation was unsuccessful");
+                    return normalRegions;
+                }
+                normalRegions = normalRegions.concat(scatteredRegions);
                 break;
             default:
                 throw "Invalid regionType: " + regionType;
@@ -939,6 +955,59 @@ class SudokuUtils {
                 return regions;
             }
             triesSoFar++;
+        }
+        return [];
+    }
+
+    public static buildSudokuWithScatteredRegion(sudoku: Sudoku, area: number[], scatteredSize: number, minSize: number, maxSize: number, flags: number | null): number[][] {
+        let triesLeft = Math.floor(1.6**scatteredSize);
+        while (triesLeft > 0) {
+            triesLeft--;
+            let newSudoku = sudoku.deepcopy();
+
+            let scatteredRegion = RegionUtils.getScatteredRegionForArea(area, newSudoku.width, scatteredSize);
+            if (scatteredRegion === null) {
+                continue;
+            }
+            let newArea: number[] = [];
+            for (let i = 0; i < area.length; i++) {
+                if (ArrayUtils.indexOfNumberSorted(scatteredRegion, area[i]) === -1) {
+                    newArea.push(area[i]);
+                }
+            }
+
+            let regionCreator = new RegionCreator(newArea, newSudoku.width);
+            regionCreator.setRegionConditions(0, 0, true, minSize, minSize, maxSize);
+            regionCreator.maxTries = Math.floor(scatteredSize);
+            regionCreator.createNewRegionSizes();
+            regionCreator.createNewBoard();
+            if ( !regionCreator.hasBoard) {
+                continue;
+            }
+            let regions = regionCreator.regions;
+            regions.push(scatteredRegion);
+
+            newSudoku.addClues(
+                regions.length,
+                Rule.solve.region.normal.solve,
+                flags,
+                Display.region.normal.display,
+                true,
+                true,
+                regions
+            );
+
+            newSudoku.updateBuilderTries(20, 1, 20);
+            Builder.buildOnlySolution(newSudoku);
+
+            if (newSudoku.hasSolution) {
+                sudoku.solution = newSudoku.solution.deepcopy();
+                sudoku.hasSolution = true;
+                for (let i = newSudoku.clues.length - regions.length; i < newSudoku.clues.length; i++) {
+                    sudoku.clues.push(newSudoku.clues[i].deepcopy());
+                }
+                return regions;
+            }
         }
         return [];
     }

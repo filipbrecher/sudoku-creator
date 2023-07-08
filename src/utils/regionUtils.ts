@@ -398,6 +398,37 @@ class RegionUtils {
         return hintPoss;
     }
 
+    // SCATTERED REGION
+
+    public static getScatteredRegionForArea(sortedArea: number[], masterWidth: number, regionSize: number): number[] | null {
+        if (regionSize > sortedArea.length) {
+            throw "Can't get a scattered region for area of a smaller size than the region size.";
+        }
+
+        let triesLeft = Math.floor(regionSize / sortedArea.length * 100);
+        while (triesLeft > 0) {
+            triesLeft--;
+            let copy = ArrayUtils.deepcopy(sortedArea);
+            ArrayUtils.shuffle(copy);
+
+            let scatteredReg: number[] = [];
+            while (scatteredReg.length < regionSize) {
+                if (copy.length === 0) {
+                    break;
+                }
+                let nextCell = copy.pop();
+                if ( !RegionUtils.twoRegionsTouch(masterWidth, scatteredReg, [nextCell], true)) {
+                    scatteredReg.push(nextCell);
+                }
+                ArrayUtils.sortNumbers(scatteredReg);
+            }
+            if (scatteredReg.length === regionSize) {
+                return scatteredReg;
+            }
+        }
+        return null;
+    }
+
     // KILLER REGION
 
     public static getKillerRegionsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number, strictness: number = 0.4): number[][] | null {

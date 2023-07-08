@@ -124,7 +124,7 @@ class Main {
             size: number,
             binarySize: number,
             rules: BasicRuleType[] | BasicRuleType | null,
-            regionType: "none" | "region" | "irregular",
+            regionType: NormalRegionType,
             subHeight: number | null = null,
             subWidth: number | null = null,
             noTaskBinariesInClues: boolean = false,
@@ -192,7 +192,7 @@ class Main {
             size: number,
             binarySize: number,
             rules: BasicRuleType[] | BasicRuleType | null,
-            regionType: "none" | "region" | "irregular",
+            regionType: NormalRegionType,
             subHeight: number | null = null,
             subWidth: number | null = null,
             noTaskBinariesInClues: boolean = false,
@@ -654,8 +654,8 @@ class Main {
                             "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
-                        regionType: ["none", "wide", "tall", "irregular"], // wide is 2x3, tall is 3x2
-                        regionTypeWeights: [2, 15, 10, 3],
+                        regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
+                        regionTypeWeights: [2, 15, 10, 3, 2],
                         ruleCounts: [0, 1, 2],
                         ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
@@ -829,7 +829,7 @@ class Main {
 
                         let subHeight = oneSudoku.regionType === "wide" ? 2 : 3;
                         let subWidth = oneSudoku.regionType === "wide" ? 3 : 2;
-                        let regionType: "none" | "region" | "irregular";
+                        let regionType: NormalRegionType;
                         if (oneSudoku.regionType === "wide" || oneSudoku.regionType === "tall") {
                             regionType = "region";
                         } else {
@@ -2550,6 +2550,7 @@ class Main {
         // this.custom.createBasic(10, 10, null, "irregular");
         // this.custom.createBasic(11, 11, null, "irregular");
         // this.custom.createBasic(16, 16, null, "irregular");
+        // this.custom.createBasic(9, 9, null, "scattered");
         // this.custom.createBasic(6, 4, null, "region", 2, 3);
         // this.custom.createBasic(6, 5, null, "region", 2, 3);
         // this.custom.createBasic(6, 7, null, "region", 2, 3);

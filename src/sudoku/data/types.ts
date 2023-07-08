@@ -20,7 +20,9 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "rossini";
 
-type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular", rules: string[], y: number, x: number};
+type NormalRegionType = "none" | "region" | "irregular" | "scattered";
+
+type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: string[], y: number, x: number};
 type FourConnectDataType = {
     glues: string[], glueWeights: number[], glue: string, glueableNames: string[], checkForConnectionGlues: string[],
     regionType: string[], regionTypeWeights: number[],
