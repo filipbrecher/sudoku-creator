@@ -18,7 +18,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "sumArrow" |
     "fortress" | "killer" | "renban";
 
-type OutsideRuleType = "skyscraper" | "xSkyscraperVisible";
+type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree";
 
 type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular", rules: string[], y: number, x: number};
 type FourConnectDataType = {
@@ -26,7 +26,7 @@ type FourConnectDataType = {
     regionType: string[], regionTypeWeights: number[],
     ruleCounts: number[], ruleCountChance: number[], similarRuleTolerance: number,
     rules: string[], ruleWeights: number[], noRulesName: string,
-    incompatibleRules: string[][], increaseSizeRules: string[],
+    incompatibleRules: string[][],
     sizeIncrease: number[],
     areas: number[][],
     glueOrthogonals: [number, number][],

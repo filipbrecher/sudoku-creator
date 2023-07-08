@@ -265,6 +265,12 @@ class Display {
             },
         },
 
+        outsideSum: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.skyscraper.display(frame, region, hintValues, hintPos);
+            },
+        },
+
         killer: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null) {

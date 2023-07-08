@@ -113,19 +113,19 @@ class SudokuUtils {
         height: number,
         width: number,
         rule: OutsideRuleType,
-        digitsRepeat: boolean,
+        digitsRepeatInNormalRegions: boolean,
         hasHintPos: boolean = false,
         directions: number = RegionUtils.ALL_DIRS_4,
     ): void {
         let orthogonals = directions & RegionUtils.ALL_DIRS_4;
         let diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
 
-        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, orthogonals);
-        skyscraperRegs = skyscraperRegs.concat(RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, diagonals));
+        let regions = RegionUtils.getGridlinesForArea(area, sudoku.width, orthogonals);
+        regions = regions.concat(RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, diagonals));
 
         let hintPos: number[] | null = null;
         if (hasHintPos) {
-            hintPos = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
+            hintPos = RegionUtils.getHintPosForDirectionalRegions(regions);
         }
 
         let display: RegionHintDisplay;
@@ -135,22 +135,43 @@ class SudokuUtils {
             case "skyscraper":
             case "xSkyscraperVisible":
                 if (rule === "skyscraper") {
-                    solve = digitsRepeat ? Rule.solve.clue.skyscraper.solveDigitsRepeat : Rule.solve.clue.skyscraper.solve;
+                    solve = digitsRepeatInNormalRegions ? Rule.solve.clue.skyscraper.solveDigitsRepeat : Rule.solve.clue.skyscraper.solve;
                     display = Display.clue.skyscraper.display;
                     isForced = false;
                 } else {
-                    solve = digitsRepeat ? Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.clue.xSkyscraperVisible.solve;
+                    solve = digitsRepeatInNormalRegions ? Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.clue.xSkyscraperVisible.solve;
                     display = Display.clue.xSkyscraperVisible.display;
                     isForced = true;
                 }
                 sudoku.addClues(
-                    skyscraperRegs.length,
+                    regions.length,
                     solve,
                     null,
                     display,
                     hasHintPos,
                     hasHintPos ? true : isForced,
-                    skyscraperRegs,
+                    regions,
+                    true,
+                    hintPos
+                );
+                break;
+            case "outsideSumOfTwo":
+            case "outsideSumOfThree":
+                let regionLength = rule === "outsideSumOfTwo" ? 2 : 3;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.outsideSum.solveDigitsRepeat : Rule.solve.clue.outsideSum.solve;
+                let outsideSumRegs: number[][] = [];
+                for (let i = 0; i < regions.length; i++) {
+                    outsideSumRegs.push(regions[i].slice(0, regionLength));
+                }
+                regions = outsideSumRegs;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    null,
+                    Display.clue.outsideSum.display,
+                    hasHintPos,
+                    true,
+                    regions,
                     true,
                     hintPos
                 );

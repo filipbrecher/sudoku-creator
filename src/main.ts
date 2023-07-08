@@ -640,14 +640,17 @@ class Main {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
                         // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
-                        glues: ["stretched", "skyscraper", "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
+                        glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree",
+                            "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
-                        glueWeights: [4, 1, 4, 4, 4, 4,
+                        glueWeights: [4, 1, 4, 4,
+                            4, 4, 4, 4,
                             4, 1, 4, 4, 4, 4, 4,
-                            1000, 1000, 1000, 1],
+                            1, 1, 1, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi",
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
+                            "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi",
                             "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
@@ -657,22 +660,24 @@ class Main {
                         ruleCountChance: [4, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "xSkyscraperVisible", "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
+                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
+                            "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "fortress", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban",
                             ],
                         ruleWeights: [
-                            3, 3, 3, 3, 3, 3, 3, 3,
+                            3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 3, 1,
-                            3, 3, 3, 3, 3, 1000, 1000, 1000, 1,
+                            3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "xSkyscraperVisible"],
+                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6"],
                             ["quadro", "fullOrHalf", "groupSum"],
@@ -685,7 +690,6 @@ class Main {
                             ["palindrome", "thermometer"], // have similar line width
                             ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
-                        increaseSizeRules: ["skyscraper", "xSkyscraperVisible"],
                         sizeIncrease: [],
                         areas: [],
                         glueOrthogonals: [],
@@ -752,7 +756,7 @@ class Main {
                                 }
 
                                 rulesToAdd[i].push(nextRule);
-                                if (data.increaseSizeRules.indexOf(nextRule) !== -1) {
+                                if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                                     data.sizeIncrease[i] = 1;
                                     data.sizeIncrease[(i + 3) % 4] = 1;
                                 }
@@ -836,7 +840,7 @@ class Main {
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
                             let nextRule: any = oneSudoku.rules[j];
                             let regs: number[][];
-                            if (data.increaseSizeRules.indexOf(nextRule) !== -1) {
+                            if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                                 let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
                                 let isForced: boolean;
                                 if (nextRule === "skyscraper") {
@@ -913,6 +917,8 @@ class Main {
                                 sudoku.addCustomDisplay(Display.custom.displaySquareOutline, onlyRegions[5]);
                                 break;
                             case "skyscraper":
+                            case "outsideSumOfTwo":
+                            case "outsideSumOfThree":
                                 let regions = [
                                     RegionUtils.getGridlinesForArea(data.areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
                                     RegionUtils.getGridlinesForArea(data.areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
@@ -929,24 +935,45 @@ class Main {
 
                                 let allRegs = regions[0].concat(regions[1], regions[2], regions[3]);
                                 let allHints = hints[0].concat(hints[1], hints[2], hints[3]);
-                                sudoku.updateBoardPreset("fullBinary", allHints, 63);
-                                for (let i = 0; i < 4; i++) {
-                                    if (sudokus[i].rules.indexOf("nonconsecutive") !== -1) {
-                                        sudoku.updateBoardPreset("fullBinary", hints[i], 15);
+                                if (data.glue === "skyscraper") {
+                                    sudoku.updateBoardPreset("fullBinary", allHints, 63);
+                                    for (let i = 0; i < 4; i++) {
+                                        if (sudokus[i].rules.indexOf("nonconsecutive") !== -1) {
+                                            sudoku.updateBoardPreset("fullBinary", hints[i], 15);
+                                        }
                                     }
+                                    sudoku.addClues(
+                                        allRegs.length,
+                                        Rule.solve.clue.skyscraper.solve,
+                                        null,
+                                        null,
+                                        true,
+                                        true,
+                                        allRegs,
+                                        true,
+                                        allHints,
+                                        null
+                                    )
+                                } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
+                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1 - 1);
+                                    let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
+                                    let outsideSumRegs: number[][] = [];
+                                    for (let i = 0; i < allRegs.length; i++) {
+                                        outsideSumRegs.push(allRegs[i].slice(0, regionLength));
+                                    }
+                                    allRegs = outsideSumRegs;
+                                    sudoku.addClues(
+                                        allRegs.length,
+                                        Rule.solve.clue.outsideSum.solveDigitsRepeat,
+                                        null,
+                                        null,
+                                        true,
+                                        true,
+                                        allRegs,
+                                        true,
+                                        allHints
+                                    );
                                 }
-                                sudoku.addClues(
-                                    allRegs.length,
-                                    Rule.solve.clue.skyscraper.solve,
-                                    null,
-                                    Display.clue.skyscraper.display,
-                                    true,
-                                    true,
-                                    allRegs,
-                                    true,
-                                    allHints,
-                                    null
-                                )
                                 sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, allHints);
                                 break;
                             case "nonconsecutive":
@@ -2537,6 +2564,10 @@ class Main {
         // this.custom.createBasic(16, 16, "skyscraper", "region", 4, 4);
         // this.custom.createBasic(7, 7, "xSkyscraperVisible", "irregular");
         // this.custom.createBasic(6, 6, "xSkyscraperVisible", "region", 2, 3);
+        // this.custom.createBasic(6, 6, "outsideSumOfTwo", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "outsideSumOfTwo", "region", 3, 3);
+        // this.custom.createBasic(6, 6, "outsideSumOfThree", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "outsideSumOfThree", "region", 3, 3);
         // this.custom.createBasic(6, 6, "evenOrOdd", "region", 2, 3);
         // this.custom.createBasic(9, 9, "evenOrOdd", "region", 3, 3);
         // this.custom.createBasic(6, 6, "evenAndOdd", "region", 2, 3);
