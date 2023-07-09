@@ -257,6 +257,20 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "xPositionValue":
+                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.xPositionValue.solveDigitsRepeat : Rule.solve.clue.xPositionValue.solve;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    null,
+                    Display.clue.xPositionValue.display,
+                    hasHintPos,
+                    false,
+                    regions,
+                    true,
+                    hintPos
+                );
+                break;
             default:
                 throw "Invalid OutsideRuleType: " + rule;
         }

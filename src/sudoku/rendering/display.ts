@@ -413,6 +413,12 @@ class Display {
                 }
             },
         },
+
+        xPositionValue: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.skyscraper.display(frame, region, hintValues, hintPos);
+            },
+        },
     }
 
     public static region = {

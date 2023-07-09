@@ -640,16 +640,19 @@ class Main {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
                         // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
-                        glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree", "xSum",
+                        glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree",
+                            "xSum", "xPositionValue",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
-                        glueWeights: [4, 1, 3, 3, 3,
+                        glueWeights: [4, 1, 3, 3,
+                            3, 3,
                             4, 4, 4, 4,
                             4, 1, 4, 4, 4, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty", "X sumami",
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
+                            "X sumami", "hodnotami na pozici X",
                             "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi",
                             "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
@@ -660,7 +663,8 @@ class Main {
                         ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini", "firstSeenEvenOdd",
+                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
+                            "firstSeenEvenOdd", "xPositionValue",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
@@ -669,17 +673,19 @@ class Main {
                             "sumArrow", "fortress", "killer", "renban",
                             ],
                         ruleWeights: [
-                            3, 3, 3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3,
+                            3, 3,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
-                            3, 3, 3, 3, 3, 30000,
+                            3, 3, 3, 3, 3, 3,
                             3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini", "firstSeenEvenOdd"],
+                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
+                                "firstSeenEvenOdd", "xPositionValue"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6"],
                             ["quadro", "fullOrHalf", "groupSum"],
@@ -928,6 +934,7 @@ class Main {
                             case "outsideSumOfTwo":
                             case "outsideSumOfThree":
                             case "xSum":
+                            case "xPositionValue":
                                 let regions = [
                                     RegionUtils.getGridlinesForArea(data.areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
                                     RegionUtils.getGridlinesForArea(data.areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
@@ -955,6 +962,9 @@ class Main {
                                 } else if (data.glue === "xSum") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
                                     solve = Rule.solve.clue.xSum.solve;
+                                } else if (data.glue === "xPositionValue" ) {
+                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 6) - 1);
+                                    solve = Rule.solve.clue.xPositionValue.solve;
                                 } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 3);
                                     let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
@@ -2535,7 +2545,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        this.create.fourConnected.turnaj(2, 2);
+        // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2577,6 +2587,8 @@ class Main {
         // this.custom.createBasic(9, 9, "rossini", "region", 3, 3);
         // this.custom.createBasic(6, 6, "firstSeenEvenOdd", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "firstSeenEvenOdd", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "xPositionValue", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "xPositionValue", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "evenOrOdd", "region", 2, 3);
         // this.custom.createBasic(9, 9, "evenOrOdd", "region", 3, 3);
         // this.custom.createBasic(6, 6, "evenAndOdd", "region", 2, 3);

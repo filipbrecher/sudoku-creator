@@ -37,7 +37,7 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
-        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd",
+        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "xPositionValue",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
@@ -54,13 +54,16 @@ class Rule {
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "sumArrow",
         "fortress", "killer", "renban"
     ];
-    public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
-    "firstSeenEvenOdd"];
+    public static OUTSIDE_RULES = [
+        "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
+    "firstSeenEvenOdd", "xPositionValue"
+    ];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
         {en: "xSum", cz: "X sumy"}, {en: "rossini", cz: "rossini"}, {en: "firstSeenEvenOdd", cz: "první sudé a liché"},
+        {en: "xPositionValue", cz: "hodnota na pozici X"},
         {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
         {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
@@ -77,7 +80,7 @@ class Rule {
         {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"}, {en: "groupSum", cz: "2x2 součty"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
         {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"},
-        {en: "thermometerUnoriented", cz: "teploměry bez baňky"}, {en: "sumArrow", cz: "součtové šipky"},
+        {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
     ];
 
@@ -105,79 +108,72 @@ class Rule {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             xSkyscraperVisible: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.xSkyscraperVisible.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.xSkyscraperVisible.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             outsideSum: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             xSum: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.xSum.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.xSum.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             killer: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             sumArrow: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             rossini: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.rossini.solve(binaries, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.rossini.solve(binaries, hint, solveType, true);
                 },
             },
-
             firstSeenEvenOdd: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            xPositionValue: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.xPositionValue.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.xPositionValue.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
         },
@@ -188,31 +184,26 @@ class Rule {
                     Rule.region.normal.solve(flags, binaries, fullBinary);
                 },
             },
-
             renban: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.renban.solve(binaries);
                 },
             },
-
             palindrome: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.palindrome.solve(binaries);
                 },
             },
-
             sequence: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.sequence.solve(binaries);
                 },
             },
-
             thermometer: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.thermometer.solve(binaries);
                 },
             },
-
             thermometerUnoriented: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.thermometerUnoriented.solve(binaries);
@@ -226,13 +217,11 @@ class Rule {
                     return Rule.single.evenOdd.solve(binaries, hint, solveType, true, true);
                 }
             },
-
             even: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.single.evenOdd.solve(binaries, hint, solveType, true, false);
                 }
             },
-
             odd: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.single.evenOdd.solve(binaries, hint, solveType, false, true);
@@ -246,172 +235,138 @@ class Rule {
                     Rule.pair.anti.solve(binaries);
                 },
             },
-
             nonconsecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.pair.nonconsecutive.solve(binaries, false);
                 },
-
                 // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.pair.nonconsecutive.solve(binaries, true);
                 },
             },
-
             consecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.consecutive.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.consecutive.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             greaterThanConsecutive: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.greaterThanConsecutive.solve(binaries, fullBinary, hint, solveType, false);
                 },
-
                 // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.greaterThanConsecutive.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
-
             greaterThanOrEqual: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.greaterThanOrEqual.solve(binaries, hint, solveType);
                 },
             },
-
             kropki: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.kropki.solve(binaries, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.kropki.solve(binaries, hint, solveType, true);
                 },
             },
-
             kropkiSquared: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.kropkiSquared.solve(binaries, hint, solveType, false);
                 },
-
-                // recommended with bruteforce
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.kropkiSquared.solve(binaries, hint, solveType, true);
                 },
             },
-
             XV: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.XV.solve(binaries, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.XV.solve(binaries, hint, solveType, true);
                 },
             },
-
             sum: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.sum.solve(binaries, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.sum.solve(binaries, hint, solveType, true);
                 },
             },
-
             difference: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.difference.solve(binaries, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.difference.solve(binaries, hint, solveType, true);
                 },
             },
-
             product: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.product.solve(binaries, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.product.solve(binaries, hint, solveType, true);
                 },
             },
-
             quotient: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.quotient.solve(binaries, hint, solveType, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.quotient.solve(binaries, hint, solveType, true);
                 },
             },
-
             square: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, false, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, false, true);
                 },
             },
-
             prime: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.squarePrime.solve(binaries, hint, solveType, false, true, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.squarePrime.solve(binaries, hint, solveType, false, true, true);
                 },
             },
-
             squarePrime: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, true, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.squarePrime.solve(binaries, hint, solveType, true, true, true);
                 },
             },
-
             makodoku5: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.makodoku.solve(binaries, hint, solveType, 5, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.makodoku.solve(binaries, hint, solveType, 5, true);
                 },
             },
-
             makodoku6: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.makodoku.solve(binaries, hint, solveType, 6, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.makodoku.solve(binaries, hint, solveType, 6, true);
                 },
             },
-
             makodoku9: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.makodoku.solve(binaries, hint, solveType, 9, false);
                 },
-
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.makodoku.solve(binaries, hint, solveType, 9, true);
                 },
@@ -424,13 +379,11 @@ class Rule {
                     Rule.quad.quadro.solve(binaries);
                 },
             },
-
             fullOrHalf: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.quad.fullOrHalf.solve(binaries, hint, solveType);
                 },
             },
-
             groupSum: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
@@ -1316,6 +1269,92 @@ class Rule {
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
                 let _this = Rule.clue.firstSeenEvenOdd;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        xPositionValue: {
+            getHint(binaries: number[]): number {
+                let position = BinaryUtils.getFirstBitShift(binaries[0]);
+                if (position >= binaries.length) {
+                    throw "xPositionValue rule can't be used with some possible values bigger than the sudoku sizes.";
+                }
+                return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                let hintBit = 1 << (hintValue - 1);
+                if ( !digitsRepeat && hintValue !== 1) {
+                    binaries[0] &= ~hintBit;
+                }
+                let first = binaries[0];
+                let lastPossiblePosition = -1;
+                let possibleCount = 0;
+                let allPositions = BinaryUtils.binary32ToShifts(fullBinary);
+                for (let i = 0; i < allPositions.length; i++) {
+                    let position = allPositions[i];
+                    let nextBit = 1 << position;
+                    if ((first & nextBit) === 0) {
+                        if ( !digitsRepeat) {
+                            binaries[position] &= ~hintBit;
+                        }
+                    } else if ((binaries[position] & hintBit) === 0) {
+                        binaries[0] &= ~nextBit;
+                    } else {
+                        possibleCount++;
+                        lastPossiblePosition = position;
+                    }
+                }
+                if (possibleCount === 1) {
+                    binaries[lastPossiblePosition] = hintBit;
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.clue.xPositionValue.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.clue.xPositionValue;
                 switch (solveType) {
                     case (Rule.GET_HINT):
                         return [_this.getHint(binaries)];

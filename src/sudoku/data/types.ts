@@ -19,7 +19,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "fortress" | "killer" | "renban";
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "rossini" |
-    "firstSeenEvenOdd";
+    "firstSeenEvenOdd" | "xPositionValue";
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
@@ -28,7 +28,7 @@ type FourConnectDataType = {
     glues: string[], glueWeights: number[], glue: string, glueableNames: string[], checkForConnectionGlues: string[],
     regionType: string[], regionTypeWeights: number[],
     ruleCounts: number[], ruleCountChance: number[], similarRuleTolerance: number,
-    rules: string[], ruleWeights: number[], noRulesName: string,
+    rules: BasicRuleType[], ruleWeights: number[], noRulesName: string,
     incompatibleRules: string[][],
     sizeIncrease: number[],
     areas: number[][],
