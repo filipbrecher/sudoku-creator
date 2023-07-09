@@ -665,7 +665,8 @@ class Main {
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
-                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "fortress", "killer", "renban",
+                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
+                            "sumArrow", "fortress", "killer", "renban",
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
@@ -673,7 +674,8 @@ class Main {
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
-                            3, 3, 3, 3, 3, 3, 3, 4, 3,
+                            3, 3, 3, 3, 3, 30000,
+                            3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -684,10 +686,10 @@ class Main {
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
-                            ["greaterThanOrEqual", "thermometer"],
+                            ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
                             ["consecutive", "consecutiveLine"],
                             ["sequence", "sumArrow", "consecutiveLine"], // have similar line width
-                            ["palindrome", "thermometer"], // have similar line width
+                            ["palindrome", "thermometer", "thermometerUnoriented"], // have similar line width
                             ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
                         sizeIncrease: [],
@@ -2533,7 +2535,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // this.create.fourConnected.turnaj(2, 2);
+        this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2657,6 +2659,7 @@ class Main {
         // this.custom.createBasic(6, 6, "consecutiveLine", "region", 2, 3);
         // this.custom.createBasic(6, 5, "consecutiveLine", "region", 2, 3);
         // this.custom.createBasic(6, 6, "thermometer", "region", 2, 3, true);
+        // this.custom.createBasic(6, 6, "thermometerUnoriented", "region", 2, 3, true);
         // this.custom.createBasic(6, 6, "sumArrow", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "sumArrow", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);

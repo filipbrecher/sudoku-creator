@@ -40,7 +40,8 @@ class Rule {
         "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
-        "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow", "killer", "renban"
+        "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
+        "sumArrow", "killer", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -50,7 +51,7 @@ class Rule {
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum",
-        "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "sumArrow",
+        "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "sumArrow",
         "fortress", "killer", "renban"
     ];
     public static OUTSIDE_RULES = ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
@@ -75,7 +76,8 @@ class Rule {
         {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"},
         {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"}, {en: "groupSum", cz: "2x2 součty"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
-        {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"}, {en: "sumArrow", cz: "součtové šipky"},
+        {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"},
+        {en: "thermometerUnoriented", cz: "teploměry bez baňky"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
     ];
 
@@ -208,6 +210,12 @@ class Rule {
             thermometer: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.thermometer.solve(binaries);
+                },
+            },
+
+            thermometerUnoriented: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.region.thermometerUnoriented.solve(binaries);
                 },
             },
         },
@@ -1616,8 +1624,53 @@ class Rule {
             // first binary is the bulb
             solve(binaries: number[]): void {
                 for (let i = 0; i < binaries.length - 1; i++) {
-                    binaries[i + 1] &= ~((BinaryUtils.getFirstBit(binaries[i]) << 1) - 1);
-                    binaries[i] &= ~(-1 - BinaryUtils.getLastBit(binaries[i + 1]) + 1);
+                    binaries[i + 1] &= (~(BinaryUtils.getFirstBit(binaries[i]) - 1)) << 1;
+                }
+                for (let i = binaries.length - 1; i > 0; i--) {
+                    binaries[i - 1] &= BinaryUtils.getLastBit(binaries[i]) - 1;
+                }
+            },
+        },
+
+        //line - cells are in the order they follow each other
+        thermometerUnoriented : {
+            solve(binaries: number[]): void {
+                let oppositeBins = [];
+                for (let i = 0; i < binaries.length; i++) {
+                    oppositeBins.push(binaries[binaries.length - i - 1]);
+                }
+                let arePossible = [true, true];
+                for (let i = 0; i < 2; i++) {
+                    let current = i === 0 ? binaries : oppositeBins;
+                    for (let j = 0; j < current.length - 1; j++) {
+                        current[j + 1] &= (~(BinaryUtils.getFirstBit(current[j]) - 1)) << 1;
+                        if (current[j + 1] === 0) {
+                            arePossible[i] = false;
+                            break;
+                        }
+                    }
+                    for (let j = current.length - 1; j > 0; j--) {
+                        current[j - 1] &= BinaryUtils.getLastBit(current[j]) - 1;
+                        if (current[j - 1] === 0) {
+                            arePossible[i] = false;
+                            break;
+                        }
+                    }
+                }
+
+                if ( !arePossible[0] && !arePossible[1]) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if ( !arePossible[1]) {
+                    return;
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    if ( !arePossible[0]) {
+                        binaries[i] = oppositeBins[binaries.length - 1 - i];
+                    } else {
+                        binaries[i] |= oppositeBins[binaries.length - 1 - i];
+                    }
                 }
             },
         },

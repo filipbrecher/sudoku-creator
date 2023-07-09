@@ -15,7 +15,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "square" | "prime" | "squarePrime" |
     "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro" | "fullOrHalf" | "groupSum" |
-    "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "sumArrow" |
+    "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "sumArrow" |
     "fortress" | "killer" | "renban";
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "rossini" |

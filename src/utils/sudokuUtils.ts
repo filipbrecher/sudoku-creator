@@ -1,7 +1,7 @@
 class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
-        "consecutiveLine", "thermometer", "sumArrow", "fortress", "renban"
+        "consecutiveLine", "thermometer", "thermometerUnoriented", "sumArrow", "fortress", "renban"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -677,6 +677,7 @@ class SudokuUtils {
                 }
                 break;
             case "thermometer":
+            case "thermometerUnoriented":
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
                 max = Math.ceil(area.length**0.25 * 2);
@@ -694,9 +695,9 @@ class SudokuUtils {
                     regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
                     if (regions.length > 0) {
                         sudoku.addSameCluesDiffRegions(
-                            Rule.solve.region.thermometer.solve,
+                            Rule.solve.region[rule].solve,
                             null,
-                            Display.region.thermometer.display,
+                            Display.region[rule].display,
                             true,
                             true,
                             regions
@@ -706,7 +707,7 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log("  thermometer curve creation was unsuccessful");
+                    console.log(`  ${rule} curve creation was unsuccessful`);
                     return copy;
                 }
                 break;

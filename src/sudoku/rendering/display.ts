@@ -566,6 +566,39 @@ class Display {
                 }
             },
         },
+
+        thermometerUnoriented: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                let shapeMultiplier = 0.7;
+                let lineWidth = Style.line.width.fat;
+
+                let square: Square;
+                for (let i = 0; i < region.length - 1; i++) {
+                    let thisCell = region[i];
+                    let nextCell = region[i + 1];
+                    square = frame.squares[thisCell[0]][thisCell[1]];
+
+                    let downSign = nextCell[0] > thisCell[0] ? 1 : -1;
+                    if (nextCell[0] === thisCell[0]) {
+                        downSign = 0;
+                    }
+                    let rightSign = nextCell[1] > thisCell[1] ? 1 : -1;
+                    if (nextCell[1] === thisCell[1]) {
+                        rightSign = 0;
+                    }
+                    let lDown = downSign;
+                    let lRight = rightSign;
+                    lDown += downSign * lineWidth * 1.5;
+                    lRight += rightSign * lineWidth * 1.5;
+
+                    let mDown = -1 * downSign * lineWidth * 0.75;
+                    let mRight = -1 * rightSign * lineWidth * 0.75;
+
+                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
+                    square.addContent(div);
+                }
+            },
+        },
     }
 
     public static single = {
