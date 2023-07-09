@@ -1426,10 +1426,11 @@ class Rule {
                 );
             },
 
-            solveHiddenDouble(binaries: number[]): void {
-                BinaryUtils.diagonallyReflectBits32Array1d(binaries);
+            solveHiddenDouble(binaries: number[], fullBinary: number): void {
+                let toFullBinary = (1 << binaries.length) - 1;
+                BinaryUtils.diagonallyReflectBits32Array1d(binaries, fullBinary, toFullBinary);
                 Rule.region.normal.solveNakedDouble(binaries);
-                BinaryUtils.diagonallyReflectBits32Array1d(binaries);
+                BinaryUtils.diagonallyReflectBits32Array1d(binaries, toFullBinary, fullBinary);
             },
 
             // assumes that naked single and double have been solved
@@ -1481,10 +1482,11 @@ class Rule {
                 );
             },
 
-            solveHiddenTriple(binaries: number[]): void {
-                BinaryUtils.diagonallyReflectBits32Array1d(binaries);
+            solveHiddenTriple(binaries: number[], fullBinary: number): void {
+                let toFullBinary = (1 << binaries.length) - 1;
+                BinaryUtils.diagonallyReflectBits32Array1d(binaries, fullBinary, toFullBinary);
                 Rule.region.normal.solveNakedTriple(binaries);
-                BinaryUtils.diagonallyReflectBits32Array1d(binaries);
+                BinaryUtils.diagonallyReflectBits32Array1d(binaries, toFullBinary, fullBinary);
             },
 
             solve(flags: number, binaries: number[], fullBinary: number): void {
@@ -1495,10 +1497,10 @@ class Rule {
                 if (binarySize < binaries.length) { // every value must be present at least once
                     _this.solveHiddenSingle(binaries, fullBinary);
                     if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
-                        // _this.solveHiddenDouble(binaries); // TODO fix for binary not being (1 << n) - 1
+                        _this.solveHiddenDouble(binaries, fullBinary);
                     }
                     if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
-                        // _this.solveHiddenTriple(binaries); // TODO fix for binary not being (1 << n) - 1
+                        _this.solveHiddenTriple(binaries, fullBinary);
                     }
                 } else if (binarySize > binaries.length) { // every value must be present at most once
                     if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
@@ -1510,11 +1512,11 @@ class Rule {
                 } else { // normal case
                     _this.solveHiddenSingle(binaries, fullBinary);
                     if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
-                        // _this.solveHiddenDouble(binaries); // TODO fix for binary not being (1 << n) - 1
+                        _this.solveHiddenDouble(binaries, fullBinary);
                         _this.solveNakedDouble(binaries);
                     }
                     if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
-                        // _this.solveHiddenTriple(binaries); // TODO fix for binary not being (1 << n) - 1
+                        _this.solveHiddenTriple(binaries, fullBinary);
                         _this.solveNakedTriple(binaries);
                     }
                 }

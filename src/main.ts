@@ -655,7 +655,7 @@ class Main {
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
-                        regionTypeWeights: [2, 15, 10, 3, 200000],
+                        regionTypeWeights: [2, 15, 10, 3, 2],
                         ruleCounts: [0, 1, 2],
                         ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
@@ -673,7 +673,7 @@ class Main {
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
-                            3, 3, 3, 3, 3, 3, 30000, 4, 3,
+                            3, 3, 3, 3, 3, 3, 3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -836,6 +836,9 @@ class Main {
                             regionType = oneSudoku.regionType;
                         }
                         let normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, regionType, subHeight, subWidth);
+                        if ((regionType === "irregular" || regionType === "scattered") && !sudoku.hasSolution) {
+                            return [sudoku, false];
+                        }
 
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
                             let nextRule: any = oneSudoku.rules[j];
@@ -856,15 +859,10 @@ class Main {
                                     throw "Invalid rule type:" + nextRule;
                                 }
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
-                                if ((nextRule === "consecutiveLine" || nextRule === "thermometer" || nextRule === "sumArrow" || nextRule === "fortress" ||
-                                    nextRule === "renban") &&
-                                    !sudoku.hasSolution) {
-                                    // TODO move all the rules that do this to a new array in rule + the same with .hasTask
-                                    // for rules that generate until they have a solution (look in SudokuUtils.addBasicInsideRule)
+                                if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
                                     return [sudoku, false];
                                 }
-                                if ((nextRule === "killer" || nextRule === "sequence" || nextRule === "palindrome") && !sudoku.hasTask) {
-                                    // for rules that generate until they have a task (look in SudokuUtils.addBasicInsideRule)
+                                if ( !sudoku.hasTask && SudokuUtils.REQUIRE_HAS_TASK_RULES.indexOf(nextRule) !== -1) {
                                     return [sudoku, false];
                                 }
                             }
@@ -2535,7 +2533,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        this.create.fourConnected.turnaj(2, 2);
+        // this.create.fourConnected.turnaj(2, 2);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -2728,19 +2726,6 @@ class Main {
         // this.create.consecutive.line99region33();
 
 
-        // let sudoku = new Sudoku(11, 11);
-        // let fullBinary = 42;
-        // for (let i = 0; i < 6; i++) {
-        //     fullBinary |= 1 << (2 * i);
-        // }
-        // console.log(fullBinary.toString(2));
-        // SudokuUtils.addRegionSudoku(sudoku, fullBinary, [1, 1], 9, 9, 3, 3);
-        // let area = RegionUtils.getRectangle([1, 1], sudoku.width, 9, 9);
-        // let noBins = false;
-        // SudokuUtils.addBasicOutsideRule(sudoku, area, 9, 9, "firstSeenEvenOdd", false, null, null, noBins);
-        // sudoku.updateBuilderTries(1, 1, 1);
-        // Builder.build(sudoku);
-        // Main.print.important(sudoku);
 
         // this.testing();
 

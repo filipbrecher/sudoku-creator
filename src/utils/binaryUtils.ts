@@ -36,7 +36,7 @@ class BinaryUtils {
     // bits have incremented values by 1, starting from 1 from the least important bit
     public static binary32ToNumbers(binary: number): number[] {
         let numbers = [];
-        let i = 1
+        let i = 1;
         while (binary !== 0) {
             if ((binary & 1) !== 0) {
                 numbers.push(i);
@@ -45,6 +45,19 @@ class BinaryUtils {
             binary >>>= 1;
         }
         return numbers;
+    }
+
+    public static binary32ToShifts(binary: number): number[] {
+        let shifts = [];
+        let i = 0;
+        while (binary !== 0) {
+            if ((binary & 1) !== 0) {
+                shifts.push(i);
+            }
+            i++;
+            binary >>>= 1;
+        }
+        return shifts;
     }
 
     public static numberToBinary32(number: number): number {
@@ -89,17 +102,32 @@ class BinaryUtils {
         return index;
     }
 
-    public static diagonallyReflectBits32Array1d(binaries: number[]): void {
-        let reflection = ArrayUtils.createArray1d(binaries.length, 0);
+    public static diagonallyReflectBits32Array1d(binaries: number[], fromFullBinary: number, toFullBinary: number): void {
+        if (binaries.length > 32) {
+            throw "Can not diagonally reflect binaries of length bigger than 32.";
+        }
+        let fromShifts = BinaryUtils.binary32ToShifts(fromFullBinary);
+        let toShifts = BinaryUtils.binary32ToShifts(toFullBinary);
+        if (binaries.length !== toShifts.length) {
+            throw "Can not diagonally reflect binaries to a different binary count than the binaries length.";
+        }
+        let reflection = ArrayUtils.createArray1d(fromShifts.length, 0);
         for (let i = 0; i < binaries.length; i++) {
-            for (let j = 0; j < binaries.length; j++) {
-                if ((1 << j) & binaries[i]) {
-                    reflection[j] |= 1 << i;
+            for (let j = 0; j < fromShifts.length; j++) {
+                if (((1 << fromShifts[j]) & binaries[i]) !== 0) {
+                    reflection[j] |= 1 << toShifts[i];
                 }
             }
         }
-        for (let i = 0; i < binaries.length; i++) {
-            binaries[i] = reflection[i];
+        while (binaries.length > reflection.length) {
+            binaries.pop();
+        }
+        for (let i = 0; i < reflection.length; i++) {
+            if (i < binaries.length) {
+                binaries[i] = reflection[i];
+            } else {
+                binaries.push(reflection[i]);
+            }
         }
     }
 

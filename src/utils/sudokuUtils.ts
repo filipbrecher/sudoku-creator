@@ -1,5 +1,13 @@
 class SudokuUtils {
 
+    public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
+        "consecutiveLine", "thermometer", "sumArrow", "fortress", "renban"
+    ];
+
+    public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
+        "palindrome", "sequence", "killer"
+    ];
+
     // BASIC SUDOKU
 
     public static addNonRegionSudoku(
