@@ -242,15 +242,16 @@ class SudokuUtils {
                 );
                 break;
             case "firstSeenEvenOdd":
+            case "firstSeenOtherParity":
                 if (hasHintPos) {
-                    throw "AddBasicOutsideRuleError: firstSeenEvenOdd can't have a hintPos";
+                    throw `AddBasicOutsideRuleError: ${rule} can't have a hintPos`;
                 }
-                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.firstSeenEvenOdd.solveDigitsRepeat : Rule.solve.clue.firstSeenEvenOdd.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.clue[rule].solveDigitsRepeat : Rule.solve.clue[rule].solve;
                 sudoku.addClues(
                     regions.length,
                     solve,
                     null,
-                    Display.clue.firstSeenEvenOdd.display,
+                    Display.clue[rule].display,
                     false,
                     true,
                     regions,

@@ -641,18 +641,18 @@ class Main {
                     let data: FourConnectDataType = {
                         // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
                         glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree",
-                            "xSum", "xPositionValue",
+                            "firstSeenOtherParity", "xSum", "xPositionValue",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 1, 3, 3,
-                            3, 3,
+                            3, 3, 3,
                             4, 4, 4, 4,
                             4, 1, 4, 4, 4, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
-                            "X sumami", "hodnotami na pozici X",
+                            "prvním opačné parity", "X sumami", "hodnotami na pozici X",
                             "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi",
                             "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
@@ -664,7 +664,7 @@ class Main {
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
                             "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
-                            "firstSeenEvenOdd", "xPositionValue",
+                            "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
@@ -674,7 +674,7 @@ class Main {
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3,
-                            3, 3,
+                            3, 3, 3,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
@@ -933,6 +933,7 @@ class Main {
                             case "skyscraper":
                             case "outsideSumOfTwo":
                             case "outsideSumOfThree":
+                            case "firstSeenOtherParity":
                             case "xSum":
                             case "xPositionValue":
                                 let regions = [
@@ -962,9 +963,12 @@ class Main {
                                 } else if (data.glue === "xSum") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
                                     solve = Rule.solve.clue.xSum.solve;
-                                } else if (data.glue === "xPositionValue" ) {
+                                } else if (data.glue === "xPositionValue") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 6) - 1);
                                     solve = Rule.solve.clue.xPositionValue.solve;
+                                } else if (data.glue === "firstSeenOtherParity") {
+                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 6) - 1);
+                                    solve = Rule.solve.clue.firstSeenOtherParity.solve;
                                 } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 3);
                                     let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
@@ -2587,6 +2591,8 @@ class Main {
         // this.custom.createBasic(9, 9, "rossini", "region", 3, 3);
         // this.custom.createBasic(6, 6, "firstSeenEvenOdd", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "firstSeenEvenOdd", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "firstSeenOtherParity", "region", 2, 3);
+        // this.custom.createBasic(9, 9, "firstSeenOtherParity", "region", 3, 3);
         // this.custom.createBasic(6, 6, "xPositionValue", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "xPositionValue", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "evenOrOdd", "region", 2, 3);

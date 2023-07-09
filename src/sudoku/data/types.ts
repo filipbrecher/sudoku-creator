@@ -19,7 +19,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "fortress" | "killer" | "renban";
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "rossini" |
-    "firstSeenEvenOdd" | "xPositionValue";
+    "firstSeenEvenOdd" | "firstSeenOtherParity" | "xPositionValue";
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 

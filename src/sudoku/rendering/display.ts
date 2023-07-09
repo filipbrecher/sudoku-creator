@@ -207,6 +207,14 @@ class Display {
     }
 
     public static clue = {
+        getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
+            if (region.length < 2) {
+                throw "Display.clue.skyscraper: Cannot find out a hintPos for a region of size smaller than 2.";
+            }
+            let ys = [region[0][0], region[1][0]];
+            let xs = [region[0][1], region[1][1]];
+            return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
+        },
         display01BoolValue(square: Square, value: number): void {
             if (value !== 0 && value !== 1) {
                 return;
@@ -214,7 +222,6 @@ class Display {
             let div = CellContent.getSingleText(square, value === 0 ? "✕" : "✓");
             square.addContent(div);
         },
-
         displayHintValues(square: Square, hintValues: number[]): void {
             if (hintValues.length === 0) {
                 return;
@@ -227,24 +234,18 @@ class Display {
             }
             square.addContent(div);
         },
-
-        getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
-            if (region.length < 2) {
-                throw "Display.clue.skyscraper: Cannot find out a hintPos for a region of size smaller than 2.";
+        displayHintValuesForDirectionalRegion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+            if (hintPos !== null || hintValues === null) {
+                return;
             }
-            let ys = [region[0][0], region[1][0]];
-            let xs = [region[0][1], region[1][1]];
-            return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
+            let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+            Display.clue.displayHintValues(frame.squares[y][x], hintValues);
         },
 
         skyscraper: {
 
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
-                Display.clue.displayHintValues(frame.squares[y][x], hintValues);
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
 
             displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -268,13 +269,13 @@ class Display {
 
         outsideSum: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.skyscraper.display(frame, region, hintValues, hintPos);
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
 
         xSum: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.outsideSum.display(frame, region, hintValues, hintPos);
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
 
@@ -414,9 +415,15 @@ class Display {
             },
         },
 
+        firstSeenOtherParity: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+            },
+        },
+
         xPositionValue: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.skyscraper.display(frame, region, hintValues, hintPos);
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
     }
