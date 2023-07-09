@@ -21,7 +21,7 @@ class Main {
             // Renderer.render(sudoku.task, 100, 300);
 
             renderName = true;
-            renderSolution = true;
+            // renderSolution = true;
             console.log("");
             console.log("NEXT");
             if (sudoku.hasSolution && sudoku.hasTask) {
@@ -35,7 +35,7 @@ class Main {
                         Renderer.render(sudoku.solutionWithTaskClues, 200, null, renderName, nameSize);
                     }
                     Renderer.render(sudoku.task, 200, null, renderName, nameSize);
-                } else if (sudoku.height < 11 && sudoku.width < 11) {
+                } else if (sudoku.height < 12 && sudoku.width < 12) {
                     if (renderSolution) {
                         Renderer.render(sudoku.solutionWithTaskClues, 300, null, renderName, nameSize);
                     }
@@ -385,6 +385,42 @@ class Main {
                 //     Main.custom.createBasic(9, 9, null, "irregular", null, null, false, 1000);
                 // }
 
+                // extra
+                // for (let i = 0; i < 12; i++) {
+                //     Main.custom.createBasic(6, 6, null, "scattered", 2, 3);
+                // }
+                // for (let i = 0; i < 6; i++) {
+                //     Main.custom.createBasic(9, 9, null, "scattered", 3, 3);
+                // }
+                // let twoExtra: [BasicRuleType, BasicRuleType][] = [["even", "odd"], ["groupSum", "squarePrime"],
+                //     ["thermometerUnoriented", "thermometerUnoriented"], ["skyscraper", "xSkyscraperVisible"], ["outsideSumOfTwo", "outsideSumOfThree"],
+                //     ["xSum", "xPositionValue"], ["rossini", "rossini"], ["firstSeenEvenOdd", "firstSeenOtherParity"]];
+                // for (let i = 3; i < 8; i++) {
+                // // for (let i = 0; i < twoExtra.length; i++) {
+                //     let count = i < 3 ? 6 : 3;
+                //     let noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(twoExtra[i][0]) !== -1;
+                //     if (twoExtra[i][0] === "outsideSumOfThree") {
+                //         noTaskBins = false;
+                //     }
+                //     for (let j = 0; j < count; j++) {
+                //         Main.custom.createBasic(6, 6, twoExtra[i][0], "region", 2, 3, noTaskBins, 1000);
+                //     }
+                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(twoExtra[i][1]) !== -1;
+                //     if (twoExtra[i][1] === "outsideSumOfThree") {
+                //         noTaskBins = false;
+                //     }
+                //     for (let j = 0; j < count; j++) {
+                //         Main.custom.createBasic(6, 6, twoExtra[i][1], "region", 2, 3, noTaskBins, 1000);
+                //     }
+                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(twoExtra[i][0]) !== -1;
+                //     for (let j = 0; j < 3; j++) {
+                //         Main.custom.createBasic(9, 9, twoExtra[i][0], "region", 3, 3, noTaskBins, 20000);
+                //     }
+                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(twoExtra[i][1]) !== -1;
+                //     for (let j = 0; j < 3; j++) {
+                //         Main.custom.createBasic(9, 9, twoExtra[i][1], "region", 3, 3, noTaskBins, 20000);
+                //     }
+                // }
             },
         },
         

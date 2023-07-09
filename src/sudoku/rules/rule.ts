@@ -56,7 +56,7 @@ class Rule {
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
-    "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue"
+        "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue"
     ];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
