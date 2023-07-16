@@ -7,10 +7,13 @@ class Display {
     public static default = {
         renderer: {
             displayBinary(square: Square, isNotSameInTask: boolean): void {
-                if (square.binary === null || square.binary === square.fullBinary) {
+                if (square.binary === null) {
                     return;
                 }
                 let binaryCount = BinaryUtils.countBits32(square.binary);
+                if (binaryCount > 1 && square.binary === square.fullBinary) {
+                    return;
+                }
                 let div: HTMLDivElement;
                 if (binaryCount <= 1) {
                     let text = (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
@@ -190,16 +193,30 @@ class Display {
 
         displayArea(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             for (let i = 0; i < region.length; i++) {
-                let y = region[i][0];
-                let x = region[i][1];
-                let square = frame.squares[y][x];
-                for (let i = 0; i < 4; i++) {
-                    let newY = square.y + Style.DIRS_8_XY[i].y;
-                    let newX = square.x + Style.DIRS_8_XY[i].x;
+                let square = frame.squares[region[i][0]][region[i][1]];
+                for (let j = 0; j < 4; j++) {
+                    let newY = square.y + Style.DIRS_8_XY[j].y;
+                    let newX = square.x + Style.DIRS_8_XY[j].x;
                     if (ArrayUtils.indexOfPosXY(region, [newY, newX]) !== -1) {
-                        square.setBorder(i, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
+                        square.setBorder(j, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
                     } else {
-                        square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                        square.setBorder(j, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                    }
+                }
+            }
+        },
+
+        displaySpiral(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            for (let i = 0; i < region.length; i++) {
+                let square = frame.squares[region[i][0]][region[i][1]];
+                for (let j = 0; j < 4; j++) {
+                    let newY = square.y + Style.DIRS_8_XY[j].y;
+                    let newX = square.x + Style.DIRS_8_XY[j].x;
+                    if ((i > 0 && region[i - 1][0] === newY && region[i - 1][1] === newX) ||
+                        (i < region.length - 1 && region[i + 1][0] === newY && region[i + 1][1] === newX)) {
+                        square.setBorder(j, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
+                    } else {
+                        square.setBorder(j, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
                     }
                 }
             }
@@ -391,6 +408,14 @@ class Display {
                 if (hintPos !== null || hintValues === null) {
                     return;
                 }
+                let areBelowTen = true;
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    if ((square.fullBinary! & ~((1 << 9) - 1)) !== 0) {
+                        areBelowTen = false;
+                        break;
+                    }
+                }
                 let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
                 let square = frame.squares[y][x];
                 if (hintValues.length > 1) {
@@ -404,7 +429,7 @@ class Display {
                         text += even;
                     }
                     if (odd !== 0) {
-                        if (text !== "") {
+                        if (text !== "" && !areBelowTen) {
                             text += " ";
                         }
                         text += odd;

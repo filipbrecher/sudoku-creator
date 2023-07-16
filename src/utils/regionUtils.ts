@@ -259,6 +259,75 @@ class RegionUtils {
         return lines;
     }
 
+    public static getSpiralForRectangle(
+        upLeftCornerId: number | [y: number, x: number], masterWidth: number, height: number, width: number,
+        startCornerDir: number = RegionUtils.UP_LEFT, isClockwise: boolean = true
+    ): number[] {
+        if ((startCornerDir & ~RegionUtils.ALL_DIRS_DIAGONAL) !== 0 || BinaryUtils.countBits32(startCornerDir) !== 1) {
+            throw "Invalid single diagonal direction: " + startCornerDir;
+        }
+        if (typeof upLeftCornerId !== "number") {
+            upLeftCornerId = upLeftCornerId[0] * masterWidth + upLeftCornerId[1];
+        }
+
+        let spiral: number[] = [];
+
+        let dirOffset = 0;
+        for (let i = 4; i < 8; i++) {
+            if (startCornerDir === 1 << i) {
+                dirOffset = i - 4;
+                break;
+            }
+        }
+        let spacings = [1, masterWidth, -1, -masterWidth];
+        let clockSign = isClockwise ? 1 : -1;
+        while (height >= 0 && width >= 0 && width + height !== 0) {
+            if (height === 1 && width === 1) {
+                spiral.push(upLeftCornerId);
+                break;
+            } else if (height === 1 || width === 1) {
+                let id = upLeftCornerId;
+                let length = 0;
+                let direction = 0;
+                if (height === 1) {
+                    length = width;
+                    if ((startCornerDir & (RegionUtils.UP_LEFT | RegionUtils.DOWN_LEFT)) !== 0) {
+                        direction = RegionUtils.RIGHT;
+                    } else {
+                        id = upLeftCornerId + width - 1;
+                        direction = RegionUtils.LEFT;
+                    }
+                } else { // width === 1
+                    length = height;
+                    if ((startCornerDir & (RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) !== 0) {
+                        direction = RegionUtils.DOWN;
+                    } else {
+                        id = upLeftCornerId + (masterWidth * (height - 1));
+                        direction = RegionUtils.UP;
+                    }
+                }
+                spiral = spiral.concat(RegionUtils.getLineByDirection(id, masterWidth, length, direction));
+                break;
+            }
+
+            let corners = [upLeftCornerId, upLeftCornerId + width - 1, upLeftCornerId + width - 1 + (height - 1) * masterWidth, upLeftCornerId + (height - 1) * masterWidth];
+            for (let i = 0; i < 4; i++) {
+                let dir = (i * clockSign + dirOffset + 4) % 4;
+                let cornerId = corners[dir];
+                let spacingDir = (dir + (isClockwise ? 0 : 3)) % 4;
+                let spacing = spacings[spacingDir] * clockSign;
+                let length = (spacingDir === 0 || spacingDir === 2) ? width - 1 : height - 1;
+                for (let i = 0; i < length; i++) {
+                    spiral.push(cornerId + spacing * i);
+                }
+            }
+
+            height -= 2;
+            width -= 2;
+            upLeftCornerId += masterWidth + 1;
+        }
+        return spiral;
+    }
 
     // PAIRS
 

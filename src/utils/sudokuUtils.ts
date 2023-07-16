@@ -246,6 +246,10 @@ class SudokuUtils {
                 if (hasHintPos) {
                     throw `AddBasicOutsideRuleError: ${rule} can't have a hintPos`;
                 }
+                isForced = true;
+                if (rule === "firstSeenEvenOdd" || rule === "firstSeenOtherParity") {
+                    isForced = false;
+                }
                 solve = digitsRepeatInNormalRegions ? Rule.solve.clue[rule].solveDigitsRepeat : Rule.solve.clue[rule].solve;
                 sudoku.addClues(
                     regions.length,
@@ -253,7 +257,7 @@ class SudokuUtils {
                     null,
                     Display.clue[rule].display,
                     false,
-                    true,
+                    isForced,
                     regions,
                     true
                 );

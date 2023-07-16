@@ -37,7 +37,7 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
-        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "xPositionValue",
+        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
