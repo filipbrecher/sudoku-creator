@@ -35,8 +35,9 @@ class Builder {
             let extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
             let chosenCell;
 
+            let flags = (sudoku.solverFlags & (Solver.flags.NORMAL_TRIPLE)) | Solver.flags.NORMAL_DOUBLE;
             while (extraBits > 0) {
-                Solver.solve(sudoku.solution, sudoku.solverFlags);
+                Solver.solve(sudoku.solution, flags);
                 // if (extraBits < 100) {
                 //     Renderer.render(sudoku.solution);
                 //     console.log("extraBits", extraBits);

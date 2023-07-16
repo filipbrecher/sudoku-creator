@@ -2,17 +2,42 @@ class Solver {
 
     public static flags = {
         RULE_FLAGS: 0, // rules use their own flags, otherwise they use solverFlags
-        BASIC_STRATEGY: 1,
-        NORMAL_DOUBLE: 2,
-        NORMAL_TRIPLE: 4,
-        ALL: 2 | 4,
-        BRUTEFORCE: 8,
-        TASK_REQUIRE: 16, // task must not be solvable by basic strategy
+        CHILD_STRATEGY: 1, // should be easier than basic strategy
+        BASIC_STRATEGY: 2,
+        NAKED_SINGLE: 4,
+        HIDDEN_SINGLE: 8,
+        NORMAL_DOUBLE: 16,
+        NORMAL_TRIPLE: 32,
+        BRUTEFORCE: 64,
+        TASK_REQUIRE: 128, // task must not be solvable by basic strategy
     }
 
     public static solveOnce(state: State, solverFlags: number): void {
-        for (let i = 0; i < state.clues.length; i++) {
-            state.clues[i].solve(state.board, state.fullBinary, solverFlags);
+        if ((solverFlags & Solver.flags.CHILD_STRATEGY) === 0) {
+            for (let i = 0; i < state.clues.length; i++) {
+                state.clues[i].solve(state.board, state.fullBinary, solverFlags);
+            }
+        } else {
+            for (let i = 0; i < state.clues.length; i++) {
+                if (state.clues[i]._solve === Rule.solve.region.normal.solve) {
+                    state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
+                }
+            }
+            for (let i = 0; i < state.clues.length; i++) {
+                if (state.clues[i]._solve !== Rule.solve.region.normal.solve) {
+                    state.clues[i].solve(state.board, state.fullBinary, solverFlags);
+                }
+            }
+            for (let i = 0; i < state.clues.length; i++) {
+                if (state.clues[i]._solve === Rule.solve.region.normal.solve) {
+                    state.clues[i].solve(state.board, state.fullBinary, Solver.flags.HIDDEN_SINGLE);
+                }
+            }
+            for (let i = 0; i < state.board.length; i++) {
+                if (state.board[i] !== null && BinaryUtils.countBits32(state.board[i]!) > 1) {
+                    state.board[i] = state.fullBinary[i];
+                }
+            }
         }
     }
 

@@ -1654,9 +1654,20 @@ class Rule {
             },
 
             solve(flags: number, binaries: number[], fullBinary: number): void {
-                let binarySize = BinaryUtils.countBits32(fullBinary);
-
                 let _this = Rule.region.normal;
+
+                let binarySize = BinaryUtils.countBits32(fullBinary);
+                if ((flags & Solver.flags.NAKED_SINGLE) !== 0) {
+                    _this.solveNakedSingle(binaries, fullBinary);
+                    return;
+                }
+                if ((flags & Solver.flags.HIDDEN_SINGLE) !== 0) {
+                    if (binarySize <= binaries.length) {
+                        _this.solveHiddenSingle(binaries, fullBinary);
+                    }
+                    return;
+                }
+
                 _this.solveNakedSingle(binaries, fullBinary);
                 if (binarySize < binaries.length) { // every value must be present at least once
                     _this.solveHiddenSingle(binaries, fullBinary);
