@@ -314,74 +314,71 @@ class Display {
             },
         },
 
-        sumArrow: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos === null) {
-                    return;
+        displayArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+            if (hintPos === null) {
+                return;
+            }
+            let hintSquare = frame.squares[hintPos[0]][hintPos[1]];
+            let shapeMultiplier = 0.7;
+            let div = CellContent.getShape(hintSquare, Style.shape.circle, Style.color.transparent, Style.color.black, 0.4, null, shapeMultiplier);
+            hintSquare.addContent(div);
+
+            let lastSquare = frame.squares[region[region.length - 1][0]][region[region.length - 1][1]];
+            let dir = GraphicUtils.getDirForTwoPositions([lastSquare.y, lastSquare.x], [region[region.length - 2][0], region[region.length - 2][1]]);
+            for (let i = 0; i < 2; i++) {
+                let nextDir = i === 0 ? GraphicUtils.getNextDirClockwise(dir) : GraphicUtils.getNextDirAnticlockwise(dir);
+                let lDown = Style.DIRS_8_XY[nextDir].y * 0.4;
+                let lRight = Style.DIRS_8_XY[nextDir].x * 0.4;
+                if (nextDir > Style.LEFT) {
+                    lDown *= 1 / 1.414;
+                    lRight *= 1 / 1.414;
                 }
-                let hintSquare = frame.squares[hintPos[0]][hintPos[1]];
-                let shapeMultiplier = 0.7;
-                let div = CellContent.getShape(hintSquare, Style.shape.circle, Style.color.transparent, Style.color.black, 0.4, null, shapeMultiplier);
-                hintSquare.addContent(div);
+                let div = CellContent.getLine(lastSquare, lDown, lRight, 0, 0, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
+                lastSquare.addContent(div);
+            }
 
-                let lastSquare = frame.squares[region[region.length - 1][0]][region[region.length - 1][1]];
-                let dir = GraphicUtils.getDirForTwoPositions([lastSquare.y, lastSquare.x], [region[region.length - 2][0], region[region.length - 2][1]]);
-                for (let i = 0; i < 2; i++) {
-                    let nextDir = i === 0 ? GraphicUtils.getNextDirClockwise(dir) : GraphicUtils.getNextDirAnticlockwise(dir);
-                    let lDown = Style.DIRS_8_XY[nextDir].y * 0.4;
-                    let lRight = Style.DIRS_8_XY[nextDir].x * 0.4;
-                    if (nextDir > Style.LEFT) {
-                        lDown *= 1 / 1.414;
-                        lRight *= 1 / 1.414;
-                    }
-                    let div = CellContent.getLine(lastSquare, lDown, lRight, 0, 0, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
-                    lastSquare.addContent(div);
+            let square: Square;
+            for (let i = -1; i < region.length - 1; i++) {
+                let thisCell = region[i];
+                let nextCell = region[i + 1];
+                if (i === -1) {
+                    thisCell = hintPos;
+                    nextCell = region[0];
+                    square = hintSquare;
+                } else {
+                    square = frame.squares[thisCell[0]][thisCell[1]];
                 }
 
-                let square: Square;
-                for (let i = -1; i < region.length - 1; i++) {
-                    let thisCell = region[i];
-                    let nextCell = region[i + 1];
-                    if (i === -1) {
-                        thisCell = hintPos;
-                        nextCell = region[0];
-                        square = hintSquare;
-                    } else {
-                        square = frame.squares[thisCell[0]][thisCell[1]];
-                    }
-
-                    let lDown = nextCell[0] > thisCell[0] ? 1 : -1;
-                    if (nextCell[0] === thisCell[0]) {
-                        lDown = 0;
-                    }
-                    let lRight = nextCell[1] > thisCell[1] ? 1 : -1;
-                    if (nextCell[1] === thisCell[1]) {
-                        lRight = 0;
-                    }
-                    if (i === -1) {
-                        let lToEdge = ((lDown === 0 || lRight === 0) ? (1 - shapeMultiplier) : (1 - shapeMultiplier / 1.414)) / 2;
-                        lDown *= 1.1 * (lToEdge + 0.5);
-                        lRight *= 1.1 * (lToEdge + 0.5);
-                    } else {
-                        lDown *= 1.1;
-                        lRight *= 1.1;
-                    }
-
-                    let mDown = 0;
-                    let mRight = 0;
-                    if (i === -1) {
-                        let lToCircumference = ((lDown === 0 || lRight === 0) ? shapeMultiplier : shapeMultiplier / 1.414) / 2;
-                        mDown = lDown === 0 ? 0 : lToCircumference;
-                        mRight = lRight === 0 ? 0 : lToCircumference;
-                        mDown *= lDown < 0 ? -1 : 1;
-                        mRight *= lRight < 0 ? -1 : 1;
-                    }
-
-                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
-                    square.addContent(div);
+                let lDown = nextCell[0] > thisCell[0] ? 1 : -1;
+                if (nextCell[0] === thisCell[0]) {
+                    lDown = 0;
                 }
-            },
-        },
+                let lRight = nextCell[1] > thisCell[1] ? 1 : -1;
+                if (nextCell[1] === thisCell[1]) {
+                    lRight = 0;
+                }
+                if (i === -1) {
+                    let lToEdge = ((lDown === 0 || lRight === 0) ? (1 - shapeMultiplier) : (1 - shapeMultiplier / 1.414)) / 2;
+                    lDown *= 1.1 * (lToEdge + 0.5);
+                    lRight *= 1.1 * (lToEdge + 0.5);
+                } else {
+                    lDown *= 1.1;
+                    lRight *= 1.1;
+                }
+
+                let mDown = 0;
+                let mRight = 0;
+                if (i === -1) {
+                    let lToCircumference = ((lDown === 0 || lRight === 0) ? shapeMultiplier : shapeMultiplier / 1.414) / 2;
+                    mDown = lDown === 0 ? 0 : lToCircumference;
+                    mRight = lRight === 0 ? 0 : lToCircumference;
+                    mDown *= lDown < 0 ? -1 : 1;
+                    mRight *= lRight < 0 ? -1 : 1;
+                }
+
+                let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
+                square.addContent(div);
+            }},
 
         rossini: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

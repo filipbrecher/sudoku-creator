@@ -22,7 +22,7 @@ class Main {
 
 
             renderName = true;
-            // renderSolution = true;
+            renderSolution = true;
             console.log("");
             console.log("NEXT");
             if (renderSolution) {
@@ -958,7 +958,6 @@ class Main {
             functions : {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
-                        // TODO make glues, glue wieght and glueableNames into one array of object, the same with rules (??and ruleTypes and ruleCounts??)
                         glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree",
                             "firstSeenOtherParity", "xSum", "xPositionValue",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
@@ -989,7 +988,8 @@ class Main {
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
-                            "sumArrow", "fortress", "killer", "renban",
+                            "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes",
+                            "fortress", "killer", "renban",
                             ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3,
@@ -999,7 +999,8 @@ class Main {
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
-                            3, 3, 4, 3,
+                            3, 3, 3, 3,
+                            3, 4, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -1010,10 +1011,11 @@ class Main {
                             ["quadro", "fullOrHalf", "groupSum"],
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
+                            ["skyscraper", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
                             ["consecutive", "consecutiveLine"],
-                            ["sequence", "sumArrow", "consecutiveLine"], // have similar line width
+                            ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "consecutiveLine"], // have similar line width
                             ["palindrome", "thermometer", "thermometerUnoriented"], // have similar line width
                             ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
@@ -3010,6 +3012,12 @@ class Main {
         // this.custom.createBasic(6, 6, "thermometerUnoriented", "region", 2, 3, true);
         // this.custom.createBasic(6, 6, "sumArrow", "region", 2, 3, true);
         // this.custom.createBasic(9, 9, "sumArrow", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "skyscraperArrow", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "skyscraperArrow", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "countTheEvenOnes", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "countTheEvenOnes", "region", 3, 3, true);
+        // this.custom.createBasic(6, 6, "countTheOddOnes", "region", 2, 3, true);
+        // this.custom.createBasic(9, 9, "countTheOddOnes", "region", 3, 3, true);
         // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);
         // this.custom.createBasic(9, 9, "fortress", "region", 3, 3);
         // this.custom.createBasic(6, 6, "fortress", "region", 2, 3);

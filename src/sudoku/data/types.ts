@@ -15,7 +15,8 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "XV" | "sum" | "difference" | "product" | "quotient" | "square" | "prime" | "squarePrime" |
     "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro" | "fullOrHalf" | "groupSum" |
-    "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "sumArrow" |
+    "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" |
+    "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" |
     "fortress" | "killer" | "renban";
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "rossini" |
@@ -29,7 +30,7 @@ type FourConnectDataType = {
     regionType: string[], regionTypeWeights: number[],
     ruleCounts: number[], ruleCountChance: number[], similarRuleTolerance: number,
     rules: BasicRuleType[], ruleWeights: number[], noRulesName: string,
-    incompatibleRules: string[][],
+    incompatibleRules: BasicRuleType[][],
     sizeIncrease: number[],
     areas: number[][],
     glueOrthogonals: [number, number][],

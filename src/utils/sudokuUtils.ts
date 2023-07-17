@@ -1,11 +1,12 @@
 class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
-        "consecutiveLine", "thermometer", "thermometerUnoriented", "sumArrow", "fortress", "renban"
+        "consecutiveLine", "thermometer", "thermometerUnoriented",
+        "skyscraperArrow", "sumArrow", "fortress", "renban"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
-        "palindrome", "sequence", "killer"
+        "palindrome", "sequence", "countTheEvenOnes", "countTheOddOnes", "killer"
     ];
 
     // BASIC SUDOKU
@@ -298,7 +299,9 @@ class SudokuUtils {
     ): Sudoku {
         let copy: Sudoku;
         let regions: number[][] = [];
-        let solve: ClueRuleSolve; let display: RegionHintDisplay | null;
+        let solve: ClueRuleSolve;
+        let solveDigitsRepeat: ClueRuleSolve;
+        let display: RegionHintDisplay | null;
         let turnability: number;
         let min: number; let max: number; let count: number;
         let triesLeft;
@@ -730,12 +733,16 @@ class SudokuUtils {
                     return copy;
                 }
                 break;
+            case "skyscraperArrow":
             case "sumArrow":
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
-                min = Math.min(3, area.length);
+                if (rule === "skyscraperArrow") {
+                    min = Math.min(4, area.length);
+                } else {
+                    min = Math.min(3, area.length);
+                }
                 max = Math.ceil(area.length**0.25 * 2);
                 count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
-                console.log("count", count);
 
                 sudoku.updateBuilderTries(5, 2, 10);
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 100);
@@ -752,10 +759,10 @@ class SudokuUtils {
                         let sumPos = sumRegion.shift();
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, digitsRepeatInNormalRegions, true,
-                            Rule.solve.clue.sumArrow.solve,
-                            Rule.solve.clue.sumArrow.solveDigitsRepeat,
+                            Rule.solve.clue[rule].solve,
+                            Rule.solve.clue[rule].solveDigitsRepeat,
                             null,
-                            Display.clue.sumArrow.display,
+                            Display.clue.displayArrow,
                             true,
                             true,
                             [sumRegion],
@@ -769,7 +776,65 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log("  sumArrow curve creation was unsuccessful");
+                    console.log(`  ${rule} curve creation was unsuccessful`);
+                    return copy;
+                }
+                break;
+            case "countTheEvenOnes":
+            case "countTheOddOnes":
+                turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+                min = Math.min(3, area.length);
+                max = Math.ceil(area.length**0.25 * 2.2);
+                count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 100);
+                sudoku.hasTask = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasTask && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    if (Math.random() < 0.1) {
+                        count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
+                    }
+                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    for (let i = 0; i < regions.length; i++) {
+                        let sumRegion = ArrayUtils.deepcopy(regions[i]);
+                        let sumPos = sumRegion.shift();
+                        sudoku.addClue(
+                            Rule.solve.clue[rule].solve,
+                            null,
+                            Display.clue.displayArrow,
+                            true,
+                            true,
+                            sumRegion,
+                            true,
+                            sumPos
+                        );
+                        // SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        //     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                        //     Rule.solve.clue[rule].solve,
+                        //     Rule.solve.clue[rule].solve,
+                        //     null,
+                        //     Display.clue.displayArrow,
+                        //     true,
+                        //     true,
+                        //     [sumRegion],
+                        //     true,
+                        //     sumPos
+                        // );
+                    }
+                    if (regions.length > 0) {
+                        if (noTaskBinariesInClues) {
+                            for (let i = 0; i < regions.length; i++) {
+                                sudoku.updateBoardPreset("task", regions[i], 0);
+                            }
+                        }
+                        Builder.build(sudoku);
+                    }
+                    triesLeft--;
+                }
+                if ( !sudoku.hasTask) {
+                    console.log(`  ${rule} curve creation was unsuccessful`);
                     return copy;
                 }
                 break;

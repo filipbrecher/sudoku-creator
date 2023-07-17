@@ -41,7 +41,7 @@ class Rule {
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
-        "sumArrow", "killer", "renban"
+        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "killer", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -51,7 +51,8 @@ class Rule {
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum",
-        "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "sumArrow",
+        "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
+        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes",
         "fortress", "killer", "renban"
     ];
     public static OUTSIDE_RULES = [
@@ -80,7 +81,9 @@ class Rule {
         {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"}, {en: "groupSum", cz: "2x2 součty"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
         {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"},
-        {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "sumArrow", cz: "součtové šipky"},
+        {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "skyscraperArrow", cz: "mrakodrapové šipky"},
+        {en: "sumArrow", cz: "součtové šipky"},
+        {en: "countTheEvenOnes", cz: "počet sudých"}, {en: "countTheOddOnes", cz: "počet lichých"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
     ];
 
@@ -144,12 +147,30 @@ class Rule {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
+            skyscraperArrow: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
             sumArrow: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            countTheEvenOnes: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            countTheOddOnes: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, false);
                 },
             },
             japaneseArrow: {
@@ -449,6 +470,10 @@ class Rule {
 
     // with hint, returning null means that no hint values changed
     public static clue = {
+        // TODO - reorganize this - clue will be for common functions only. rules will be renamed to "line" or moved to region, etc.
+        // TODO - read all clue mentions in code and rename it to the proper names (also in display to "line" or move to region, etc.)
+        // TODO - make common solve and solveAll
+
         // skyscraper, xSkyscraperVisible, killer
         getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
             let extraBitCount = BinaryUtils.countExtraBits32(binaries);
@@ -1035,6 +1060,114 @@ class Rule {
                     case (Rule.SOLVE_ALL):
                         _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                         return hint;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // hint is the count of the parity
+        countTheParityOnes: {
+            getHint(binaries: number[], countEven: boolean): number {
+                let count = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    let isEven = BinaryUtils.getEvenBits(binaries[i]) !== 0;
+                    if (isEven && countEven) {
+                        count++;
+                    } else if ( !isEven && !countEven) {
+                        count++;
+                    }
+                }
+                return count;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, countEven: boolean): void {
+                if (binaries.length < hintValue) {
+                    binaries[0] = 0;
+                    return;
+                }
+                let onlyCount = 0; // have only that parity
+                let parityCount = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    let thisParityBits = countEven ? BinaryUtils.getEvenBits(binaries[i]) : BinaryUtils.getOddBits(binaries[i]);
+                    if (thisParityBits !== 0) {
+                        let otherParityBits = countEven ? BinaryUtils.getOddBits(binaries[i]) : BinaryUtils.getEvenBits(binaries[i]);
+                        if (otherParityBits === 0) {
+                            onlyCount++;
+                        }
+                        parityCount++;
+                    }
+                }
+                if (parityCount < hintValue || onlyCount > hintValue) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (
+                    (onlyCount === hintValue && parityCount === hintValue) ||
+                    (onlyCount < hintValue && parityCount > hintValue)
+                ) {
+                    return;
+                }
+                if (onlyCount === hintValue) { // onlyCount === hintValue && parityCount > hintValue
+                    for (let i = 0; i < binaries.length; i++) {
+                        let otherParityBits = countEven ? BinaryUtils.getOddBits(binaries[i]) : BinaryUtils.getEvenBits(binaries[i]);
+                        if (otherParityBits !== 0) {
+                            binaries[i] = otherParityBits;
+                        }
+                    }
+                } else { // onlyCount < hintValue && parityCount === hintValue
+                    for (let i = 0; i < binaries.length; i++) {
+                        let thisParityBits = countEven ? BinaryUtils.getEvenBits(binaries[i]) : BinaryUtils.getOddBits(binaries[i]);
+                        if (thisParityBits !== 0) {
+                            binaries[i] = thisParityBits;
+                        }
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], countEven: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.clue.countTheParityOnes.solveBinaries(copy, fullBinary, hint[i], countEven);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, countEven: boolean): number[] | null {
+                let _this = Rule.clue.countTheParityOnes;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, countEven)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries, countEven);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], countEven);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, countEven);
+                        return null;
                     default:
                         return null;
                 }
