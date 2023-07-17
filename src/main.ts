@@ -446,7 +446,7 @@ class Main {
                 sudoku.updateBoardPreset("task", areas[0], 0);
                 sudoku.updateBoardPreset("task", areas[2], 0);
 
-                sudoku.updateSolverFlags(Solver.flags.CHILD_STRATEGY);
+                sudoku.updateSolverFlags(Solver.flags.BABY_STRATEGY);
                 sudoku.updateGivens("binaries", 1, maxHints);
                 sudoku.updateBuilderTries(1000, 1, 1000);
                 Builder.build(sudoku);
@@ -994,7 +994,7 @@ class Main {
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3,
-                            3, 3, 3, 3, 3, 3,
+                            3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
@@ -1501,7 +1501,7 @@ class Main {
                 [sudoku, successful] = _this.tryBuildEachSudoku(sudoku, sudokus, data);
                 if ( !successful) { return null; }
 
-                sudoku.updateSolverFlags(Solver.flags.CHILD_STRATEGY);
+                sudoku.updateSolverFlags(Solver.flags.BABY_STRATEGY);
                 sudoku.updateBuilderTries(100, 10, 1000);
 
                 console.log("4 - GLUE");
@@ -2874,7 +2874,7 @@ class Main {
         let then = new Date().getTime();
 
         // return;
-        // this.create.fourConnected.turnaj(2, 1);
+        this.create.fourConnected.turnaj(2, 1);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -3034,7 +3034,7 @@ class Main {
         // this.create.mashup.differentBinary6_4();
         // this.create.mashup.sizes99to11();
 
-        // this.create.skyscraper.double(6, 10);
+        // this.create.skyscraper.double(5, 1);
         // this.create.skyscraper.nonconsecutiveHints66region23();
         // this.create.skyscraper.recursionTopLeft66region23();
         // this.create.skyscraper.recursion99region33();

@@ -2,30 +2,62 @@ class Solver {
 
     public static flags = {
         RULE_FLAGS: 0, // rules use their own flags, otherwise they use solverFlags
-        CHILD_STRATEGY: 1, // should be easier than basic strategy
-        BASIC_STRATEGY: 2,
-        NAKED_SINGLE: 4,
-        HIDDEN_SINGLE: 8,
-        NORMAL_DOUBLE: 16,
-        NORMAL_TRIPLE: 32,
-        BRUTEFORCE: 64,
-        TASK_REQUIRE: 128, // task must not be solvable by basic strategy
+        BABY_STRATEGY: 1, // easier than child strategy
+        CHILD_STRATEGY: 2, // should be easier than basic strategy
+        BASIC_STRATEGY: 4,
+        NAKED_SINGLE: 8,
+        HIDDEN_SINGLE: 16,
+        NORMAL_DOUBLE: 32,
+        NORMAL_TRIPLE: 64,
+        BRUTEFORCE: 128,
+        TASK_REQUIRE: 256, // task must not be solvable by basic strategy
     }
 
     public static solveOnce(state: State, solverFlags: number): void {
-        if ((solverFlags & Solver.flags.CHILD_STRATEGY) === 0) {
+        if ((solverFlags & Solver.flags.BABY_STRATEGY) !== 0) {
             for (let i = 0; i < state.clues.length; i++) {
-                state.clues[i].solve(state.board, state.fullBinary, solverFlags);
+                if (state.clues[i]._solve === Rule.solve.region.normal.solve) {
+                    state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
+                }
             }
-        } else {
+            let boardCopy = ArrayUtils.deepcopy(state.board);
+            for (let i = 0; i < state.clues.length; i++) {
+                let clue = state.clues[i];
+                if (clue._solve !== Rule.solve.region.normal.solve) {
+                    let hintBefore = null;
+                    if (clue.hasHint) {
+                        hintBefore = ArrayUtils.deepcopy(clue.getHintValues(state.board));
+                    }
+                    clue.solve(state.board, state.fullBinary, solverFlags);
+                    for (let j = 0; j < state.clues.length; j++) {
+                        if (state.clues[j]._solve === Rule.solve.region.normal.solve) {
+                            state.clues[j].solve(state.board, state.fullBinary, Solver.flags.HIDDEN_SINGLE);
+                        }
+                    }
+                    for (let j = 0; j < state.board.length; j++) {
+                        if (state.board[j] !== null && BinaryUtils.countBits32(state.board[j]!) > 1) {
+                            state.board[j] = boardCopy[j];
+                        }
+                    }
+                    if (hintBefore !== null && clue.getHintValues(state.board)!.length > 1) {
+                        if (clue.hintPos === null) {
+                            clue.setObjectHint(hintBefore);
+                        } else {
+                            clue.setBoardHint(state.board, hintBefore);
+                        }
+                    }
+                }
+            }
+        } else if ((solverFlags & Solver.flags.CHILD_STRATEGY) !== 0) {
             for (let i = 0; i < state.clues.length; i++) {
                 if (state.clues[i]._solve === Rule.solve.region.normal.solve) {
                     state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
                 }
             }
             for (let i = 0; i < state.clues.length; i++) {
-                if (state.clues[i]._solve !== Rule.solve.region.normal.solve) {
-                    state.clues[i].solve(state.board, state.fullBinary, solverFlags);
+                let clue = state.clues[i];
+                if (clue._solve !== Rule.solve.region.normal.solve) {
+                    clue.solve(state.board, state.fullBinary, solverFlags);
                 }
             }
             for (let i = 0; i < state.clues.length; i++) {
@@ -37,6 +69,10 @@ class Solver {
                 if (state.board[i] !== null && BinaryUtils.countBits32(state.board[i]!) > 1) {
                     state.board[i] = state.fullBinary[i];
                 }
+            }
+        } else {
+            for (let i = 0; i < state.clues.length; i++) {
+                state.clues[i].solve(state.board, state.fullBinary, solverFlags);
             }
         }
     }
