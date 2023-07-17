@@ -145,7 +145,20 @@ class ArrayUtils {
 
     public static sortNumbers(array: number[], asc: boolean = true): number[] {
         array.sort(
-            (a: number ,b: number) => { return asc ? a - b : b - a; }
+            (a: number, b: number) => { return asc ? a - b : b - a; }
+        );
+        return array;
+    }
+
+    public static sortByBinaryCounts(array: number[], asc: boolean = true): number[] {
+        array.sort(
+            (a: number, b: number) => {
+                if (asc) {
+                    return BinaryUtils.countBits32(a) - BinaryUtils.countBits32(b);
+                } else {
+                    return BinaryUtils.countBits32(b) - BinaryUtils.countBits32(a);
+                }
+            }
         );
         return array;
     }

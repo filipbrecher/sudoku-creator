@@ -1,5 +1,8 @@
 class Renderer {
 
+    public static MAX_PX_HEIGHT: number = 950;
+    public static MAX_PX_WIDTH: number = 650;
+
     constructor() {
     }
 
@@ -8,13 +11,20 @@ class Renderer {
             for (let x = 0; x < frame.squares[y].length; x++) {
                 let square = frame.squares[y][x];
                 let isNotSameInTask = false;
+                let notRenderOne = false;
                 if (frame.state.sudoku.hasTask) {
                     let id = y * frame.sudokuWidth + x;
                     if (frame.state.sudoku.task.board[id] !== frame.state.board[id]) {
                         isNotSameInTask = true;
                     }
+                    if (square.fullBinary === 1) {
+                        isNotSameInTask = true;
+                        if (frame.state.sudoku.task === frame.state && frame.state.sudoku.board.defaults.task[id] !== 1) {
+                            notRenderOne = true;
+                        }
+                    }
                 }
-                Display.default.renderer.displayBinary(square, isNotSameInTask);
+                Display.default.renderer.displayBinary(square, isNotSameInTask, notRenderOne);
             }
         }
     }

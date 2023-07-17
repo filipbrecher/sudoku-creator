@@ -6,8 +6,8 @@ class Display {
 
     public static default = {
         renderer: {
-            displayBinary(square: Square, isNotSameInTask: boolean): void {
-                if (square.binary === null) {
+            displayBinary(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                if (square.binary === null || notRenderOne) {
                     return;
                 }
                 let binaryCount = BinaryUtils.countBits32(square.binary);
@@ -1007,6 +1007,17 @@ class Display {
                     square.addContent(div);
                 }
             },
+        },
+    }
+
+    public static pair = {
+        displayWithHintPos(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+            if (hintPos === null || hintValues === null) {
+                return;
+            }
+            let square = frame.squares[hintPos[0]][hintPos[1]];
+            let div = CellContent.getSingleText(square, hintValues.length > 1 ? "?" : hintValues[0]);
+            square.addContent(div);
         },
     }
 

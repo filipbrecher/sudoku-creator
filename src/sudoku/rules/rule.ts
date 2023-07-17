@@ -152,6 +152,14 @@ class Rule {
                     return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
+            japaneseArrow: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.japaneseArrow.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.clue.japaneseArrow.solve(binaries, hint, solveType, true);
+                },
+            },
             rossini: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.clue.rossini.solve(binaries, hint, solveType, false);
@@ -907,7 +915,7 @@ class Rule {
             },
         },
 
-        killer : {
+        killer: {
             getHint(binaries: number[]): number {
                 let sum = 0;
                 for (let i = 0; i < binaries.length; i++) {
@@ -1027,6 +1035,89 @@ class Rule {
                     case (Rule.SOLVE_ALL):
                         _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                         return hint;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // hint - 1 means the first numbers tells you, how many distinct numbers are in the next cells, 0 means this is not true
+        // length of the region must be at least 2
+        japaneseArrow: {
+            getHint(binaries: number[]): number {
+                let allBits = 0;
+                for (let i = 1; i < binaries.length; i++) {
+                    allBits |= binaries[i];
+                }
+                if (binaries[0] === 1 << (BinaryUtils.countBits32(allBits) - 1)) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            },
+            
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (digitsRepeat) {
+                    // TODO
+                    // let seenMin = 0;
+                    // let seenMax = 0;
+                    // let multiple = [];
+                    // let multipleCount = [];
+                    //
+                    // for (let i = 1; i < binaries.length; i++) {
+                    //     let binary = binaries[i];
+                    //     if (BinaryUtils.countBits32(binary) === 1) {
+                    //         seenMin |= binary;
+                    //     } else {
+                    //         let index = multiple.indexOf(binary);
+                    //         if (index === -1) {
+                    //             multiple.push(binary)
+                    //             multipleCount.push(1);
+                    //         } else {
+                    //             multipleCount[index]++;
+                    //         }
+                    //     }
+                    // }
+                    //
+                    // seenMax = seenMin;
+                    // let minCount = BinaryUtils.countBits32(seenMin);
+                    // for (let i = 0; i < multiple.length; i++) {
+                    //     if ((multiple[i] & seenMin) === 0) {
+                    //         seenMin |= multiple[i];
+                    //         minCount++;
+                    //     }
+                    // }
+                    // let removeBits = seenMax;
+                    // while (removeBits !== 0) {
+                    //     for (let i = 0; i < multiple.length; i++) {
+                    //
+                    //     }
+                    //     removeBits = 0;
+                    // }
+
+                } else {
+                    binaries[0] &= 1 << (binaries.length - 2);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.clue.japaneseArrow;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        return null;
                     default:
                         return null;
                 }
