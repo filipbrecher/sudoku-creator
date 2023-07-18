@@ -612,6 +612,7 @@ class Creator {
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+                            "japaneseArrowDiagonal", "japaneseArrowAllDirs",
                             "fortress", "killer", "renban",
                         ],
                         ruleWeights: [
@@ -623,6 +624,7 @@ class Creator {
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
+                            3, 1,
                             3, 4, 3,
                         ],
                         noRulesName: "normální",
@@ -630,10 +632,11 @@ class Creator {
                             ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
                                 "firstSeenEvenOdd", "xPositionValue"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                                "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6"],
-                            ["quadro", "fullOrHalf", "groupSum"],
+                                "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
+                                "quadro", "fullOrHalf", "groupSum", "japaneseArrowDiagonal", "japaneseArrowAllDirs"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
+                            ["killer", "japaneseArrowDiagonal", "japaneseArrowAllDirs"],
                             ["skyscraper", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
@@ -1335,7 +1338,7 @@ class Creator {
                     throw "Can't generate japanese arrows of size bigger than 32 in any direction.";
                 }
                 let sudoku = new Sudoku(height, width);
-                sudoku.name = "Japonské šipky";
+                sudoku.name = "japonské šipky";
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
                 sudoku.updateGivens("binaries", null, maxBinaries);
