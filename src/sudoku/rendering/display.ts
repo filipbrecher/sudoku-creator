@@ -643,6 +643,34 @@ class Display {
                 Display.clue.displayArrow(frame, region, hintValues, hintPos);
             },
         },
+        countDifferentOnes: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayArrow(frame, region, hintValues, hintPos);
+            },
+        },
+        japaneseArrow: {
+            // for japaneseArrows variation with countDifferentOnes rule
+            displayBigArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos === null || region.length < 1) {
+                    return;
+                }
+                let square = frame.squares[hintPos[0]][hintPos[1]];
+                let dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let div = CellContent.getShape(square, Style.shape.arrowThick, Style.color.black, null, 0.22, rotation, 0.8);
+                square.addContent(div);
+            },
+            displaySmallArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, rotation, 0.25, 0.8);
+                square.addContent(div);
+            },
+        },
     }
 
     public static single = {

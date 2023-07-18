@@ -17,9 +17,9 @@ class Renderer {
                     if (frame.state.sudoku.task.board[id] !== frame.state.board[id]) {
                         isNotSameInTask = true;
                     }
-                    if (square.fullBinary === 1) {
+                    if (square.fullBinary === 1 && frame.state.sudoku.board.defaults.task[id] !== 1) {
                         isNotSameInTask = true;
-                        if (frame.state.sudoku.task === frame.state && frame.state.sudoku.board.defaults.task[id] !== 1) {
+                        if (frame.state.sudoku.task === frame.state) {
                             notRenderOne = true;
                         }
                     }

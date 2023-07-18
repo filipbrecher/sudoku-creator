@@ -658,7 +658,7 @@ class RegionUtils {
     // LINE
 
     // return indexes of elements of the input array
-    private static getNbIndexesByDirections(sortedArray: number[], isAvailable: boolean[], masterWidth: number, originValue: number, directions: number): number[] {
+    private static getNbIndexesByDirections(sortedArray: number[], isAvailable: (boolean[] | true), masterWidth: number, originValue: number, directions: number): number[] {
         let neighbors: number[] = [];
         for (let i = 0; i < 8; i++) {
             let dir = 1 << i;
@@ -674,7 +674,7 @@ class RegionUtils {
             }
 
             let id = ArrayUtils.indexOfNumberSorted(sortedArray, newValue);
-            if (id !== -1 && isAvailable[id]) {
+            if (id !== -1 && (isAvailable === true || isAvailable[id])) {
                 neighbors.push(id);
             }
         }
@@ -893,5 +893,86 @@ class RegionUtils {
             }
         }
         return lines;
+    }
+
+    // JAPANESE ARROW LINES
+
+    public static getJapaneseArrowLines(ids: number[], masterWidth: number): number[][] {
+        let lines: number[][] = [];
+        let directions = [];
+        for (let i = 0; i < 8; i++) {
+            directions.push(1 << i);
+        }
+        let directionIndexes = ArrayUtils.createArray1dIncremented(8, 0, 1);
+        let spacings = [];
+        for (let i = 0; i < directions.length; i++) {
+            spacings.push(RegionUtils.getSpacing(masterWidth, directions[i]));
+        }
+        for (let i = 0; i < ids.length; i++) {
+            let line: number[] = [];
+            ArrayUtils.shuffle(directionIndexes);
+            for (let j = 0; j < directionIndexes.length; j++) {
+                let direction = directions[directionIndexes[j]];
+                let spacing = spacings[directionIndexes[j]];
+                let lastPosition = ids[i];
+                line = [lastPosition];
+                while (true) {
+                    if (lastPosition % masterWidth === 0 && (direction & (RegionUtils.UP_LEFT | RegionUtils.LEFT | RegionUtils.DOWN_LEFT)) !== 0) {
+                        break;
+                    } else if (lastPosition % masterWidth === masterWidth - 1 && (direction & (RegionUtils.UP_RIGHT | RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT)) !== 0) {
+                        break;
+                    }
+                    lastPosition += spacing;
+                    if (ArrayUtils.indexOfNumberSorted(ids, lastPosition) === -1) {
+                        break;
+                    } else {
+                        line.push(lastPosition);
+                    }
+                }
+                if (line.length > 1) {
+                    break;
+                }
+            }
+            if (line.length < 2) {
+                throw "Can't generate japanese arrow lines for an area with an id that has no neighbors.";
+            }
+            lines.push(line);
+        }
+        return lines;
+    }
+
+    // RAY
+
+    public static getRaysForArea(ids: number[], masterWidth: number, directions: number): number[][] {
+        if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
+            throw "Invalid directions for rays: " + directions;
+        }
+        let rays: number[][] = [];
+        while (directions !== 0) {
+            let direction = BinaryUtils.getFirstBit(directions);
+            directions &= ~direction;
+            let spacing = RegionUtils.getSpacing(masterWidth, direction);
+            for (let i = 0; i < ids.length; i++) {
+                let lastPosition = ids[i];
+                let ray: number[] = [lastPosition];
+                while (true) {
+                    if (lastPosition % masterWidth === 0 && (direction & (RegionUtils.UP_LEFT | RegionUtils.LEFT | RegionUtils.DOWN_LEFT)) !== 0) {
+                        break;
+                    } else if (lastPosition % masterWidth === masterWidth - 1 && (direction & (RegionUtils.UP_RIGHT | RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT)) !== 0) {
+                        break;
+                    }
+                    lastPosition += spacing;
+                    if (ArrayUtils.indexOfNumberSorted(ids, lastPosition) === -1) {
+                        break;
+                    } else {
+                        ray.push(lastPosition);
+                    }
+                }
+                if (ray.length > 1) {
+                    rays.push(ray);
+                }
+            }
+        }
+        return rays;
     }
 }

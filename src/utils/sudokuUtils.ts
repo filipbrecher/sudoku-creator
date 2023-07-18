@@ -6,7 +6,7 @@ class SudokuUtils {
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
-        "palindrome", "sequence", "countTheEvenOnes", "countTheOddOnes", "killer"
+        "palindrome", "sequence", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer"
     ];
 
     // BASIC SUDOKU
@@ -782,6 +782,7 @@ class SudokuUtils {
                 break;
             case "countTheEvenOnes":
             case "countTheOddOnes":
+            case "countDifferentOnes":
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
                 max = Math.ceil(area.length**0.25 * 2.2);
@@ -800,28 +801,31 @@ class SudokuUtils {
                     for (let i = 0; i < regions.length; i++) {
                         let sumRegion = ArrayUtils.deepcopy(regions[i]);
                         let sumPos = sumRegion.shift();
-                        sudoku.addClue(
-                            Rule.solve.line[rule].solve,
-                            null,
-                            Display.line.countTheParityOnes.display,
-                            true,
-                            true,
-                            sumRegion,
-                            true,
-                            sumPos
-                        );
-                        // SudokuUtils.addOptimisedCluesWithRepeatableDigits(
-                        //     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
-                        //     Rule.solve.clue[rule].solve,
-                        //     Rule.solve.clue[rule].solve,
-                        //     null,
-                        //     Display.clue.displayArrow,
-                        //     true,
-                        //     true,
-                        //     [sumRegion],
-                        //     true,
-                        //     sumPos
-                        // );
+                        if (rule === "countDifferentOnes") {
+                            SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                                sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                                Rule.solve.line.countDifferentOnes.solve,
+                                Rule.solve.line.countDifferentOnes.solveDigitsRepeat,
+                                null,
+                                Display.line.countDifferentOnes.display,
+                                true,
+                                true,
+                                [sumRegion],
+                                true,
+                                sumPos
+                            );
+                        } else {
+                            sudoku.addClue(
+                                Rule.solve.line[rule].solve,
+                                null,
+                                Display.line.countTheParityOnes.display,
+                                true,
+                                true,
+                                sumRegion,
+                                true,
+                                sumPos
+                            );
+                        }
                     }
                     if (regions.length > 0) {
                         if (noTaskInBinaries) {
@@ -837,6 +841,25 @@ class SudokuUtils {
                     console.log(`  ${rule} line creation was unsuccessful`);
                     return copy;
                 }
+                break;
+            case "japaneseArrowDiagonal":
+            case "japaneseArrowAllDirs":
+                if (rule === "japaneseArrowDiagonal") {
+                    regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
+                } else {
+                    regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_8);
+                }
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.line.japaneseArrow.solve,
+                    Rule.solve.line.japaneseArrow.solveDigitsRepeat,
+                    null,
+                    Display.line.japaneseArrow.displaySmallArrow,
+                    false,
+                    true,
+                    regions,
+                    true
+                );
                 break;
             case "fortress":
                 sudoku.updateBuilderTries(5, 2, 10);

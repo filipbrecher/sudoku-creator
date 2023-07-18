@@ -40,8 +40,10 @@ class CellContent {
                 shadowColor = Style.default.text.shadowColor;
             }
             let actualWidth = Style.default.text.shadowWidth * Math.min(wrapperHeight, wrapperWidth);
-            let sizes = [`-${actualWidth}px -${actualWidth}px`, `-${actualWidth}px ${actualWidth}px`, `${actualWidth}px -${actualWidth}px`, `${actualWidth}px ${actualWidth}px`];
-            div.style.setProperty("text-shadow", `${sizes[0]} ${shadowColor}, ${sizes[1]} ${shadowColor}, ${sizes[2]} ${shadowColor}, ${sizes[3]} ${shadowColor}`);
+            let sizes = [`-${actualWidth}px -${actualWidth}px`, `-${actualWidth}px ${actualWidth}px`, `${actualWidth}px -${actualWidth}px`, `${actualWidth}px ${actualWidth}px`,
+            `${actualWidth}px 0`, `-${actualWidth}px 0`, `0 ${actualWidth}px`, `0 -${actualWidth}px`];
+            div.style.setProperty("text-shadow", `${sizes[0]} ${shadowColor}, ${sizes[1]} ${shadowColor}, ${sizes[2]} ${shadowColor}, ${sizes[3]} ${shadowColor},
+            ${sizes[4]} ${shadowColor}, ${sizes[5]} ${shadowColor}, ${sizes[6]} ${shadowColor}, ${sizes[7]} ${shadowColor}`);
         }
 
         let textSize = GraphicUtils.getTextInWrapperSize(wrapperHeight, wrapperWidth, text);

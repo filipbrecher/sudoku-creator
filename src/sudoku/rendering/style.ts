@@ -149,6 +149,9 @@ class Style {
         multiplicationSignThin: "multiplication-sign-thin",
         multiplicationSign: "multiplication-sign",
         multiplicationSignThick: "multiplication-sign-thick",
+        arrowThin: "arrow-thin",
+        arrow: "arrow",
+        arrowThick: "arrow-thick",
     }
 
     // DEFAULTS

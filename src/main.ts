@@ -222,6 +222,32 @@ class Main {
                 creator.printInBatches(2, true, true);
             },
 
+            japaneseArrows(copyCount: number): void {
+                let creator = new Creator();
+
+                creator.nextSudoku = Creator.get.variations.japaneseArrows(1, 10, 200, 1, 6);
+                creator.nextSudoku = Creator.get.variations.japaneseArrows(2, 10, 1000, 1, 5);
+                creator.nextSudoku = Creator.get.variations.japaneseArrows(3, 10, 3000, 2, 4);
+                creator.nextSudoku = Creator.get.variations.japaneseArrows(4, 10, 20000, 3, 4);
+                creator.setLastDimensions(4, null, 650);
+                creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1, 3);
+                creator.setLastDimensions(1, null, 220);
+                creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 10, 1000, 5, 4);
+                creator.setLastDimensions(1, null, 440);
+                creator.nextSudoku = Creator.get.variations.japaneseArrows(7, 7, 30000, 5, 4);
+                creator.setLastDimensions(1, null, 650);
+
+                creator.nextSudoku = Creator.get.basic(4, 4, "japaneseArrowDiagonal", "region", 2, 2);
+                creator.nextSudoku = Creator.get.basic(6, 6, "japaneseArrowDiagonal", "region", 2, 3);
+                creator.nextSudoku = Creator.get.basic(9, 9, "japaneseArrowDiagonal", "region", 3, 3);
+                creator.nextSudoku = Creator.get.basic(4, 3, "japaneseArrowAllDirs", "region", 2, 2);
+                creator.nextSudoku = Creator.get.basic(6, 5, "japaneseArrowAllDirs", "region", 2, 3);
+                creator.nextSudoku = Creator.get.basic(9, 8, "japaneseArrowAllDirs", "region", 3, 3);
+                creator.setLastDimensions(6, null, 300);
+
+                creator.printInBatches(2, true, true);
+            },
+
             fourConnected(copyCount: number, sudokuCount: number): void {
                 let creator = new Creator();
 
@@ -300,6 +326,7 @@ class Main {
         // this.create.turnaj.antiVariants(2);
         // this.create.turnaj.forSimon();
         // this.create.turnaj.variants(2);
+        // this.create.turnaj.japaneseArrows(2);
 
         // return;
         let creator = new Creator();
@@ -310,6 +337,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
         // creator.nextSudoku = Creator.get.variations.suguru(15, 20, 4, 6, 500);
+        // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
 
 
         // creator.nextSudoku = Creator.get.basic(4, 4, null, "region", 2, 2);
@@ -440,6 +468,12 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "countTheEvenOnes", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "countTheOddOnes", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countTheOddOnes", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "countDifferentOnes", "region", 2, 3, true, 1000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, true, 1000);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "japaneseArrowDiagonal", "region", 2, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "japaneseArrowDiagonal", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(6, 5, "japaneseArrowAllDirs", "region", 2, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 8, "japaneseArrowAllDirs", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "fortress", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fortress", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "fortress", "region", 2, 3);
@@ -510,6 +544,7 @@ class Main {
         creator.printOnce(true, true);
 
         // this.testing();
+
 
         let now = new Date().getTime();
         console.log("");

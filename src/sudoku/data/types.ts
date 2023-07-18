@@ -16,7 +16,8 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro" | "fullOrHalf" | "groupSum" |
     "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" |
-    "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" |
+    "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
+    "japaneseArrowDiagonal" | "japaneseArrowAllDirs" |
     "fortress" | "killer" | "renban";
 
 type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "rossini" |

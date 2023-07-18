@@ -41,7 +41,7 @@ class Rule {
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
-        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "killer", "renban"
+        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -52,7 +52,8 @@ class Rule {
         "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
-        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes",
+        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+        "japaneseArrowDiagonal", "japaneseArrowAllDirs",
         "fortress", "killer", "renban"
     ];
     public static OUTSIDE_RULES = [
@@ -84,6 +85,8 @@ class Rule {
         {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "skyscraperArrow", cz: "mrakodrapové šipky"},
         {en: "sumArrow", cz: "součtové šipky"},
         {en: "countTheEvenOnes", cz: "počet sudých"}, {en: "countTheOddOnes", cz: "počet lichých"},
+        {en: "countDifferentOnes", cz: "počet různých"}, {en: "japaneseArrowDiagonal", cz: "japonské šipky diagonální"},
+        {en: "japaneseArrowAllDirs", cz: "japonské šipky"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
     ];
 
@@ -239,14 +242,22 @@ class Rule {
                     return Rule.line.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, false);
                 },
             },
-            japaneseArrow: {
+            countDifferentOnes: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.line.japaneseArrow.solve(binaries, hint, solveType, false);
+                    return Rule.line.countDifferentOnes.solve(binaries, fullBinary, hint, solveType, false);
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.line.japaneseArrow.solve(binaries, hint, solveType, true);
+                    return Rule.line.countDifferentOnes.solve(binaries, fullBinary, hint, solveType, true);
                 },
-            }, // TODO together with countDifferent
+            },
+            japaneseArrow: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.japaneseArrow.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.japaneseArrow.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
         },
 
         single: {
@@ -1981,8 +1992,131 @@ class Rule {
             },
         },
 
+        // hint is the amount of distinct numbers
+        countDifferentOnes: {
+            getHint(binaries: number[]): number {
+                let common = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    common |= binaries[i];
+                }
+                return BinaryUtils.countBits32(common);
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                if (digitsRepeat) {
+                    if (hintValue > binaries.length) {
+                        binaries[0] = 0;
+                        return;
+                    } else if (hintValue === binaries.length) {
+                        Rule.region.normal.solve(Solver.flags.BASIC_STRATEGY, binaries, fullBinary);
+                        return;
+                    }
+
+                    let multiple = [];
+                    let multipleCount = [];
+                    let common = 0;
+                    let forcedSeen = 0;
+                    for (let i = 0; i < binaries.length; i++) {
+                        let binary = binaries[i];
+                        common |= binary;
+                        if (BinaryUtils.countBits32(binary) === 1) {
+                            forcedSeen |= binary;
+                        } else {
+                            let index = multiple.indexOf(binary);
+                            if (index === -1) {
+                                multiple.push(binary)
+                                multipleCount.push(1);
+                            } else {
+                                multipleCount[index]++;
+                            }
+                        }
+                    }
+                    if (BinaryUtils.countBits32(common) < hintValue) {
+                        binaries[0] = 0;
+                        return;
+                    } else if (BinaryUtils.countBits32(common) === hintValue) {
+                        Rule.region.normal.solve(Solver.flags.BASIC_STRATEGY, binaries, common);
+                        return;
+                    }
+
+                    let seenMin = forcedSeen;
+                    let minCount = BinaryUtils.countBits32(seenMin);
+                    for (let i = 0; i < multiple.length; i++) {
+                        if ((multiple[i] & seenMin) === 0) {
+                            seenMin |= multiple[i];
+                            minCount++;
+                        }
+                    }
+                    if (minCount > hintValue) {
+                        binaries[0] = 0;
+                        return;
+                    } else if (minCount === hintValue) {
+                        for (let i = 0; i < binaries.length; i++) {
+                            binaries[i] &= seenMin;
+                            if (binaries[i] === 0) {
+                                binaries[0] = 0;
+                                return;
+                            }
+                        }
+                    }
+                } else {
+                    if (hintValue !== binaries.length) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.countDifferentOnes.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.countDifferentOnes;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
         // hint - 1 means the first numbers tells you, how many distinct numbers are in the next cells, 0 means this is not true
-        // length of the region must be at least 2
         japaneseArrow: {
             getHint(binaries: number[]): number {
                 let allBits = 0;
@@ -1996,51 +2130,170 @@ class Rule {
                 }
             },
 
-            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
-                if (digitsRepeat) {
-                    // TODO
-                    // let seenMin = 0;
-                    // let seenMax = 0;
-                    // let multiple = [];
-                    // let multipleCount = [];
-                    //
-                    // for (let i = 1; i < binaries.length; i++) {
-                    //     let binary = binaries[i];
-                    //     if (BinaryUtils.countBits32(binary) === 1) {
-                    //         seenMin |= binary;
-                    //     } else {
-                    //         let index = multiple.indexOf(binary);
-                    //         if (index === -1) {
-                    //             multiple.push(binary)
-                    //             multipleCount.push(1);
-                    //         } else {
-                    //             multipleCount[index]++;
-                    //         }
-                    //     }
-                    // }
-                    //
-                    // seenMax = seenMin;
-                    // let minCount = BinaryUtils.countBits32(seenMin);
-                    // for (let i = 0; i < multiple.length; i++) {
-                    //     if ((multiple[i] & seenMin) === 0) {
-                    //         seenMin |= multiple[i];
-                    //         minCount++;
-                    //     }
-                    // }
-                    // let removeBits = seenMax;
-                    // while (removeBits !== 0) {
-                    //     for (let i = 0; i < multiple.length; i++) {
-                    //
-                    //     }
-                    //     removeBits = 0;
-                    // }
+            solveBinaries(firstNumber: number, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 1) {
+                    Rule.line.countDifferentOnes.solveBinaries(binaries, fullBinary, firstNumber, digitsRepeat);
+                    return;
+                }
+                if ( !digitsRepeat) {
+                    if (binaries.length === firstNumber) {
+                        binaries[0] = 0;
+                    }
+                    return;
+                }
 
-                } else {
-                    binaries[0] &= 1 << (binaries.length - 2);
+                if (firstNumber > binaries.length) {
+                    return;
+                }
+
+                let multipleId = [];
+                let multipleCount = [];
+                let common = 0;
+                let forcedSeen = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    let binary = binaries[i];
+                    common |= binary;
+                    if (BinaryUtils.countBits32(binary) === 1) {
+                        forcedSeen |= binary;
+                    } else {
+                        let index = multipleId.indexOf(i);
+                        if (index === -1) {
+                            multipleId.push(i)
+                            multipleCount.push(1);
+                        } else {
+                            multipleCount[index]++;
+                        }
+                    }
+                }
+                let commonCount = BinaryUtils.countBits32(common);
+                let forcedSeenCount = BinaryUtils.countBits32(forcedSeen);
+                if (firstNumber < forcedSeenCount || firstNumber > commonCount) {
+                    return;
+                }
+                if (firstNumber === forcedSeenCount) {
+                    if (common === forcedSeen) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                } else if (firstNumber === forcedSeenCount + 1) {
+                    if (commonCount === forcedSeenCount + 1) {
+                        let extraBit = common & ~forcedSeen;
+                        for (let i = 0; i < binaries.length; i++) {
+                            binaries[i] &= ~extraBit;
+                            if (binaries[i] === 0) {
+                                binaries[0] = 0;
+                                return;
+                            }
+                        }
+                        return;
+                    }
+                }
+
+                let lastFound = -1;
+                let foundCount = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    if ((binaries[i] & ~forcedSeen) !== 0) {
+                        if (foundCount === 1) {
+                            foundCount++;
+                            break;
+                        }
+                        lastFound = i;
+                        foundCount++;
+                    }
+                }
+                if (foundCount === 1) {
+                    if (firstNumber === forcedSeenCount) {
+                        binaries[lastFound] &= ~forcedSeen;
+                    } else if (firstNumber === forcedSeenCount + 1) {
+                        binaries[lastFound] &= forcedSeen;
+                    }
+                    if (binaries[lastFound] === 0) {
+                        binaries[0] = 0;
+                    }
+                    return;
+                }
+
+                let seenMin = forcedSeen;
+                let minCount = BinaryUtils.countBits32(seenMin);
+                let seenOverflow = seenMin;
+                let interfereLast = -1;
+                let interfereCount = 0;
+                for (let i = 0; i < multipleId.length; i++) {
+                    let id = multipleId[i]
+                    let multiple = binaries[id];
+                    let hasCommon = false;
+                    if ((multiple & seenOverflow) !== 0 || multipleCount[i] !== 1) {
+                        hasCommon = true;
+                    } else {
+                        for (let j = i + 1; j < multipleId.length; j++) {
+                            let nextMultiple = binaries[multipleId[j]];
+                            if ((multiple & nextMultiple) !== 0) {
+                                hasCommon = true;
+                            }
+                        }
+                    }
+                    if (hasCommon) {
+                        seenOverflow |= multiple;
+                        interfereLast = id;
+                        interfereCount += multipleCount[i];
+                    } else {
+                        seenMin |= multiple;
+                        minCount++;
+                    }
+                }
+                if (firstNumber < minCount) {
+                    return;
+                }
+                if (interfereCount === 0 && minCount === firstNumber) {
+                    binaries[0] = 0;
+                    return;
+                } else if (interfereCount === 1) {
+                    if (firstNumber === minCount) {
+                        binaries[interfereLast] &= ~seenMin;
+                    } else if (firstNumber === minCount + 1) {
+                        binaries[interfereLast] &= seenMin;
+                    }
+                    if (binaries[interfereLast] === 0) {
+                        binaries[0] = 0;
+                    }
+                    return;
+                } else if (commonCount === BinaryUtils.countBits32(seenMin) + 1 && firstNumber === minCount + 1) {
+                    let extraBit = common & ~seenMin;
+                    for (let i = 0; i < binaries.length; i++) {
+                        binaries[i] &= ~extraBit;
+                        if (binaries[i] === 0) {
+                            binaries[0] = 0;
+                            return;
+                        }
+                    }
+                    return;
                 }
             },
 
-            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < 32; i++) {
+                    if ((binaries[0] & (1 << i)) === 0) {
+                        continue;
+                    }
+                    let copy = [];
+                    for (let i = 1; i < binaries.length; i++) {
+                        copy.push(binaries[i]);
+                    }
+                    Rule.line.japaneseArrow.solveBinaries(i + 1, copy, fullBinary, hint[0], digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newBinaries[0] |= 1 << i;
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j + 1] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
                 let _this = Rule.line.japaneseArrow;
                 switch (solveType) {
                     case (Rule.GET_HINT):
@@ -2054,7 +2307,7 @@ class Rule {
                         }
                         return [newHint];
                     case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
                         return null;

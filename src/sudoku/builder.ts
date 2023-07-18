@@ -32,6 +32,11 @@ class Builder {
             Builder.solution.setBoard(sudoku);
             Builder.solution.setClues(sudoku);
 
+            let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, 0);
+            if (solutionCount === 0) {
+                return false;
+            }
+
             let extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
             let chosenCell;
 
@@ -44,7 +49,6 @@ class Builder {
                 // }
 
                 chosenCell = BinaryUtils.getBinaryIdWithLeastValues(sudoku.solution.board);
-                // console.log(chosenCell);
                 if (chosenCell !== -1) {
                     sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
                 }
@@ -307,6 +311,26 @@ class Builder {
         }
         if (this.doPrint) {
             console.log(`tries S ${solutionTries} 'only'`);
+        }
+    }
+
+    public static buildOnlyTask(sudoku: Sudoku): void {
+        if ( !sudoku.hasSolution) {
+            throw "Can't generate only task for a sudoku with no solution.";
+        }
+        sudoku.hasTask = false;
+
+        let taskTriesPerSolution = 0;
+
+        while (taskTriesPerSolution < sudoku.builderTries.taskPerSolution && !sudoku.hasTask) {
+            if (this.doPrintEach) {
+                console.log("new 'only' Task try");
+            }
+            sudoku.hasTask = Builder.task.tryToCreate(sudoku);
+            taskTriesPerSolution++;
+        }
+        if (this.doPrint) {
+            console.log(`tries T ${taskTriesPerSolution} 'only'`);
         }
     }
 

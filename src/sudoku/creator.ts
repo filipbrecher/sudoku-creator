@@ -611,7 +611,7 @@ class Creator {
                             "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
-                            "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes",
+                            "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "fortress", "killer", "renban",
                         ],
                         ruleWeights: [
@@ -622,7 +622,7 @@ class Creator {
                             3, 3, 3, 3, 3, 1, 1, 1, 1,
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3,
+                            3, 3, 3, 3, 3,
                             3, 4, 3,
                         ],
                         noRulesName: "normální",
@@ -638,7 +638,8 @@ class Creator {
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
                             ["consecutive", "consecutiveLine"],
-                            ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "consecutiveLine"], // have similar line width
+                            ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+                                "consecutiveLine"], // have similar line width
                             ["palindrome", "thermometer", "thermometerUnoriented"], // have similar line width
                             ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
@@ -1127,7 +1128,7 @@ class Creator {
                 if ( !successful) { return null; }
 
                 sudoku.updateSolverFlags(Solver.flags.BABY_STRATEGY);
-                sudoku.updateBuilderTries(100, 10, 1000);
+                sudoku.updateBuilderTries(300, 10, 3000);
 
                 console.log("4 - GLUE");
                 sudoku = _this.tryBuildGlue(sudoku, sudokus, data);
@@ -1326,6 +1327,68 @@ class Creator {
 
                 sudoku.updateBuilderTries(1000, 1, 1000);
                 Builder.build(sudoku);
+                return sudoku;
+            },
+
+            japaneseArrows(height: number, width: number, tries: number, maxBinaries: number = 1, minNumber: number = 2): Sudoku {
+                if (height > 32 || width > 32) {
+                    throw "Can't generate japanese arrows of size bigger than 32 in any direction.";
+                }
+                let sudoku = new Sudoku(height, width);
+                sudoku.name = "Japonské šipky";
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
+                sudoku.updateGivens("binaries", null, maxBinaries);
+                sudoku.updateBuilderTries(10, 2, 20);
+
+                Builder.doPrint = false;
+                let triesLeft = tries;
+                let copy = sudoku.deepcopy();
+                copy.hasTask = false;
+                while ( !sudoku.hasTask && triesLeft > 0) {
+                    triesLeft--;
+                    sudoku = copy.deepcopy();
+                    let regions = RegionUtils.getJapaneseArrowLines(area, sudoku.width);
+                    for (let i = 0; i < regions.length; i++) {
+                        let hintPos = regions[i].shift();
+                        sudoku.addClue(
+                            Rule.solve.line.countDifferentOnes.solveDigitsRepeat,
+                            null,
+                            Display.line.japaneseArrow.displayBigArrow,
+                            true,
+                            true,
+                            regions[i],
+                            true,
+                            hintPos
+                        );
+                        let fullBinary = (1 << regions[i].length) - 1;
+                        if (Math.random() < 0.1) {
+                            let solutionBinary = 1 << (regions[i].length - 1);
+                            sudoku.updateBoardPreset("solution", [hintPos!], solutionBinary);
+                        }
+                        sudoku.updateBoardPreset("fullBinary", [hintPos!], fullBinary);
+                    }
+                    Builder.buildOnlySolution(sudoku);
+                    if ( !sudoku.hasSolution) {
+                        continue;
+                    }
+                    let hasOnlySmallNumbers = true;
+                    let tooSmall = (1 << (minNumber - 1)) - 1;
+                    for (let i = 0; i < sudoku.solution.board.length; i++) {
+                        if (sudoku.solution.fullBinary[i] !== null && (sudoku.solution.board[i]! & ~tooSmall) !== 0) {
+                            hasOnlySmallNumbers = false;
+                        }
+                    }
+                    if ( !hasOnlySmallNumbers) {
+                        Builder.buildOnlyTask(sudoku);
+                    }
+                }
+                console.log(triesLeft);
+                Builder.doPrint = true;
+                if ( !sudoku.hasTask) {
+                    console.log("    japanese arrow sudoku creation was unsuccessful");
+                }
+                sudoku.addCustomDisplay(Display.border.displayArea, area);
                 return sudoku;
             },
         },
