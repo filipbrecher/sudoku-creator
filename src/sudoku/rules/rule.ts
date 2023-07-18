@@ -1,6 +1,6 @@
 class Rule {
 
-    // CLUE
+    // CLUE WITH HINT
     public static IMPOSSIBLE = -1; // no possible solution
     private static VERIFY = 0; // is already solved
     private static GET_HINT = 1; // binaries are all known and there are no hint restrictions
@@ -36,7 +36,7 @@ class Rule {
     ];
 
     // "groupSum" only when digits do not repeat
-    public static HAVE_NO_TASK_IN_BINARIES_CLUES: BasicRuleType[] = [
+    public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
         "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
@@ -106,119 +106,18 @@ class Rule {
             return null;
         },
 
-        clue: {
-            skyscraper: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            xSkyscraperVisible: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.xSkyscraperVisible.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.xSkyscraperVisible.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            outsideSum: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            xSum: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.xSum.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.xSum.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            killer: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            skyscraperArrow: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.skyscraper.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            sumArrow: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            countTheEvenOnes: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            countTheOddOnes: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, false);
-                },
-            },
-            japaneseArrow: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.japaneseArrow.solve(binaries, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.japaneseArrow.solve(binaries, hint, solveType, true);
-                },
-            },
-            rossini: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.rossini.solve(binaries, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.rossini.solve(binaries, hint, solveType, true);
-                },
-            },
-            firstSeenEvenOdd: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            firstSeenOtherParity: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.firstSeenOtherParity.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.firstSeenOtherParity.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            xPositionValue: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.xPositionValue.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.xPositionValue.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-        },
-
         region: {
             normal: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.normal.solve(flags, binaries, fullBinary);
+                },
+            },
+            killer: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
             renban: {
@@ -226,26 +125,128 @@ class Rule {
                     Rule.region.renban.solve(binaries);
                 },
             },
+        },
+
+        line: {
+            skyscraper: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.skyscraper.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.skyscraper.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            xSkyscraperVisible: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.xSkyscraperVisible.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.xSkyscraperVisible.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            outsideSum: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            xSum: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.xSum.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.xSum.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            rossini: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.rossini.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.rossini.solve(binaries, hint, solveType, true);
+                },
+            },
+            firstSeenEvenOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            firstSeenOtherParity: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenOtherParity.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenOtherParity.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            xPositionValue: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.xPositionValue.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.xPositionValue.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+
             palindrome: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
-                    Rule.region.palindrome.solve(binaries);
+                    Rule.line.palindrome.solve(binaries);
                 },
             },
             sequence: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
-                    Rule.region.sequence.solve(binaries);
+                    Rule.line.sequence.solve(binaries);
                 },
             },
             thermometer: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
-                    Rule.region.thermometer.solve(binaries);
+                    Rule.line.thermometer.solve(binaries);
                 },
             },
             thermometerUnoriented: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
-                    Rule.region.thermometerUnoriented.solve(binaries);
+                    Rule.line.thermometerUnoriented.solve(binaries);
                 },
             },
+            skyscraperArrow: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.skyscraper.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.skyscraper.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            sumArrow: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            countTheEvenOnes: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            countTheOddOnes: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, false);
+                },
+            },
+            japaneseArrow: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.japaneseArrow.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.japaneseArrow.solve(binaries, hint, solveType, true);
+                },
+            }, // TODO together with countDifferent
         },
 
         single: {
@@ -423,15 +424,14 @@ class Rule {
             },
             groupSum: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, false);
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, false);
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.clue.killer.solve(binaries, fullBinary, hint, solveType, true);
+                    return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
         },
     }
-
 
 
     public static getSolveType(binaries: number[], hint: number[] | null): number {
@@ -469,10 +469,8 @@ class Rule {
     }
 
     // with hint, returning null means that no hint values changed
-    public static clue = {
-        // TODO - reorganize this - clue will be for common functions only. rules will be renamed to "line" or moved to region, etc.
-        // TODO - read all clue mentions in code and rename it to the proper names (also in display to "line" or move to region, etc.)
-        // TODO - make common solve and solveAll
+    private static clue = {
+        // TODO - try to make common solve and solveAll if possible
 
         // skyscraper, xSkyscraperVisible, killer
         getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
@@ -530,1199 +528,10 @@ class Rule {
 
             return [0];
         },
-
-
-        // region - first one is the closest to the hint, the last one is the furthest, region has to have length >= 2
-        skyscraper: {
-            getHint(binaries: number[]): number {
-                let highest = -1;
-                let hint = 0;
-                for (let i = 0; i < binaries.length; i++) {
-                    if (binaries[i] > highest) {
-                        highest = binaries[i];
-                        hint += 1;
-                    } else if (binaries[i] === 1 << 31) {
-                        return hint + 1;
-                    }
-                }
-                return hint;
-            },
-
-            // returns the least and most amount of skyscrapers that could be seen
-            getHintLimit(binaries: number[]): [number ,number] {
-                let forcedSeen = 0;
-                let highestViewed = 0;
-                let highestForced = 0;
-
-                let possibleSeen = 0;
-                let lastLowestPossible = 0;
-
-                // should be compatible with 1 << 31
-                for (let i = 0; i < binaries.length; i++) {
-                    let lowest = BinaryUtils.getFirstBit(binaries[i]);
-                    let highest = BinaryUtils.getLastBit(binaries[i]);
-                    let lowestIs31 = lowest === 1 << 31;
-                    let highestIs31 = highest === 1 << 31;
-
-                    if (highestViewed !== 1 << 31 && (highest > highestViewed || highestIs31)) {
-                        highestViewed = highest;
-                    }
-                    if (highestForced !== 1 << 31 && (lowest > highestForced || lowestIs31)) {
-                        highestForced = highestViewed;
-                        forcedSeen++;
-                    }
-
-                    if (lastLowestPossible !== 1 << 31 && (lowest > lastLowestPossible || lowestIs31)) {
-                        lastLowestPossible = lowest;
-                        possibleSeen++;
-                    } else if (lastLowestPossible !== 31 && (highest > lastLowestPossible || highestIs31)) {
-                        lastLowestPossible <<= 1;
-                        possibleSeen++;
-                    }
-
-                    if (lowestIs31) {
-                        break;
-                    }
-                }
-                return [forcedSeen, possibleSeen];
-            },
-
-            assessHintLimit(binaries: number[], hintValue: number): boolean {
-                let [minHint, maxHint] = Rule.clue.skyscraper.getHintLimit(binaries);
-                if (hintValue < minHint || hintValue > maxHint) {
-                    return false;
-                }
-                return true!;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-                if (possible === null) {
-                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-                } else {
-                    // check if the hint has any solution
-                    let solution = Rule.clue.solveBruteforceCommon(
-                        binaries, fullBinary, hintValue, digitsRepeat, Rule.clue.skyscraper.getHint, Rule.clue.skyscraper.assessHintLimit
-                    );
-                    if (solution[0] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    } else {
-                        for (let i = 0; i < solution.length; i++) {
-                            possible[i] |= solution[i];
-                        }
-                    }
-                }
-
-                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-                for (let i = 0; i < toCheck.length; i++) {
-                    while (toCheck[i] !== 0) {
-                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                        toCheck[i] &= ~nextBit;
-                        if ((possible[i] & nextBit) === 0) {
-                            let copy = ArrayUtils.deepcopy(binaries);
-                            copy[i] = nextBit;
-                            let solution = Rule.clue.solveBruteforceCommon(
-                                copy, fullBinary, hintValue, digitsRepeat, Rule.clue.skyscraper.getHint, Rule.clue.skyscraper.assessHintLimit
-                            );
-                            if (solution[0] === 0) { // unsuccessful
-                                binaries[i] &= ~nextBit;
-                            } else { // successful
-                                for (let j = 0; j < solution.length; j++) {
-                                    possible[j] |= solution[j];
-                                }
-                            }
-                        }
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                // todo - possibly not allow to solve this if there are too many hintValues
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-
-                    // get all possible binaries for a hint;
-                    Rule.clue.skyscraper.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                // update binaries
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                // console.log("BEFORE", hint);
-                // update hintValues
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-                // console.log("   AFTER", hint);
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.skyscraper;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return hint;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // isDefault must be false, hint is either 0 or 1
-        xSkyscraperVisible: {
-            getHint(binaries: number[]): number {
-                let highest = -Infinity;
-                let skyscraperHint = 0;
-                let desirableHint = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
-                for (let i = 0; i < binaries.length; i++) {
-                    let value = BinaryUtils.getFirstBitShift(binaries[i]) + 1;
-                    if (value > highest) {
-                        highest = value;
-                        skyscraperHint += 1;
-                        if (skyscraperHint > desirableHint) {
-                            return 0;
-                        }
-                    }
-                }
-                return skyscraperHint === desirableHint ? 1 : 0;
-            },
-
-            assessHintLimit(binaries: number[], hintValue: number): boolean {
-                let [minHint, maxHint] = Rule.clue.skyscraper.getHintLimit(binaries);
-                if (hintValue === 0) {
-                    if (minHint === maxHint && 1 << (minHint - 1) === binaries[0]) {
-                        return false;
-                    }
-                } else { // hintValue === 1
-                    let matches = false;
-                    let leftValues = binaries[0];
-                    let minHintValue = 1 << (minHint - 1);
-                    let maxHintValue = 1 << (maxHint - 1);
-                    while (leftValues !== 0) {
-                        let nextValue = BinaryUtils.getFirstBit(leftValues);
-                        leftValues &= ~nextValue;
-                        if (nextValue >= minHintValue && nextValue <= maxHintValue) {
-                            matches = true;
-                            break;
-                        }
-                    }
-                    if ( !matches) {
-                        return false;
-                    }
-                }
-                return true;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-
-                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-                for (let i = 0; i < toCheck.length; i++) {
-                    while (toCheck[i] !== 0) {
-                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                        toCheck[i] &= ~nextBit;
-                        // console.log("toCheck", toCheck[i], nextBit);
-                        if ((possible[i] & nextBit) === 0) {
-                            let copy = ArrayUtils.deepcopy(binaries);
-                            copy[i] = nextBit;
-                            // console.log("trying", copy);
-                            let solution = Rule.clue.solveBruteforceCommon(
-                                copy, fullBinary, hintValue, digitsRepeat, Rule.clue.xSkyscraperVisible.getHint, Rule.clue.xSkyscraperVisible.assessHintLimit
-                            );
-
-                            if (solution[0] === 0) { // unsuccessful
-                                binaries[i] &= ~nextBit;
-                            } else { // successful
-                                // console.log("-adding before", possible);
-                                for (let j = 0; j < solution.length; j++) {
-                                    possible[j] |= solution[j];
-                                }
-                                // console.log("       after", possible);
-                            }
-                        }
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.xSkyscraperVisible;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // hint is the sum of the first x numbers, where x is the first number
-        xSum: {
-            getHint(binaries: number[]): number {
-                let sum = 0;
-                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
-                if (first > binaries.length) {
-                    throw "Can't have xSum for binary values that exceed the binaries length.";
-                }
-                for (let i = 0; i < first; i++) {
-                    sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
-                }
-                return sum;
-            },
-
-            getHintLimit(binaries: number[]): [number, number] {
-                let minCount = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
-                let maxCount = BinaryUtils.getLastBitShift(binaries[0]) + 1;
-                let minSum = minCount;
-                let maxSum = maxCount;
-                for (let i = 1; i < binaries.length; i++) {
-                    if (i < minCount) {
-                        minSum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
-                        maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
-                    } else if (i < maxCount) {
-                        maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
-                    } else {
-                        break;
-                    }
-                }
-                return [minSum, maxSum];
-            },
-
-            assessHintLimit(binaries: number[], hintValue: number): boolean {
-                let [minHint, maxHint] = Rule.clue.xSum.getHintLimit(binaries);
-                if (hintValue < minHint || hintValue > maxHint) {
-                    return false;
-                }
-                return true!;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-                if (possible === null) {
-                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-                } else {
-                    // check if the hint has any solution
-                    let solution = Rule.clue.solveBruteforceCommon(
-                        binaries, fullBinary, hintValue, digitsRepeat, Rule.clue.xSum.getHint, Rule.clue.xSum.assessHintLimit
-                    );
-                    if (solution[0] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    } else {
-                        for (let i = 0; i < solution.length; i++) {
-                            possible[i] |= solution[i];
-                        }
-                    }
-                }
-
-                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-                for (let i = 0; i < toCheck.length; i++) {
-                    while (toCheck[i] !== 0) {
-                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                        toCheck[i] &= ~nextBit;
-                        if ((possible[i] & nextBit) === 0) {
-                            let copy = ArrayUtils.deepcopy(binaries);
-                            copy[i] = nextBit;
-                            let solution = Rule.clue.solveBruteforceCommon(
-                                copy, fullBinary, hintValue, digitsRepeat, Rule.clue.xSum.getHint, Rule.clue.xSum.assessHintLimit
-                            );
-                            if (solution[0] === 0) { // unsuccessful
-                                binaries[i] &= ~nextBit;
-                            } else { // successful
-                                for (let j = 0; j < solution.length; j++) {
-                                    possible[j] |= solution[j];
-                                }
-                            }
-                        }
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-
-                    // get all possible binaries for a hint;
-                    Rule.clue.xSum.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                // update binaries
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                // update hintValues
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.xSum;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return hint;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        killer: {
-            getHint(binaries: number[]): number {
-                let sum = 0;
-                for (let i = 0; i < binaries.length; i++) {
-                    sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
-                }
-                return sum;
-            },
-
-            getHintLimit(binaries: number[]): [number, number] {
-                let minSum = 0;
-                let maxSum = 0;
-                for (let i = 0; i < binaries.length; i++) {
-                    minSum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
-                    maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
-                }
-                return [minSum, maxSum];
-            },
-
-            assessHintLimit(binaries: number[], hintValue: number): boolean {
-                let [minHint, maxHint] = Rule.clue.killer.getHintLimit(binaries);
-                if (hintValue < minHint || hintValue > maxHint) {
-                    return false;
-                }
-                return true!;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-                if (possible === null) {
-                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-                } else {
-                    // check if the hint has any solution
-                    let solution = Rule.clue.solveBruteforceCommon(
-                        binaries, fullBinary, hintValue, digitsRepeat, Rule.clue.killer.getHint, Rule.clue.killer.assessHintLimit
-                    );
-                    if (solution[0] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    } else {
-                        for (let i = 0; i < solution.length; i++) {
-                            possible[i] |= solution[i];
-                        }
-                    }
-                }
-
-                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-                for (let i = 0; i < toCheck.length; i++) {
-                    while (toCheck[i] !== 0) {
-                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                        toCheck[i] &= ~nextBit;
-                        if ((possible[i] & nextBit) === 0) {
-                            let copy = ArrayUtils.deepcopy(binaries);
-                            copy[i] = nextBit;
-                            let solution = Rule.clue.solveBruteforceCommon(
-                                copy, fullBinary, hintValue, digitsRepeat, Rule.clue.killer.getHint, Rule.clue.killer.assessHintLimit
-                            );
-                            if (solution[0] === 0) { // unsuccessful
-                                binaries[i] &= ~nextBit;
-                            } else { // successful
-                                for (let j = 0; j < solution.length; j++) {
-                                    possible[j] |= solution[j];
-                                }
-                            }
-                        }
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-
-                    // get all possible binaries for a hint;
-                    Rule.clue.killer.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                // update binaries
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                // update hintValues
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.killer;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return hint;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // hint is the count of the parity
-        countTheParityOnes: {
-            getHint(binaries: number[], countEven: boolean): number {
-                let count = 0;
-                for (let i = 0; i < binaries.length; i++) {
-                    let isEven = BinaryUtils.getEvenBits(binaries[i]) !== 0;
-                    if (isEven && countEven) {
-                        count++;
-                    } else if ( !isEven && !countEven) {
-                        count++;
-                    }
-                }
-                return count;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, countEven: boolean): void {
-                if (binaries.length < hintValue) {
-                    binaries[0] = 0;
-                    return;
-                }
-                let onlyCount = 0; // have only that parity
-                let parityCount = 0;
-                for (let i = 0; i < binaries.length; i++) {
-                    let thisParityBits = countEven ? BinaryUtils.getEvenBits(binaries[i]) : BinaryUtils.getOddBits(binaries[i]);
-                    if (thisParityBits !== 0) {
-                        let otherParityBits = countEven ? BinaryUtils.getOddBits(binaries[i]) : BinaryUtils.getEvenBits(binaries[i]);
-                        if (otherParityBits === 0) {
-                            onlyCount++;
-                        }
-                        parityCount++;
-                    }
-                }
-                if (parityCount < hintValue || onlyCount > hintValue) {
-                    binaries[0] = 0;
-                    return;
-                }
-                if (
-                    (onlyCount === hintValue && parityCount === hintValue) ||
-                    (onlyCount < hintValue && parityCount > hintValue)
-                ) {
-                    return;
-                }
-                if (onlyCount === hintValue) { // onlyCount === hintValue && parityCount > hintValue
-                    for (let i = 0; i < binaries.length; i++) {
-                        let otherParityBits = countEven ? BinaryUtils.getOddBits(binaries[i]) : BinaryUtils.getEvenBits(binaries[i]);
-                        if (otherParityBits !== 0) {
-                            binaries[i] = otherParityBits;
-                        }
-                    }
-                } else { // onlyCount < hintValue && parityCount === hintValue
-                    for (let i = 0; i < binaries.length; i++) {
-                        let thisParityBits = countEven ? BinaryUtils.getEvenBits(binaries[i]) : BinaryUtils.getOddBits(binaries[i]);
-                        if (thisParityBits !== 0) {
-                            binaries[i] = thisParityBits;
-                        }
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], countEven: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.clue.countTheParityOnes.solveBinaries(copy, fullBinary, hint[i], countEven);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, countEven: boolean): number[] | null {
-                let _this = Rule.clue.countTheParityOnes;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries, countEven)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries, countEven);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], countEven);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, countEven);
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // hint - 1 means the first numbers tells you, how many distinct numbers are in the next cells, 0 means this is not true
-        // length of the region must be at least 2
-        japaneseArrow: {
-            getHint(binaries: number[]): number {
-                let allBits = 0;
-                for (let i = 1; i < binaries.length; i++) {
-                    allBits |= binaries[i];
-                }
-                if (binaries[0] === 1 << (BinaryUtils.countBits32(allBits) - 1)) {
-                    return 1;
-                } else {
-                    return 0;
-                }
-            },
-            
-            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
-                if (digitsRepeat) {
-                    // TODO
-                    // let seenMin = 0;
-                    // let seenMax = 0;
-                    // let multiple = [];
-                    // let multipleCount = [];
-                    //
-                    // for (let i = 1; i < binaries.length; i++) {
-                    //     let binary = binaries[i];
-                    //     if (BinaryUtils.countBits32(binary) === 1) {
-                    //         seenMin |= binary;
-                    //     } else {
-                    //         let index = multiple.indexOf(binary);
-                    //         if (index === -1) {
-                    //             multiple.push(binary)
-                    //             multipleCount.push(1);
-                    //         } else {
-                    //             multipleCount[index]++;
-                    //         }
-                    //     }
-                    // }
-                    //
-                    // seenMax = seenMin;
-                    // let minCount = BinaryUtils.countBits32(seenMin);
-                    // for (let i = 0; i < multiple.length; i++) {
-                    //     if ((multiple[i] & seenMin) === 0) {
-                    //         seenMin |= multiple[i];
-                    //         minCount++;
-                    //     }
-                    // }
-                    // let removeBits = seenMax;
-                    // while (removeBits !== 0) {
-                    //     for (let i = 0; i < multiple.length; i++) {
-                    //
-                    //     }
-                    //     removeBits = 0;
-                    // }
-
-                } else {
-                    binaries[0] &= 1 << (binaries.length - 2);
-                }
-            },
-
-            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.japaneseArrow;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // first free cells in order from the edge, -1 means the cells go in ascending order, 0 means neither -1 nor 1,
-        // 1 means the cells go in descending order
-        rossini: {
-            getHint(binaries: number[]): number {
-                let first = binaries[0];
-                let second = binaries[1];
-                let third = binaries[2];
-                if (((second - 1) & first) !== 0 && ((third - 1) & second) !== 0) {
-                    return -1;
-                }
-                if (((first - 1) & second) !== 0 && ((second - 1) & third) !== 0) {
-                    return 1;
-                }
-                return 0;
-            },
-
-            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
-                if (hintValue === 0) {
-                    let newBinaries = [0, 0, 0];
-                    let middle = binaries[1];
-                    let firstBits: [number, number]; let thirdBits: [number, number]; // [smallerBits, biggerBits]
-                    while (middle !== 0) {
-                        let nextBit = BinaryUtils.getFirstBit(middle);
-                        middle &= ~nextBit;
-
-                        firstBits = [0, 0];
-                        thirdBits = [0, 0];
-                        if (digitsRepeat) {
-                            firstBits[0] = ((nextBit << 1) - 1) & binaries[0];
-                            thirdBits[0] = ((nextBit << 1) - 1) & binaries[2];
-                            firstBits[1] = ~(nextBit - 1) & binaries[0];
-                            thirdBits[1] = ~(nextBit - 1) & binaries[2];
-                        } else { // !digitsRepeat
-                            firstBits[0] = (nextBit - 1) & binaries[0];
-                            thirdBits[0] = (nextBit - 1) & binaries[2];
-                            firstBits[1] = ((~(nextBit - 1)) << 1) & binaries[0];
-                            thirdBits[1] = ((~(nextBit - 1)) << 1) & binaries[2];
-                        }
-
-                        let isPossible = false;
-                        for (let i = 0; i < 2; i++) { // smaller and bigger
-                            let first = firstBits[i];
-                            let third = thirdBits[i];
-                            let firstBitCount = BinaryUtils.countBits32(first);
-                            let thirdBitCount = BinaryUtils.countBits32(third);
-                            if (firstBitCount !== 0 && thirdBitCount !== 0) {
-                                if (BinaryUtils.countBits32(first | third) !== 1 || digitsRepeat) {
-                                    newBinaries[2] |= (firstBitCount === 1 && !digitsRepeat) ? third & ~first : third;
-                                    newBinaries[0] |= (thirdBitCount === 1 && !digitsRepeat) ? first & ~third : first;
-                                    isPossible = true;
-                                }
-                            }
-                        }
-                        if (isPossible) {
-                            newBinaries[1] |= nextBit;
-                        }
-                    }
-                    for (let i = 0; i < 3; i++) {
-                        binaries[i] = newBinaries[i];
-                    }
-                } else if (hintValue === -1) {
-                    binaries[1] &= BinaryUtils.getLastBit(binaries[2]) - 1;
-                    binaries[0] &= BinaryUtils.getLastBit(binaries[1]) - 1;
-                    binaries[1] &= ~((BinaryUtils.getFirstBit(binaries[0]) << 1) - 1)
-                    binaries[2] &= ~((BinaryUtils.getFirstBit(binaries[1]) << 1) - 1)
-                } else if (hintValue === 1) {
-                    binaries[1] &= BinaryUtils.getLastBit(binaries[0]) - 1;
-                    binaries[2] &= BinaryUtils.getLastBit(binaries[1]) - 1;
-                    binaries[1] &= ~((BinaryUtils.getFirstBit(binaries[2]) << 1) - 1)
-                    binaries[0] &= ~((BinaryUtils.getFirstBit(binaries[1]) << 1) - 1)
-                }
-                if (binaries[1] === 0 || binaries[2] === 0) {
-                    binaries[0] = 0;
-                }
-            },
-
-            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
-                if (hint.length === 3) {
-                    return;
-                }
-                let newBinaries = [0, 0, 0];
-                let newHint: number[] = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.clue.rossini.solveBinaries(binaries, hint[i], digitsRepeat);
-                    if (copy[0] !== 0) {
-                        newHint.push(hint[i]);
-                        for (let j = 0; j < 3; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                for (let i = 0; i < 3; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.rossini;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, digitsRepeat);
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // saved as one number, where the first two digits are the even number, the second two digits are the odd number
-        // if one number is zero, there is no odd or even number. So 1 and 2 would be 201
-        firstSeenEvenOdd: {
-            getHint(binaries: number[]): number {
-                let firstEven = 0;
-                let firstOdd = 0;
-                for (let i = 0; i < binaries.length; i++) {
-                    if (firstEven === 0) {
-                        let evenBits = BinaryUtils.getEvenBits(binaries[i]);
-                        if (evenBits !== 0) {
-                            firstEven = BinaryUtils.getFirstBitShift(evenBits) + 1;
-                        }
-                    }
-                    if (firstOdd === 0) {
-                        let oddBits = BinaryUtils.getOddBits(binaries[i]);
-                        if (oddBits !== 0) {
-                            firstOdd = BinaryUtils.getFirstBitShift(oddBits) + 1;
-                        }
-                    }
-                }
-                return firstEven * 100 + firstOdd;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
-                let firstEven = Math.floor(hintValue / 100);
-                let firstOdd = hintValue % 100;
-                let firstEvenBit = firstEven === 0 ? 0 : 1 << (firstEven - 1);
-                let firstOddBit = firstOdd === 0 ? 0 : 1 << (firstOdd - 1);
-                let evenFound = false;
-                let oddFound = false;
-                for (let i = 0; i < binaries.length; i++) {
-                    if ( !evenFound) {
-                        let presence = binaries[i] & firstEvenBit;
-                        if (presence !== 0) {
-                            evenFound = true;
-                        }
-                        binaries[i] = BinaryUtils.getOddBits(binaries[i]) | presence;
-                    }
-                    if ( !oddFound) {
-                        let presence = binaries[i] & firstOddBit;
-                        if (presence !== 0) {
-                            oddFound = true;
-                        }
-                        binaries[i] = BinaryUtils.getEvenBits(binaries[i]) | presence;
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                    if (evenFound && oddFound) {
-                        break;
-                    }
-                }
-                if (( !evenFound && firstEvenBit !== 0) || ( !oddFound && firstOddBit !== 0)) {
-                    binaries[0] = 0;
-                    return;
-                }
-                if (digitsRepeat) {
-                    return;
-                }
-                // from the other side
-                let fullEven = BinaryUtils.getEvenBits(fullBinary);
-                let fullOdd = BinaryUtils.getOddBits(fullBinary);
-                let fullOtherEven = fullEven & ~firstEvenBit;
-                let fullOtherOdd = fullOdd & ~firstOddBit;
-                // surplus - at least how many of those bits must be before the first bit;
-                let evenBitsSurplus = binaries.length - BinaryUtils.countBits32(fullOdd) - 1;
-                let oddBitsSurplus = binaries.length - BinaryUtils.countBits32(fullEven) - 1;
-                let evenSoFar = 0;
-                let oddSoFar = 0;
-                let evenSurplusFound = 0;
-                let oddSurplusFound = 0;
-                for (let i = binaries.length - 1; i > -1; i--) {
-                    if (evenSurplusFound < evenBitsSurplus) {
-                        binaries[i] &= fullOdd | fullOtherEven;
-                    }
-                    if (oddSurplusFound < oddBitsSurplus) {
-                        binaries[i] &= fullEven | fullOtherOdd;
-                    }
-                    evenSoFar |= binaries[i] & fullOtherEven;
-                    oddSoFar |= binaries[i] & fullOtherOdd;
-                    if (evenSurplusFound < BinaryUtils.countBits32(evenSoFar)) {
-                        evenSurplusFound++;
-                    }
-                    if (oddSurplusFound < BinaryUtils.countBits32(oddSoFar)) {
-                        oddSurplusFound++;
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.clue.firstSeenEvenOdd.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.firstSeenEvenOdd;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // first
-        firstSeenOtherParity: {
-            getHint(binaries: number[]): number {
-                let firstIsOdd = BinaryUtils.getEvenBits(binaries[0]) === 0;
-                let parityMask = firstIsOdd ? BinaryUtils.getEvenBits(-1) : BinaryUtils.getOddBits(-1);
-                for (let i = 0; i < binaries.length; i++) {
-                    if ((binaries[i] & parityMask) !== 0) {
-                        return BinaryUtils.getFirstBitShift(binaries[i] & parityMask) + 1;
-                    }
-                }
-                throw "Can have the firstSeenOtherParity rule only for binaries that have both odd and even numbers.";
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
-                let firstIsOdd = hintValue % 2 === 0;
-                let fullFirstParity = firstIsOdd ? BinaryUtils.getOddBits(fullBinary) : BinaryUtils.getEvenBits(fullBinary);
-                binaries[0] &= fullFirstParity;
-
-                let firstOtherBit = 1 << (hintValue - 1);
-                let otherFound = false;
-                for (let i = 0; i < binaries.length; i++) {
-                    if ( !otherFound) {
-                        let presence = binaries[i] & firstOtherBit;
-                        if (presence !== 0) {
-                            otherFound = true;
-                        }
-                        binaries[i] = (binaries[i] & fullFirstParity) | presence;
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                    if (otherFound) {
-                        break;
-                    }
-                }
-                if ( !otherFound) {
-                    binaries[0] = 0;
-                    return;
-                }
-                if (digitsRepeat) {
-                    return;
-                }
-                // from the other side
-                let fullOtherParity = firstIsOdd ? BinaryUtils.getEvenBits(fullBinary) : BinaryUtils.getOddBits(fullBinary);
-                let fullRestOfOtherParity = fullOtherParity & ~firstOtherBit;
-                let bitsSurplus = binaries.length - BinaryUtils.countBits32(fullFirstParity) - 1;
-                let soFar = 0;
-                let surplusFound = 0;
-                for (let i = binaries.length - 1; i > -1; i--) {
-                    if (surplusFound < bitsSurplus) {
-                        binaries[i] &= fullFirstParity | fullRestOfOtherParity;
-                    }
-                    soFar |= binaries[i] & fullRestOfOtherParity;
-                    if (surplusFound < BinaryUtils.countBits32(soFar)) {
-                        surplusFound++;
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.clue.firstSeenOtherParity.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.firstSeenOtherParity;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        xPositionValue: {
-            getHint(binaries: number[]): number {
-                let position = BinaryUtils.getFirstBitShift(binaries[0]);
-                if (position >= binaries.length) {
-                    throw "xPositionValue rule can't be used with some possible values bigger than the sudoku sizes.";
-                }
-                return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
-                let hintBit = 1 << (hintValue - 1);
-                if ( !digitsRepeat && hintValue !== 1) {
-                    binaries[0] &= ~hintBit;
-                }
-                let first = binaries[0];
-                let lastPossiblePosition = -1;
-                let possibleCount = 0;
-                let allPositions = BinaryUtils.binary32ToShifts(fullBinary);
-                for (let i = 0; i < allPositions.length; i++) {
-                    let position = allPositions[i];
-                    let nextBit = 1 << position;
-                    if ((first & nextBit) === 0) {
-                        if ( !digitsRepeat) {
-                            binaries[position] &= ~hintBit;
-                        }
-                    } else if ((binaries[position] & hintBit) === 0) {
-                        binaries[0] &= ~nextBit;
-                    } else {
-                        possibleCount++;
-                        lastPossiblePosition = position;
-                    }
-                }
-                if (possibleCount === 1) {
-                    binaries[lastPossiblePosition] = hintBit;
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.clue.xPositionValue.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.clue.xPositionValue;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
     }
 
-    // no hint
+    // region - cells can be in any order and form an area of interconnected cells
     public static region = {
-        // region - cells can be in any order
         normal: {
             solveNakedSingle(binaries: number[], fullBinary: number): void {
                 let once = 0;
@@ -1922,7 +731,132 @@ class Rule {
             },
         },
 
-        // region - cells can be in any order
+        killer: {
+            getHint(binaries: number[]): number {
+                let sum = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                }
+                return sum;
+            },
+
+            getHintLimit(binaries: number[]): [number, number] {
+                let minSum = 0;
+                let maxSum = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    minSum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                    maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                }
+                return [minSum, maxSum];
+            },
+
+            assessHintLimit(binaries: number[], hintValue: number): boolean {
+                let [minHint, maxHint] = Rule.region.killer.getHintLimit(binaries);
+                if (hintValue < minHint || hintValue > maxHint) {
+                    return false;
+                }
+                return true!;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
+                if (possible === null) {
+                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+                } else {
+                    // check if the hint has any solution
+                    let solution = Rule.clue.solveBruteforceCommon(
+                        binaries, fullBinary, hintValue, digitsRepeat, Rule.region.killer.getHint, Rule.region.killer.assessHintLimit
+                    );
+                    if (solution[0] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else {
+                        for (let i = 0; i < solution.length; i++) {
+                            possible[i] |= solution[i];
+                        }
+                    }
+                }
+
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            let solution = Rule.clue.solveBruteforceCommon(
+                                copy, fullBinary, hintValue, digitsRepeat, Rule.region.killer.getHint, Rule.region.killer.assessHintLimit
+                            );
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+
+                    // get all possible binaries for a hint;
+                    Rule.region.killer.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                // update binaries
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                // update hintValues
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.region.killer;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return hint;
+                    default:
+                        return null;
+                }
+            },
+        },
+
         renban: {
             solve(binaries: number[]): void {
                 let commonBits = 0;
@@ -1961,8 +895,880 @@ class Rule {
                 }
             },
         },
+    }
 
-        // line - cells are in the order they follow each other
+    // region - a line of cells which is considered to be in order (but the order may not matter for some rules), has length bigger than 1
+    public static line = {
+        // tells you how many skyscrapers are seen, where a skyscraper is visible only if all the preceding skyscrapers are smaller
+        skyscraper: {
+            getHint(binaries: number[]): number {
+                let highest = -1;
+                let hint = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    if (binaries[i] > highest) {
+                        highest = binaries[i];
+                        hint += 1;
+                    } else if (binaries[i] === 1 << 31) {
+                        return hint + 1;
+                    }
+                }
+                return hint;
+            },
+
+            // returns the least and most amount of skyscrapers that could be seen
+            getHintLimit(binaries: number[]): [number ,number] {
+                let forcedSeen = 0;
+                let highestViewed = 0;
+                let highestForced = 0;
+
+                let possibleSeen = 0;
+                let lastLowestPossible = 0;
+
+                // should be compatible with 1 << 31
+                for (let i = 0; i < binaries.length; i++) {
+                    let lowest = BinaryUtils.getFirstBit(binaries[i]);
+                    let highest = BinaryUtils.getLastBit(binaries[i]);
+                    let lowestIs31 = lowest === 1 << 31;
+                    let highestIs31 = highest === 1 << 31;
+
+                    if (highestViewed !== 1 << 31 && (highest > highestViewed || highestIs31)) {
+                        highestViewed = highest;
+                    }
+                    if (highestForced !== 1 << 31 && (lowest > highestForced || lowestIs31)) {
+                        highestForced = highestViewed;
+                        forcedSeen++;
+                    }
+
+                    if (lastLowestPossible !== 1 << 31 && (lowest > lastLowestPossible || lowestIs31)) {
+                        lastLowestPossible = lowest;
+                        possibleSeen++;
+                    } else if (lastLowestPossible !== 31 && (highest > lastLowestPossible || highestIs31)) {
+                        lastLowestPossible <<= 1;
+                        possibleSeen++;
+                    }
+
+                    if (lowestIs31) {
+                        break;
+                    }
+                }
+                return [forcedSeen, possibleSeen];
+            },
+
+            assessHintLimit(binaries: number[], hintValue: number): boolean {
+                let [minHint, maxHint] = Rule.line.skyscraper.getHintLimit(binaries);
+                if (hintValue < minHint || hintValue > maxHint) {
+                    return false;
+                }
+                return true!;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
+                if (possible === null) {
+                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+                } else {
+                    // check if the hint has any solution
+                    let solution = Rule.clue.solveBruteforceCommon(
+                        binaries, fullBinary, hintValue, digitsRepeat, Rule.line.skyscraper.getHint, Rule.line.skyscraper.assessHintLimit
+                    );
+                    if (solution[0] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else {
+                        for (let i = 0; i < solution.length; i++) {
+                            possible[i] |= solution[i];
+                        }
+                    }
+                }
+
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            let solution = Rule.clue.solveBruteforceCommon(
+                                copy, fullBinary, hintValue, digitsRepeat, Rule.line.skyscraper.getHint, Rule.line.skyscraper.assessHintLimit
+                            );
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+
+                    // get all possible binaries for a hint;
+                    Rule.line.skyscraper.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                // update binaries
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                // update hintValues
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.skyscraper;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return hint;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // this rule tells you whether x skyscrapers are seen, where x is the first number, 0 tells you it is not true, 1 tells that it is true
+        xSkyscraperVisible: {
+            getHint(binaries: number[]): number {
+                let highest = -Infinity;
+                let skyscraperHint = 0;
+                let desirableHint = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                for (let i = 0; i < binaries.length; i++) {
+                    let value = BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                    if (value > highest) {
+                        highest = value;
+                        skyscraperHint += 1;
+                        if (skyscraperHint > desirableHint) {
+                            return 0;
+                        }
+                    }
+                }
+                return skyscraperHint === desirableHint ? 1 : 0;
+            },
+
+            assessHintLimit(binaries: number[], hintValue: number): boolean {
+                let [minHint, maxHint] = Rule.line.skyscraper.getHintLimit(binaries);
+                if (hintValue === 0) {
+                    if (minHint === maxHint && 1 << (minHint - 1) === binaries[0]) {
+                        return false;
+                    }
+                } else { // hintValue === 1
+                    let matches = false;
+                    let leftValues = binaries[0];
+                    let minHintValue = 1 << (minHint - 1);
+                    let maxHintValue = 1 << (maxHint - 1);
+                    while (leftValues !== 0) {
+                        let nextValue = BinaryUtils.getFirstBit(leftValues);
+                        leftValues &= ~nextValue;
+                        if (nextValue >= minHintValue && nextValue <= maxHintValue) {
+                            matches = true;
+                            break;
+                        }
+                    }
+                    if ( !matches) {
+                        return false;
+                    }
+                }
+                return true;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
+                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        // console.log("toCheck", toCheck[i], nextBit);
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            // console.log("trying", copy);
+                            let solution = Rule.clue.solveBruteforceCommon(
+                                copy, fullBinary, hintValue, digitsRepeat, Rule.line.xSkyscraperVisible.getHint, Rule.line.xSkyscraperVisible.assessHintLimit
+                            );
+
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                // console.log("-adding before", possible);
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                                // console.log("       after", possible);
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.xSkyscraperVisible;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // hint is the sum of the first x numbers, where x is the first number
+        xSum: {
+            getHint(binaries: number[]): number {
+                let sum = 0;
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                if (first > binaries.length) {
+                    throw "Can't have xSum for binary values that exceed the binaries length.";
+                }
+                for (let i = 0; i < first; i++) {
+                    sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                }
+                return sum;
+            },
+
+            getHintLimit(binaries: number[]): [number, number] {
+                let minCount = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let maxCount = BinaryUtils.getLastBitShift(binaries[0]) + 1;
+                let minSum = minCount;
+                let maxSum = maxCount;
+                for (let i = 1; i < binaries.length; i++) {
+                    if (i < minCount) {
+                        minSum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                        maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                    } else if (i < maxCount) {
+                        maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                    } else {
+                        break;
+                    }
+                }
+                return [minSum, maxSum];
+            },
+
+            assessHintLimit(binaries: number[], hintValue: number): boolean {
+                let [minHint, maxHint] = Rule.line.xSum.getHintLimit(binaries);
+                if (hintValue < minHint || hintValue > maxHint) {
+                    return false;
+                }
+                return true!;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
+                if (possible === null) {
+                    possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+                } else {
+                    // check if the hint has any solution
+                    let solution = Rule.clue.solveBruteforceCommon(
+                        binaries, fullBinary, hintValue, digitsRepeat, Rule.line.xSum.getHint, Rule.line.xSum.assessHintLimit
+                    );
+                    if (solution[0] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else {
+                        for (let i = 0; i < solution.length; i++) {
+                            possible[i] |= solution[i];
+                        }
+                    }
+                }
+
+                let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+                for (let i = 0; i < toCheck.length; i++) {
+                    while (toCheck[i] !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                        toCheck[i] &= ~nextBit;
+                        if ((possible[i] & nextBit) === 0) {
+                            let copy = ArrayUtils.deepcopy(binaries);
+                            copy[i] = nextBit;
+                            let solution = Rule.clue.solveBruteforceCommon(
+                                copy, fullBinary, hintValue, digitsRepeat, Rule.line.xSum.getHint, Rule.line.xSum.assessHintLimit
+                            );
+                            if (solution[0] === 0) { // unsuccessful
+                                binaries[i] &= ~nextBit;
+                            } else { // successful
+                                for (let j = 0; j < solution.length; j++) {
+                                    possible[j] |= solution[j];
+                                }
+                            }
+                        }
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+
+                    // get all possible binaries for a hint;
+                    Rule.line.xSum.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                // update binaries
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                // update hintValues
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.xSum;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return hint;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // first free cells in order from the edge, -1 means the cells go in ascending order, 0 means neither -1 nor 1,
+        // 1 means the cells go in descending order
+        rossini: {
+            getHint(binaries: number[]): number {
+                let first = binaries[0];
+                let second = binaries[1];
+                let third = binaries[2];
+                if (((second - 1) & first) !== 0 && ((third - 1) & second) !== 0) {
+                    return -1;
+                }
+                if (((first - 1) & second) !== 0 && ((second - 1) & third) !== 0) {
+                    return 1;
+                }
+                return 0;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    let newBinaries = [0, 0, 0];
+                    let middle = binaries[1];
+                    let firstBits: [number, number]; let thirdBits: [number, number]; // [smallerBits, biggerBits]
+                    while (middle !== 0) {
+                        let nextBit = BinaryUtils.getFirstBit(middle);
+                        middle &= ~nextBit;
+
+                        firstBits = [0, 0];
+                        thirdBits = [0, 0];
+                        if (digitsRepeat) {
+                            firstBits[0] = ((nextBit << 1) - 1) & binaries[0];
+                            thirdBits[0] = ((nextBit << 1) - 1) & binaries[2];
+                            firstBits[1] = ~(nextBit - 1) & binaries[0];
+                            thirdBits[1] = ~(nextBit - 1) & binaries[2];
+                        } else { // !digitsRepeat
+                            firstBits[0] = (nextBit - 1) & binaries[0];
+                            thirdBits[0] = (nextBit - 1) & binaries[2];
+                            firstBits[1] = ((~(nextBit - 1)) << 1) & binaries[0];
+                            thirdBits[1] = ((~(nextBit - 1)) << 1) & binaries[2];
+                        }
+
+                        let isPossible = false;
+                        for (let i = 0; i < 2; i++) { // smaller and bigger
+                            let first = firstBits[i];
+                            let third = thirdBits[i];
+                            let firstBitCount = BinaryUtils.countBits32(first);
+                            let thirdBitCount = BinaryUtils.countBits32(third);
+                            if (firstBitCount !== 0 && thirdBitCount !== 0) {
+                                if (BinaryUtils.countBits32(first | third) !== 1 || digitsRepeat) {
+                                    newBinaries[2] |= (firstBitCount === 1 && !digitsRepeat) ? third & ~first : third;
+                                    newBinaries[0] |= (thirdBitCount === 1 && !digitsRepeat) ? first & ~third : first;
+                                    isPossible = true;
+                                }
+                            }
+                        }
+                        if (isPossible) {
+                            newBinaries[1] |= nextBit;
+                        }
+                    }
+                    for (let i = 0; i < 3; i++) {
+                        binaries[i] = newBinaries[i];
+                    }
+                } else if (hintValue === -1) {
+                    binaries[1] &= BinaryUtils.getLastBit(binaries[2]) - 1;
+                    binaries[0] &= BinaryUtils.getLastBit(binaries[1]) - 1;
+                    binaries[1] &= ~((BinaryUtils.getFirstBit(binaries[0]) << 1) - 1)
+                    binaries[2] &= ~((BinaryUtils.getFirstBit(binaries[1]) << 1) - 1)
+                } else if (hintValue === 1) {
+                    binaries[1] &= BinaryUtils.getLastBit(binaries[0]) - 1;
+                    binaries[2] &= BinaryUtils.getLastBit(binaries[1]) - 1;
+                    binaries[1] &= ~((BinaryUtils.getFirstBit(binaries[2]) << 1) - 1)
+                    binaries[0] &= ~((BinaryUtils.getFirstBit(binaries[1]) << 1) - 1)
+                }
+                if (binaries[1] === 0 || binaries[2] === 0) {
+                    binaries[0] = 0;
+                }
+            },
+
+            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
+                if (hint.length === 3) {
+                    return;
+                }
+                let newBinaries = [0, 0, 0];
+                let newHint: number[] = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.rossini.solveBinaries(binaries, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i]);
+                        for (let j = 0; j < 3; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < 3; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.rossini;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // saved as one number, where the first two digits are the even number, the second two digits are the odd number
+        // if one number is zero, there is no odd or even number. So 1 and 2 would be 201
+        firstSeenEvenOdd: {
+            getHint(binaries: number[]): number {
+                let firstEven = 0;
+                let firstOdd = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    if (firstEven === 0) {
+                        let evenBits = BinaryUtils.getEvenBits(binaries[i]);
+                        if (evenBits !== 0) {
+                            firstEven = BinaryUtils.getFirstBitShift(evenBits) + 1;
+                        }
+                    }
+                    if (firstOdd === 0) {
+                        let oddBits = BinaryUtils.getOddBits(binaries[i]);
+                        if (oddBits !== 0) {
+                            firstOdd = BinaryUtils.getFirstBitShift(oddBits) + 1;
+                        }
+                    }
+                }
+                return firstEven * 100 + firstOdd;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                let firstEven = Math.floor(hintValue / 100);
+                let firstOdd = hintValue % 100;
+                let firstEvenBit = firstEven === 0 ? 0 : 1 << (firstEven - 1);
+                let firstOddBit = firstOdd === 0 ? 0 : 1 << (firstOdd - 1);
+                let evenFound = false;
+                let oddFound = false;
+                for (let i = 0; i < binaries.length; i++) {
+                    if ( !evenFound) {
+                        let presence = binaries[i] & firstEvenBit;
+                        if (presence !== 0) {
+                            evenFound = true;
+                        }
+                        binaries[i] = BinaryUtils.getOddBits(binaries[i]) | presence;
+                    }
+                    if ( !oddFound) {
+                        let presence = binaries[i] & firstOddBit;
+                        if (presence !== 0) {
+                            oddFound = true;
+                        }
+                        binaries[i] = BinaryUtils.getEvenBits(binaries[i]) | presence;
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    if (evenFound && oddFound) {
+                        break;
+                    }
+                }
+                if (( !evenFound && firstEvenBit !== 0) || ( !oddFound && firstOddBit !== 0)) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (digitsRepeat) {
+                    return;
+                }
+                // from the other side
+                let fullEven = BinaryUtils.getEvenBits(fullBinary);
+                let fullOdd = BinaryUtils.getOddBits(fullBinary);
+                let fullOtherEven = fullEven & ~firstEvenBit;
+                let fullOtherOdd = fullOdd & ~firstOddBit;
+                // surplus - at least how many of those bits must be before the first bit;
+                let evenBitsSurplus = binaries.length - BinaryUtils.countBits32(fullOdd) - 1;
+                let oddBitsSurplus = binaries.length - BinaryUtils.countBits32(fullEven) - 1;
+                let evenSoFar = 0;
+                let oddSoFar = 0;
+                let evenSurplusFound = 0;
+                let oddSurplusFound = 0;
+                for (let i = binaries.length - 1; i > -1; i--) {
+                    if (evenSurplusFound < evenBitsSurplus) {
+                        binaries[i] &= fullOdd | fullOtherEven;
+                    }
+                    if (oddSurplusFound < oddBitsSurplus) {
+                        binaries[i] &= fullEven | fullOtherOdd;
+                    }
+                    evenSoFar |= binaries[i] & fullOtherEven;
+                    oddSoFar |= binaries[i] & fullOtherOdd;
+                    if (evenSurplusFound < BinaryUtils.countBits32(evenSoFar)) {
+                        evenSurplusFound++;
+                    }
+                    if (oddSurplusFound < BinaryUtils.countBits32(oddSoFar)) {
+                        oddSurplusFound++;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.firstSeenEvenOdd.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.firstSeenEvenOdd;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // other parity is the opposite parity to the parity of the first cell
+        firstSeenOtherParity: {
+            getHint(binaries: number[]): number {
+                let firstIsOdd = BinaryUtils.getEvenBits(binaries[0]) === 0;
+                let parityMask = firstIsOdd ? BinaryUtils.getEvenBits(-1) : BinaryUtils.getOddBits(-1);
+                for (let i = 0; i < binaries.length; i++) {
+                    if ((binaries[i] & parityMask) !== 0) {
+                        return BinaryUtils.getFirstBitShift(binaries[i] & parityMask) + 1;
+                    }
+                }
+                throw "Can have the firstSeenOtherParity rule only for binaries that have both odd and even numbers.";
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                let firstIsOdd = hintValue % 2 === 0;
+                let fullFirstParity = firstIsOdd ? BinaryUtils.getOddBits(fullBinary) : BinaryUtils.getEvenBits(fullBinary);
+                binaries[0] &= fullFirstParity;
+
+                let firstOtherBit = 1 << (hintValue - 1);
+                let otherFound = false;
+                for (let i = 0; i < binaries.length; i++) {
+                    if ( !otherFound) {
+                        let presence = binaries[i] & firstOtherBit;
+                        if (presence !== 0) {
+                            otherFound = true;
+                        }
+                        binaries[i] = (binaries[i] & fullFirstParity) | presence;
+                    }
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    if (otherFound) {
+                        break;
+                    }
+                }
+                if ( !otherFound) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (digitsRepeat) {
+                    return;
+                }
+                // from the other side
+                let fullOtherParity = firstIsOdd ? BinaryUtils.getEvenBits(fullBinary) : BinaryUtils.getOddBits(fullBinary);
+                let fullRestOfOtherParity = fullOtherParity & ~firstOtherBit;
+                let bitsSurplus = binaries.length - BinaryUtils.countBits32(fullFirstParity) - 1;
+                let soFar = 0;
+                let surplusFound = 0;
+                for (let i = binaries.length - 1; i > -1; i--) {
+                    if (surplusFound < bitsSurplus) {
+                        binaries[i] &= fullFirstParity | fullRestOfOtherParity;
+                    }
+                    soFar |= binaries[i] & fullRestOfOtherParity;
+                    if (surplusFound < BinaryUtils.countBits32(soFar)) {
+                        surplusFound++;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.firstSeenOtherParity.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.firstSeenOtherParity;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // the hint is the value that is at the xth position, where x is the first value
+        xPositionValue: {
+            getHint(binaries: number[]): number {
+                let position = BinaryUtils.getFirstBitShift(binaries[0]);
+                if (position >= binaries.length) {
+                    throw "xPositionValue rule can't be used with some possible values bigger than the sudoku sizes.";
+                }
+                return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                let hintBit = 1 << (hintValue - 1);
+                if ( !digitsRepeat && hintValue !== 1) {
+                    binaries[0] &= ~hintBit;
+                }
+                let first = binaries[0];
+                let lastPossiblePosition = -1;
+                let possibleCount = 0;
+                let allPositions = BinaryUtils.binary32ToShifts(fullBinary);
+                for (let i = 0; i < allPositions.length; i++) {
+                    let position = allPositions[i];
+                    let nextBit = 1 << position;
+                    if ((first & nextBit) === 0) {
+                        if ( !digitsRepeat) {
+                            binaries[position] &= ~hintBit;
+                        }
+                    } else if ((binaries[position] & hintBit) === 0) {
+                        binaries[0] &= ~nextBit;
+                    } else {
+                        possibleCount++;
+                        lastPossiblePosition = position;
+                    }
+                }
+                if (possibleCount === 1) {
+                    binaries[lastPossiblePosition] = hintBit;
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.xPositionValue.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.xPositionValue;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+
+        // the line read forwards and backwards must spell the same
         palindrome: {
             solve(binaries: number[]): void {
                 let half = Math.ceil(binaries.length / 2);
@@ -1974,7 +1780,7 @@ class Rule {
             },
         },
 
-        //line - cells are in the order they follow each other
+        // numbers along the line must form an arithmetic sequence (difference of each adjacent pair is the same across the whole line)
         sequence: {
             solve(binaries: number[]): void {
                 if (binaries.length < 3) {
@@ -2011,6 +1817,7 @@ class Rule {
             },
         },
 
+        // numbers must grow from the bulb to the tip of the thermometer
         thermometer: {
             // first binary is the bulb
             solve(binaries: number[]): void {
@@ -2023,7 +1830,7 @@ class Rule {
             },
         },
 
-        //line - cells are in the order they follow each other
+        // thermometer but we don't know the direction
         thermometerUnoriented : {
             solve(binaries: number[]): void {
                 let oppositeBins = [];
@@ -2065,8 +1872,200 @@ class Rule {
                 }
             },
         },
+
+        // hint is the count of the particular parity
+        countTheParityOnes: {
+            getHint(binaries: number[], countEven: boolean): number {
+                let count = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    let isEven = BinaryUtils.getEvenBits(binaries[i]) !== 0;
+                    if (isEven && countEven) {
+                        count++;
+                    } else if ( !isEven && !countEven) {
+                        count++;
+                    }
+                }
+                return count;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, countEven: boolean): void {
+                if (binaries.length < hintValue) {
+                    binaries[0] = 0;
+                    return;
+                }
+                let onlyCount = 0; // have only that parity
+                let parityCount = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    let thisParityBits = countEven ? BinaryUtils.getEvenBits(binaries[i]) : BinaryUtils.getOddBits(binaries[i]);
+                    if (thisParityBits !== 0) {
+                        let otherParityBits = countEven ? BinaryUtils.getOddBits(binaries[i]) : BinaryUtils.getEvenBits(binaries[i]);
+                        if (otherParityBits === 0) {
+                            onlyCount++;
+                        }
+                        parityCount++;
+                    }
+                }
+                if (parityCount < hintValue || onlyCount > hintValue) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (
+                    (onlyCount === hintValue && parityCount === hintValue) ||
+                    (onlyCount < hintValue && parityCount > hintValue)
+                ) {
+                    return;
+                }
+                if (onlyCount === hintValue) { // onlyCount === hintValue && parityCount > hintValue
+                    for (let i = 0; i < binaries.length; i++) {
+                        let otherParityBits = countEven ? BinaryUtils.getOddBits(binaries[i]) : BinaryUtils.getEvenBits(binaries[i]);
+                        if (otherParityBits !== 0) {
+                            binaries[i] = otherParityBits;
+                        }
+                    }
+                } else { // onlyCount < hintValue && parityCount === hintValue
+                    for (let i = 0; i < binaries.length; i++) {
+                        let thisParityBits = countEven ? BinaryUtils.getEvenBits(binaries[i]) : BinaryUtils.getOddBits(binaries[i]);
+                        if (thisParityBits !== 0) {
+                            binaries[i] = thisParityBits;
+                        }
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], countEven: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.countTheParityOnes.solveBinaries(copy, fullBinary, hint[i], countEven);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, countEven: boolean): number[] | null {
+                let _this = Rule.line.countTheParityOnes;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, countEven)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries, countEven);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], countEven);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, countEven);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // hint - 1 means the first numbers tells you, how many distinct numbers are in the next cells, 0 means this is not true
+        // length of the region must be at least 2
+        japaneseArrow: {
+            getHint(binaries: number[]): number {
+                let allBits = 0;
+                for (let i = 1; i < binaries.length; i++) {
+                    allBits |= binaries[i];
+                }
+                if (binaries[0] === 1 << (BinaryUtils.countBits32(allBits) - 1)) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (digitsRepeat) {
+                    // TODO
+                    // let seenMin = 0;
+                    // let seenMax = 0;
+                    // let multiple = [];
+                    // let multipleCount = [];
+                    //
+                    // for (let i = 1; i < binaries.length; i++) {
+                    //     let binary = binaries[i];
+                    //     if (BinaryUtils.countBits32(binary) === 1) {
+                    //         seenMin |= binary;
+                    //     } else {
+                    //         let index = multiple.indexOf(binary);
+                    //         if (index === -1) {
+                    //             multiple.push(binary)
+                    //             multipleCount.push(1);
+                    //         } else {
+                    //             multipleCount[index]++;
+                    //         }
+                    //     }
+                    // }
+                    //
+                    // seenMax = seenMin;
+                    // let minCount = BinaryUtils.countBits32(seenMin);
+                    // for (let i = 0; i < multiple.length; i++) {
+                    //     if ((multiple[i] & seenMin) === 0) {
+                    //         seenMin |= multiple[i];
+                    //         minCount++;
+                    //     }
+                    // }
+                    // let removeBits = seenMax;
+                    // while (removeBits !== 0) {
+                    //     for (let i = 0; i < multiple.length; i++) {
+                    //
+                    //     }
+                    //     removeBits = 0;
+                    // }
+
+                } else {
+                    binaries[0] &= 1 << (binaries.length - 2);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.japaneseArrow;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
     }
 
+    // region - one cell
     public static single = {
         // 1 means odd, 2 means even
         evenOdd: {
@@ -2107,7 +2106,7 @@ class Rule {
         },
     }
 
-    // region - always a pair of two adjacent cells
+    // region - always a pair of two cells
     public static pair = {
         // common is for greaterThanOrEqual, kropki, kropkiSquared, sum, difference, product, quotient
         solveAllCommon(solveBinaries: PairSolveBinaries, binaries: number[], hint: number[], digitsRepeat: boolean): void {
@@ -3070,6 +3069,7 @@ class Rule {
         },
     }
 
+    // region - always four squares in the order from top left in the clockwise direction
     public static quad = {
         // common is for fullOrHalf
         solveAllCommon(solveBinaries: QuadSolveBinaries, binaries: number[], hint: number[]): void {

@@ -110,7 +110,7 @@ class Main {
             regionType: NormalRegionType,
             subHeight: number | null = null,
             subWidth: number | null = null,
-            noTaskBinariesInClues: boolean = false,
+            noTaskInBinaries: boolean = false,
             solutionTries: number | null = null,
         ): Sudoku {
             let additionalSize = 0;
@@ -142,11 +142,11 @@ class Main {
                 for (let i = 0; i < rules.length; i++) {
                     if (Rule.INSIDE_RULES.indexOf(rules[i]) !== -1) {
                         let rule: any = rules[i];
-                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskBinariesInClues);
+                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskInBinaries);
                     } else if (Rule.OUTSIDE_RULES.indexOf(rules[i]) !== -1) {
                         let rule: any = rules[i];
                         SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4);
-                        if (noTaskBinariesInClues) {
+                        if (noTaskInBinaries) {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
                     } else {
@@ -178,10 +178,10 @@ class Main {
             regionType: NormalRegionType,
             subHeight: number | null = null,
             subWidth: number | null = null,
-            noTaskBinariesInClues: boolean = false,
+            noTaskInBinaries: boolean = false,
             solutionTries: number | null = null,
         ): void {
-            let sudoku = Main.custom.getBasic(size, binarySize, rules, regionType, subHeight, subWidth, noTaskBinariesInClues, solutionTries);
+            let sudoku = Main.custom.getBasic(size, binarySize, rules, regionType, subHeight, subWidth, noTaskInBinaries, solutionTries);
 
             Main.print.important(sudoku);
         },
@@ -296,7 +296,7 @@ class Main {
                 }
                 if (subHeight !== null && subWidth !== null) {
                     let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
-                    let displays: (RegionHintDisplay | null)[] = [];
+                    let displays: (ClueDisplay | null)[] = [];
                     for (let i = 0; i < displayGrey.length; i++) {
                         displays.push(displayGrey[i] ? Display.region.normal.displayGreyBackground : null);
                     }
@@ -410,9 +410,9 @@ class Main {
                         );
                         sudoku.addClues(
                             gridlines[i].length,
-                            Rule.solve.clue.skyscraper.solve,
+                            Rule.solve.line.skyscraper.solve,
                             null,
-                            Display.clue.skyscraper.display,
+                            Display.line.skyscraper.display,
                             true,
                             true,
                             gridlines[i],
@@ -881,9 +881,9 @@ class Main {
                 let hintPoss = RegionUtils.getHintPosForDirectionalRegions(allSkyscraperRegs);
                 sudoku.addClues(
                     allSkyscraperRegs.length,
-                    Rule.solve.clue.skyscraper.solve,
+                    Rule.solve.line.skyscraper.solve,
                     null,
-                    Display.clue.skyscraper.display,
+                    Display.line.skyscraper.display,
                     true,
                     true,
                     allSkyscraperRegs,
@@ -899,9 +899,9 @@ class Main {
                     [199, 218, 237, 256, 275, 294, 313, 332, 351]
                 ];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    Rule.solve.line.skyscraper.solveDigitsRepeat,
                     null,
-                    Display.clue.skyscraper.displayForRecursion,
+                    Display.line.skyscraper.displayForRecursion,
                     true,
                     true,
                     secondSkyRegs,
@@ -1172,7 +1172,7 @@ class Main {
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
                             let nextRule: any = oneSudoku.rules[j];
                             let regs: number[][];
-                            let noTaskBinariesInClues = Rule.HAVE_NO_TASK_IN_BINARIES_CLUES.indexOf(nextRule) !== -1;
+                            let noTaskInBinaries = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(nextRule) !== -1;
                             if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                                 let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
                                 let isForced: boolean;
@@ -1182,12 +1182,12 @@ class Main {
                                     isForced = false;
                                 }
                                 let dirs = skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4];
-                                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, nextRule, false, false, dirs, noTaskBinariesInClues);
+                                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, nextRule, false, false, dirs, noTaskInBinaries);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
-                                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskBinariesInClues);
+                                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskInBinaries);
                                 if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
                                     return [sudoku, false];
                                 }
@@ -1226,7 +1226,7 @@ class Main {
                     let glueOrthogonals = data.glueOrthogonals
                     let isConnected = false;
                     let triesLeft = 20;
-                    let solve: ClueRuleSolve;
+                    let solve: ClueSolve;
                     let copy = sudoku.deepcopy();
                     while ( !isConnected && triesLeft > 0) {
                         sudoku = copy.deepcopy();
@@ -1280,16 +1280,16 @@ class Main {
                                             sudoku.updateBoardPreset("fullBinary", hints[i], 15);
                                         }
                                     }
-                                    solve = Rule.solve.clue.skyscraper.solve;
+                                    solve = Rule.solve.line.skyscraper.solve;
                                 } else if (data.glue === "xSum") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
-                                    solve = Rule.solve.clue.xSum.solve;
+                                    solve = Rule.solve.line.xSum.solve;
                                 } else if (data.glue === "xPositionValue") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 6) - 1);
-                                    solve = Rule.solve.clue.xPositionValue.solve;
+                                    solve = Rule.solve.line.xPositionValue.solve;
                                 } else if (data.glue === "firstSeenOtherParity") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 6) - 1);
-                                    solve = Rule.solve.clue.firstSeenOtherParity.solve;
+                                    solve = Rule.solve.line.firstSeenOtherParity.solve;
                                 } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 3);
                                     let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
@@ -1298,7 +1298,7 @@ class Main {
                                         outsideSumRegs.push(allRegs[i].slice(0, regionLength));
                                     }
                                     allRegs = outsideSumRegs;
-                                    solve = Rule.solve.clue.outsideSum.solve;
+                                    solve = Rule.solve.line.outsideSum.solve;
                                 }
                                 sudoku.addClues(
                                     allRegs.length,
@@ -1703,9 +1703,9 @@ class Main {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.clue.skyscraper.solve,
+                    Rule.solve.line.skyscraper.solve,
                     null,
-                    Display.clue.skyscraper.display,
+                    Display.line.skyscraper.display,
                     true,
                     true,
                     skyscraperRegs,
@@ -1744,9 +1744,9 @@ class Main {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.clue.skyscraper.solve,
+                    Rule.solve.line.skyscraper.solve,
                     null,
-                    Display.clue.skyscraper.display,
+                    Display.line.skyscraper.display,
                     true,
                     true,
                     skyscraperRegs,
@@ -1756,9 +1756,9 @@ class Main {
                 );
                 skyscraperRegs = [[1, 2, 3, 4, 5, 6], [7, 14, 21, 28, 35, 42]];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    Rule.solve.line.skyscraper.solveDigitsRepeat,
                     null,
-                    Display.clue.skyscraper.displayForRecursion,
+                    Display.line.skyscraper.displayForRecursion,
                     true,
                     true,
                     skyscraperRegs,
@@ -1788,9 +1788,9 @@ class Main {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.clue.skyscraper.solve,
+                    Rule.solve.line.skyscraper.solve,
                     null,
-                    Display.clue.skyscraper.display,
+                    Display.line.skyscraper.display,
                     true,
                     true,
                     skyscraperRegs,
@@ -1806,9 +1806,9 @@ class Main {
                 ];
                 sudoku.addClues(
                     8,
-                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    Rule.solve.line.skyscraper.solveDigitsRepeat,
                     null,
-                    Display.clue.skyscraper.displayForRecursion,
+                    Display.line.skyscraper.displayForRecursion,
                     true,
                     true,
                     skyscraperRegs,
@@ -1837,9 +1837,9 @@ class Main {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.clue.skyscraper.solve,
+                    Rule.solve.line.skyscraper.solve,
                     null,
-                    Display.clue.skyscraper.display,
+                    Display.line.skyscraper.display,
                     true,
                     true,
                     skyscraperRegs,
@@ -1851,9 +1851,9 @@ class Main {
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    Rule.solve.line.skyscraper.solveDigitsRepeat,
                     null,
-                    Display.clue.skyscraper.displayForRecursion,
+                    Display.line.skyscraper.displayForRecursion,
                     true,
                     true,
                     skyscraperRegs,
@@ -1883,9 +1883,9 @@ class Main {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.clue.skyscraper.solve,
+                    Rule.solve.line.skyscraper.solve,
                     null,
-                    Display.clue.skyscraper.display,
+                    Display.line.skyscraper.display,
                     true,
                     true,
                     skyscraperRegs,
@@ -1897,9 +1897,9 @@ class Main {
                     [29, 23, 17, 11], [34, 33, 32, 31], [31, 32, 33, 34], [24, 18, 12, 6]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    Rule.solve.line.skyscraper.solveDigitsRepeat,
                     null,
-                    Display.clue.skyscraper.displayForRecursion,
+                    Display.line.skyscraper.displayForRecursion,
                     true,
                     true,
                     skyscraperRegs,
@@ -1931,9 +1931,9 @@ class Main {
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    Rule.solve.line.skyscraper.solveDigitsRepeat,
                     null,
-                    Display.clue.skyscraper.displayForRecursion,
+                    Display.line.skyscraper.displayForRecursion,
                     true,
                     true,
                     skyscraperRegs,
@@ -1984,7 +1984,7 @@ class Main {
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
-                    Display.region.diagonal.display,
+                    Display.line.diagonal.display,
                     true,
                     true,
                     diagonals
@@ -1994,9 +1994,9 @@ class Main {
                 let allDiagonals = RegionUtils.getDiagonalsByDirections([1, 1], sudoku.width, 7, 7, RegionUtils.ALL_DIRS_DIAGONAL);
                 xSkyscraperRegs = xSkyscraperRegs.concat(allDiagonals);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.clue.xSkyscraperVisible.solve,
+                    Rule.solve.line.xSkyscraperVisible.solve,
                     null,
-                    Display.clue.xSkyscraperVisible.display,
+                    Display.line.xSkyscraperVisible.display,
                     false,
                     true,
                     xSkyscraperRegs,
@@ -2164,9 +2164,9 @@ class Main {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.clue.skyscraper.solve,
+                    Rule.solve.line.skyscraper.solve,
                     null,
-                    Display.clue.skyscraper.display,
+                    Display.line.skyscraper.display,
                     true,
                     true,
                     skyscraperRegs,
@@ -2175,21 +2175,21 @@ class Main {
                     null
                 );
                 skyscraperRegs = [
-                    RegionUtils.getLineByDirection([1, 2], sudoku.width, 6, RegionUtils.RIGHT),
-                    RegionUtils.getLineByDirection([1, 7], sudoku.width, 6, RegionUtils.LEFT),
-                    RegionUtils.getLineByDirection([2, 8], sudoku.width, 6, RegionUtils.DOWN),
-                    RegionUtils.getLineByDirection([7, 8], sudoku.width, 6, RegionUtils.UP),
-                    RegionUtils.getLineByDirection([8, 2], sudoku.width, 6, RegionUtils.RIGHT),
-                    RegionUtils.getLineByDirection([8, 7], sudoku.width, 6, RegionUtils.LEFT),
-                    RegionUtils.getLineByDirection([2, 1], sudoku.width, 6, RegionUtils.DOWN),
-                    RegionUtils.getLineByDirection([7, 1], sudoku.width, 6, RegionUtils.UP),
+                    RegionUtils.getStraightLineByDirection([1, 2], sudoku.width, 6, RegionUtils.RIGHT),
+                    RegionUtils.getStraightLineByDirection([1, 7], sudoku.width, 6, RegionUtils.LEFT),
+                    RegionUtils.getStraightLineByDirection([2, 8], sudoku.width, 6, RegionUtils.DOWN),
+                    RegionUtils.getStraightLineByDirection([7, 8], sudoku.width, 6, RegionUtils.UP),
+                    RegionUtils.getStraightLineByDirection([8, 2], sudoku.width, 6, RegionUtils.RIGHT),
+                    RegionUtils.getStraightLineByDirection([8, 7], sudoku.width, 6, RegionUtils.LEFT),
+                    RegionUtils.getStraightLineByDirection([2, 1], sudoku.width, 6, RegionUtils.DOWN),
+                    RegionUtils.getStraightLineByDirection([7, 1], sudoku.width, 6, RegionUtils.UP),
                 ];
                 skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperRegs.length,
-                    Rule.solve.clue.skyscraper.solveDigitsRepeat,
+                    Rule.solve.line.skyscraper.solveDigitsRepeat,
                     null,
-                    Display.clue.skyscraper.displayForRecursion,
+                    Display.line.skyscraper.displayForRecursion,
                     true,
                     true,
                     skyscraperRegs,
@@ -2203,9 +2203,9 @@ class Main {
                 xRegs = xRegs.concat(xDiagonals);
                 sudoku.addClues(
                     xRegs.length,
-                    Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat,
+                    Rule.solve.line.xSkyscraperVisible.solveDigitsRepeat,
                     null,
-                    Display.clue.xSkyscraperVisible.display,
+                    Display.line.xSkyscraperVisible.display,
                     false,
                     true,
                     xRegs,
@@ -2238,10 +2238,10 @@ class Main {
                     if (killerRegions !== null) {
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.clue.killer.solve,
-                            Rule.solve.clue.killer.solveDigitsRepeat,
+                            Rule.solve.region.killer.solve,
+                            Rule.solve.region.killer.solveDigitsRepeat,
                             null,
-                            Display.clue.killer.display,
+                            Display.region.killer.display,
                             false,
                             true,
                             killerRegions,
@@ -2274,10 +2274,10 @@ class Main {
                     if (killerRegions !== null) {
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.clue.killer.solve,
-                            Rule.solve.clue.killer.solveDigitsRepeat,
+                            Rule.solve.region.killer.solve,
+                            Rule.solve.region.killer.solveDigitsRepeat,
                             null,
-                            Display.clue.killer.display,
+                            Display.region.killer.display,
                             false,
                             true,
                             killerRegions,
@@ -2310,10 +2310,10 @@ class Main {
                     if (killerRegions !== null) {
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.clue.killer.solve,
-                            Rule.solve.clue.killer.solveDigitsRepeat,
+                            Rule.solve.region.killer.solve,
+                            Rule.solve.region.killer.solveDigitsRepeat,
                             null,
-                            Display.clue.killer.display,
+                            Display.region.killer.display,
                             false,
                             true,
                             killerRegions,
@@ -2353,10 +2353,10 @@ class Main {
                         }
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.clue.killer.solve,
-                            Rule.solve.clue.killer.solveDigitsRepeat,
+                            Rule.solve.region.killer.solve,
+                            Rule.solve.region.killer.solveDigitsRepeat,
                             null,
-                            Display.clue.killer.display,
+                            Display.region.killer.display,
                             false,
                             false,
                             killerRegions,
@@ -2415,15 +2415,15 @@ class Main {
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     let length = 36;
-                    let palindromeCurve = RegionUtils.getPalindromeCurveForArea(area, sudoku.width, normalRegions, length);
-                    if (palindromeCurve.length === length) {
+                    let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+                    if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.region.palindrome.solve,
+                            Rule.solve.line.palindrome.solve,
                             null,
-                            Display.region.palindrome.displayNumbered,
+                            Display.line.palindrome.displayNumbered,
                             true,
                             true,
-                            palindromeCurve
+                            palindromeLine
                         );
                         Builder.buildOnlySolution(sudoku);
                     }
@@ -2449,15 +2449,15 @@ class Main {
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     let length = 35;
-                    let palindromeCurve = RegionUtils.getPalindromeCurveForArea(area, sudoku.width, normalRegions, length);
-                    if (palindromeCurve.length === length) {
+                    let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+                    if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.region.palindrome.solve,
+                            Rule.solve.line.palindrome.solve,
                             null,
-                            Display.region.palindrome.displayNumbered,
+                            Display.line.palindrome.displayNumbered,
                             true,
                             true,
-                            palindromeCurve
+                            palindromeLine
                         );
                         Builder.buildOnlySolution(sudoku);
                     }
@@ -2483,15 +2483,15 @@ class Main {
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     let length = 31;
-                    let palindromeCurve = RegionUtils.getPalindromeCurveForArea(area, sudoku.width, normalRegions, length);
-                    if (palindromeCurve.length === length) {
+                    let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+                    if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.region.palindrome.solve,
+                            Rule.solve.line.palindrome.solve,
                             null,
-                            Display.region.palindrome.displayNumbered,
+                            Display.line.palindrome.displayNumbered,
                             true,
                             true,
-                            palindromeCurve
+                            palindromeLine
                         );
                         Builder.buildOnlySolution(sudoku);
                     }
@@ -2516,15 +2516,15 @@ class Main {
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     let length = 46;
-                    let palindromeCurve = RegionUtils.getPalindromeCurveForArea(area, sudoku.width, normalRegions, length);
-                    if (palindromeCurve.length === length) {
+                    let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+                    if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.region.palindrome.solve,
+                            Rule.solve.line.palindrome.solve,
                             null,
-                            Display.region.palindrome.displayNumbered,
+                            Display.line.palindrome.displayNumbered,
                             true,
                             true,
-                            palindromeCurve
+                            palindromeLine
                         );
                         Builder.buildOnlySolution(sudoku);
                     }
@@ -2740,7 +2740,7 @@ class Main {
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     triesLeft--;
                     sudoku = copy.deepcopy();
-                    snakes = RegionUtils.getCurvesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 25, 1);
+                    snakes = RegionUtils.getLinesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 25, 1);
                     if (snakes[0].length < 15) {
                         continue;
                     }
@@ -2764,7 +2764,7 @@ class Main {
                         [1]
                     );
                     for (let i = 0; i < snakes.length; i++) {
-                        sudoku.addCustomDisplay(Display.region.sequence.display, snakes[i]);
+                        sudoku.addCustomDisplay(Display.line.sequence.display, snakes[i]);
                         sudoku.updateBoardPreset("task", snakes[i], 0);
                     }
                     sudoku.updateGivens("binaries", null, 3);
@@ -2789,7 +2789,7 @@ class Main {
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     triesLeft--;
                     sudoku = copy.deepcopy();
-                    snakes = RegionUtils.getCurvesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 20, 2);
+                    snakes = RegionUtils.getLinesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 20, 2);
                     if ((snakes[0].length < 15 || snakes[1].length < 15) ) {
                         continue;
                     }
@@ -2813,7 +2813,7 @@ class Main {
                         [1]
                     );
                     for (let i = 0; i < snakes.length; i++) {
-                        sudoku.addCustomDisplay(Display.region.sequence.display, snakes[i]);
+                        sudoku.addCustomDisplay(Display.line.sequence.display, snakes[i]);
                         sudoku.updateBoardPreset("task", snakes[i], 0);
                     }
                     Builder.build(sudoku);
@@ -2854,7 +2854,7 @@ class Main {
         let then = new Date().getTime();
         for (let i = 0; i < 1000; i++) {
             deep = ArrayUtils.deepcopy(arrs[i]);
-            Rule.region.sequence.solve(deep);
+            Rule.line.sequence.solve(deep);
         }
         let now = new Date().getTime();
         console.log("bef", arrs[999]);

@@ -148,9 +148,9 @@ class Sudoku {
     }
 
     public addClue(
-        solve: ClueRuleSolve,
+        solve: ClueSolve,
         flags: number | null,
-        display: RegionHintDisplay | null,
+        display: ClueDisplay | null,
         isDefault: boolean,
         isForced: boolean,
         region: number[],
@@ -163,9 +163,9 @@ class Sudoku {
     }
 
     public addSameCluesDiffRegions(
-        solve: ClueRuleSolve,
+        solve: ClueSolve,
         flags: number | null,
-        display: RegionHintDisplay | null,
+        display: ClueDisplay | null,
         isDefault: boolean,
         isForced: boolean,
         regions: number[][],
@@ -180,9 +180,9 @@ class Sudoku {
 
     public addClues(
         count: number,
-        solves: ClueRuleSolve[] | ClueRuleSolve,
+        solves: ClueSolve[] | ClueSolve,
         flagss: (number | null)[] | (number | null),
-        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
+        displays: (ClueDisplay | null)[] | ClueDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
         regions: number[][] | number[],
@@ -220,7 +220,7 @@ class Sudoku {
     }
 
     public addCustomDisplay(
-        display: RegionHintDisplay,
+        display: ClueDisplay,
         region: number[]
     ): void {
         let customDisplay = new CustomDisplay(display, region);
@@ -228,7 +228,7 @@ class Sudoku {
     }
 
     public addSameCustomDisplaysDiffRegions(
-        display: RegionHintDisplay,
+        display: ClueDisplay,
         regions: number[][],
     ): void {
         for (let i = 0; i < regions.length; i++) {

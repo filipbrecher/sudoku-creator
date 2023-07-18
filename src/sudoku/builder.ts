@@ -71,7 +71,7 @@ class Builder {
                     sudoku.task.clues.push(sudoku.clues[i].deepcopy());
                 }
             }
-            // solve ALL clues (calculate their hint values) - non-default ones could have multiple default hintValues
+            // solve ALL clues (and calculate their hint values) - non-default ones could have multiple default hintValues
             Solver.solveOnce(sudoku.task, sudoku.solverFlags);
         },
 

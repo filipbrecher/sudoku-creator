@@ -223,7 +223,7 @@ class Display {
         },
     }
 
-    public static clue = {
+    private static clue = {
         getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
             if (region.length < 2) {
                 throw "Display.clue.skyscraper: Cannot find out a hintPos for a region of size smaller than 2.";
@@ -232,6 +232,7 @@ class Display {
             let xs = [region[0][1], region[1][1]];
             return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
         },
+
         display01BoolValue(square: Square, value: number): void {
             if (value !== 0 && value !== 1) {
                 return;
@@ -239,6 +240,7 @@ class Display {
             let div = CellContent.getSingleText(square, value === 0 ? "✕" : "✓");
             square.addContent(div);
         },
+
         displayHintValues(square: Square, hintValues: number[]): void {
             if (hintValues.length === 0) {
                 return;
@@ -251,67 +253,13 @@ class Display {
             }
             square.addContent(div);
         },
+
         displayHintValuesForDirectionalRegion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             if (hintPos !== null || hintValues === null) {
                 return;
             }
             let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
             Display.clue.displayHintValues(frame.squares[y][x], hintValues);
-        },
-
-        skyscraper: {
-
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-
-            displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.skyscraper.display(frame, region, hintValues, hintPos);
-                if (hintPos === null) {
-                    hintPos = Display.clue.getHintPosForDirectionalRegion(region);
-                }
-                Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
-            },
-        },
-
-        xSkyscraperVisible: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
-                Display.clue.display01BoolValue(frame.squares[y][x], hintValues[0]);
-            },
-        },
-
-        outsideSum: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
-
-        xSum: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
-
-        killer: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let hintValue: string;
-                if (hintValues.length !== 1) {
-                    hintValue = "?";
-                } else {
-                    hintValue = hintValues[0].toString();
-                }
-                let [y, x] = ArrayUtils.getPosXYofLowestIdValue(region);
-                let hintSquare = frame.squares[y][x];
-                Display.outskirt.text.displayByDir(hintSquare, Style.TOP_LEFT, hintValue);
-                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.dashed);
-            },
         },
 
         displayArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -379,7 +327,98 @@ class Display {
                 let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
                 square.addContent(div);
             }},
+    }
 
+    public static region = {
+        normal: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let y = region[i][0];
+                    let x = region[i][1];
+                    let square = frame.squares[y][x];
+                    for (let i = 0; i < 4; i++) {
+                        let newY = square.y + Style.DIRS_8_XY[i].y;
+                        let newX = square.x + Style.DIRS_8_XY[i].x;
+                        if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
+                            square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                        }
+                    }
+                }
+            },
+
+            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let y = region[i][0];
+                    let x = region[i][1];
+                    let square = frame.squares[y][x];
+                    square.setBackgroundColor(Style.color.grey);
+                }
+            }
+        },
+
+        killer: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null) {
+                    return;
+                }
+                let hintValue: string;
+                if (hintValues.length !== 1) {
+                    hintValue = "?";
+                } else {
+                    hintValue = hintValues[0].toString();
+                }
+                let [y, x] = ArrayUtils.getPosXYofLowestIdValue(region);
+                let hintSquare = frame.squares[y][x];
+                Display.outskirt.text.displayByDir(hintSquare, Style.TOP_LEFT, hintValue);
+                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.dashed);
+            },
+        },
+
+        renban: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
+            },
+
+            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.region.normal.displayGreyBackground(frame, region);
+            },
+        },
+    }
+
+    public static line = {
+        skyscraper: {
+
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+            },
+
+            displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.line.skyscraper.display(frame, region, hintValues, hintPos);
+                if (hintPos === null) {
+                    hintPos = Display.clue.getHintPosForDirectionalRegion(region);
+                }
+                Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
+            },
+        },
+        xSkyscraperVisible: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null) {
+                    return;
+                }
+                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+                Display.clue.display01BoolValue(frame.squares[y][x], hintValues[0]);
+            },
+        },
+        outsideSum: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+            },
+        },
+        xSum: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+            },
+        },
         rossini: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null || (hintValues.length === 1 && hintValues[0] === 0)) {
@@ -399,7 +438,6 @@ class Display {
                 }
             },
         },
-
         firstSeenEvenOdd: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null) {
@@ -436,54 +474,14 @@ class Display {
                 }
             },
         },
-
         firstSeenOtherParity: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
-
         xPositionValue: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
-    }
-
-    public static region = {
-        normal: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let y = region[i][0];
-                    let x = region[i][1];
-                    let square = frame.squares[y][x];
-                    for (let i = 0; i < 4; i++) {
-                        let newY = square.y + Style.DIRS_8_XY[i].y;
-                        let newX = square.x + Style.DIRS_8_XY[i].x;
-                        if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
-                            square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
-                        }
-                    }
-                }
-            },
-
-            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let y = region[i][0];
-                    let x = region[i][1];
-                    let square = frame.squares[y][x];
-                    square.setBackgroundColor(Style.color.grey);
-                }
-            }
-        },
-
-        renban: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
-            },
-
-            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                Display.region.normal.displayGreyBackground(frame, region);
             },
         },
 
@@ -503,7 +501,6 @@ class Display {
                 }
             },
         },
-
         palindrome: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 let lineWidth = Style.line.width.wide;
@@ -524,7 +521,7 @@ class Display {
             },
 
             displayNumbered(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                Display.region.palindrome.display(frame, region, hintValues, hintPos);
+                Display.line.palindrome.display(frame, region, hintValues, hintPos);
                 for (let i = 0; i < region.length; i++) {
                     if (i === (region.length - 1) / 2) {
                         continue;
@@ -536,7 +533,6 @@ class Display {
                 }
             },
         },
-
         sequence: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length - 1; i++) {
@@ -554,7 +550,6 @@ class Display {
                 }
             },
         },
-
         thermometer: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let shapeMultiplier = 0.7;
@@ -601,7 +596,6 @@ class Display {
                 }
             },
         },
-
         thermometerUnoriented: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let shapeMultiplier = 0.7;
@@ -634,11 +628,26 @@ class Display {
                 }
             },
         },
+        skyscraperArrow: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayArrow(frame, region, hintValues, hintPos);
+            },
+        },
+        sumArrow: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayArrow(frame, region, hintValues, hintPos);
+            },
+        },
+        countTheParityOnes: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayArrow(frame, region, hintValues, hintPos);
+            },
+        },
     }
 
     public static single = {
-        evenOrOdd: { // all even cells are highlighted
-            // 1 odd, 2 even
+        // 1 odd, 2 even, all even cells are highlighted
+        evenOrOdd: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 1) {
                     return;
@@ -647,9 +656,8 @@ class Display {
                 square.setBackgroundColor(Style.color.gray);
             },
         },
-
-        evenAndOdd: { // cells with squares are even, cells with circles are odd
-            // 1 odd, 2 even
+        // 1 odd, 2 even, cells with squares are even, cells with circles are odd
+        evenAndOdd: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || hintValues.length !== 1) {
                     return;
@@ -663,13 +671,11 @@ class Display {
                 }
             },
         },
-
         even: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.single.evenAndOdd.display(frame, region, hintValues, hintPos);
             },
         },
-
         odd: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.single.evenAndOdd.display(frame, region, hintValues, hintPos);

@@ -36,14 +36,14 @@ type FourConnectDataType = {
     glueOrthogonals: [number, number][],
 };
 
-// Clue.rule.solve
-type ClueRuleSolve =
+// Clue[clueType][rule].solve
+type ClueSolve =
     // => number[] are values of possible hints. If it returns null, then nothing changed
     ((flags: number, binaries: number[], maxBinary: number, hint: number[] | null, solveType: number) => number[] | null) |
     ((flags: number, binaries: number[], maxBinary: number) => void);
 
-// Clue.rule.render and custom sudoku renders
-type RegionHintDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
+// Clue[clueType][rule].display and custom sudoku renders
+type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
 
 // Rule
 type GetHintFunction = (binaries: number[]) => number;

@@ -1,10 +1,10 @@
 class CustomDisplay {
-    private _display: RegionHintDisplay;
+    private _display: ClueDisplay;
 
     private region: number[]; // cellIds
 
     constructor(
-        display: RegionHintDisplay,
+        display: ClueDisplay,
         region: number[]
     ) {
         this._display = display;

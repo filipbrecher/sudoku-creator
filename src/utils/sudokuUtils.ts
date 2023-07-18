@@ -141,7 +141,7 @@ class SudokuUtils {
         digitsRepeatInNormalRegions: boolean,
         hasHintPos: boolean | null = null,
         directions: number | null = null,
-        noTaskBinariesInClues: boolean = false,
+        noTaskInBinaries: boolean = false,
     ): void {
         if (hasHintPos === null) {
             hasHintPos = false;
@@ -161,19 +161,19 @@ class SudokuUtils {
         }
 
         let outsideRegs: number[][];
-        let solve: ClueRuleSolve;
-        let display: RegionHintDisplay | null;
+        let solve: ClueSolve;
+        let display: ClueDisplay | null;
         let isForced: boolean;
         switch (rule) {
             case "skyscraper":
             case "xSkyscraperVisible":
                 if (rule === "skyscraper") {
-                    solve = digitsRepeatInNormalRegions ? Rule.solve.clue.skyscraper.solveDigitsRepeat : Rule.solve.clue.skyscraper.solve;
-                    display = Display.clue.skyscraper.display;
+                    solve = digitsRepeatInNormalRegions ? Rule.solve.line.skyscraper.solveDigitsRepeat : Rule.solve.line.skyscraper.solve;
+                    display = Display.line.skyscraper.display;
                     isForced = false;
                 } else {
-                    solve = digitsRepeatInNormalRegions ? Rule.solve.clue.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.clue.xSkyscraperVisible.solve;
-                    display = Display.clue.xSkyscraperVisible.display;
+                    solve = digitsRepeatInNormalRegions ? Rule.solve.line.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.line.xSkyscraperVisible.solve;
+                    display = Display.line.xSkyscraperVisible.display;
                     isForced = true;
                 }
                 sudoku.addClues(
@@ -191,7 +191,7 @@ class SudokuUtils {
             case "outsideSumOfTwo":
             case "outsideSumOfThree":
                 let regionLength = rule === "outsideSumOfTwo" ? 2 : 3;
-                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.outsideSum.solveDigitsRepeat : Rule.solve.clue.outsideSum.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line.outsideSum.solveDigitsRepeat : Rule.solve.line.outsideSum.solve;
                 outsideRegs = [];
                 for (let i = 0; i < regions.length; i++) {
                     outsideRegs.push(regions[i].slice(0, regionLength));
@@ -201,7 +201,7 @@ class SudokuUtils {
                     regions.length,
                     solve,
                     null,
-                    Display.clue.outsideSum.display,
+                    Display.line.outsideSum.display,
                     hasHintPos,
                     false,
                     regions,
@@ -210,12 +210,12 @@ class SudokuUtils {
                 );
                 break;
             case "xSum":
-                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.xSum.solveDigitsRepeat : Rule.solve.clue.xSum.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line.xSum.solveDigitsRepeat : Rule.solve.line.xSum.solve;
                 sudoku.addClues(
                     regions.length,
                     solve,
                     null,
-                    Display.clue.xSum.display,
+                    Display.line.xSum.display,
                     hasHintPos,
                     false,
                     regions,
@@ -224,7 +224,7 @@ class SudokuUtils {
                 );
                 break;
             case "rossini":
-                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.rossini.solveDigitsRepeat : Rule.solve.clue.rossini.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line.rossini.solveDigitsRepeat : Rule.solve.line.rossini.solve;
                 outsideRegs = [];
                 for (let i = 0; i < regions.length; i++) {
                     outsideRegs.push(regions[i].slice(0, 3));
@@ -234,7 +234,7 @@ class SudokuUtils {
                     regions.length,
                     solve,
                     null,
-                    Display.clue.rossini.display,
+                    Display.line.rossini.display,
                     hasHintPos,
                     true,
                     regions,
@@ -251,12 +251,12 @@ class SudokuUtils {
                 if (rule === "firstSeenEvenOdd" || rule === "firstSeenOtherParity") {
                     isForced = false;
                 }
-                solve = digitsRepeatInNormalRegions ? Rule.solve.clue[rule].solveDigitsRepeat : Rule.solve.clue[rule].solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line[rule].solveDigitsRepeat : Rule.solve.line[rule].solve;
                 sudoku.addClues(
                     regions.length,
                     solve,
                     null,
-                    Display.clue[rule].display,
+                    Display.line[rule].display,
                     false,
                     isForced,
                     regions,
@@ -264,12 +264,12 @@ class SudokuUtils {
                 );
                 break;
             case "xPositionValue":
-                solve = digitsRepeatInNormalRegions ? Rule.solve.clue.xPositionValue.solveDigitsRepeat : Rule.solve.clue.xPositionValue.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line.xPositionValue.solveDigitsRepeat : Rule.solve.line.xPositionValue.solve;
                 sudoku.addClues(
                     regions.length,
                     solve,
                     null,
-                    Display.clue.xPositionValue.display,
+                    Display.line.xPositionValue.display,
                     hasHintPos,
                     false,
                     regions,
@@ -280,7 +280,7 @@ class SudokuUtils {
             default:
                 throw "Invalid OutsideRuleType: " + rule;
         }
-        if (noTaskBinariesInClues) {
+        if (noTaskInBinaries) {
             for (let i = 0; i < regions.length; i++) {
                 sudoku.updateBoardPreset("task", regions[i], 0);
             }
@@ -295,13 +295,13 @@ class SudokuUtils {
         normalRegions: number[][],
         rule: InsideRuleType,
         digitsRepeatInNormalRegions: boolean,
-        noTaskBinariesInClues: boolean
+        noTaskInBinaries: boolean
     ): Sudoku {
         let copy: Sudoku;
         let regions: number[][] = [];
-        let solve: ClueRuleSolve;
-        let solveDigitsRepeat: ClueRuleSolve;
-        let display: RegionHintDisplay | null;
+        let solve: ClueSolve;
+        let solveDigitsRepeat: ClueSolve;
+        let display: ClueDisplay | null;
         let turnability: number;
         let min: number; let max: number; let count: number;
         let triesLeft;
@@ -581,7 +581,7 @@ class SudokuUtils {
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.region.normal.solve,
                     null,
-                    Display.region.diagonal.display,
+                    Display.line.diagonal.display,
                     true,
                     true,
                     regions
@@ -598,19 +598,19 @@ class SudokuUtils {
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
-                    regions = RegionUtils.getPalindromeCurvesForArea(area, sudoku.width, normalRegions, min, max, count);
+                    regions = RegionUtils.getPalindromeLinesForArea(area, sudoku.width, normalRegions, min, max, count);
                     for (let i = 0; i < regions.length; i++) {
                         sudoku.addClue(
-                            Rule.solve.region.palindrome.solve,
+                            Rule.solve.line.palindrome.solve,
                             null,
-                            regions[i].length > 8 ? Display.region.palindrome.displayNumbered : Display.region.palindrome.display,
+                            regions[i].length > 8 ? Display.line.palindrome.displayNumbered : Display.line.palindrome.display,
                             true,
                             true,
                             regions[i]
                         );
                     }
                     if (regions.length > 0) {
-                        if (noTaskBinariesInClues) { // important
+                        if (noTaskInBinaries) { // important
                             for (let i = 0; i < regions.length; i++) {
                                 sudoku.updateBoardPreset("task", regions[i], 0);
                             }
@@ -620,7 +620,7 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasTask) {
-                    console.log("  palindrome curve creation was unsuccessful");
+                    console.log("  palindrome line creation was unsuccessful");
                     return copy;
                 }
                 break;
@@ -636,12 +636,12 @@ class SudokuUtils {
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
-                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                     if (regions.length > 0) {
                         sudoku.addSameCluesDiffRegions(
-                            Rule.solve.region.sequence.solve,
+                            Rule.solve.line.sequence.solve,
                             null,
-                            Display.region.sequence.display,
+                            Display.line.sequence.display,
                             true,
                             true,
                             regions
@@ -651,7 +651,7 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasTask) {
-                    console.log("  sequence curve creation was unsuccessful");
+                    console.log("  sequence line creation was unsuccessful");
                     return copy;
                 }
                 break;
@@ -667,7 +667,7 @@ class SudokuUtils {
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
-                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                     let pairs = [];
                     for (let i = 0; i < regions.length; i++) {
                         for (let j = 0; j < regions[i].length - 1; j++) {
@@ -691,11 +691,11 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log("  consecutiveLine curve creation was unsuccessful");
+                    console.log("  consecutiveLine line creation was unsuccessful");
                     return copy;
                 }
                 for (let i = 0; i < regions.length; i++) {
-                    sudoku.addCustomDisplay(Display.region.sequence.display, regions[i]);
+                    sudoku.addCustomDisplay(Display.line.sequence.display, regions[i]);
                 }
                 break;
             case "thermometer":
@@ -714,12 +714,12 @@ class SudokuUtils {
                     if (Math.random() < 0.1) {
                         count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
                     }
-                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                     if (regions.length > 0) {
                         sudoku.addSameCluesDiffRegions(
-                            Rule.solve.region[rule].solve,
+                            Rule.solve.line[rule].solve,
                             null,
-                            Display.region[rule].display,
+                            Display.line[rule].display,
                             true,
                             true,
                             regions
@@ -729,7 +729,7 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log(`  ${rule} curve creation was unsuccessful`);
+                    console.log(`  ${rule} line creation was unsuccessful`);
                     return copy;
                 }
                 break;
@@ -753,16 +753,16 @@ class SudokuUtils {
                     if (Math.random() < 0.1) {
                         count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
                     }
-                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                     for (let i = 0; i < regions.length; i++) {
                         let sumRegion = ArrayUtils.deepcopy(regions[i]);
                         let sumPos = sumRegion.shift();
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, digitsRepeatInNormalRegions, true,
-                            Rule.solve.clue[rule].solve,
-                            Rule.solve.clue[rule].solveDigitsRepeat,
+                            Rule.solve.line[rule].solve,
+                            Rule.solve.line[rule].solveDigitsRepeat,
                             null,
-                            Display.clue.displayArrow,
+                            Display.line[rule].display,
                             true,
                             true,
                             [sumRegion],
@@ -776,7 +776,7 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log(`  ${rule} curve creation was unsuccessful`);
+                    console.log(`  ${rule} line creation was unsuccessful`);
                     return copy;
                 }
                 break;
@@ -796,14 +796,14 @@ class SudokuUtils {
                     if (Math.random() < 0.1) {
                         count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
                     }
-                    regions = RegionUtils.getCurvesForArea(area, sudoku.width, turnability, min, max, count);
+                    regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                     for (let i = 0; i < regions.length; i++) {
                         let sumRegion = ArrayUtils.deepcopy(regions[i]);
                         let sumPos = sumRegion.shift();
                         sudoku.addClue(
-                            Rule.solve.clue[rule].solve,
+                            Rule.solve.line[rule].solve,
                             null,
-                            Display.clue.displayArrow,
+                            Display.line.countTheParityOnes.display,
                             true,
                             true,
                             sumRegion,
@@ -824,7 +824,7 @@ class SudokuUtils {
                         // );
                     }
                     if (regions.length > 0) {
-                        if (noTaskBinariesInClues) {
+                        if (noTaskInBinaries) {
                             for (let i = 0; i < regions.length; i++) {
                                 sudoku.updateBoardPreset("task", regions[i], 0);
                             }
@@ -834,7 +834,7 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasTask) {
-                    console.log(`  ${rule} curve creation was unsuccessful`);
+                    console.log(`  ${rule} line creation was unsuccessful`);
                     return copy;
                 }
                 break;
@@ -873,7 +873,7 @@ class SudokuUtils {
                 break;
             case "killer":
                 sudoku.updateBuilderTries(5, 2, 10);
-                if (noTaskBinariesInClues) {
+                if (noTaskInBinaries) {
                     sudoku.updateBuilderTries(5, 1, 5);
                 }
                 sudoku.hasTask = false;
@@ -881,7 +881,7 @@ class SudokuUtils {
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
-                    if (noTaskBinariesInClues) {
+                    if (noTaskInBinaries) {
                         sudoku.updateBoardPreset("task", area, 0);
                     }
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, Math.min(2, area.length), Math.ceil(area.length**(0.4)));
@@ -889,10 +889,10 @@ class SudokuUtils {
                         regions = killerRegions;
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, digitsRepeatInNormalRegions, false,
-                            Rule.solve.clue.killer.solve,
-                            Rule.solve.clue.killer.solveDigitsRepeat,
+                            Rule.solve.region.killer.solve,
+                            Rule.solve.region.killer.solveDigitsRepeat,
                             null,
-                            Display.clue.killer.display,
+                            Display.region.killer.display,
                             false,
                             true,
                             regions,
@@ -941,7 +941,7 @@ class SudokuUtils {
             default:
                 throw "Invalid rule type:" + rule;
         }
-        if (noTaskBinariesInClues) {
+        if (noTaskInBinaries) {
             for (let i = 0; i < regions.length; i++) {
                 sudoku.updateBoardPreset("task", regions[i], 0);
             }
@@ -977,9 +977,9 @@ class SudokuUtils {
         regionCreator: RegionCreator,
         tries: number,
 
-        solves: ClueRuleSolve[] | ClueRuleSolve,
+        solves: ClueSolve[] | ClueSolve,
         flagss: (number | null)[] | (number | null),
-        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
+        displays: (ClueDisplay | null)[] | ClueDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
         haveHint: boolean[] | boolean = false,
@@ -1026,9 +1026,9 @@ class SudokuUtils {
         regionCreator: RegionCreator,
         tries: number,
 
-        solves: ClueRuleSolve[] | ClueRuleSolve,
+        solves: ClueSolve[] | ClueSolve,
         flagss: (number | null)[] | (number | null),
-        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
+        displays: (ClueDisplay | null)[] | ClueDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
         haveHint: boolean[] | boolean = false,
@@ -1134,7 +1134,7 @@ class SudokuUtils {
         normalRegions: number[][] | null,
         digitsRepeatInNormalRegions: boolean,
 
-        solve: ClueRuleSolve,
+        solve: ClueSolve,
         pairs: number[][],
     ): Sudoku {
         if (digitsRepeatInNormalRegions) {
@@ -1198,11 +1198,11 @@ class SudokuUtils {
         normalRegions: number[][], // regions where there is Rule.solve.region.normal.solve
         digitsRepeatInNormalRegions: boolean, // do digits repeat in normal regions?
         digitsRepeat: boolean, // do digits repeat in regions?
-        solve: ClueRuleSolve,
-        solveDigitsRepeat: ClueRuleSolve,
+        solve: ClueSolve,
+        solveDigitsRepeat: ClueSolve,
 
         flagss: (number | null)[] | (number | null),
-        displays: (RegionHintDisplay | null)[] | RegionHintDisplay | null,
+        displays: (ClueDisplay | null)[] | ClueDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
         regions: number[][],
@@ -1245,7 +1245,7 @@ class SudokuUtils {
                     sortedNormalRegions.push(ArrayUtils.sortNumbers(ArrayUtils.deepcopy(normalRegions[j])));
                 }
             }
-            let solves: ClueRuleSolve[] = [];
+            let solves: ClueSolve[] = [];
             for (let i = 0; i < regions.length; i++) {
                 let sorted = regions[i];
                 if ( !ArrayUtils.isSortedNumerically(regions[i])) {

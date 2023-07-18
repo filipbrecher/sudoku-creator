@@ -2,9 +2,9 @@ class Clue {
 
     private static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
 
-    public _solve: ClueRuleSolve = Rule.solve.doNothing;
+    public _solve: ClueSolve = Rule.solve.doNothing;
     private flags: number = Solver.flags.BASIC_STRATEGY;
-    private _display: RegionHintDisplay = Display.none;
+    private _display: ClueDisplay = Display.none;
 
     public readonly isDefault: boolean;
     public readonly isForced: boolean;
@@ -16,11 +16,11 @@ class Clue {
     public readonly hintPos: number | null; // if this is set, hintValues is null and the hint is saved as binary in the board at this position
 
     constructor(
-        solve: ClueRuleSolve,
+        solve: ClueSolve,
         flags: number | null,
-        display: RegionHintDisplay | null,
+        display: ClueDisplay | null,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
-        isForced: boolean, // must be a clue in the final task
+        isForced: boolean, // task must include this clue
         region: number[], // positions of the binaries
         hasHint: boolean = false,
         hintPos: (number | null) = null, // if the hint is saved as binary on the board
@@ -48,25 +48,25 @@ class Clue {
 
         if ( !this.hasHint) {
             if ( !this.isDefault) {
-                throw "ClueConstructorError: A region Clue (with no hints) must be default.";
+                throw "ClueConstructorError: A region clue (with no hints) must be default.";
             } else if (defaultObjectHint !== null || this.hintPos !== null) { // && this.isDefault
-                throw "ClueConstructorError: A default region Clue (with no hints) can not have a hintPos or a defaultObjectHint";
+                throw "ClueConstructorError: A default region clue (with no hints) can not have a hintPos or a defaultObjectHint";
             }
         } else { // this.hasHint
             if ( !this.isDefault) {
                 if (defaultObjectHint !== null) {
-                    throw "ClueConstructorError: A non-default Clue a with hint can not have a defaultObjectHint";
+                    throw "ClueConstructorError: A non-default clue a with hint can not have a defaultObjectHint";
                 }
             } else { // this.isDefault
                 if (this.hintPos === null) { // hint is saved in this object
                     if (defaultObjectHint === null) { // VERY IMPORTANT
-                        throw "ClueConstructorError: A default Clue with a hint saved in the object must have a defaultObjectHint." +
-                        " Because then this Clue would be redundant and could just be set to non-default.";
+                        throw "ClueConstructorError: A default clue with a hint saved in the object must have a defaultObjectHint." +
+                        " Because then this clue would be redundant and could just be set to non-default.";
                     }
                     this.setObjectHint(defaultObjectHint);
                 } else { // hint is saved as binary
                     if (defaultObjectHint !== null) {
-                        throw "ClueConstructorError: A default Clue with a hint saved as binary can not have a defaultObjectHint." +
+                        throw "ClueConstructorError: A default clue with a hint saved as binary can not have a defaultObjectHint." +
                         " To set a default value, set it in sudoku.board.fullBinary[hintPos]";
                     }
                 }
@@ -76,7 +76,7 @@ class Clue {
 
     public getHintValues(board: (number | null)[]): number[] | null { // array of possible hint values, if null then there is an infinite amount of hint values
         if ( !this.hasHint) {
-            throw "UnexpectedCall: can't get hintValues of a Clue with no hints.";
+            throw "UnexpectedCall: can't get hintValues of a clue with no hints.";
         }
         if (this.hintPos === null) {
             return this.hintValues;
