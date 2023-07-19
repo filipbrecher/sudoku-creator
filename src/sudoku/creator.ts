@@ -167,9 +167,14 @@ class Creator {
             noTaskInBinaries: boolean | null = null,
             solutionTries: number | null = null,
             flags: number | null = null,
+            maxTaskBinaries: number | null = null,
+            minClues: number | null = null,
         ): Sudoku {
             if (noTaskInBinaries === null) {
                 noTaskInBinaries = false;
+            }
+            if (solutionTries === null) {
+                solutionTries = 200;
             }
             let additionalSize = 0;
             if (rules !== null) {
@@ -216,15 +221,13 @@ class Creator {
                     sudoku.name += Rule.getCzechName(rules[i]);
                 }
             }
-
-            if (solutionTries === null) {
-                solutionTries = 200;
-            }
-            sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
             if (sudoku.name === "") {
                 sudoku.name = null;
             }
 
+            sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
+            sudoku.updateGivens("binaries", null, maxTaskBinaries);
+            sudoku.updateGivens("cluesWithHints", minClues, null);
             Builder.build(sudoku);
             return sudoku;
         },
@@ -585,18 +588,18 @@ class Creator {
             functions : {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
-                        glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree",
+                        glues: ["stretched", "skyscraper", "skyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
                             "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "XVIXV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
-                        glueWeights: [4, 1, 3, 3,
+                        glueWeights: [4, 1, 1, 3, 3,
                             3, 3, 3, 3,
                             4, 4, 4, 4,
-                            4, 1, 3, 2000, 4, 4, 4, 4,
+                            4, 1, 3, 2, 4, 4, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
+                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
                             "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X",
                             "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
                             "kropkami", "kropkami na druhou", "XV", "X+VI+XV", "součty", "rozdíly", "součiny", "podíly",
@@ -608,7 +611,7 @@ class Creator {
                         ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
+                            "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
                             "rossini", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
@@ -621,11 +624,11 @@ class Creator {
                             "fortress", "killer", "renban",
                         ],
                         ruleWeights: [
-                            3, 3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3,
                             3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3, 3, 1,
-                            3, 3000, 3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3, 3,
                             1, 1, 1, 1,
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
@@ -635,7 +638,7 @@ class Creator {
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
+                            ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
                                 "firstSeenEvenOdd", "xPositionValue"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "XVIXV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
@@ -643,7 +646,7 @@ class Creator {
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
                             ["killer", "littleKiller", "japaneseArrowDiagonal", "japaneseArrowAllDirs"],
-                            ["skyscraper", "skyscraperArrow"],
+                            ["skyscraper", "skyscraperVisible", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
                             ["consecutive", "consecutiveLine"],
@@ -887,6 +890,7 @@ class Creator {
                                 sudoku.addCustomDisplay(Display.custom.displaySquareOutline, onlyRegions[5]);
                                 break;
                             case "skyscraper":
+                            case "skyscraperVisible":
                             case "outsideSumOfTwo":
                             case "outsideSumOfThree":
                             case "firstSeenOtherParity":
@@ -916,6 +920,9 @@ class Creator {
                                         }
                                     }
                                     solve = Rule.solve.line.skyscraper.solve;
+                                } else if (data.glue === "skyscraperVisible") {
+                                    sudoku.updateBoardPreset("fullBinary", allHints, 63);
+                                    solve = Rule.solve.line.skyscraperVisible.solve;
                                 } else if (data.glue === "xSum") {
                                     sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
                                     solve = Rule.solve.line.xSum.solve;

@@ -20,7 +20,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "countNeighbors" | "plusMinusLine" |
     "fortress" | "killer" | "renban";
 
-type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" |
+type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" |
     "rossini" | "firstSeenEvenOdd" | "firstSeenOtherParity" | "xPositionValue";
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";

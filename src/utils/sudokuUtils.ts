@@ -180,16 +180,15 @@ class SudokuUtils {
         let isForced: boolean;
         switch (rule) {
             case "skyscraper":
+            case "skyscraperVisible":
             case "xSkyscraperVisible":
-                if (rule === "skyscraper") {
-                    solve = digitsRepeatInNormalRegions ? Rule.solve.line.skyscraper.solveDigitsRepeat : Rule.solve.line.skyscraper.solve;
-                    display = Display.line.skyscraper.display;
+                if (rule === "skyscraper" || rule === "skyscraperVisible") {
                     isForced = false;
                 } else {
-                    solve = digitsRepeatInNormalRegions ? Rule.solve.line.xSkyscraperVisible.solveDigitsRepeat : Rule.solve.line.xSkyscraperVisible.solve;
-                    display = Display.line.xSkyscraperVisible.display;
                     isForced = true;
                 }
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line[rule].solveDigitsRepeat : Rule.solve.line[rule].solve;
+                display = Display.line[rule].display;
                 sudoku.addClues(
                     regions.length,
                     solve,

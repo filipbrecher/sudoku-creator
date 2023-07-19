@@ -408,17 +408,20 @@ class Display {
 
     public static line = {
         skyscraper: {
-
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
-
             displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.line.skyscraper.display(frame, region, hintValues, hintPos);
                 if (hintPos === null) {
                     hintPos = Display.clue.getHintPosForDirectionalRegion(region);
                 }
                 Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
+            },
+        },
+        skyscraperVisible: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
         xSkyscraperVisible: {
