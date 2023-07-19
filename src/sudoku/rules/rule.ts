@@ -41,7 +41,8 @@ class Rule {
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
-        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer", "renban"
+        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+        "countNeighbors", "killer", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -53,7 +54,7 @@ class Rule {
         "quadro", "fullOrHalf", "groupSum",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "japaneseArrowDiagonal", "japaneseArrowAllDirs",
+        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "countNeighbors",
         "fortress", "killer", "renban"
     ];
     public static OUTSIDE_RULES = [
@@ -86,7 +87,7 @@ class Rule {
         {en: "sumArrow", cz: "součtové šipky"},
         {en: "countTheEvenOnes", cz: "počet sudých"}, {en: "countTheOddOnes", cz: "počet lichých"},
         {en: "countDifferentOnes", cz: "počet různých"}, {en: "japaneseArrowDiagonal", cz: "japonské šipky diagonální"},
-        {en: "japaneseArrowAllDirs", cz: "japonské šipky"},
+        {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "countNeighbors", cz: "počet různých sousedů"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
     ];
 
@@ -126,6 +127,14 @@ class Rule {
             renban: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.renban.solve(binaries);
+                },
+            },
+            countNeighbors: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.japaneseArrow.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.japaneseArrow.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
         },

@@ -120,6 +120,7 @@ class Style {
 
     public static shape = {
         circle: "circle",
+        cross: "cross",
         square: "square",
         squareHollow: "square-hollow",
         heptagon: "heptagon",
@@ -152,6 +153,14 @@ class Style {
         arrowThin: "arrow-thin",
         arrow: "arrow",
         arrowThick: "arrow-thick",
+
+        bWidth: {
+            thin: 2/50,
+            normal: 4/50,
+            stronger: 6/50,
+            thick: 8/50,
+            fat: 10/50,
+        },
     }
 
     // DEFAULTS
@@ -184,7 +193,7 @@ class Style {
             opacity: 1,
             rotation: 0,
             multiplier: 1,
-            bWidth: 4/50,
+            bWidth: Style.shape.bWidth.normal,
         },
     }
 

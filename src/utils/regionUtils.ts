@@ -943,6 +943,7 @@ class RegionUtils {
 
     // RAY
 
+    // for each id gets lines starting from that id going in the specified direction for each direction
     public static getRaysForArea(ids: number[], masterWidth: number, directions: number): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
             throw "Invalid directions for rays: " + directions;
@@ -974,5 +975,46 @@ class RegionUtils {
             }
         }
         return rays;
+    }
+
+    // NEIGHBORS
+
+    // for each id gets its neighbors in specified directions(if it has any) and can include the center id as the first id
+    public static getNeighborsForIdsOfArea(ids: number[], masterWidth: number, includeOrigin: boolean, directions: number): number[][] {
+        if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
+            throw "Invalid directions for rays: " + directions;
+        }
+        let dirs = [];
+        for (let i = 0; i < 8; i++) {
+            if ((directions & (1 << i)) !== 0) {
+                dirs.push(1 << i);
+            }
+        }
+        let spacings = [];
+        for (let i = 0; i < dirs.length; i++) {
+            spacings.push(RegionUtils.getSpacing(masterWidth, dirs[i]));
+        }
+        let regions: number[][] = [];
+        for (let i = 0; i < ids.length; i++) {
+            let originId = ids[i];
+            let region: number[] = includeOrigin ? [originId] : [];
+            for (let j = 0; j < dirs.length; j++) {
+                let dir = dirs[j];
+                if (originId % masterWidth === 0 && (dir & (RegionUtils.UP_LEFT | RegionUtils.LEFT | RegionUtils.DOWN_LEFT)) !== 0) {
+                    continue;
+                } else if (originId % masterWidth === masterWidth - 1 && (dir & (RegionUtils.UP_RIGHT | RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT)) !== 0) {
+                    continue;
+                }
+                let nextId = originId + spacings[j];
+                if (ArrayUtils.indexOfNumberSorted(ids, nextId) !== -1) {
+                    region.push(nextId);
+                }
+            }
+            if (includeOrigin ? (region.length === 1) : (region.length === 0)) {
+                continue;
+            }
+            regions.push(region);
+        }
+        return regions;
     }
 }

@@ -2,7 +2,7 @@ class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "consecutiveLine", "thermometer", "thermometerUnoriented",
-        "skyscraperArrow", "sumArrow", "fortress", "renban"
+        "skyscraperArrow", "sumArrow", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "fortress", "renban"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -858,6 +858,33 @@ class SudokuUtils {
                     false,
                     true,
                     regions,
+                    true
+                );
+                break;
+            case "countNeighbors":
+                let circleNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_8);
+                let crossNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_DIAGONAL);
+                regions = circleNeighbors.concat(crossNeighbors);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.region.countNeighbors.solve,
+                    Rule.solve.region.countNeighbors.solveDigitsRepeat,
+                    null,
+                    Display.region.countNeighbors.displayCircle,
+                    false,
+                    true,
+                    circleNeighbors,
+                    true
+                );
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.region.countNeighbors.solve,
+                    Rule.solve.region.countNeighbors.solveDigitsRepeat,
+                    null,
+                    Display.region.countNeighbors.displayCross,
+                    false,
+                    true,
+                    crossNeighbors,
                     true
                 );
                 break;

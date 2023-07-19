@@ -612,7 +612,7 @@ class Creator {
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-                            "japaneseArrowDiagonal", "japaneseArrowAllDirs",
+                            "japaneseArrowDiagonal", "japaneseArrowAllDirs", "countNeighbors",
                             "fortress", "killer", "renban",
                         ],
                         ruleWeights: [
@@ -624,7 +624,7 @@ class Creator {
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
-                            3, 1,
+                            3, 1, 3,
                             3, 4, 3,
                         ],
                         noRulesName: "normální",
@@ -642,8 +642,8 @@ class Creator {
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
                             ["consecutive", "consecutiveLine"],
                             ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-                                "consecutiveLine"], // have similar line width
-                            ["palindrome", "thermometer", "thermometerUnoriented"], // have similar line width
+                                "consecutiveLine", "countNeighbors"], // have similar line width
+                            ["palindrome", "thermometer", "thermometerUnoriented", "countNeighbors"], // have similar line width
                             ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
                         sizeIncrease: [],

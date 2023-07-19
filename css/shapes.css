@@ -19,6 +19,13 @@ div.shape.circle {
     border-radius: 50%; border: 2px solid var(--border-color);
 }
 
+div.shape.cross {
+    clip-path: polygon(2% 12%, 0 7%, 2% 2%, 7% 0, 12% 2%, 50% 40%,
+    88% 2%, 93% 0, 98% 2%, 100% 7%, 98% 12%, 60% 50%,
+    98% 88%, 100% 93%, 98% 98%, 93% 100%, 88% 98%, 50% 60%,
+    12% 98%, 7% 100%, 2% 98%, 0 93%, 2% 88%, 40% 50%);
+}
+
 div.shape.heptagon {
     clip-path: polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%);
 }

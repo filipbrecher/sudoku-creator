@@ -388,12 +388,16 @@ class CellContent {
         shape: string,
         color: string,
         borderColor: string | null = null,
+        bWidth: number | null = null,
         opacity: number | null = null,
         rotation: number | null = null,
         shapeMultiplier: number | null = null,
     ): HTMLDivElement {
         if (borderColor === null) {
             borderColor = color;
+        }
+        if (bWidth === null) {
+            bWidth = Style.default.shape.bWidth;
         }
         if (opacity === null) {
             opacity = Style.default.shape.opacity;
@@ -412,10 +416,10 @@ class CellContent {
         div.style.setProperty("--height", GraphicUtils.getPxSize(wrapperHeight * shapeMultiplier));
         div.style.setProperty("--width", GraphicUtils.getPxSize(wrapperWidth * shapeMultiplier));
 
-        let bWidth = Style.default.shape.bWidth * (wrapperHeight < wrapperWidth ? wrapperHeight : wrapperWidth);
+        let actualBorderWidth = bWidth * (wrapperHeight < wrapperWidth ? wrapperHeight : wrapperWidth);
         div.style.setProperty("--color", color);
         div.style.setProperty("--border-color", borderColor);
-        div.style.setProperty("border-width", GraphicUtils.getPxSize(bWidth));
+        div.style.setProperty("border-width", GraphicUtils.getPxSize(actualBorderWidth));
         div.style.setProperty("--opacity", `${opacity}`);
 
         if (rotation !== 0) {
@@ -432,6 +436,7 @@ class CellContent {
         shape: string,
         color: string,
         borderColor: string | null = null,
+        bWidth: number | null = null,
         rotation: number | null = null,
         shapeMultiplier: number | null = null,
     ): HTMLDivElement {
@@ -441,7 +446,7 @@ class CellContent {
         shapeWrapper.style.setProperty("height", GraphicUtils.getPxSize(height));
         shapeWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
 
-        let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, 1, rotation, shapeMultiplier);
+        let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, bWidth, 1, rotation, shapeMultiplier);
 
         shapeWrapper.appendChild(div);
         shapeWrapper.style.setProperty("z-index", "15");
@@ -456,10 +461,11 @@ class CellContent {
         shape: string,
         color: string,
         borderColor: string | null = null,
+        bWidth: number | null = null,
         rotation: number | null = null,
         shapeMultiplier: number | null = null,
     ): HTMLDivElement {
-        let shapeWrapper = CellContent.getOutskirtShapeWrapper(height, width, shape, color, borderColor, rotation, shapeMultiplier);
+        let shapeWrapper = CellContent.getOutskirtShapeWrapper(height, width, shape, color, borderColor, bWidth, rotation, shapeMultiplier);
 
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
@@ -475,6 +481,7 @@ class CellContent {
         shape: string,
         color: string,
         borderColor: string | null = null,
+        bWidth: number | null = null,
         opacity: number | null = null,
         rotation: number | null = null,
         shapeMultiplier: number | null = null,
@@ -482,7 +489,7 @@ class CellContent {
         let shapeWrapper = document.createElement("div");
         shapeWrapper.classList.add("shape-wrapper");
 
-        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, borderColor, opacity, rotation, shapeMultiplier);
+        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, borderColor, bWidth, opacity, rotation, shapeMultiplier);
 
         shapeWrapper.appendChild(div);
 
@@ -495,6 +502,7 @@ class CellContent {
         shape: string,
         color: string,
         borderColor: string | null = null,
+        bWidth: number | null = null,
         rotation: number | null = null,
         sizeMultiplier: number | null = null,
         shapeMultiplier: number | null = null,
@@ -508,7 +516,8 @@ class CellContent {
         wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
         wrapper.classList.add("outskirt-wrapper");
 
-        let shapeWrapper = CellContent.getOutskirtShapeWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier, shape, color, borderColor, rotation, shapeMultiplier);
+        let shapeWrapper = CellContent.getOutskirtShapeWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier,
+            shape, color, borderColor, bWidth, rotation, shapeMultiplier);
 
         wrapper.appendChild(shapeWrapper);
 
@@ -521,6 +530,7 @@ class CellContent {
         shape: string,
         color: string,
         borderColor: string | null = null,
+        bWidth: number | null = null,
         rotation: number | null = null,
         sizeMultiplier: number | null = null,
         shapeMultiplier: number | null = null,
@@ -534,7 +544,8 @@ class CellContent {
         wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
         wrapper.classList.add("outskirt-wrapper");
 
-        let shapeWrapper = CellContent.getBorderShapeWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier, shape, color, borderColor, rotation, shapeMultiplier);
+        let shapeWrapper = CellContent.getBorderShapeWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier,
+            shape, color, borderColor, bWidth, rotation, shapeMultiplier);
 
         wrapper.appendChild(shapeWrapper);
 
