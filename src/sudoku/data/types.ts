@@ -20,8 +20,8 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "countNeighbors" | "plusMinusLine" |
     "fortress" | "killer" | "renban";
 
-type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "rossini" |
-    "firstSeenEvenOdd" | "firstSeenOtherParity" | "xPositionValue";
+type OutsideRuleType = "skyscraper" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" |
+    "rossini" | "firstSeenEvenOdd" | "firstSeenOtherParity" | "xPositionValue";
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
@@ -35,6 +35,7 @@ type FourConnectDataType = {
     sizeIncrease: number[],
     areas: number[][],
     glueOrthogonals: [number, number][],
+    normalRegions: [number[][], number[][], number[][], number[][]];
 };
 
 // Clue[clueType][rule].solve

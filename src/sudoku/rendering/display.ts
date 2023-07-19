@@ -440,6 +440,28 @@ class Display {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
+        littleKiller: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                let dir = 0;
+                if (hintPos === null) {
+                    if (region.length < 2) {
+                        return;
+                    }
+                    Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+                    hintPos = Display.clue.getHintPosForDirectionalRegion(region);
+                    dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                } else {
+                    if (region.length < 1) {
+                        return;
+                    }
+                    dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
+                }
+                let square = frame.squares[hintPos[0]][hintPos[1]];
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrowThin, Style.color.black, null, null, rotation, 0.35, 0.8);
+                square.addContent(div);
+            },
+        },
         rossini: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null || (hintValues.length === 1 && hintValues[0] === 0)) {

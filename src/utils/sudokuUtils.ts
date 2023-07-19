@@ -146,6 +146,7 @@ class SudokuUtils {
         area: number[],
         height: number,
         width: number,
+        normalRegions: number[][],
         rule: OutsideRuleType,
         digitsRepeatInNormalRegions: boolean,
         hasHintPos: boolean | null = null,
@@ -235,6 +236,53 @@ class SudokuUtils {
                     true,
                     hintPos
                 );
+                break;
+            case "littleKiller":
+                regions = [];
+                let littleKillerDirs = RegionUtils.getOppositeDirs(directions);
+                let littleKillerRegions = RegionUtils.getLittleKillerLinesForRectangle(area, area[0], sudoku.width, height, width, littleKillerDirs, 2, null, true);
+                let singleRegionIds = [];
+                for (let i = 0; i < littleKillerRegions.length; i++) {
+                    if (littleKillerRegions[i].length === 2) {
+                        singleRegionIds.push(i);
+                        continue;
+                    }
+                    littleKillerRegions[i].shift()
+                    regions.push(littleKillerRegions[i]);
+                }
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.region.killer.solve,
+                    Rule.solve.region.killer.solveDigitsRepeat,
+                    flags,
+                    Display.line.littleKiller.display,
+                    false,
+                    true,
+                    regions,
+                    true
+                );
+                let singleRegions: number[][] = [];
+                let singleRegionHintPos: number[] = [];
+                for (let i = 0; i < singleRegionIds.length; i++) {
+                    let id = singleRegionIds[i];
+                    singleRegions.push([littleKillerRegions[id][1]]);
+                    singleRegionHintPos.push(littleKillerRegions[id][0]);
+                }
+                sudoku.addClues(
+                    singleRegions.length,
+                    Rule.solve.region.killer.solve,
+                    flags,
+                    Display.line.littleKiller.display,
+                    true,
+                    true,
+                    singleRegions,
+                    true,
+                    singleRegionHintPos,
+                    null
+                );
+                sudoku.updateBoardPreset("fullBinary", singleRegionHintPos, ~0);
+                sudoku.updateBoardPreset("task", singleRegionHintPos, 1);
+                regions = regions.concat(singleRegions);
                 break;
             case "rossini":
                 solve = digitsRepeatInNormalRegions ? Rule.solve.line.rossini.solveDigitsRepeat : Rule.solve.line.rossini.solve;

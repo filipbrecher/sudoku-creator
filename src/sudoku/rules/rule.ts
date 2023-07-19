@@ -59,14 +59,15 @@ class Rule {
         "fortress", "killer", "renban"
     ];
     public static OUTSIDE_RULES = [
-        "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
+        "skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "rossini",
         "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue"
     ];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
-        {en: "xSum", cz: "X sumy"}, {en: "rossini", cz: "rossini"}, {en: "firstSeenEvenOdd", cz: "první sudé a liché"},
+        {en: "xSum", cz: "X sumy"}, {en: "littleKiller", cz: "zabijáček"},
+        {en: "rossini", cz: "rossini"}, {en: "firstSeenEvenOdd", cz: "první sudé a liché"},
         {en: "firstSeenOtherParity", cz: "první opačné parity"}, {en: "xPositionValue", cz: "číslo na pozici X"},
         {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
         {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
@@ -2845,7 +2846,34 @@ class Rule {
 
             solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
                 if (hintValue === 0) {
-
+                    let firstBitCount = BinaryUtils.countBits32(binaries[0]);
+                    let secondBitCount = BinaryUtils.countBits32(binaries[0]);
+                    let singleId = 0;
+                    let multipleId = 0;
+                    if (firstBitCount === 0) {
+                        multipleId = 1;
+                    } else if (secondBitCount === 0) {
+                        singleId = 1;
+                    } else {
+                        return;
+                    }
+                    let single = BinaryUtils.getFirstBitShift(binaries[singleId]) + 1;
+                    let multiple = BinaryUtils.binary32ToNumbers(binaries[multipleId]);
+                    let newMultiple = 0;
+                    for (let i = 0; i < multiple.length; i++) {
+                        let sum = single + multiple[i];
+                        if (sum === 5 || sum === 10) {
+                            if ( !digitsRepeat && single === multiple[i]) {
+                                continue;
+                            }
+                            newMultiple |= 1 << (multiple[i] - 1);
+                        }
+                    }
+                    if (newMultiple === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    binaries[multipleId] = newMultiple;
                 } else {
                     let newFirst = 0;
                     let newSecond = 0;
