@@ -588,18 +588,18 @@ class Creator {
                         glues: ["stretched", "skyscraper", "outsideSumOfTwo", "outsideSumOfThree",
                             "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-                            "kropki", "kropkiSquared", "XV", "sum", "difference", "product", "quotient",
+                            "kropki", "kropkiSquared", "XV", "XVIXV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 1, 3, 3,
                             3, 3, 3, 3,
                             4, 4, 4, 4,
-                            4, 1, 4, 4, 4, 4, 4,
+                            4, 1, 3, 2000, 4, 4, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
                             "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X",
                             "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
-                            "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
+                            "kropkami", "kropkami na druhou", "XV", "X+VI+XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
@@ -612,7 +612,7 @@ class Creator {
                             "rossini", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                            "XV", "sum", "difference", "plusMinusLine", "product", "quotient",
+                            "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
@@ -625,7 +625,7 @@ class Creator {
                             3, 3, 3, 3,
                             3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3, 3, 1,
-                            3, 3, 3, 3, 3, 3,
+                            3, 3000, 3, 3, 3, 3, 3,
                             1, 1, 1, 1,
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
@@ -638,7 +638,7 @@ class Creator {
                             ["skyscraper", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
                                 "firstSeenEvenOdd", "xPositionValue"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                                "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
+                                "XV", "XVIXV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                                 "quadro", "fullOrHalf", "groupSum", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow"],
@@ -1045,10 +1045,11 @@ class Creator {
                                 );
                                 break;
                             case "XV":
+                            case "XVIXV":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair.XV.solveDigitsRepeat,
+                                    Rule.solve.pair[data.glue].solveDigitsRepeat,
                                     null,
-                                    Display.orthogonal.XV.displayInOneCellGap,
+                                    Display.orthogonal[data.glue].displayInOneCellGap,
                                     false,
                                     true,
                                     glueOrthogonals,

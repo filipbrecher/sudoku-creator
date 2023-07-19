@@ -50,7 +50,7 @@ class Rule {
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-        "XV", "sum", "difference", "plusMinusLine", "product", "quotient", "square", "prime", "squarePrime",
+        "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient", "square", "prime", "squarePrime",
         "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
@@ -78,7 +78,7 @@ class Rule {
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"},
         {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "(ne)rovnosti"},
         {en: "fortress", cz: "pevnosti"}, {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
-        {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
+        {en: "XV", cz: "XV"}, {en: "XVIXV", cz: "X+VI+XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
         {en: "plusMinusLine", cz: "plus/mínus čáry"}, {en: "product", cz: "součiny"},
         {en: "quotient", cz: "podíly"}, {en: "square", cz: "druhé mocniny"}, {en: "prime", cz: "prvočísla"},
         {en: "squarePrime", cz: "druhé mocniny a prvočísla"},
@@ -350,6 +350,14 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.XV.solve(binaries, hint, solveType, true);
+                },
+            },
+            XVIXV: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.XVIXV.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.XVIXV.solve(binaries, hint, solveType, true);
                 },
             },
             sum: {
@@ -2862,7 +2870,7 @@ class Rule {
                     let newMultiple = 0;
                     for (let i = 0; i < multiple.length; i++) {
                         let sum = single + multiple[i];
-                        if (sum === 5 || sum === 10) {
+                        if (sum !== 5 && sum !== 10) {
                             if ( !digitsRepeat && single === multiple[i]) {
                                 continue;
                             }
@@ -2910,7 +2918,91 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // X + VI + XV
+        XVIXV: {
+            getHint(binaries: number[]): number {
+                let sum = BinaryUtils.getFirstBitShift(binaries[0]) + BinaryUtils.getFirstBitShift(binaries[1]) + 2;
+                if (sum === 6 || sum === 10 || sum === 15) {
+                    return sum;
+                }
+                return 0;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    let firstBitCount = BinaryUtils.countBits32(binaries[0]);
+                    let secondBitCount = BinaryUtils.countBits32(binaries[0]);
+                    let singleId = 0;
+                    let multipleId = 0;
+                    if (firstBitCount === 0) {
+                        multipleId = 1;
+                    } else if (secondBitCount === 0) {
+                        singleId = 1;
+                    } else {
+                        return;
+                    }
+                    let single = BinaryUtils.getFirstBitShift(binaries[singleId]) + 1;
+                    let multiple = BinaryUtils.binary32ToNumbers(binaries[multipleId]);
+                    let newMultiple = 0;
+                    for (let i = 0; i < multiple.length; i++) {
+                        let sum = single + multiple[i];
+                        if (sum !== 6 && sum !== 10 && sum !== 15) {
+                            if ( !digitsRepeat && single === multiple[i]) {
+                                continue;
+                            }
+                            newMultiple |= 1 << (multiple[i] - 1);
+                        }
+                    }
+                    if (newMultiple === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    binaries[multipleId] = newMultiple;
+                } else {
+                    let newFirst = 0;
+                    let newSecond = 0;
+                    for (let i = 0; i < hintValue - 1; i++) {
+                        let first = 1 << i;
+                        let second = 1 << (hintValue - i - 2);
+                        if ((binaries[0] & first) !== 0 && (binaries[1] & second) !== 0) {
+                            if ( !digitsRepeat && first === second) {
+                                continue;
+                            }
+                            newFirst |= first;
+                            newSecond |= second;
+                        }
+                    }
+                    binaries[0] = newFirst;
+                    binaries[1] = newSecond;
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.pair.XVIXV;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;

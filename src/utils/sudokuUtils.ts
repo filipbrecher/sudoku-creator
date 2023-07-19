@@ -495,12 +495,13 @@ class SudokuUtils {
                 );
                 break;
             case "XV":
+            case "XVIXV":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.XV.solveDigitsRepeat : Rule.solve.pair.XV.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.pair[rule].solveDigitsRepeat : Rule.solve.pair[rule].solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
                     flags,
-                    Display.orthogonal.XV.display,
+                    Display.orthogonal[rule].display,
                     false,
                     true,
                     regions,

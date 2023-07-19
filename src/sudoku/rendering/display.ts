@@ -919,6 +919,14 @@ class Display {
                 square.addContent(div);
             },
         },
+        XVIXV: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.XV.display(frame, region, hintValues, hintPos);
+            },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.XV.displayInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
         sum: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2) {
