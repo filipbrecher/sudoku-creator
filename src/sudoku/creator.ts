@@ -594,7 +594,7 @@ class Creator {
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
                             "prvním opačné parity", "X sumami", "hodnotami na pozici X",
-                            "nesousledně", "sousledně", "souslednými zobáčky", "rovnostmi/nerovnostmi",
+                            "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
                             "kropkami", "kropkami na druhou", "XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
@@ -608,7 +608,8 @@ class Creator {
                             "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-                            "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
+                            "XV", "sum", "difference", "plusMinusLine", "product", "quotient",
+                            "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
@@ -620,7 +621,8 @@ class Creator {
                             3, 3, 3,
                             3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3, 3, 1,
-                            3, 3, 3, 3, 3, 1, 1, 1, 1,
+                            3, 3, 3, 3000, 3, 3,
+                            1, 1, 1, 1,
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
@@ -642,8 +644,8 @@ class Creator {
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
                             ["consecutive", "consecutiveLine"],
                             ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-                                "consecutiveLine", "countNeighbors"], // have similar line width
-                            ["palindrome", "thermometer", "thermometerUnoriented", "countNeighbors"], // have similar line width
+                                "consecutiveLine", "countNeighbors", "plusMinusLine"], // have similar line width
+                            ["palindrome", "thermometer", "thermometerUnoriented", "countNeighbors", "plusMinusLine"], // have similar line width
                             ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
                         sizeIncrease: [],

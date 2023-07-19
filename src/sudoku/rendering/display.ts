@@ -931,6 +931,27 @@ class Display {
                 Display.orthogonal.sum.displayInOneCellGap(frame, region, hintValues, hintPos);
             },
         },
+        plusMinusLine: {
+            // hintValue 0 means not true, 1 means true
+            displayMinus(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let div = CellContent.getLine(square, 0, 0.7, 0, -0.35,
+                    Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
+                square.addContent(div);
+            },
+            displayPlus(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let div = CellContent.getLine(square, 0.7, 0, -0.35, 0,
+                    Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
+                square.addContent(div);
+            },
+        },
         product: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.orthogonal.sum.display(frame, region, hintValues, hintPos);

@@ -471,6 +471,45 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "plusMinusLine":
+                let plusNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.UP | RegionUtils.DOWN);
+                let minusNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.RIGHT | RegionUtils.LEFT);
+                let correctedPlus = [];
+                for (let i = 0; i < plusNeighbors.length; i++) {
+                    if (plusNeighbors[i].length === 3) {
+                        correctedPlus.push(plusNeighbors[i]);
+                    }
+                }
+                let correctedMinus = [];
+                for (let i = 0; i < minusNeighbors.length; i++) {
+                    if (minusNeighbors[i].length === 3) {
+                        correctedMinus.push(minusNeighbors[i]);
+                    }
+                }
+                regions = correctedPlus.concat(correctedMinus);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.pair.plusLine.solve,
+                    Rule.solve.pair.plusLine.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.plusMinusLine.displayPlus,
+                    false,
+                    true,
+                    correctedPlus,
+                    true
+                );
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.pair.minusLine.solve,
+                    Rule.solve.pair.minusLine.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.plusMinusLine.displayMinus,
+                    false,
+                    true,
+                    correctedMinus,
+                    true
+                );
+                break;
             case "product":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.product.solveDigitsRepeat : Rule.solve.pair.product.solve;

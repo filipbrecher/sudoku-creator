@@ -50,7 +50,8 @@ class Rule {
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-        "XV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku5", "makodoku6", "makodoku9",
+        "XV", "sum", "difference", "plusMinusLine", "product", "quotient", "square", "prime", "squarePrime",
+        "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
@@ -74,9 +75,10 @@ class Rule {
         {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"}, {en: "antizebra", cz: "antizebra"},
         {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"}, {en: "antiwizard", cz: "antiwizard"},
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"},
-        {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "rovnosti/nerovnosti"},
+        {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "(ne)rovnosti"},
         {en: "fortress", cz: "pevnosti"}, {en: "kropki", cz: "kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
-        {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"}, {en: "product", cz: "součiny"},
+        {en: "XV", cz: "XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
+        {en: "plusMinusLine", cz: "plus/mínus čáry"}, {en: "product", cz: "součiny"},
         {en: "quotient", cz: "podíly"}, {en: "square", cz: "druhé mocniny"}, {en: "prime", cz: "prvočísla"},
         {en: "squarePrime", cz: "druhé mocniny a prvočísla"},
         {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"},
@@ -363,6 +365,22 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.difference.solve(binaries, hint, solveType, true);
+                },
+            },
+            plusLine: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.plusMinusLine.solve(binaries, hint, solveType, false, true);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.plusMinusLine.solve(binaries, hint, solveType, true, true);
+                },
+            },
+            minusLine: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.plusMinusLine.solve(binaries, hint, solveType, false, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.plusMinusLine.solve(binaries, hint, solveType, true, false);
                 },
             },
             product: {
@@ -2965,6 +2983,110 @@ class Rule {
                         return null;
                     case (Rule.SOLVE_ALL):
                         Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint - 0 means not true, 1 means true
+        plusMinusLine: {
+            getHint(binaries: number[], isPlus: boolean): number {
+                let result = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let first = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[2]) + 1;
+                if (isPlus) {
+                    return (first + second) === result ? 1 : 0;
+                } else {
+                    if (first > second) {
+                        return (first - second) === result ? 1 : 0;
+                    } else {
+                        return (second - first) === result ? 1 : 0;
+                    }
+                }
+            },
+
+            solveBinaries(firstNumber: number, binaries: number[], hintValue: number, digitsRepeat: boolean, isPlus: boolean): void {
+                if (hintValue === 0) {
+                    if (BinaryUtils.countBits32(binaries[0]) === 1) {
+                        let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                        let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                        let newSecond = 0;
+                        for (let i = 0; i < second.length; i++) {
+                            let isNotTrue = isPlus ? (first + second[i] !== firstNumber) : (first - second[i] !== firstNumber && second[i] - first !== firstNumber);
+                            if (isNotTrue) {
+                                if ( !digitsRepeat && first === second[i]) {
+                                    continue;
+                                }
+                                newSecond |= 1 << (second[i] - 1);
+                            }
+                        }
+                        if (newSecond === 0) {
+                            binaries[0] = 0;
+                            return;
+                        }
+                        binaries[1] = newSecond
+                    } else if (BinaryUtils.countBits32(binaries[1]) === 1) {
+                        let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                        let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                        let newFirst = 0;
+                        for (let i = 0; i < first.length; i++) {
+                            let isNotTrue = isPlus ? (second + first[i] !== firstNumber) : (second - first[i] !== firstNumber && first[i] - second !== firstNumber);
+                            if (isNotTrue) {
+                                if ( !digitsRepeat && second === first[i]) {
+                                    continue;
+                                }
+                                newFirst |= 1 << (first[i] - 1);
+                            }
+                        }
+                        binaries[0] = newFirst
+                    }
+                } else {
+                    if (isPlus) {
+                        Rule.pair.sum.solveBinaries(binaries, firstNumber, digitsRepeat);
+                    } else {
+                        Rule.pair.difference.solveBinaries(binaries, firstNumber, digitsRepeat);
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], hintValue: number, digitsRepeat: boolean, isPlus: boolean): void {
+                let newBinaries = [0, 0, 0];
+                for (let i = 0; i < 32; i++) {
+                    if ((binaries[0] & (1 << i)) === 0) {
+                        continue;
+                    }
+                    let copy = [binaries[1], binaries[2]];
+                    Rule.pair.plusMinusLine.solveBinaries(i + 1, copy, hintValue, digitsRepeat, isPlus);
+                    if (copy[0] !== 0) {
+                        newBinaries[0] |= 1 << i;
+                        newBinaries[1] |= copy[0];
+                        newBinaries[2] |= copy[1];
+                    }
+                }
+                binaries[0] &= newBinaries[0];
+                binaries[1] &= newBinaries[1];
+                binaries[2] &= newBinaries[2];
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean, isPlus: boolean): number[] | null {
+                let _this = Rule.pair.plusMinusLine;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, isPlus)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries, isPlus);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveAll(binaries, hint![0], digitsRepeat, isPlus);
+                        return null;
+                    case (Rule.SOLVE_ALL):
                         return null;
                     default:
                         return null;
