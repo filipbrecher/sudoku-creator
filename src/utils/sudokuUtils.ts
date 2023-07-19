@@ -17,14 +17,18 @@ class SudokuUtils {
         from: number | [y: number, x: number],
         height: number,
         width: number,
+        flags: number | null = null,
     ): number[][] {
+        if (flags === null) {
+            flags = Solver.flags.NORMAL_TRIPLE;
+        }
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
         sudoku.addCustomDisplay(Display.border.displayArea, area);
         let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
         sudoku.addSameCluesDiffRegions(
             Rule.solve.region.normal.solve,
-            Solver.flags.NORMAL_TRIPLE,
+            flags,
             Display.none,
             true,
             true,
@@ -41,15 +45,19 @@ class SudokuUtils {
         height: number,
         width: number,
         subHeight: number,
-        subWidth: number
+        subWidth: number,
+        flags: number | null = null,
     ): number[][] {
-        let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
+        if (flags === null) {
+            flags = Solver.flags.NORMAL_TRIPLE;
+        }
+        let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags);
 
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
         sudoku.addSameCluesDiffRegions(
             Rule.solve.region.normal.solve,
-            Solver.flags.NORMAL_TRIPLE,
+            flags,
             Display.region.normal.display,
             true,
             true,
@@ -69,19 +77,20 @@ class SudokuUtils {
         subHeight: number | null = null,
         subWidth: number | null = null,
         irregularRegionSize: number | null = null,
+        flags: number | null = null,
     ): number[][] {
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
 
         let normalRegions = [];
         switch (regionType) {
             case "none":
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags);
                 break;
             case "region":
                 if (subHeight === null || subWidth === null) {
                     throw "SubHeight and SubWidth must not be null when creating a region sudoku.";
                 }
-                normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth);
+                normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth, flags);
                 break;
             case "irregular":
                 if (height === width) {
@@ -90,7 +99,7 @@ class SudokuUtils {
                 if (irregularRegionSize === null) {
                     throw "IrregularRegionSize must not be null when creating an irregular region sudoku.";
                 }
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags);
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, irregularRegionSize, irregularRegionSize, irregularRegionSize);
                 regCreator.createNewRegionSizes();
@@ -98,7 +107,7 @@ class SudokuUtils {
                 let irregularRegions = SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, Math.floor((1.6)**irregularRegionSize),
                     Rule.solve.region.normal.solve,
-                    null,
+                    flags,
                     Display.region.normal.display,
                     true,
                     true
@@ -118,7 +127,7 @@ class SudokuUtils {
                 }
                 normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
 
-                let scatteredRegions = SudokuUtils.buildSudokuWithScatteredRegion(sudoku, area, irregularRegionSize, irregularRegionSize, irregularRegionSize, null);
+                let scatteredRegions = SudokuUtils.buildSudokuWithScatteredRegion(sudoku, area, irregularRegionSize, irregularRegionSize, irregularRegionSize, flags);
                 if ( !sudoku.hasSolution) {
                     console.log("  scattered region creation was unsuccessful");
                     return normalRegions;
@@ -141,13 +150,17 @@ class SudokuUtils {
         digitsRepeatInNormalRegions: boolean,
         hasHintPos: boolean | null = null,
         directions: number | null = null,
-        noTaskInBinaries: boolean = false,
+        noTaskInBinaries: boolean | null = null,
+        flags: number | null = null,
     ): void {
         if (hasHintPos === null) {
             hasHintPos = false;
         }
         if (directions === null) {
             directions = RegionUtils.ALL_DIRS_4;
+        }
+        if (noTaskInBinaries === null) {
+            noTaskInBinaries = false;
         }
         let orthogonals = directions & RegionUtils.ALL_DIRS_4;
         let diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
@@ -179,7 +192,7 @@ class SudokuUtils {
                 sudoku.addClues(
                     regions.length,
                     solve,
-                    null,
+                    flags,
                     display,
                     hasHintPos,
                     hasHintPos ? true : isForced,
@@ -200,7 +213,7 @@ class SudokuUtils {
                 sudoku.addClues(
                     regions.length,
                     solve,
-                    null,
+                    flags,
                     Display.line.outsideSum.display,
                     hasHintPos,
                     false,
@@ -214,7 +227,7 @@ class SudokuUtils {
                 sudoku.addClues(
                     regions.length,
                     solve,
-                    null,
+                    flags,
                     Display.line.xSum.display,
                     hasHintPos,
                     false,
@@ -233,7 +246,7 @@ class SudokuUtils {
                 sudoku.addClues(
                     regions.length,
                     solve,
-                    null,
+                    flags,
                     Display.line.rossini.display,
                     hasHintPos,
                     true,
@@ -255,7 +268,7 @@ class SudokuUtils {
                 sudoku.addClues(
                     regions.length,
                     solve,
-                    null,
+                    flags,
                     Display.line[rule].display,
                     false,
                     isForced,
@@ -268,7 +281,7 @@ class SudokuUtils {
                 sudoku.addClues(
                     regions.length,
                     solve,
-                    null,
+                    flags,
                     Display.line.xPositionValue.display,
                     hasHintPos,
                     false,
@@ -295,7 +308,8 @@ class SudokuUtils {
         normalRegions: number[][],
         rule: InsideRuleType,
         digitsRepeatInNormalRegions: boolean,
-        noTaskInBinaries: boolean
+        noTaskInBinaries: boolean,
+        flags: number | null = null,
     ): Sudoku {
         let copy: Sudoku;
         let regions: number[][] = [];
@@ -331,7 +345,7 @@ class SudokuUtils {
                 for (let i = 0; i < area.length; i++) {
                     sudoku.addClue(
                         solve,
-                        null,
+                        flags,
                         display,
                         false,
                         isForced,
@@ -367,7 +381,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.nonconsecutive.solveDigitsRepeat : Rule.solve.pair.nonconsecutive.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     null,
                     true,
                     true,
@@ -386,7 +400,7 @@ class SudokuUtils {
                 }
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     display,
                     false,
                     true,
@@ -398,7 +412,7 @@ class SudokuUtils {
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.pair.greaterThanOrEqual.solve,
-                    null,
+                    flags,
                     Display.orthogonal.greaterThanOrEqual.display,
                     false,
                     false,
@@ -411,7 +425,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.kropki.solveDigitsRepeat : Rule.solve.pair.kropki.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.kropki.display,
                     false,
                     true,
@@ -424,7 +438,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.kropkiSquared.solveDigitsRepeat : Rule.solve.pair.kropkiSquared.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.kropkiSquared.display,
                     false,
                     true,
@@ -437,7 +451,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.XV.solveDigitsRepeat : Rule.solve.pair.XV.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.XV.display,
                     false,
                     true,
@@ -450,7 +464,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.sum.solveDigitsRepeat : Rule.solve.pair.sum.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.sum.display,
                     false,
                     false,
@@ -463,7 +477,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.difference.solveDigitsRepeat : Rule.solve.pair.difference.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.difference.display,
                     false,
                     false,
@@ -491,7 +505,7 @@ class SudokuUtils {
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                     Rule.solve.pair.plusLine.solve,
                     Rule.solve.pair.plusLine.solveDigitsRepeat,
-                    null,
+                    flags,
                     Display.orthogonal.plusMinusLine.displayPlus,
                     false,
                     true,
@@ -502,7 +516,7 @@ class SudokuUtils {
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                     Rule.solve.pair.minusLine.solve,
                     Rule.solve.pair.minusLine.solveDigitsRepeat,
-                    null,
+                    flags,
                     Display.orthogonal.plusMinusLine.displayMinus,
                     false,
                     true,
@@ -515,7 +529,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.product.solveDigitsRepeat : Rule.solve.pair.product.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.product.display,
                     false,
                     false,
@@ -528,7 +542,7 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Rule.solve.pair.quotient.solveDigitsRepeat : Rule.solve.pair.quotient.solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.quotient.display,
                     false,
                     false,
@@ -543,7 +557,7 @@ class SudokuUtils {
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.squarePrime.display,
                     false,
                     true,
@@ -566,7 +580,7 @@ class SudokuUtils {
                 }
                 sudoku.addSameCluesDiffRegions(
                     solve,
-                    null,
+                    flags,
                     Display.orthogonal.makodoku.display,
                     false,
                     true,
@@ -578,7 +592,7 @@ class SudokuUtils {
                 regions = RegionUtils.getQuadsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.quad.quadro.solve,
-                    null,
+                    flags,
                     null,
                     true,
                     true,
@@ -589,7 +603,7 @@ class SudokuUtils {
                 regions = RegionUtils.getQuadsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.quad.fullOrHalf.solve,
-                    null,
+                    flags,
                     Display.quad.fullOrHalf.display,
                     false,
                     true,
@@ -603,7 +617,7 @@ class SudokuUtils {
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                     Rule.solve.quad.groupSum.solve,
                     Rule.solve.quad.groupSum.solveDigitsRepeat,
-                    null,
+                    flags,
                     Display.quad.groupSum.display,
                     false,
                     false,
@@ -619,7 +633,7 @@ class SudokuUtils {
                 }
                 sudoku.addSameCluesDiffRegions(
                     Rule.solve.region.normal.solve,
-                    null,
+                    flags,
                     Display.line.diagonal.display,
                     true,
                     true,
@@ -641,7 +655,7 @@ class SudokuUtils {
                     for (let i = 0; i < regions.length; i++) {
                         sudoku.addClue(
                             Rule.solve.line.palindrome.solve,
-                            null,
+                            flags,
                             regions[i].length > 8 ? Display.line.palindrome.displayNumbered : Display.line.palindrome.display,
                             true,
                             true,
@@ -679,7 +693,7 @@ class SudokuUtils {
                     if (regions.length > 0) {
                         sudoku.addSameCluesDiffRegions(
                             Rule.solve.line.sequence.solve,
-                            null,
+                            flags,
                             Display.line.sequence.display,
                             true,
                             true,
@@ -717,7 +731,7 @@ class SudokuUtils {
                         sudoku, normalRegions, false, true,
                         Rule.solve.pair.consecutive.solve,
                         Rule.solve.pair.consecutive.solveDigitsRepeat,
-                        null,
+                        flags,
                         null,
                         true,
                         true,
@@ -757,7 +771,7 @@ class SudokuUtils {
                     if (regions.length > 0) {
                         sudoku.addSameCluesDiffRegions(
                             Rule.solve.line[rule].solve,
-                            null,
+                            flags,
                             Display.line[rule].display,
                             true,
                             true,
@@ -800,7 +814,7 @@ class SudokuUtils {
                             sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                             Rule.solve.line[rule].solve,
                             Rule.solve.line[rule].solveDigitsRepeat,
-                            null,
+                            flags,
                             Display.line[rule].display,
                             true,
                             true,
@@ -845,7 +859,7 @@ class SudokuUtils {
                                 sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                                 Rule.solve.line.countDifferentOnes.solve,
                                 Rule.solve.line.countDifferentOnes.solveDigitsRepeat,
-                                null,
+                                flags,
                                 Display.line.countDifferentOnes.display,
                                 true,
                                 true,
@@ -856,7 +870,7 @@ class SudokuUtils {
                         } else {
                             sudoku.addClue(
                                 Rule.solve.line[rule].solve,
-                                null,
+                                flags,
                                 Display.line.countTheParityOnes.display,
                                 true,
                                 true,
@@ -892,7 +906,7 @@ class SudokuUtils {
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                     Rule.solve.line.japaneseArrow.solve,
                     Rule.solve.line.japaneseArrow.solveDigitsRepeat,
-                    null,
+                    flags,
                     Display.line.japaneseArrow.displaySmallArrow,
                     false,
                     true,
@@ -908,7 +922,7 @@ class SudokuUtils {
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                     Rule.solve.region.countNeighbors.solve,
                     Rule.solve.region.countNeighbors.solveDigitsRepeat,
-                    null,
+                    flags,
                     Display.region.countNeighbors.displayCircle,
                     false,
                     true,
@@ -919,7 +933,7 @@ class SudokuUtils {
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                     Rule.solve.region.countNeighbors.solve,
                     Rule.solve.region.countNeighbors.solveDigitsRepeat,
-                    null,
+                    flags,
                     Display.region.countNeighbors.displayCross,
                     false,
                     true,
@@ -944,7 +958,7 @@ class SudokuUtils {
                     sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, fortressArea);
                     sudoku.addSameCluesDiffRegions(
                         Rule.solve.pair.greaterThanOrEqual.solve,
-                        null,
+                        flags,
                         null,
                         true,
                         true,
@@ -980,7 +994,7 @@ class SudokuUtils {
                             sudoku, normalRegions, digitsRepeatInNormalRegions, false,
                             Rule.solve.region.killer.solve,
                             Rule.solve.region.killer.solveDigitsRepeat,
-                            null,
+                            flags,
                             Display.region.killer.display,
                             false,
                             true,
@@ -1012,7 +1026,7 @@ class SudokuUtils {
                         regions = renbanRegions;
                         sudoku.addSameCluesDiffRegions(
                             Rule.solve.region.renban.solve,
-                            null,
+                            flags,
                             Display.region.renban.displayGreyBackground,
                             true,
                             true,

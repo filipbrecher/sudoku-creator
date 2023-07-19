@@ -164,9 +164,13 @@ class Creator {
             regionType: NormalRegionType,
             subHeight: number | null = null,
             subWidth: number | null = null,
-            noTaskInBinaries: boolean = false,
+            noTaskInBinaries: boolean | null = null,
             solutionTries: number | null = null,
+            flags: number | null = null,
         ): Sudoku {
+            if (noTaskInBinaries === null) {
+                noTaskInBinaries = false;
+            }
             let additionalSize = 0;
             if (rules !== null) {
                 if ( !Array.isArray(rules)) {
@@ -190,16 +194,16 @@ class Creator {
                 sudoku.name += `1-${binarySize} `;
             }
 
-            let normalRegions = SudokuUtils.addNormalRegions(sudoku, from, fullBinary, size, size, regionType, subHeight, subWidth, size);
+            let normalRegions = SudokuUtils.addNormalRegions(sudoku, from, fullBinary, size, size, regionType, subHeight, subWidth, size, flags);
 
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
                     if (Rule.INSIDE_RULES.indexOf(rules[i]) !== -1) {
                         let rule: any = rules[i];
-                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskInBinaries);
+                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskInBinaries, flags);
                     } else if (Rule.OUTSIDE_RULES.indexOf(rules[i]) !== -1) {
                         let rule: any = rules[i];
-                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4);
+                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskInBinaries, flags);
                         if (noTaskInBinaries) {
                             sudoku.updateBoardPreset("task", area, 0);
                         }

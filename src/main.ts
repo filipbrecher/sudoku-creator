@@ -366,7 +366,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 6, "outsideSumOfTwo", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfTwo", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "outsideSumOfThree", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfThree", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfThree", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "xSum", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xSum", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "rossini", "region", 2, 3);
