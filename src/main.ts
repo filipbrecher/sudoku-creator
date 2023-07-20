@@ -382,6 +382,9 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOtherParity", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "xPositionValue", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "outside", "region", 2, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3, true);
+        // creator.setLastDimensions(2, 300, null);
         // creator.nextSudoku = Creator.get.basic(6, 6, "evenOrOdd", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOrOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "evenAndOdd", "region", 2, 3);

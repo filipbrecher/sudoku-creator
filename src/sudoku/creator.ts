@@ -589,18 +589,18 @@ class Creator {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
                         glues: ["stretched", "skyscraper", "skyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
-                            "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue",
+                            "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue", "outside",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "kropkiSquared", "XV", "XVIXV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 1, 1, 3, 3,
-                            3, 3, 3, 3,
+                            3, 3, 3, 3, 3,
                             4, 4, 4, 4,
                             4, 1, 3, 2, 4, 4, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
-                            "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X",
+                            "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X", "outside",
                             "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
                             "kropkami", "kropkami na druhou", "XV", "X+VI+XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
@@ -612,7 +612,7 @@ class Creator {
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
                             "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
-                            "rossini", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
+                            "rossini", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                             "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient",
@@ -625,7 +625,7 @@ class Creator {
                         ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3,
+                            3, 3, 3, 3, 3,
                             3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3, 3, 1,
                             3, 3, 3, 3, 3, 3, 3,
@@ -639,7 +639,7 @@ class Creator {
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
-                                "firstSeenEvenOdd", "xPositionValue"],
+                                "firstSeenEvenOdd", "xPositionValue", "outside"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "XVIXV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                                 "quadro", "fullOrHalf", "groupSum", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "littleKiller"], // similar rendering
@@ -896,6 +896,7 @@ class Creator {
                             case "firstSeenOtherParity":
                             case "xSum":
                             case "xPositionValue":
+                            case "outside":
                                 let regions = [
                                     RegionUtils.getGridlinesForArea(data.areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
                                     RegionUtils.getGridlinesForArea(data.areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
@@ -912,35 +913,53 @@ class Creator {
 
                                 let allRegs = regions[0].concat(regions[1], regions[2], regions[3]);
                                 let allHints = hints[0].concat(hints[1], hints[2], hints[3]);
-                                if (data.glue === "skyscraper") {
-                                    sudoku.updateBoardPreset("fullBinary", allHints, 63);
-                                    for (let i = 0; i < 4; i++) {
-                                        if (sudokus[i].rules.indexOf("nonconsecutive") !== -1) {
-                                            sudoku.updateBoardPreset("fullBinary", hints[i], 15);
+                                switch (data.glue) {
+                                    case "skyscraper":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
+                                        for (let i = 0; i < 4; i++) {
+                                            if (sudokus[i].rules.indexOf("nonconsecutive") !== -1) {
+                                                sudoku.updateBoardPreset("fullBinary", hints[i], 0b1111);
+                                            }
                                         }
-                                    }
-                                    solve = Rule.solve.line.skyscraper.solve;
-                                } else if (data.glue === "skyscraperVisible") {
-                                    sudoku.updateBoardPreset("fullBinary", allHints, 63);
-                                    solve = Rule.solve.line.skyscraperVisible.solve;
-                                } else if (data.glue === "xSum") {
-                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
-                                    solve = Rule.solve.line.xSum.solve;
-                                } else if (data.glue === "xPositionValue") {
-                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 6) - 1);
-                                    solve = Rule.solve.line.xPositionValue.solve;
-                                } else if (data.glue === "firstSeenOtherParity") {
-                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 6) - 1);
-                                    solve = Rule.solve.line.firstSeenOtherParity.solve;
-                                } else { // data.glue === "outsideSumOfTwo" || data.glue === "outsideSumOfThree"
-                                    sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 3);
-                                    let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
-                                    let outsideSumRegs: number[][] = [];
-                                    for (let i = 0; i < allRegs.length; i++) {
-                                        outsideSumRegs.push(allRegs[i].slice(0, regionLength));
-                                    }
-                                    allRegs = outsideSumRegs;
-                                    solve = Rule.solve.line.outsideSum.solve;
+                                        solve = Rule.solve.line.skyscraper.solve;
+                                        break;
+                                    case "skyscraperVisible":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
+                                        solve = Rule.solve.line.skyscraperVisible.solve;
+                                        break;
+                                    case "xSum":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
+                                        solve = Rule.solve.line.xSum.solve;
+                                        break;
+                                    case "xPositionValue":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
+                                        solve = Rule.solve.line.xPositionValue.solve;
+                                        break;
+                                    case "firstSeenOtherParity":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
+                                        solve = Rule.solve.line.firstSeenOtherParity.solve;
+                                        break;
+                                    case "outsideSumOfTwo":
+                                    case "outsideSumOfThree":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 0b11);
+                                        let regionLength = data.glue === "outsideSumOfTwo" ? 2 : 3;
+                                        let outsideSumRegs: number[][] = [];
+                                        for (let i = 0; i < allRegs.length; i++) {
+                                            outsideSumRegs.push(allRegs[i].slice(0, regionLength));
+                                        }
+                                        allRegs = outsideSumRegs;
+                                        solve = Rule.solve.line.outsideSum.solve;
+                                        break;
+                                    case "outside":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
+                                        let outsideRegs: number[][] = [];
+                                        for (let i = 0; i < allRegs.length; i++) {
+                                            outsideRegs.push(allRegs[i].slice(0, 3));
+                                        }
+                                        allRegs = outsideRegs;
+                                        solve = Rule.solve.line.outside.solve;
+                                        break;
+                                    default: throw "Impossible to reach";
                                 }
                                 sudoku.addClues(
                                     allRegs.length,

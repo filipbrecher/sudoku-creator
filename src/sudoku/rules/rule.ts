@@ -37,7 +37,7 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
-        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue",
+        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
@@ -60,15 +60,15 @@ class Rule {
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "rossini",
-        "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue"
+        "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside"
     ];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "skyscraperVisible", cz: "viditelné mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
-        {en: "xSum", cz: "X sumy"}, {en: "littleKiller", cz: "zabijáček"},
-        {en: "rossini", cz: "rossini"}, {en: "firstSeenEvenOdd", cz: "první sudé a liché"},
-        {en: "firstSeenOtherParity", cz: "první opačné parity"}, {en: "xPositionValue", cz: "číslo na pozici X"},
+        {en: "xSum", cz: "X sumy"}, {en: "littleKiller", cz: "zabijáček"}, {en: "rossini", cz: "rossini"},
+        {en: "firstSeenEvenOdd", cz: "první sudé a liché"}, {en: "firstSeenOtherParity", cz: "první opačné parity"},
+        {en: "xPositionValue", cz: "číslo na pozici X"}, {en: "outside", cz: "outside"},
         {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
         {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
@@ -213,6 +213,14 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.line.xPositionValue.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            outside: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.outside.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.outside.solve(binaries, hint, solveType, true);
                 },
             },
 
@@ -1921,6 +1929,192 @@ class Rule {
                         return null;
                     case (Rule.SOLVE_ALL):
                         _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // the hint tells you the numbers that appear in the region (3 cells), saved like this: 120305 = 12, 3, 5 or 104 = 1, 4
+        outside: {
+            getHint(binaries: number[], determinate: boolean): number {
+                let hint = [];
+                for (let i = 0; i < binaries.length; i++) {
+                    let next = BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                    if (hint.indexOf(next) === -1) {
+                        hint.push(next);
+                    }
+                }
+                if (determinate) {
+                    let hintCount = Math.floor(Math.random() * hint.length) + 1;
+                    if (hintCount === 1) {
+                        return(ArrayUtils.getRandomElement(hint));
+                    } else if (hintCount === 2) {
+                        if (hint.length === 2) {
+                            return hint[0] * 100 + hint[1];
+                        }
+                        let ommited = Math.floor(Math.random() * 3);
+                        let multiplier = 1;
+                        let hintValue = 0;
+                        for (let i = 0; i < 3; i++) {
+                            if (i !== ommited) {
+                                hintValue += hint[i] * multiplier;
+                                multiplier *= 100;
+                            }
+                        }
+                        return hintValue;
+                    }
+                }
+                let multiplier = 100;
+                let hintValue = hint[0];
+                for (let i = 1; i < hint.length; i++) {
+                    hintValue += hint[i] * multiplier;
+                    multiplier *= 100;
+                }
+                return hintValue;
+            },
+
+            solveHint(binaries: number[], hintValues: number[]): number[] {
+                let mask = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    mask |= binaries[i];
+                }
+                let possibleHints: number[] = [];
+                for (let i = 0; i < hintValues.length; i++) {
+                    let first = Math.floor(hintValues[i] / 10000);
+                    let second = Math.floor((hintValues[i] % 10000) / 100);
+                    let third = hintValues[i] % 100;
+                    if (
+                        (first !== 0 && (mask & (1 << (first - 1))) === 0) ||
+                        (second !== 0 && (mask & (1 << (second - 1))) === 0) ||
+                        ((mask & (1 << (third - 1))) === 0)
+                    ) {
+                        continue;
+                    }
+                    possibleHints.push(hintValues[i]);
+                }
+                return possibleHints;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                let first = Math.floor(hintValue / 10000);
+                let second = Math.floor((hintValue % 10000) / 100);
+                let third = hintValue % 100;
+                let hintBinary = [1 << (third - 1)];
+                if (first !== 0) {
+                    hintBinary.push(1 << (first - 1));
+                }
+                if (second !== 0) {
+                    hintBinary.push(1 << (second - 1));
+                }
+                let commonMask = 0;
+                for (let i = 0; i < hintBinary.length; i++) {
+                    commonMask |= hintBinary[i];
+                }
+                if (hintBinary.length === 3) {
+                    for (let i = 0; i < binaries.length; i++) {
+                        binaries[i] &= commonMask;
+                    }
+                    Rule.region.normal.solve(Solver.flags.BASIC_STRATEGY, binaries, commonMask);
+                } else if (hintBinary.length === 2) {
+                    let counts = [0, 0];
+                    let secondLastPos = [-1, -1];
+                    let lastPos = [-1, -1];
+                    for (let i = 0; i < binaries.length; i++) {
+                        for (let j = 0; j < 2; j++) {
+                            if ((binaries[i] & hintBinary[j]) !== 0) {
+                                counts[j]++;
+                                secondLastPos[j] = lastPos[j];
+                                lastPos[j] = i;
+                            }
+                        }
+                    }
+                    if (counts[0] === 0 || counts[1] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else if (counts[0] === 2 && counts[1] === 2) {
+                        if (secondLastPos[0] === secondLastPos[1] && lastPos[0] === lastPos[1]) {
+                            binaries[secondLastPos[0]] = commonMask;
+                            binaries[lastPos[0]] = commonMask;
+                            return;
+                        }
+                    } else if (counts[0] === 1 && counts[1] === 1) {
+                        if (lastPos[0] === lastPos[1]) {
+                            binaries[0] = 0;
+                            return;
+                        } else {
+                            binaries[lastPos[0]] = hintBinary[0];
+                            binaries[lastPos[1]] = hintBinary[1];
+                        }
+                    } else if (counts[0] === 1 || counts[1] === 1) {
+                        let once = counts[0] === 1 ? 0 : 1;
+                        binaries[lastPos[once]] = hintBinary[once];
+                        if (counts[0] === 2 || counts[1] === 2) {
+                            let twice = counts[0] === 2 ? 0 : 1;
+                            if (lastPos[once] === lastPos[twice]) {
+                                binaries[secondLastPos[twice]] = hintBinary[twice];
+                            } else if (lastPos[once] === secondLastPos[twice]) {
+                                binaries[lastPos[twice]] = hintBinary[twice];
+                            }
+                        }
+                    }
+                } else {
+                    let count = 0;
+                    let lastPos = -1;
+                    for (let i = 0; i < binaries.length; i++) {
+                        if ((binaries[i] & commonMask) !== 0) {
+                            count++;
+                            lastPos = i;
+                        }
+                    }
+                    if (count === 0) {
+                        binaries[0] = 0;
+                        return;
+                    } else if (count === 1) {
+                        binaries[lastPos] = commonMask;
+                        return;
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.outside.solveBinaries(copy, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.outside;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, true)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        return _this.solveHint(binaries, hint!);
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;

@@ -70,6 +70,26 @@ class GraphicUtils {
         throw `Invalid two positions: Aren't diagonally or orthogonally adjacent: [${first[0]}, ${first[1]}] [${second[0]}, ${second[1]}].`;
     }
 
+    public static getRotationForTextDir(dir: number): number {
+        switch (dir) {
+            case Style.RIGHT:
+            case Style.LEFT:
+                return 0;
+            case Style.BOTTOM:
+                return 270;
+            case Style.TOP:
+                return 90;
+            case Style.TOP_RIGHT:
+            case Style.BOTTOM_LEFT:
+                return 315;
+            case Style.TOP_LEFT:
+            case Style.BOTTOM_RIGHT:
+                return 45;
+            default:
+                return 0;
+        }
+    }
+
     public static getNextDirClockwise(dir: number): number {
         if (dir > Style.LEFT) {
             return dir - 4;

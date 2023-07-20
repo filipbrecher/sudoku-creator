@@ -14,6 +14,7 @@ class CellContent {
         rotation: number | null = null,
         textShadow: boolean | null = null,
         shadowColor: string | null = null,
+        textMultiplier: number | null = null,
     ): HTMLDivElement {
         if (typeof text === "number") {
             text = text.toString();
@@ -30,6 +31,11 @@ class CellContent {
         if (textShadow === null) {
             textShadow = false;
         }
+        if (textMultiplier === null) {
+            textMultiplier = 1;
+        }
+        wrapperHeight *= textMultiplier;
+        wrapperWidth *= textMultiplier;
 
         let div = document.createElement("div");
         div.textContent = text;
@@ -78,7 +84,7 @@ class CellContent {
         textWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
         textWrapper.style.setProperty("background-color", bgColor);
 
-        let div = CellContent.getTextDiv(height * textMultiplier, width * textMultiplier, text, color, fontWeight, rotation, textShadow, shadowColor);
+        let div = CellContent.getTextDiv(height, width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
 
         textWrapper.appendChild(div);
 
@@ -118,11 +124,12 @@ class CellContent {
         rotation: number | null = null,
         textShadow: boolean | null = null,
         shadowColor: string | null = null,
+        textMultiplier: number | null = null,
     ): HTMLDivElement {
         let textWrapper = document.createElement("div");
         textWrapper.classList.add("text-wrapper");
 
-        let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, rotation, textShadow, shadowColor);
+        let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
 
         textWrapper.appendChild(div);
 
@@ -136,6 +143,7 @@ class CellContent {
         fontWeight: string | null = null,
         textShadow: boolean | null = null,
         shadowColor: string | null = null,
+        textMultiplier: number | null = null,
     ): HTMLDivElement {
         let textWrapper = document.createElement("div");
         textWrapper.classList.add("text-wrapper");
@@ -162,7 +170,7 @@ class CellContent {
                 text = text.toString();
             }
 
-            let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, null, textShadow, shadowColor);
+            let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, null, textShadow, shadowColor, textMultiplier);
             div.classList.add("multi-text");
 
             let colMin = i % gridSize + 1;

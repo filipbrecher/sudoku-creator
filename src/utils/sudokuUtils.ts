@@ -337,6 +337,25 @@ class SudokuUtils {
                     hintPos
                 );
                 break;
+            case "outside":
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line.outside.solveDigitsRepeat : Rule.solve.line.outside.solve;
+                outsideRegs = [];
+                for (let i = 0; i < regions.length; i++) {
+                    outsideRegs.push(regions[i].slice(0, 3));
+                }
+                regions = outsideRegs;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    flags,
+                    Display.line.outside.display,
+                    hasHintPos,
+                    false,
+                    regions,
+                    true,
+                    hintPos
+                );
+                break;
             default:
                 throw "Invalid OutsideRuleType: " + rule;
         }
