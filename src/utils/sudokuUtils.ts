@@ -488,25 +488,15 @@ class SudokuUtils {
                 );
                 break;
             case "kropki":
-                regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.kropki.solveDigitsRepeat : Rule.solve.pair.kropki.solve;
-                sudoku.addSameCluesDiffRegions(
-                    solve,
-                    flags,
-                    Display.orthogonal.kropki.display,
-                    false,
-                    true,
-                    regions,
-                    true
-                );
-                break;
+            case "fadedKropki":
+            case "doubleKropki":
             case "kropkiSquared":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.kropkiSquared.solveDigitsRepeat : Rule.solve.pair.kropkiSquared.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.pair[rule].solveDigitsRepeat : Rule.solve.pair[rule].solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
                     flags,
-                    Display.orthogonal.kropkiSquared.display,
+                    Display.orthogonal[rule].display,
                     false,
                     true,
                     regions,
@@ -528,25 +518,15 @@ class SudokuUtils {
                 );
                 break;
             case "sum":
-                regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.sum.solveDigitsRepeat : Rule.solve.pair.sum.solve;
-                sudoku.addSameCluesDiffRegions(
-                    solve,
-                    flags,
-                    Display.orthogonal.sum.display,
-                    false,
-                    false,
-                    regions,
-                    true
-                );
-                break;
             case "difference":
+            case "product":
+            case "quotient":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.difference.solveDigitsRepeat : Rule.solve.pair.difference.solve;
+                solve = digitsRepeatInNormalRegions ? Rule.solve.pair[rule].solveDigitsRepeat : Rule.solve.pair[rule].solve;
                 sudoku.addSameCluesDiffRegions(
                     solve,
                     flags,
-                    Display.orthogonal.difference.display,
+                    Display.orthogonal[rule].display,
                     false,
                     false,
                     regions,
@@ -589,32 +569,6 @@ class SudokuUtils {
                     false,
                     true,
                     correctedMinus,
-                    true
-                );
-                break;
-            case "product":
-                regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.product.solveDigitsRepeat : Rule.solve.pair.product.solve;
-                sudoku.addSameCluesDiffRegions(
-                    solve,
-                    flags,
-                    Display.orthogonal.product.display,
-                    false,
-                    false,
-                    regions,
-                    true
-                );
-                break;
-            case "quotient":
-                regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Rule.solve.pair.quotient.solveDigitsRepeat : Rule.solve.pair.quotient.solve;
-                sudoku.addSameCluesDiffRegions(
-                    solve,
-                    flags,
-                    Display.orthogonal.quotient.display,
-                    false,
-                    false,
-                    regions,
                     true
                 );
                 break;
