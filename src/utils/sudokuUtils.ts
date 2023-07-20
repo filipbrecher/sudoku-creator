@@ -648,6 +648,20 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "clockface":
+                regions = RegionUtils.getQuadsForArea(area, sudoku.width);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.quad.clockface.solve,
+                    Rule.solve.quad.clockface.solveDigitsRepeat,
+                    flags,
+                    Display.quad.clockface.display,
+                    false,
+                    true,
+                    regions,
+                    true
+                );
+                break;
             case "diagonal":
                 if (height === width) {
                     regions = RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width);

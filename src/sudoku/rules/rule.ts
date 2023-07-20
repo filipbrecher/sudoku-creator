@@ -53,7 +53,7 @@ class Rule {
         "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
         "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient", "square", "prime", "squarePrime",
         "makodoku5", "makodoku6", "makodoku9",
-        "quadro", "fullOrHalf", "groupSum",
+        "quadro", "fullOrHalf", "groupSum", "clockface",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
@@ -86,6 +86,7 @@ class Rule {
         {en: "squarePrime", cz: "druhé mocniny a prvočísla"},
         {en: "makodoku5", cz: "makodoku5"}, {en: "makodoku6", cz: "makodoku6"}, {en: "makodoku9", cz: "makodoku9"},
         {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"}, {en: "groupSum", cz: "2x2 součty"},
+        {en: "clockface", cz: "ciferníky"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
         {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"},
         {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "skyscraperArrow", cz: "mrakodrapové šipky"},
@@ -531,6 +532,14 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.region.killer.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            clockface: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.quad.clockface.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.quad.clockface.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
         },
@@ -4375,6 +4384,126 @@ class Rule {
                         return null;
                 }
             },
+        },
+
+        // 1 means numbers increase in the clockwise direction, 2 means they increase in the anti-clockwise direction, 0 means neither 1 nor 2
+        clockface: {
+            getHint(binaries: number[]): number {
+                let smallerCount = 0;
+                let biggerCount = 0;
+                for (let i = 0; i < 4; i++) {
+                    let first = binaries[i];
+                    let second = binaries[(i + 1) % 4];
+                    if ((first & (second - 1)) !== 0) {
+                        smallerCount++;
+                    } else if ((second & (first - 1)) !== 0) {
+                        biggerCount++;
+                    } else {
+                        return 0;
+                    }
+                }
+                if (smallerCount === 3 && biggerCount === 1) {
+                    return 1;
+                } else if (smallerCount === 1 && biggerCount === 3) {
+                    return 2;
+                }
+                return 0;
+            },
+
+            assessHintLimit(binaries: number[], hintValue: number): boolean {
+                return true;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    Rule.clue.solveBruteforceCommon(binaries, fullBinary, hintValue, digitsRepeat, Rule.quad.clockface.getHint, Rule.quad.clockface.assessHintLimit);
+                } else {
+                    let newBinaries = [0, 0, 0, 0];
+                    for (let i = 0; i < 4; i++) {
+                        let copy = ArrayUtils.deepcopy(binaries);
+                        let isPossible = true;
+                        let increment = hintValue === 1 ? 1 : -1;
+                        for (let j = 0; j * increment < 3; j += increment) {
+                            let idOne = (i + j + 4) % 4;
+                            let idTwo = (idOne + 4 + increment) % 4;
+                            copy[idTwo] &= (~(BinaryUtils.getFirstBit(copy[idOne]) - 1)) << 1;
+                            if (copy[idTwo] === 0) {
+                                isPossible = false;
+                                break;
+                            }
+                        }
+                        if ( !isPossible) {
+                            continue;
+                        }
+                        increment = hintValue === 1 ? -1 : 1;
+                        for (let j = 0; j < 3; j++) {
+                            let idOne = (hintValue === 1 ? (i + 3 - j) : (i + 1 + j)) % 4;
+                            let idTwo = (idOne + 4 + increment) % 4;
+                            copy[idTwo] &= BinaryUtils.getLastBit(copy[idOne]) - 1;
+                            if (copy[idTwo] === 0) {
+                                isPossible = false;
+                                break;
+                            }
+                        }
+                        if (isPossible) {
+                            for (let j = 0; j < copy.length; j++) {
+                                newBinaries[j] |= copy[j];
+                            }
+                        }
+                    }
+                    for (let i = 0; i < newBinaries.length; i++) {
+                        binaries[i] = newBinaries[i];
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = [0, 0, 0, 0];
+                let newHint: number[] = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.quad.clockface.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i]);
+                        for (let j = 0; j < 4; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < 4; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.quad.clockface;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            }
         },
     }
 

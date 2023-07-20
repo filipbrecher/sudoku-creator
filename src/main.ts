@@ -452,6 +452,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "quadro", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fullOrHalf", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "groupSum", "region", 2, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "clockface", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "palindrome", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "sequence", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sequence", "region", 3, 3, true);

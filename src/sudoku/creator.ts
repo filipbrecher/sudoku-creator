@@ -621,7 +621,7 @@ class Creator {
                             "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
                             "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6",
-                            "quadro", "fullOrHalf", "groupSum",
+                            "quadro", "fullOrHalf", "groupSum", "clockface",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
@@ -635,7 +635,7 @@ class Creator {
                             3, 1, 1, 1, 1,
                             3, 3, 3, 3, 3, 3, 3,
                             1, 1, 1, 1,
-                            1, 2, 2,
+                            1, 3, 2, 3,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
@@ -648,7 +648,8 @@ class Creator {
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                                 "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
                                 "XV", "XVIXV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
-                                "quadro", "fullOrHalf", "groupSum", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
+                                "quadro", "fullOrHalf", "groupSum", "clockface",
+                                "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow", "littleKiller"],
                             ["killer", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints
