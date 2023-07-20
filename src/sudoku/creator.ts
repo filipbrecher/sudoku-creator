@@ -620,7 +620,7 @@ class Creator {
                             "quadro", "fullOrHalf", "groupSum",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-                            "japaneseArrowDiagonal", "japaneseArrowAllDirs", "countNeighbors",
+                            "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
                             "fortress", "killer", "renban",
                         ],
                         ruleWeights: [
@@ -633,7 +633,7 @@ class Creator {
                             1, 2, 2,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
-                            3, 1, 3,
+                            3, 1, 3, 3,
                             3, 4, 3,
                         ],
                         noRulesName: "normální",
@@ -642,10 +642,10 @@ class Creator {
                                 "firstSeenEvenOdd", "xPositionValue", "outside"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
                                 "XV", "XVIXV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
-                                "quadro", "fullOrHalf", "groupSum", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "littleKiller"], // similar rendering
+                                "quadro", "fullOrHalf", "groupSum", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
-                            ["killer", "sumArrow"],
-                            ["killer", "littleKiller", "japaneseArrowDiagonal", "japaneseArrowAllDirs"],
+                            ["killer", "sumArrow", "littleKiller"],
+                            ["killer", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints
                             ["skyscraper", "skyscraperVisible", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],

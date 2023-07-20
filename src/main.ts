@@ -320,7 +320,7 @@ class Main {
 
 
         // return;
-        // this.create.turnaj.fourConnected(2, 1);
+        this.create.turnaj.fourConnected(2, 1);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -384,7 +384,6 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "outside", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3, true);
-        // creator.setLastDimensions(2, 300, null);
         // creator.nextSudoku = Creator.get.basic(6, 6, "evenOrOdd", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOrOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "evenAndOdd", "region", 2, 3);
@@ -466,6 +465,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, true, 1000);
         // creator.nextSudoku = Creator.get.basic(9, 9, "japaneseArrowDiagonal", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 8, "japaneseArrowAllDirs", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "detection", "region", 2, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "detection", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countNeighbors", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "plusMinusLine", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fortress", "region", 3, 3);

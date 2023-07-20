@@ -770,6 +770,18 @@ class Display {
                 square.addContent(div);
             },
         },
+        detection: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.25, 0.8);
+                square.addContent(div);
+            },
+        },
     }
 
     public static single = {

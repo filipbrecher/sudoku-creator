@@ -981,6 +981,20 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "detection":
+                regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Rule.solve.line.detection.solve,
+                    Rule.solve.line.detection.solveDigitsRepeat,
+                    flags,
+                    Display.line.detection.display,
+                    false,
+                    true,
+                    regions,
+                    true
+                );
+                break;
             case "countNeighbors":
                 let circleNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_8);
                 let crossNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_DIAGONAL);

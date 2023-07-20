@@ -55,7 +55,7 @@ class Rule {
         "quadro", "fullOrHalf", "groupSum",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "countNeighbors",
+        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
         "fortress", "killer", "renban"
     ];
     public static OUTSIDE_RULES = [
@@ -90,7 +90,8 @@ class Rule {
         {en: "sumArrow", cz: "součtové šipky"},
         {en: "countTheEvenOnes", cz: "počet sudých"}, {en: "countTheOddOnes", cz: "počet lichých"},
         {en: "countDifferentOnes", cz: "počet různých"}, {en: "japaneseArrowDiagonal", cz: "japonské šipky diagonální"},
-        {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "countNeighbors", cz: "počet různých sousedů"},
+        {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "detection", cz: "detekce"},
+        {en: "countNeighbors", cz: "počet různých sousedů"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
     ];
 
@@ -284,6 +285,14 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.line.japaneseArrow.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            detection: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.detection.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.detection.solve(binaries, hint, solveType, true);
                 },
             },
         },
@@ -2652,6 +2661,87 @@ class Rule {
                         return [newHint];
                     case (Rule.SOLVE_BINARIES):
                         _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // hint - 1 means the first number must appear in at least one more cell of the region, 0 means it must not
+        detection: {
+            getHint(binaries: number[]): number {
+                for (let i = 1; i < binaries.length; i++) {
+                    if (binaries[i] === binaries[0]) {
+                        return 1;
+                    }
+                }
+                return 0;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 0) {
+                    if ( !digitsRepeat) {
+                        return;
+                    }
+                    if (BinaryUtils.countBits32(binaries[0]) === 1) {
+                        for (let i = 1; i < binaries.length; i++) {
+                            binaries[i] &= ~binaries[0];
+                            if (binaries[i] === 0) {
+                                binaries[0] = 0;
+                                return;
+                            }
+                        }
+                    } else {
+                        let forced = 0;
+                        for (let i = 1; i < binaries.length; i++) {
+                            if (BinaryUtils.countBits32(binaries[i]) === 1) {
+                                forced |= binaries[i];
+                            }
+                        }
+                        binaries[0] &= ~forced;
+                    }
+                } else { // hintValue === 1
+                    if ( !digitsRepeat) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    let seenOnce = 0;
+                    let seenMultiple = 0;
+                    let mask = binaries[0];
+                    for (let i = 1; i < binaries.length; i++) {
+                        seenMultiple |= binaries[i] & seenOnce;
+                        seenOnce |= binaries[i] & mask;
+                    }
+                    binaries[0] = seenOnce;
+                    if (BinaryUtils.countBits32(binaries[0]) === 1 && (binaries[0] & seenMultiple) === 0) {
+                        for (let i = 1; i < binaries.length; i++) {
+                            if ((binaries[0] & binaries[i]) !== 0) {
+                                binaries[i] = binaries[0];
+                                return;
+                            }
+                        }
+                    }
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.line.detection;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
                         return null;
