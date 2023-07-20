@@ -50,7 +50,7 @@ class Rule {
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-        "kropki", "fadedKropki", "doubleKropki", "kropkiSquared",
+        "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
         "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient", "square", "prime", "squarePrime",
         "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum",
@@ -79,7 +79,7 @@ class Rule {
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"},
         {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "(ne)rovnosti"},
         {en: "fortress", cz: "pevnosti"}, {en: "kropki", cz: "kropki"}, {en: "fadedKropki", cz: "vybledlé kropki"},
-        {en: "doubleKropki", cz: "dvojnásobné kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
+        {en: "twoThreeKropki", cz: "2+3* kropki"}, {en: "doubleKropki", cz: "dvojnásobné kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
         {en: "XV", cz: "XV"}, {en: "XVIXV", cz: "X+VI+XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
         {en: "plusMinusLine", cz: "plus/mínus čáry"}, {en: "product", cz: "součiny"},
         {en: "quotient", cz: "podíly"}, {en: "square", cz: "druhé mocniny"}, {en: "prime", cz: "prvočísla"},
@@ -374,6 +374,14 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.fadedKropki.solve(binaries, hint, solveType, true);
+                },
+            },
+            twoThreeKropki: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.twoThreeKropki.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.twoThreeKropki.solve(binaries, hint, solveType, true);
                 },
             },
             doubleKropki: {
@@ -3221,6 +3229,93 @@ class Rule {
                             return [];
                         }
                         return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint - 0 means nothing, 1 means difference of two, 2 means one is three times bigger
+        twoThreeKropki: {
+            getHint(binaries: number[], determinate: boolean): number {
+                let hint = 0;
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                hint |= (first === second + 2 || first + 2 === second) ? 1 : 0; // white
+                hint |= (first === second * 3 || first * 3 === second) ? 2 : 0; // black
+                if (determinate) {
+                    return BinaryUtils.getRandomBit(hint);
+                }
+                return hint;
+            },
+
+            solveHint(binaries: number[], hintValues: number[]): number[] {
+                let hint = Rule.pair.twoThreeKropki.getHint(binaries, false);
+                if (hint < 3) {
+                    return hintValues.indexOf(hint) === -1 ? [] : [hint];
+                } else if (hint === 3) {
+                    let possible = [];
+                    if (hintValues.indexOf(1) !== -1) {
+                        possible.push(1);
+                    }
+                    if (hintValues.indexOf(2) !== -1) {
+                        possible.push(2);
+                    }
+                    if (possible.length === 2) {
+                        return [BinaryUtils.getRandomBit(3)];
+                    }
+                    return possible;
+                }
+                return [];
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                if (hintValue === 1) {
+                    binaries[1] &= (binaries[0] << 2) | (binaries[0] >>> 2);
+                    binaries[0] &= (binaries[1] << 2) | (binaries[1] >>> 2);
+                } else {
+                    let newFirst = 0;
+                    let newSecond = 0;
+                    let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                    let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                    for (let i = 0; i < first.length; i++) {
+                        let one = first[i];
+                        for (let j = 0; j < second.length; j++) {
+                            let two = second[j];
+                            if (one === two && !digitsRepeat) {
+                                continue;
+                            }
+                            let isValid: boolean;
+                            if (hintValue === 0) {
+                                isValid = (one !== two + 2 && one + 2 !== two && one !== two * 3 && one * 3 !== two);
+                            } else { // hintValue === 2
+                                isValid = one === two * 3 || one * 3 === two;
+                            }
+                            if (isValid) {
+                                newFirst |= 1 << (one - 1);
+                                newSecond |= 1 << (two - 1);
+                            }
+                        }
+                    }
+                    binaries[0] = newFirst;
+                    binaries[1] = newSecond;
+                }
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.pair.twoThreeKropki;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, true)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        return _this.solveHint(binaries, hint!);
                     case (Rule.SOLVE_BINARIES):
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;

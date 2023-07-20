@@ -971,6 +971,14 @@ class Display {
                 Display.orthogonal.kropki.displayInOneCellGap(frame, region, hintValues, hintPos);
             },
         },
+        twoThreeKropki: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.kropki.display(frame, region, hintValues, hintPos);
+            },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.kropki.displayInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
         doubleKropki: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.orthogonal.kropki.display(frame, region, hintValues, hintPos);

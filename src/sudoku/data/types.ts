@@ -12,7 +12,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
     "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
-    "kropki" | "fadedKropki" | "doubleKropki" | "kropkiSquared" |
+    "kropki" | "fadedKropki" | "twoThreeKropki" | "doubleKropki" | "kropkiSquared" |
     "XV" | "XVIXV" | "sum" | "difference"| "plusMinusLine" | "product" | "quotient" | "square" | "prime" | "squarePrime" |
     "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro" | "fullOrHalf" | "groupSum" |

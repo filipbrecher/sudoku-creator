@@ -489,6 +489,7 @@ class SudokuUtils {
                 break;
             case "kropki":
             case "fadedKropki":
+            case "twoThreeKropki":
             case "doubleKropki":
             case "kropkiSquared":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);

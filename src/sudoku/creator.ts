@@ -591,20 +591,20 @@ class Creator {
                         glues: ["stretched", "skyscraper", "skyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
                             "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue", "outside",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-                            "kropki", "fadedKropki", "doubleKropki", "kropkiSquared",
+                            "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
                             "XV", "XVIXV", "sum", "difference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 1, 1, 3, 3,
                             3, 3, 3, 3, 3,
                             4, 4, 4, 4,
-                            4, 2000, 1000, 1,
+                            4, 2, 1, 1, 1,
                             3, 2, 4, 4, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
                             "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X", "outside",
                             "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
-                            "kropkami", "vybledlými kropkami", "dvojnásobnými kropkami", "kropkami na druhou",
+                            "kropkami", "vybledlými kropkami", "2+3* kropkami", "dvojnásobnými kropkami", "kropkami na druhou",
                             "XV", "X+VI+XV", "součty", "rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
@@ -618,7 +618,7 @@ class Creator {
                             "rossini", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-                            "kropki", "fadedKropki", "doubleKropki", "kropkiSquared",
+                            "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
                             "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum",
@@ -632,7 +632,7 @@ class Creator {
                             3, 3, 3, 3, 3,
                             3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3,
-                            3, 1000, 1000, 1,
+                            3, 1, 1, 1, 1,
                             3, 3, 3, 3, 3, 3, 3,
                             1, 1, 1, 1,
                             1, 2, 2,
@@ -646,7 +646,7 @@ class Creator {
                             ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
                                 "firstSeenEvenOdd", "xPositionValue", "outside"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-                                "kropki", "fadedKropki", "doubleKropki", "kropkiSquared",
+                                "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
                                 "XV", "XVIXV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
                                 "quadro", "fullOrHalf", "groupSum", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
@@ -1056,6 +1056,7 @@ class Creator {
                                 break;
                             case "kropki":
                             case "fadedKropki":
+                            case "twoThreeKropki":
                             case "doubleKropki":
                             case "kropkiSquared":
                             case "XV":

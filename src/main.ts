@@ -426,10 +426,9 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 8, "kropki", "irregular", null, null, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "kropki", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fadedKropki", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "twoThreeKropki", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "doubleKropki", "region", 3, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 5, "kropkiSquared", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "kropkiSquared", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 8, "kropkiSquared", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "XV", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "XV", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "XVIXV", "region", 2, 3);
