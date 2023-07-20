@@ -320,7 +320,7 @@ class Main {
 
 
         // return;
-        this.create.turnaj.fourConnected(2, 1);
+        // this.create.turnaj.fourConnected(2, 1);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -476,6 +476,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 7, "killer", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "renban", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "renban", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "offset", "region", 2, 3, null, 2000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "offset", "region", 3, 3, null, 2000);
 
 
         // creator.nextSudoku = Creator.get.testing._44region22();

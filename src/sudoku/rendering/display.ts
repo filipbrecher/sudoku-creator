@@ -404,6 +404,12 @@ class Display {
                 square.addContent(div);
             },
         },
+
+        offset: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
+            },
+        },
     }
 
     public static line = {

@@ -621,7 +621,7 @@ class Creator {
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-                            "fortress", "killer", "renban",
+                            "fortress", "killer", "renban", "offset",
                         ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
@@ -634,7 +634,7 @@ class Creator {
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
-                            3, 4, 3,
+                            3, 4, 3, 3000,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -1197,7 +1197,7 @@ class Creator {
                 if ( !successful) { return null; }
 
                 sudoku.updateSolverFlags(Solver.flags.BABY_STRATEGY);
-                sudoku.updateBuilderTries(300, 10, 3000);
+                sudoku.updateBuilderTries(500, 10, 5000);
 
                 console.log("4 - GLUE");
                 sudoku = _this.tryBuildGlue(sudoku, sudokus, data);

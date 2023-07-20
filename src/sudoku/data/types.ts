@@ -18,7 +18,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" |
     "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
     "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "countNeighbors" |
-    "fortress" | "killer" | "renban";
+    "fortress" | "killer" | "renban" | "offset";
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" |
     "rossini" | "firstSeenEvenOdd" | "firstSeenOtherParity" | "xPositionValue" | "outside";

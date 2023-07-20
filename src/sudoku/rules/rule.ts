@@ -56,7 +56,7 @@ class Rule {
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-        "fortress", "killer", "renban"
+        "fortress", "killer", "renban", "offset"
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "rossini",
@@ -92,7 +92,7 @@ class Rule {
         {en: "countDifferentOnes", cz: "počet různých"}, {en: "japaneseArrowDiagonal", cz: "japonské šipky diagonální"},
         {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "detection", cz: "detekce"},
         {en: "countNeighbors", cz: "počet různých sousedů"},
-        {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"},
+        {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"}, {en: "offset", cz: "odsazení"},
     ];
 
     public static getCzechName(ruleName: string): string {
@@ -139,6 +139,11 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.line.japaneseArrow.solve(binaries, fullBinary, hint, solveType, true);
+                },
+            },
+            offset: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.region.offset.solve(binaries);
                 },
             },
         },
@@ -964,6 +969,34 @@ class Rule {
 
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
+                }
+            },
+        },
+
+        // region - first number is the number in a grey cell, the second number is the hint, then comes the next row
+        // hint - tells at which position is the first number in the next row
+        offset: {
+            solve(binaries: number[]): void {
+                let grey = binaries[0];
+                let hint = binaries[1];
+                let newGrey = 0;
+                let newHint = 0;
+                let lastHint = -1;
+                let i = 2;
+                while (hint !== 0) {
+                    let nextPossible = grey & binaries[i];
+                    if (nextPossible !== 0) {
+                        newGrey |= nextPossible;
+                        newHint |= 1 << (i - 2);
+                        lastHint = i;
+                    }
+                    hint >>>= 1;
+                    i++;
+                }
+                binaries[0] = newGrey;
+                binaries[1] = newHint;
+                if (BinaryUtils.countBits32(newHint) === 1) {
+                    binaries[lastHint] = newGrey;
                 }
             },
         },

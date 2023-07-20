@@ -2,7 +2,8 @@ class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "consecutiveLine", "thermometer", "thermometerUnoriented",
-        "skyscraperArrow", "sumArrow", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "fortress", "renban"
+        "skyscraperArrow", "sumArrow", "japaneseArrowDiagonal", "japaneseArrowAllDirs",
+        "fortress", "renban", "offset"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -1119,6 +1120,35 @@ class SudokuUtils {
                 }
                 if ( !sudoku.hasSolution) {
                     console.log("  renban region creation was unsuccessful");
+                    return copy;
+                }
+                break;
+            case "offset":
+                sudoku.updateBuilderTries(30, 1, 30);
+                triesLeft = Math.floor((1.8)**(area.length**0.5) * 10);
+                let fillInPercent = 1 / area.length**0.5;
+                if (area.length > 40) {
+                    sudoku.updateBuilderTries(50, 1, 50);
+                    fillInPercent = 1 / area.length**0.7;
+                }
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    regions = RegionUtils.getOffsetRegionsForArea(area, sudoku.width, fillInPercent);
+                    sudoku.addSameCluesDiffRegions(
+                        Rule.solve.region.offset.solve,
+                        flags,
+                        Display.region.offset.display,
+                        true,
+                        true,
+                        regions
+                    );
+                    Builder.buildOnlySolution(sudoku);
+                    triesLeft--;
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  offset region creation was unsuccessful");
                     return copy;
                 }
                 break;
