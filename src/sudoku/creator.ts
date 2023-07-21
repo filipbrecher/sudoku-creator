@@ -611,20 +611,20 @@ class Creator {
             functions : {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
-                        glues: ["stretched", "skyscraper", "skyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
+                        glues: ["stretched", "stretchedDiagonal", "skyscraper", "skyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
                             "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue", "outside",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection",
                             "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
-                        glueWeights: [4, 1, 1, 3, 3,
+                        glueWeights: [4, 4, 1, 1, 3, 3,
                             3, 3, 3, 3, 3,
                             4, 4, 4, 4,
                             4, 2, 1, 1, 1, 3,
                             3, 2, 4, 4, 2, 2, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
-                        glueableNames: ["roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
+                        glueableNames: ["roztáhlým sudoku", "diagonálně roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
                             "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X", "outside",
                             "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
                             "kropkami", "vybledlými kropkami", "2+3* kropkami", "dvojnásobnými kropkami", "kropkami na druhou", "římskými průniky",
@@ -920,6 +920,42 @@ class Creator {
                                 sudoku.addCustomDisplay(Display.custom.displaySquareOutline, onlyRegions[1]);
                                 sudoku.addCustomDisplay(Display.custom.displaySquareOutline, onlyRegions[2]);
                                 sudoku.addCustomDisplay(Display.custom.displaySquareOutline, onlyRegions[5]);
+                                break;
+                            case "stretchedDiagonal":
+                                let rowStarts = RegionUtils.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, RegionUtils.DOWN_RIGHT);
+                                let columnStarts = RegionUtils.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, RegionUtils.UP_RIGHT);
+                                let rows: number[][] = [];
+                                for (let i = 0; i < rowStarts.length; i++) {
+                                    let start = rowStarts[i];
+                                    rows.push(RegionUtils.getStraightLineByDirection(start, sudoku.width, 6, RegionUtils.UP_RIGHT));
+                                }
+                                let columns: number[][] = [];
+                                for (let i = 0; i < columnStarts.length; i++) {
+                                    let start = columnStarts[i];
+                                    columns.push(RegionUtils.getStraightLineByDirection(start, sudoku.width, 6, RegionUtils.DOWN_RIGHT));
+                                }
+                                let area: number[] = [];
+                                for (let i = 0; i < rows.length; i++) {
+                                    for (let j = 0; j < rows.length; j++) {
+                                        area.push(rows[i][j]);
+                                    }
+                                }
+                                let diagonalRegs = RegionUtils.getRegionsForRectangle(area, 2, 3);
+                                sudoku.addSameCluesDiffRegions(
+                                    Rule.solve.region.normal.solve,
+                                    Solver.flags.BASIC_STRATEGY,
+                                    null,
+                                    true,
+                                    true,
+                                    rows.concat(columns, diagonalRegs),
+                                )
+                                sudoku.updateBoardPreset("fullBinary", area, 63);
+                                sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, diagonalRegs[0]);
+                                sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, diagonalRegs[3]);
+                                sudoku.addCustomDisplay(Display.custom.displayOctagonSquareOutline, diagonalRegs[4]);
+                                sudoku.addCustomDisplay(Display.custom.displaySquareOutline, diagonalRegs[1]);
+                                sudoku.addCustomDisplay(Display.custom.displaySquareOutline, diagonalRegs[2]);
+                                sudoku.addCustomDisplay(Display.custom.displaySquareOutline, diagonalRegs[5]);
                                 break;
                             case "skyscraper":
                             case "skyscraperVisible":
