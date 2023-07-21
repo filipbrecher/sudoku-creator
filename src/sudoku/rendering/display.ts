@@ -1018,6 +1018,32 @@ class Display {
                 Display.orthogonal.kropki.displayInOneCellGap(frame, region, hintValues, hintPos);
             },
         },
+        romanIntersection: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                let text = hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]);
+                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null,
+                    null, null, null, 1.6);
+                square.addContent(div);
+                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, null, 1.6);
+                square.addContent(div);
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || region.length < 2) {
+                    return;
+                }
+                let y = (region[0][0] + region[1][0]) / 2;
+                let x = (region[0][1] + region[1][1]) / 2;
+                let square = frame.squares[y][x];
+                let div = CellContent.getSingleText(square, hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]));
+                square.addContent(div);
+            },
+        },
         XV: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2 || (hintValues.length === 1 && hintValues[0] === 0)) {
@@ -1025,8 +1051,9 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]), null, Style.color.transparent,
-                null, null, true, Style.color.white, null, 1.8);
+                let text = hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]);
+                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent,
+                    null, null, true, Style.color.white, null, 1.8);
                 square.addContent(div);
             },
 
@@ -1037,7 +1064,8 @@ class Display {
                 let y = (region[0][0] + region[1][0]) / 2;
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
-                let div = CellContent.getSingleText(square, hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]));
+                let text = hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]);
+                let div = CellContent.getSingleText(square, text);
                 square.addContent(div);
             },
         },
@@ -1045,6 +1073,7 @@ class Display {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.orthogonal.XV.display(frame, region, hintValues, hintPos);
             },
+
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.orthogonal.XV.displayInOneCellGap(frame, region, hintValues, hintPos);
             },

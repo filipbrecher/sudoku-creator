@@ -320,7 +320,7 @@ class Main {
 
 
         // return;
-        this.create.turnaj.fourConnected(2, 1);
+        // this.create.turnaj.fourConnected(2, 1);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -429,6 +429,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "twoThreeKropki", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "doubleKropki", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "kropkiSquared", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, [1, 2, 3, 5, 6, 7, 8, 9, 10], "romanIntersection", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "XV", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "XVIXV", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sum", "region", 3, 3, true);
@@ -540,6 +541,7 @@ class Main {
         creator.printInBatches(1, true);
 
         // this.testing();
+
 
 
         let now = new Date().getTime();

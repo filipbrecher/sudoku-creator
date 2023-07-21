@@ -15,7 +15,39 @@ class GraphicUtils {
                 number -= nextLookup.size;
             }
         }
-        return roman;
+        return roman === "" ? "0" : roman;
+    }
+
+    public static getNumberListSortedShort(numbers: number[]): string {
+        numbers = ArrayUtils.deepcopy(numbers);
+        ArrayUtils.sortNumbers(numbers);
+        if (numbers.length === 0) {
+            return "";
+        }
+        let string = `${numbers[0]}`;
+        let sectionCount = 1;
+        let last = numbers[0];
+        for (let i = 1; i < numbers.length; i++) {
+            let next = numbers[i];
+            if (next === last + 1) {
+                sectionCount++;
+            } else {
+                if (sectionCount === 2) {
+                    string += `,${last}`;
+                } else if (sectionCount > 2) {
+                    string += `-${last}`;
+                }
+                string += `,${next}`;
+                sectionCount = 1;
+            }
+            last = next;
+        }
+        if (sectionCount === 2) {
+            string += `,${last}`;
+        } else if (sectionCount > 2) {
+            string += `-${last}`;
+        }
+        return string;
     }
 
     public static getTextInWrapperSize(wrapperHeight: number, wrapperWidth: number, text: string): number {

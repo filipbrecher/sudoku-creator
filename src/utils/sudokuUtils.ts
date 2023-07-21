@@ -518,6 +518,7 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "romanIntersection":
             case "sum":
             case "difference":
             case "sumOrDifference":
