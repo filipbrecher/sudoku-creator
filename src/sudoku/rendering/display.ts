@@ -490,47 +490,6 @@ class Display {
                 }
             },
         },
-        firstSeenEvenOdd: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
-                let square = frame.squares[y][x];
-                if (hintValues.length > 1) {
-                    let div = CellContent.getSingleText(square, "?");
-                    square.addContent(div);
-                } else {
-                    let areBelowTen = true;
-                    for (let i = 0; i < region.length; i++) {
-                        let square = frame.squares[region[i][0]][region[i][1]];
-                        if ((square.fullBinary! & ~((1 << 9) - 1)) !== 0) {
-                            areBelowTen = false;
-                            break;
-                        }
-                    }
-                    let even = Math.floor(hintValues[0] / 100);
-                    let odd = hintValues[0] % 100;
-                    let text = "";
-                    if (even !== 0) {
-                        text += even;
-                    }
-                    if (odd !== 0) {
-                        if (text !== "" && !areBelowTen) {
-                            text += " ";
-                        }
-                        text += odd;
-                    }
-                    let div = CellContent.getSingleText(square, text, null, null, null, null, null);
-                    square.addContent(div);
-                }
-            },
-        },
-        firstSeenOtherParity: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
         xPositionValue: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
@@ -583,6 +542,56 @@ class Display {
                             textMultiplier = 1.6;
                         }
                         div = CellContent.getSingleText(square, text, null, null, rotation, null, null, textMultiplier);
+                    } else {
+                        div = CellContent.getMultiText(square, hint, Style.color.black);
+                    }
+                }
+                square.addContent(div);
+            },
+        },
+        firstSeenVariant: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null) {
+                    return;
+                }
+                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+                let square = frame.squares[y][x];
+                // let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+                // let rotation = GraphicUtils.getRotationForTextDir(dir);
+                let div: HTMLDivElement;
+                if (hintValues.length > 1) {
+                    div = CellContent.getSingleText(square, "?");
+                } else {
+                    let hint = [];
+                    let hintValue = hintValues[0];
+                    while (hintValue !== 0) {
+                        hint.push(hintValue % 100);
+                        hintValue = Math.floor(hintValue / 100);
+                    }
+                    let areBelowTen = true;
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        if ((square.fullBinary! & ~((1 << 9) - 1)) !== 0) {
+                            areBelowTen = false;
+                            break;
+                        }
+                    }
+
+                    if (hint.length === 1 || areBelowTen || hint.length === 2) {
+                        let text = "";
+                        for (let i = 0; i < hint.length; i++) {
+                            if ( !areBelowTen && i === 1) {
+                                text += " ";
+                            }
+                            text += hint[i];
+                        }
+                        let textMultiplier = 1;
+                        if (hint.length === 3) {
+                            textMultiplier = 2;
+                        } else if ( !areBelowTen) {
+                            textMultiplier = 1.6;
+                        }
+                        div = CellContent.getSingleText(square, text, null, null, null, null, null, textMultiplier);
                     } else {
                         div = CellContent.getMultiText(square, hint, Style.color.black);
                     }

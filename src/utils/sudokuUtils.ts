@@ -303,21 +303,29 @@ class SudokuUtils {
                     hintPos
                 );
                 break;
-            case "firstSeenEvenOdd":
+            case "firstSeenEven":
+            case "secondSeenEven":
+            case "firstSeenOdd":
+            case "secondSeenOdd":
+            case "firstSeenEvenOrFirstOdd":
+            case "secondSeenEvenOrSecondOdd":
+            case "firstSeenEvenFirstOdd":
+            case "firstSeenEvenSecondOdd":
+            case "secondSeenEvenFirstOdd":
+            case "secondSeenEvenSecondOdd":
+            case "secondSeenSameParity":
             case "firstSeenOtherParity":
+            case "secondSeenOtherParity":
                 if (hasHintPos) {
                     throw `AddBasicOutsideRuleError: ${rule} can't have a hintPos`;
                 }
-                isForced = true;
-                if (rule === "firstSeenEvenOdd" || rule === "firstSeenOtherParity") {
-                    isForced = false;
-                }
+                isForced = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(rule) === -1;
                 solve = digitsRepeatInNormalRegions ? Rule.solve.line[rule].solveDigitsRepeat : Rule.solve.line[rule].solve;
                 sudoku.addClues(
                     regions.length,
                     solve,
                     flags,
-                    Display.line[rule].display,
+                    Display.line.firstSeenVariant.display,
                     false,
                     isForced,
                     regions,

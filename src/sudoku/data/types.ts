@@ -22,7 +22,10 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" | "killer" | "renban" | "offset";
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" |
-    "rossini" | "firstSeenEvenOdd" | "firstSeenOtherParity" | "xPositionValue" | "outside";
+    "rossini" | "xPositionValue" | "outside" |
+    "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |
+    "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" |
+    "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity";
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 

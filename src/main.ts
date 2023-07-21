@@ -162,7 +162,7 @@ class Main {
                 // }
                 // let twoExtra: [BasicRuleType, BasicRuleType][] = [["even", "odd"], ["groupSum", "squarePrime"],
                 //     ["thermometerUnoriented", "thermometerUnoriented"], ["skyscraper", "xSkyscraperVisible"], ["outsideSumOfTwo", "outsideSumOfThree"],
-                //     ["xSum", "xPositionValue"], ["rossini", "rossini"], ["firstSeenEvenOdd", "firstSeenOtherParity"]];
+                //     ["xSum", "xPositionValue"], ["rossini", "rossini"], ["firstSeenEvenFirstOdd", "firstSeenOtherParity"]];
                 // for (let i = 3; i < 8; i++) {
                 // // for (let i = 0; i < twoExtra.length; i++) {
                 //     let count = i < 3 ? 6 : 3;
@@ -376,10 +376,19 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "littleKiller", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "rossini", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "rossini", "region", 3, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "firstSeenEvenOdd", "region", 2, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenEvenOdd", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "firstSeenOtherParity", "region", 2, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenEven", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenEven", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenEvenOrFirstOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenEvenOrSecondOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenEvenFirstOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenEvenSecondOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenEvenFirstOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenEvenSecondOdd", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenSameParity", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOtherParity", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenOtherParity", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "xPositionValue", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "outside", "region", 2, 3, true);
@@ -541,7 +550,6 @@ class Main {
         creator.printInBatches(1, true);
 
         // this.testing();
-
 
 
         let now = new Date().getTime();

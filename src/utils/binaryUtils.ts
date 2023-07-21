@@ -189,6 +189,14 @@ class BinaryUtils {
         return ((binary + 1) >> 1) | (binary & (1 << 31));
     }
 
+    public static getEvenMask(): number {
+        return 0xAAAAAAAA;
+    }
+
+    public static getOddMask(): number {
+        return 0x55555555;
+    }
+
     // 2, 8, 32, ...
     public static getEvenBits(binary: number): number{
         return binary & 0xAAAAAAAA;

@@ -146,7 +146,7 @@ class Creator {
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
                 SudokuUtils.addBasicInsideRule(sudoku, area, 4, 4, normalRegions, "sum", false, true);
-                // SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "firstSeenEvenOdd", false, false, null, true);
+                // SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "firstSeenEvenFirstOdd", false, false, null, true);
 
                 sudoku.addCustomDisplay(Display.custom.testDisplayLine, [7]);
                 sudoku.updateBoardPreset("task", [7], 0);
@@ -612,20 +612,26 @@ class Creator {
                 getData(): FourConnectDataType {
                     let data: FourConnectDataType = {
                         glues: ["stretched", "stretchedDiagonal", "skyscraper", "skyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
-                            "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue", "outside",
+                            "xSum", "littleKiller", "xPositionValue", "outside",
+                            "firstSeenEven", "firstSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
+                            "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection",
                             "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 4, 1, 1, 3, 3,
-                            3, 3, 3, 3, 3,
+                            3, 3, 3, 3,
+                            3, 3, 3000, 3,
+                            3, 3, 3,
                             4, 4, 4, 4,
                             4, 2, 1, 1, 1, 3,
                             3, 2, 4, 4, 2, 2, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "diagonálně roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
-                            "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X", "outside",
+                            "X sumami", "zabijáčkem", "hodnotami na pozici X", "outside",
+                            "prvním sudým", "prvním lichým", "prvním lichým nebo sudým", "druhým lichým nebo sudým",
+                            "druhým stejné parity", "prvním opačné parity", "druhým opačné parity",
                             "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
                             "kropkami", "vybledlými kropkami", "2+3* kropkami", "dvojnásobnými kropkami", "kropkami na druhou", "římskými průniky",
                             "XV", "X+VI+XV", "součty", "rozdíly", "součty nebo rozdíly", "součty potom rozdíly", "součiny", "podíly",
@@ -635,11 +641,14 @@ class Creator {
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
                         regionTypeWeights: [2, 15, 10, 3, 2],
                         ruleCounts: [0, 1, 2],
-                        ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
+                        ruleCountChance: [3000000, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
                             "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
-                            "rossini", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside",
+                            "rossini", "xPositionValue", "outside",
+                            "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
+                            "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
+                            "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection", "XV", "XVIXV",
@@ -653,7 +662,10 @@ class Creator {
                         ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3, 3,
+                            3, 3, 3,
+                            3, 3, 3, 3, 3, 3,
+                            3, 3, 3, 3,
+                            3, 3, 3,
                             3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3,
                             3, 1, 1, 1, 1, 3, 3, 3,
@@ -667,8 +679,12 @@ class Creator {
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "rossini",
-                                "firstSeenEvenOdd", "xPositionValue", "outside"],
+                            ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
+                                "xSum", "rossini", "xPositionValue", "outside",
+                                "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
+                                "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
+                                "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
+                            ], // outside
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                                 "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection",
                                 "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
@@ -961,10 +977,16 @@ class Creator {
                             case "skyscraperVisible":
                             case "outsideSumOfTwo":
                             case "outsideSumOfThree":
-                            case "firstSeenOtherParity":
                             case "xSum":
                             case "xPositionValue":
                             case "outside":
+                            case "firstSeenEven":
+                            case "firstSeenOdd":
+                            case "firstSeenEvenOrFirstOdd":
+                            case "secondSeenEvenOrSecondOdd":
+                            case "secondSeenSameParity":
+                            case "firstSeenOtherParity":
+                            case "secondSeenOtherParity":
                                 let regions = [
                                     RegionUtils.getGridlinesForArea(data.areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
                                     RegionUtils.getGridlinesForArea(data.areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
@@ -1003,9 +1025,26 @@ class Creator {
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
                                         solve = Rule.solve.line.xPositionValue.solve;
                                         break;
+                                    case "firstSeenEven":
+                                    case "firstSeenOdd":
+                                    case "firstSeenEvenOrFirstOdd":
+                                    case "secondSeenEvenOrSecondOdd":
+                                    case "secondSeenSameParity":
                                     case "firstSeenOtherParity":
-                                        sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
-                                        solve = Rule.solve.line.firstSeenOtherParity.solve;
+                                    case "secondSeenOtherParity":
+                                        if (data.glue === "firstSeenEven") {
+                                            sudoku.updateBoardPreset("fullBinary", allHints, 0b101010);
+                                        } else if (data.glue === "firstSeenOdd") {
+                                            sudoku.updateBoardPreset("fullBinary", allHints, 0b10101);
+                                        // } else if (data.glue === "firstSeenEvenOrFirstOdd" || data.glue === "secondSeenEvenOrSecondOdd") {
+                                        //     for (let i = 0; i < allHints.length; i++) {
+                                        //         let binary = Math.random() < 0.5 ? 0b101010 : 0b10101;
+                                        //         sudoku.updateBoardPreset("fullBinary", [allHints[i]], binary);
+                                        //     }
+                                        } else {
+                                            sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
+                                        }
+                                        solve = Rule.solve.line[data.glue].solve;
                                         break;
                                     case "outsideSumOfTwo":
                                     case "outsideSumOfThree":

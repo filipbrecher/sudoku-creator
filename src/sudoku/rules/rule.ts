@@ -73,7 +73,9 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
-        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside",
+        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "xPositionValue", "outside",
+        "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
+        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
@@ -97,16 +99,25 @@ class Rule {
         "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "killer", "renban", "offset"
     ];
     public static OUTSIDE_RULES = [
-        "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "rossini",
-        "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside"
+        "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
+        "rossini", "xPositionValue", "outside",
+        "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
+        "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
+        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity"
     ];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "skyscraperVisible", cz: "viditelné mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
         {en: "xSum", cz: "X sumy"}, {en: "littleKiller", cz: "zabijáček"}, {en: "rossini", cz: "rossini"},
-        {en: "firstSeenEvenOdd", cz: "první sudé a liché"}, {en: "firstSeenOtherParity", cz: "první opačné parity"},
         {en: "xPositionValue", cz: "číslo na pozici X"}, {en: "outside", cz: "outside"},
+        {en: "firstSeenEven", cz: "první sudé"}, {en: "secondSeenEven", cz: "druhé sudé"},
+        {en: "firstSeenOdd", cz: "první liché"}, {en: "secondSeenOdd", cz: "druhé liché"},
+        {en: "firstSeenEvenOrFirstOdd", cz: "první liché nebo sudé"}, {en: "secondSeenEvenOrSecondOdd", cz: "druhé liché nebo sudé"},
+        {en: "firstSeenEvenFirstOdd", cz: "první sudé a první liché"}, {en: "firstSeenEvenSecondOdd", cz: "první sudé a druhé liché"},
+        {en: "secondSeenEvenFirstOdd", cz: "druhé sudé a první liché"}, {en: "secondSeenEvenSecondOdd", cz: "druhé sudé a druhé liché"},
+        {en: "secondSeenSameParity", cz: "druhé stejné parity"}, {en: "firstSeenOtherParity", cz: "první opačné parity"},
+        {en: "secondSeenOtherParity", cz: "druhé opačné parity"},
         {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
         {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
@@ -241,22 +252,6 @@ class Rule {
                     return Rule.line.rossini.solve(binaries, hint, solveType, true);
                 },
             },
-            firstSeenEvenOdd: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.line.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.line.firstSeenEvenOdd.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
-            firstSeenOtherParity: {
-                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.line.firstSeenOtherParity.solve(binaries, fullBinary, hint, solveType, false);
-                },
-                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                    return Rule.line.firstSeenOtherParity.solve(binaries, fullBinary, hint, solveType, true);
-                },
-            },
             xPositionValue: {
                 solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.line.xPositionValue.solve(binaries, fullBinary, hint, solveType, false);
@@ -271,6 +266,110 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.line.outside.solve(binaries, hint, solveType, true);
+                },
+            },
+            firstSeenEven: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [1], [2]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [1], [2]);
+                },
+            },
+            secondSeenEven: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [2], [2]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [2], [2]);
+                },
+            },
+            firstSeenOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [1], [1]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [1], [1]);
+                },
+            },
+            secondSeenOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [2], [1]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [2], [1]);
+                },
+            },
+            firstSeenEvenOrFirstOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [1], [0]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [1], [0]);
+                },
+            },
+            secondSeenEvenOrSecondOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [2], [0]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [2], [0]);
+                },
+            },
+            firstSeenEvenFirstOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [1, 1], [2, 1]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [1, 1], [2, 1]);
+                },
+            },
+            firstSeenEvenSecondOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [1, 2], [2, 1]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [1, 2], [2, 1]);
+                },
+            },
+            secondSeenEvenFirstOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [2, 1], [2, 1]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [2, 1], [2, 1]);
+                },
+            },
+            secondSeenEvenSecondOdd: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [2, 2], [2, 1]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [2, 2], [2, 1]);
+                },
+            },
+            secondSeenSameParity: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [2], [3]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [2], [3]);
+                },
+            },
+            firstSeenOtherParity: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [1], [4]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [1], [4]);
+                },
+            },
+            secondSeenOtherParity: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, false, [2], [4]);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.line.firstSeenVariant.solve(binaries, fullBinary, hint, solveType, true, [2], [4]);
                 },
             },
 
@@ -980,7 +1079,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
@@ -1000,13 +1099,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                // update hintValues
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -1026,8 +1119,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return hint;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -1212,7 +1304,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
@@ -1232,13 +1324,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                // update hintValues
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -1258,8 +1344,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return hint;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -1327,7 +1412,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -1344,12 +1429,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -1364,8 +1444,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return hint;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -1561,7 +1640,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
@@ -1581,13 +1660,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                // update hintValues
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -1607,8 +1680,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return hint;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -1691,9 +1763,9 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): number[] {
                 if (hint.length === 3) {
-                    return;
+                    return hint;
                 }
                 let newBinaries = [0, 0, 0];
                 let newHint: number[] = [];
@@ -1710,12 +1782,7 @@ class Rule {
                 for (let i = 0; i < 3; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -1735,256 +1802,8 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, digitsRepeat);
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
 
-        // saved as one number, where the first two digits are the even number, the second two digits are the odd number
-        // if one number is zero, there is no odd or even number. So 1 and 2 would be 201
-        firstSeenEvenOdd: {
-            getHint(binaries: number[]): number {
-                let firstEven = 0;
-                let firstOdd = 0;
-                for (let i = 0; i < binaries.length; i++) {
-                    if (firstEven === 0) {
-                        let evenBits = BinaryUtils.getEvenBits(binaries[i]);
-                        if (evenBits !== 0) {
-                            firstEven = BinaryUtils.getFirstBitShift(evenBits) + 1;
-                        }
-                    }
-                    if (firstOdd === 0) {
-                        let oddBits = BinaryUtils.getOddBits(binaries[i]);
-                        if (oddBits !== 0) {
-                            firstOdd = BinaryUtils.getFirstBitShift(oddBits) + 1;
-                        }
-                    }
-                }
-                return firstEven * 100 + firstOdd;
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
-                let firstEven = Math.floor(hintValue / 100);
-                let firstOdd = hintValue % 100;
-                let firstEvenBit = firstEven === 0 ? 0 : 1 << (firstEven - 1);
-                let firstOddBit = firstOdd === 0 ? 0 : 1 << (firstOdd - 1);
-                let evenFound = false;
-                let oddFound = false;
-                for (let i = 0; i < binaries.length; i++) {
-                    if ( !evenFound) {
-                        let presence = binaries[i] & firstEvenBit;
-                        if (presence !== 0) {
-                            evenFound = true;
-                        }
-                        binaries[i] = BinaryUtils.getOddBits(binaries[i]) | presence;
-                    }
-                    if ( !oddFound) {
-                        let presence = binaries[i] & firstOddBit;
-                        if (presence !== 0) {
-                            oddFound = true;
-                        }
-                        binaries[i] = BinaryUtils.getEvenBits(binaries[i]) | presence;
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                    if (evenFound && oddFound) {
-                        break;
-                    }
-                }
-                if (( !evenFound && firstEvenBit !== 0) || ( !oddFound && firstOddBit !== 0)) {
-                    binaries[0] = 0;
-                    return;
-                }
-                if (digitsRepeat) {
-                    return;
-                }
-                // from the other side
-                let fullEven = BinaryUtils.getEvenBits(fullBinary);
-                let fullOdd = BinaryUtils.getOddBits(fullBinary);
-                let fullOtherEven = fullEven & ~firstEvenBit;
-                let fullOtherOdd = fullOdd & ~firstOddBit;
-                // surplus - at least how many of those bits must be before the first bit;
-                let evenBitsSurplus = binaries.length - BinaryUtils.countBits32(fullOdd) - 1;
-                let oddBitsSurplus = binaries.length - BinaryUtils.countBits32(fullEven) - 1;
-                let evenSoFar = 0;
-                let oddSoFar = 0;
-                let evenSurplusFound = 0;
-                let oddSurplusFound = 0;
-                for (let i = binaries.length - 1; i > -1; i--) {
-                    if (evenSurplusFound < evenBitsSurplus) {
-                        binaries[i] &= fullOdd | fullOtherEven;
-                    }
-                    if (oddSurplusFound < oddBitsSurplus) {
-                        binaries[i] &= fullEven | fullOtherOdd;
-                    }
-                    evenSoFar |= binaries[i] & fullOtherEven;
-                    oddSoFar |= binaries[i] & fullOtherOdd;
-                    if (evenSurplusFound < BinaryUtils.countBits32(evenSoFar)) {
-                        evenSurplusFound++;
-                    }
-                    if (oddSurplusFound < BinaryUtils.countBits32(oddSoFar)) {
-                        oddSurplusFound++;
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.line.firstSeenEvenOdd.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.line.firstSeenEvenOdd;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
-                    default:
-                        return null;
-                }
-            },
-        },
-
-        // other parity is the opposite parity to the parity of the first cell
-        firstSeenOtherParity: {
-            getHint(binaries: number[]): number {
-                let firstIsOdd = BinaryUtils.getEvenBits(binaries[0]) === 0;
-                let parityMask = firstIsOdd ? BinaryUtils.getEvenBits(-1) : BinaryUtils.getOddBits(-1);
-                for (let i = 0; i < binaries.length; i++) {
-                    if ((binaries[i] & parityMask) !== 0) {
-                        return BinaryUtils.getFirstBitShift(binaries[i] & parityMask) + 1;
-                    }
-                }
-                throw "Can have the firstSeenOtherParity rule only for binaries that have both odd and even numbers.";
-            },
-
-            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
-                let firstIsOdd = hintValue % 2 === 0;
-                let fullFirstParity = firstIsOdd ? BinaryUtils.getOddBits(fullBinary) : BinaryUtils.getEvenBits(fullBinary);
-                binaries[0] &= fullFirstParity;
-
-                let firstOtherBit = 1 << (hintValue - 1);
-                let otherFound = false;
-                for (let i = 0; i < binaries.length; i++) {
-                    if ( !otherFound) {
-                        let presence = binaries[i] & firstOtherBit;
-                        if (presence !== 0) {
-                            otherFound = true;
-                        }
-                        binaries[i] = (binaries[i] & fullFirstParity) | presence;
-                    }
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        return;
-                    }
-                    if (otherFound) {
-                        break;
-                    }
-                }
-                if ( !otherFound) {
-                    binaries[0] = 0;
-                    return;
-                }
-                if (digitsRepeat) {
-                    return;
-                }
-                // from the other side
-                let fullOtherParity = firstIsOdd ? BinaryUtils.getEvenBits(fullBinary) : BinaryUtils.getOddBits(fullBinary);
-                let fullRestOfOtherParity = fullOtherParity & ~firstOtherBit;
-                let bitsSurplus = binaries.length - BinaryUtils.countBits32(fullFirstParity) - 1;
-                let soFar = 0;
-                let surplusFound = 0;
-                for (let i = binaries.length - 1; i > -1; i--) {
-                    if (surplusFound < bitsSurplus) {
-                        binaries[i] &= fullFirstParity | fullRestOfOtherParity;
-                    }
-                    soFar |= binaries[i] & fullRestOfOtherParity;
-                    if (surplusFound < BinaryUtils.countBits32(soFar)) {
-                        surplusFound++;
-                    }
-                }
-            },
-
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
-                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-                let newHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    let copy = ArrayUtils.deepcopy(binaries);
-                    Rule.line.firstSeenOtherParity.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                    if (copy[0] !== 0) { // if the hint is possible
-                        newHint.push(hint[i])
-                        for (let j = 0; j < copy.length; j++) {
-                            newBinaries[j] |= copy[j];
-                        }
-                    }
-                }
-                for (let i = 0; i < binaries.length; i++) {
-                    binaries[i] &= newBinaries[i];
-                }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
-            },
-
-            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
-                let _this = Rule.line.firstSeenOtherParity;
-                switch (solveType) {
-                    case (Rule.GET_HINT):
-                        return [_this.getHint(binaries)];
-                    case (Rule.VERIFY):
-                    case (Rule.SOLVE_HINT):
-                        let newHint = _this.getHint(binaries);
-                        if (hint!.indexOf(newHint) === -1) {
-                            binaries[0] = 0;
-                            return [];
-                        }
-                        return [newHint];
-                    case (Rule.SOLVE_BINARIES):
-                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
-                        return null;
-                    case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
+                        return _this.solveAll(binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -2029,7 +1848,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -2045,12 +1864,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -2070,8 +1884,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -2220,7 +2033,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -2236,12 +2049,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -2256,8 +2064,238 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, digitsRepeat);
+                        return _this.solveAll(binaries, hint!, digitsRepeat);
+                    default:
                         return null;
+                }
+            },
+        },
+
+        // positions - 1, 2 - first or second of that parity
+        // types - 0 even or odd(gets chosen randomly), 1 odd, 2 even, 3 same parity, 4 other parity
+        // the order in which you enter positions and types is important, as the program is then able to easily
+        // know which number from a hint is even/odd etc.
+        // - for this reason you can't have repeating numbers in types!!! - AND type 0,  is incompatible with the other types
+        firstSeenVariant: {
+            getHint(binaries: number[], positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]): number[] {
+                if (types[0] === 0) {
+                    let hint = [];
+                    let position = positions[0];
+                    let masks = [BinaryUtils.getOddMask(), BinaryUtils.getEvenMask()];
+                    for (let i = 0; i < 2; i++) {
+                        let count = 0;
+                        for (let j = 0; j < binaries.length; j++) {
+                            if ((binaries[j] & masks[i]) !== 0) {
+                                count++;
+                            }
+                            if (count === position) {
+                                hint.push(BinaryUtils.getFirstBitShift(binaries[j]) + 1);
+                                break;
+                            }
+                        }
+                    }
+                    if (hint.length === 0) {
+                        binaries[0] = 0;
+                    }
+                    return hint;
+                } else {
+                    let values = [];
+                    for (let i = 0; i < positions.length; i++) {
+                        let position = positions[i];
+                        let type = types[i];
+                        let mask: number;
+                        if (type === 1 || type === 2) {
+                            mask = type === 1 ? BinaryUtils.getOddMask() : BinaryUtils.getEvenMask();
+                        } else {
+                            let thisParityMask = BinaryUtils.getOddBits(binaries[0]) === 0 ? BinaryUtils.getEvenMask() : BinaryUtils.getOddMask();
+                            mask = type === 3 ? thisParityMask : ~thisParityMask;
+                        }
+                        let count = 0;
+                        for (let j = 0; j < binaries.length; j++) {
+                            if ((binaries[j] & mask) !== 0) {
+                                count++;
+                            }
+                            if (count === position) {
+                                values.push(BinaryUtils.getFirstBitShift(binaries[j]) + 1);
+                                break;
+                            }
+                        }
+                        if (count !== position) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                    }
+                    let multiplier = 1;
+                    let hint = 0;
+                    for (let i = 0; i < values.length; i++) {
+                        hint += values[i] * multiplier;
+                        multiplier *= 100;
+                    }
+                    return [hint];
+                }
+            },
+
+            solveHint(binaries: number[], hint: number[], positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]): number[] {
+                if (types[0] === 0) {
+                    let newHints = [];
+                    let position = positions[0];
+                    let masks = [BinaryUtils.getOddMask(), BinaryUtils.getEvenMask()];
+                    for (let i = 0; i < 2; i++) {
+                        let count = 0;
+                        for (let j = 0; j < binaries.length; j++) {
+                            if ((binaries[j] & masks[i]) !== 0) {
+                                count++;
+                            }
+                            if (count === position) {
+                                let number = BinaryUtils.getFirstBitShift(binaries[j]) + 1;
+                                if (hint.indexOf(number) !== -1) {
+                                    newHints.push(number);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    if (newHints.length === 0) {
+                        binaries[0] = 0;
+                    }
+                    return newHints;
+                } else {
+                    let newHint = Rule.line.firstSeenVariant.getHint(binaries, positions, types);
+                    if (newHint.length === 0 || hint!.indexOf(newHint[0]) === -1) {
+                        binaries[0] = 0;
+                        return [];
+                    }
+                    return newHint;
+                }
+            },
+
+            getHintBitsFromHintValue(hintValue: number): number[] {
+                let bits = [];
+                while (hintValue !== 0) {
+                    let nextNumber = hintValue % 100;
+                    bits.push(1 << (nextNumber - 1));
+                    hintValue = Math.floor(hintValue / 100);
+                }
+                return bits;
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]): void {
+                let _this = Rule.line.firstSeenVariant;
+                let hintBits = _this.getHintBitsFromHintValue(hintValue);
+                for (let i = 0; i < hintBits.length; i++) {
+                    let position = positions[i];
+                    let type = types[i];
+                    let hintBit = hintBits[i];
+                    let thisParityMask = BinaryUtils.getEvenBits(hintBit) === 0 ? BinaryUtils.getOddMask() : BinaryUtils.getEvenMask();
+                    let otherParityMask = ~thisParityMask;
+                    let fullThisParity = fullBinary & thisParityMask;
+                    let fullOtherParity = fullBinary & otherParityMask;
+
+                    // console.log(ArrayUtils.deepcopy(binaries));
+                    if (type === 3) {
+                        binaries[0] &= thisParityMask;
+                    } else if (type === 4) {
+                        binaries[0] &= otherParityMask;
+                    }
+                    if (binaries[0] === 0) {
+                        return;
+                    }
+
+                    let presenceFound = false;
+                    let positionsLeft = position - 1;
+                    let thisParityFound = 0;
+                    let readyForPresence = true;
+                    for (let j = 0; j < binaries.length; j++) {
+                        if (positionsLeft === 0) {
+                            if ( !readyForPresence) {
+                                break;
+                            }
+                            let presence = binaries[j] & hintBit;
+                            if (presence !== 0) {
+                                presenceFound = true;
+                            }
+                            binaries[j] &= fullOtherParity | presence;
+                        } else {
+                            if ((binaries[j] & thisParityMask) !== 0) {
+                                thisParityFound++;
+                                if ( !digitsRepeat && thisParityFound < position) {
+                                    binaries[j] &= ~hintBit;
+                                }
+                                if ((binaries[j] & otherParityMask) === 0) {
+                                    positionsLeft--;
+                                } else {
+                                    readyForPresence = false;
+                                }
+                            }
+                        }
+                        if (binaries[j] === 0) {
+                            binaries[0] = 0;
+                            return;
+                        }
+                        if (presenceFound) {
+                            break;
+                        }
+                    }
+                    if ( !presenceFound && readyForPresence) {
+                        binaries[0] = 0;
+                        return;
+                    }
+
+                    // from the other side
+                    if (digitsRepeat) {
+                        return;
+                    }
+                    let fullRestOfThisParity = fullThisParity & ~hintBit;
+                    let bitsSurplus = binaries.length - BinaryUtils.countBits32(fullOtherParity) - position;
+                    let soFar = 0;
+                    let surplusFound = 0;
+                    for (let j = binaries.length - 1; j > -1; j--) {
+                        if (surplusFound < bitsSurplus) {
+                            binaries[j] &= ~hintBit;
+                        }
+                        soFar |= binaries[j] & fullRestOfThisParity;
+                        if (surplusFound < BinaryUtils.countBits32(soFar)) {
+                            surplusFound++;
+                        }
+                    }
+                }
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean, positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]): number[] {
+                let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+                let newHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.line.firstSeenVariant.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, positions, types);
+                    if (copy[0] !== 0) { // if the hint is possible
+                        newHint.push(hint[i])
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < binaries.length; i++) {
+                    binaries[i] &= newBinaries[i];
+                }
+                return newHint;
+            },
+
+            solve(
+                binaries: number[], fullBinary: number, hint: number[] | null, solveType: number,
+                digitsRepeat: boolean, positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]
+            ): number[] | null {
+                let _this = Rule.line.firstSeenVariant;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return _this.getHint(binaries, positions, types);
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        return _this.solveHint(binaries, hint!, positions, types);
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat, positions, types);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat, positions, types);
                     default:
                         return null;
                 }
@@ -2429,7 +2467,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], countEven: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], countEven: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -2445,12 +2483,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, countEven: boolean): number[] | null {
@@ -2470,8 +2503,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], countEven);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, countEven);
-                        return null;
+                        return _this.solveAll(binaries, fullBinary, hint!, countEven);
                     default:
                         return null;
                 }
@@ -2553,7 +2585,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
                 let newHint = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -2569,12 +2601,7 @@ class Rule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -2594,8 +2621,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -2929,7 +2955,7 @@ class Rule {
     // region - always a pair of two cells
     public static pair = {
         // common is for greaterThanOrEqual, kropki, kropkiSquared, sum, difference, product, quotient, etc.
-        solveAllCommon(solveBinaries: PairSolveBinaries, binaries: number[], hint: number[], digitsRepeat: boolean): void {
+        solveAllCommon(solveBinaries: PairSolveBinaries, binaries: number[], hint: number[], digitsRepeat: boolean): number[] {
             let newBinaries = [0, 0];
             let newHint: number[] = [];
             for (let i = 0; i < hint.length; i++) {
@@ -2944,12 +2970,7 @@ class Rule {
 
             binaries[0] &= newBinaries[0];
             binaries[1] &= newBinaries[1];
-            while (hint.length > 0) {
-                hint.pop()
-            }
-            for (let i = 0; i < newHint.length; i++) {
-                hint.push(newHint[i]);
-            }
+            return newHint;
         },
 
         // no hint - digits aren't the same - antiknight, antiking
@@ -3092,8 +3113,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3146,8 +3166,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0]);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
-                        return hint;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
                     default:
                         return null;
                 }
@@ -3250,8 +3269,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3307,8 +3325,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3394,8 +3411,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3465,8 +3481,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3580,8 +3595,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3634,8 +3648,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3701,7 +3714,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean, sums: number[]): void {
+            solveAll(binaries: number[], hint: number[], digitsRepeat: boolean, sums: number[]): number[] {
                 let newBinaries = [0, 0];
                 let newHint: number[] = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -3716,12 +3729,7 @@ class Rule {
 
                 binaries[0] &= newBinaries[0];
                 binaries[1] &= newBinaries[1];
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean, sums: number[]): number[] | null {
@@ -3741,8 +3749,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat, sums);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, digitsRepeat, sums);
-                        return null;
+                        return _this.solveAll(binaries, hint!, digitsRepeat, sums);
                     default:
                         return null;
                 }
@@ -3790,8 +3797,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3841,8 +3847,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3906,8 +3911,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -3961,7 +3965,7 @@ class Rule {
                 binaries[1] = newSecond;
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = [0, 0];
                 let newHint: number[] = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -3975,12 +3979,7 @@ class Rule {
                 }
                 binaries[0] &= newBinaries[0];
                 binaries[1] &= newBinaries[1];
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -4000,8 +3999,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -4160,8 +4158,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -4228,8 +4225,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
-                        return null;
+                        return Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                     default:
                         return null;
                 }
@@ -4306,7 +4302,7 @@ class Rule {
                 binaries[1] = newSecond;
             },
 
-            solveAll(binaries: number[], hint: number[], doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): void {
+            solveAll(binaries: number[], hint: number[], doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): number[] {
                 let newBinaries = [0, 0];
                 let newHint: number[] = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -4320,12 +4316,7 @@ class Rule {
                 }
                 binaries[0] &= newBinaries[0];
                 binaries[1] &= newBinaries[1];
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): number[] | null {
@@ -4345,8 +4336,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], doSquare, doPrime, digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, doSquare, doPrime, digitsRepeat);
-                        return hint;
+                        return _this.solveAll(binaries, hint!, doSquare, doPrime, digitsRepeat);
                     default:
                         return null;
                 }
@@ -4422,7 +4412,7 @@ class Rule {
                 binaries[1] = newSecond;
             },
 
-            solveAll(binaries: number[], hint: number[], maxSize: number, digitsRepeat: boolean): void {
+            solveAll(binaries: number[], hint: number[], maxSize: number, digitsRepeat: boolean): number[] {
                 let newBinaries = [0, 0];
                 let newHint: number[] = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -4437,12 +4427,7 @@ class Rule {
 
                 binaries[0] &= newBinaries[0];
                 binaries[1] &= newBinaries[1];
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], hint: number[] | null, solveType: number, maxSize: number, digitsRepeat: boolean): number[] | null {
@@ -4462,8 +4447,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], maxSize, digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, maxSize, digitsRepeat);
-                        return null;
+                        return _this.solveAll(binaries, hint!, maxSize, digitsRepeat);
                     default:
                         return null;
                 }
@@ -4474,7 +4458,7 @@ class Rule {
     // region - always four squares in the order from top left in the clockwise direction
     public static quad = {
         // common is for fullOrHalf
-        solveAllCommon(solveBinaries: QuadSolveBinaries, binaries: number[], hint: number[]): void {
+        solveAllCommon(solveBinaries: QuadSolveBinaries, binaries: number[], hint: number[]): number[] {
             let newBinaries = [0, 0, 0, 0];
             let newHint: number[] = [];
             for (let i = 0; i < hint.length; i++) {
@@ -4491,12 +4475,7 @@ class Rule {
             for (let i = 0; i < 4; i++) {
                 binaries[i] &= newBinaries[i];
             }
-            while (hint.length > 0) {
-                hint.pop()
-            }
-            for (let i = 0; i < newHint.length; i++) {
-                hint.push(newHint[i]);
-            }
+            return newHint;
         },
 
         // no hint - there is at least one odd and one even number in a 2x2 region
@@ -4656,8 +4635,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0]);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.quad.solveAllCommon(_this.solveBinaries, binaries, hint!);
-                        return null;
+                        return Rule.quad.solveAllCommon(_this.solveBinaries, binaries, hint!);
                     default:
                         return null;
                 }
@@ -4735,7 +4713,7 @@ class Rule {
                 }
             },
 
-            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
                 let newBinaries = [0, 0, 0, 0];
                 let newHint: number[] = [];
                 for (let i = 0; i < hint.length; i++) {
@@ -4751,12 +4729,7 @@ class Rule {
                 for (let i = 0; i < 4; i++) {
                     binaries[i] &= newBinaries[i];
                 }
-                while (hint.length > 0) {
-                    hint.pop()
-                }
-                for (let i = 0; i < newHint.length; i++) {
-                    hint.push(newHint[i]);
-                }
+                return newHint;
             },
 
             solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -4776,8 +4749,7 @@ class Rule {
                         _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
-                        return null;
+                        return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                     default:
                         return null;
                 }
