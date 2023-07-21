@@ -13,13 +13,13 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
     "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
     "kropki" | "fadedKropki" | "twoThreeKropki" | "doubleKropki" | "kropkiSquared" |
-    "XV" | "XVIXV" | "sum" | "difference"| "plusMinusLine" | "product" | "quotient" | "square" | "prime" | "squarePrime" |
-    "makodoku5" | "makodoku6" | "makodoku9" |
+    "XV" | "XVIXV" | "sum" | "difference" | "sumOrDifference" | "sumThenDifference" | "plusMinusLine" | "product" | "quotient" |
+    "square" | "prime" | "squarePrime" | "makodoku5" | "makodoku6" | "makodoku9" |
     "quadro" | "fullOrHalf" | "groupSum" | "clockface" |
     "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" |
     "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
     "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "countNeighbors" |
-    "fortress" | "killer" | "renban" | "offset";
+    "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" | "killer" | "renban" | "offset";
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" |
     "rossini" | "firstSeenEvenOdd" | "firstSeenOtherParity" | "xPositionValue" | "outside";

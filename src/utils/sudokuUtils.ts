@@ -3,7 +3,7 @@ class SudokuUtils {
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "japaneseArrowDiagonal", "japaneseArrowAllDirs",
-        "fortress", "renban", "offset"
+        "fortress", "differencePyramid", "renban", "offset"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -520,6 +520,8 @@ class SudokuUtils {
                 break;
             case "sum":
             case "difference":
+            case "sumOrDifference":
+            case "sumThenDifference":
             case "product":
             case "quotient":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
@@ -1023,6 +1025,57 @@ class SudokuUtils {
                 if ( !sudoku.hasSolution) {
                     console.log("  fortress creation was unsuccessful");
                     return copy;
+                }
+                break;
+            case "differencePyramid":
+            case "sumOrDifferencePyramid":
+            case "sumThenDifferencePyramid":
+                if (rule === "differencePyramid") {
+                    solve = Rule.solve.pair.difference.solve;
+                    solveDigitsRepeat = Rule.solve.pair.difference.solveDigitsRepeat;
+                } else if (rule === "sumOrDifferencePyramid") {
+                    solve = Rule.solve.pair.sumOrDifference.solve;
+                    solveDigitsRepeat = Rule.solve.pair.sumOrDifference.solveDigitsRepeat;
+                } else {
+                    solve = Rule.solve.pair.sumThenDifference.solve;
+                    solveDigitsRepeat = Rule.solve.pair.sumThenDifference.solveDigitsRepeat;
+                }
+                count = Math.floor(Math.random() * Math.floor(area.length**0.27)) + 1;
+                max = Math.max(2, Math.floor(Math.min(height, width) / 2));
+                min = count === 1 ? Math.ceil((2 + max) / 2) : 2;
+
+                let pyramidTriples: number[][];
+                let pyramidHints: number[] = [];
+                sudoku.updateBuilderTries(50, 2, 100);
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                triesLeft = 10;
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    triesLeft--;
+                    pyramidTriples = RegionUtils.getPyramidsForArea(area, sudoku.width, min, max, count, RegionUtils.ALL_DIRS_8);
+                    pyramidHints = [];
+                    for (let i = 0; i < pyramidTriples.length; i++) {
+                        pyramidHints.push(pyramidTriples[i].shift()!);
+                    }
+                    regions = pyramidTriples;
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                        solve,
+                        solveDigitsRepeat,
+                        flags,
+                        Display.orthogonal.pyramidPair.display,
+                        true,
+                        true,
+                        regions,
+                        true,
+                        pyramidHints
+                    )
+                    Builder.buildOnlySolution(sudoku);
+                }
+                if (noTaskInBinaries) {
+                    sudoku.updateBoardPreset("task", pyramidHints, 0);
                 }
                 break;
             case "killer":

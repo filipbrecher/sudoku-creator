@@ -592,20 +592,20 @@ class Creator {
                             "firstSeenOtherParity", "xSum", "littleKiller", "xPositionValue", "outside",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
-                            "XV", "XVIXV", "sum", "difference", "product", "quotient",
+                            "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 1, 1, 3, 3,
                             3, 3, 3, 3, 3,
                             4, 4, 4, 4,
                             4, 2, 1, 1, 1,
-                            3, 2, 4, 4, 4, 4,
+                            3, 2, 4, 4, 2, 2, 4, 4,
                             1, 1, 1, 1],
                         glue: "",
                         glueableNames: ["roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
                             "prvním opačné parity", "X sumami", "zabijáčkem", "hodnotami na pozici X", "outside",
                             "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
                             "kropkami", "vybledlými kropkami", "2+3* kropkami", "dvojnásobnými kropkami", "kropkami na druhou",
-                            "XV", "X+VI+XV", "součty", "rozdíly", "součiny", "podíly",
+                            "XV", "X+VI+XV", "součty", "rozdíly", "součty nebo rozdíly", "součty potom rozdíly", "součiny", "podíly",
                             "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
                         checkForConnectionGlues: ["greaterThanOrEqual", "sum", "difference", "product", "quotient"], // basically isForced === false && hintPos === null
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
@@ -619,13 +619,13 @@ class Creator {
                             "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
                             "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                             "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
-                            "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient",
+                            "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum", "clockface",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-                            "fortress", "killer", "renban", "offset",
+                            "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "killer", "renban", "offset",
                         ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
@@ -633,13 +633,13 @@ class Creator {
                             3, 1, 1, 1, 3, 3,
                             3, 3, 3, 3,
                             3, 1, 1, 1, 1,
-                            3, 3, 3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3, 3, 3, 3,
                             1, 1, 1, 1,
                             1, 3, 2, 3,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
-                            3, 4, 3, 3,
+                            3, 3, 3, 3, 4, 3, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -647,8 +647,8 @@ class Creator {
                                 "firstSeenEvenOdd", "xPositionValue", "outside"],
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                                 "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
-                                "XV", "XVIXV", "sum", "difference", "product", "quotient", "square", "prime", "squarePrime", "makodoku6",
-                                "quadro", "fullOrHalf", "groupSum", "clockface",
+                                "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
+                                "square", "prime", "squarePrime", "makodoku6", "quadro", "fullOrHalf", "groupSum", "clockface",
                                 "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow", "littleKiller"],
@@ -660,7 +660,8 @@ class Creator {
                             ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                                 "consecutiveLine", "countNeighbors", "plusMinusLine"], // have similar line width
                             ["palindrome", "thermometer", "thermometerUnoriented", "countNeighbors", "plusMinusLine"], // have similar line width
-                            ["renban", "fortress", "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
+                            ["renban", "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
+                                "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],
                         sizeIncrease: [],
                         areas: [],
@@ -1074,6 +1075,8 @@ class Creator {
                                 break;
                             case "sum":
                             case "difference":
+                            case "sumOrDifference":
+                            case "sumThenDifference":
                             case "product":
                             case "quotient":
                                 sudoku.addSameCluesDiffRegions(

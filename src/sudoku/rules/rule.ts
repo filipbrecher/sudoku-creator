@@ -38,11 +38,11 @@ class Rule {
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
         "outsideSumOfTwo", "outsideSumOfThree", "xSum", "firstSeenEvenOdd", "firstSeenOtherParity", "xPositionValue", "outside",
-        "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "product", "quotient",
+        "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared", "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "countNeighbors", "killer", "renban"
+        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "killer", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -51,13 +51,13 @@ class Rule {
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
         "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared",
-        "XV", "XVIXV", "sum", "difference", "plusMinusLine", "product", "quotient", "square", "prime", "squarePrime",
-        "makodoku5", "makodoku6", "makodoku9",
+        "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
+        "square", "prime", "squarePrime", "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum", "clockface",
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-        "fortress", "killer", "renban", "offset"
+        "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "killer", "renban", "offset"
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "rossini",
@@ -78,9 +78,10 @@ class Rule {
         {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"}, {en: "antiwizard", cz: "antiwizard"},
         {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"},
         {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "(ne)rovnosti"},
-        {en: "fortress", cz: "pevnosti"}, {en: "kropki", cz: "kropki"}, {en: "fadedKropki", cz: "vybledlé kropki"},
+        {en: "kropki", cz: "kropki"}, {en: "fadedKropki", cz: "vybledlé kropki"},
         {en: "twoThreeKropki", cz: "2+3* kropki"}, {en: "doubleKropki", cz: "dvojnásobné kropki"}, {en: "kropkiSquared", cz: "kropki na druhou"},
         {en: "XV", cz: "XV"}, {en: "XVIXV", cz: "X+VI+XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
+        {en: "sumOrDifference", cz: "součty nebo rozdíly"}, {en: "sumThenDifference", cz: "součty potom rozdíly"},
         {en: "plusMinusLine", cz: "plus/mínus čáry"}, {en: "product", cz: "součiny"},
         {en: "quotient", cz: "podíly"}, {en: "square", cz: "druhé mocniny"}, {en: "prime", cz: "prvočísla"},
         {en: "squarePrime", cz: "druhé mocniny a prvočísla"},
@@ -94,7 +95,9 @@ class Rule {
         {en: "countTheEvenOnes", cz: "počet sudých"}, {en: "countTheOddOnes", cz: "počet lichých"},
         {en: "countDifferentOnes", cz: "počet různých"}, {en: "japaneseArrowDiagonal", cz: "japonské šipky diagonální"},
         {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "detection", cz: "detekce"},
-        {en: "countNeighbors", cz: "počet různých sousedů"},
+        {en: "countNeighbors", cz: "počet různých sousedů"}, {en: "fortress", cz: "pevnosti"},
+        {en: "differencePyramid", cz: "rozdílová pyramida"}, {en: "sumOrDifferencePyramid", cz: "pyramida součtů nebo rozdílů"},
+        {en: "sumThenDifferencePyramid", cz: "pyramida součtů potom rozdílů"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"}, {en: "offset", cz: "odsazení"},
     ];
 
@@ -431,6 +434,22 @@ class Rule {
                 },
                 solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                     return Rule.pair.difference.solve(binaries, hint, solveType, true);
+                },
+            },
+            sumOrDifference: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.sumOrDifference.solve(binaries, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.sumOrDifference.solve(binaries, hint, solveType, true);
+                },
+            },
+            sumThenDifference: {
+                solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.sumThenDifference.solve(binaries, fullBinary, hint, solveType, false);
+                },
+                solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                    return Rule.pair.sumThenDifference.solve(binaries, fullBinary, hint, solveType, true);
                 },
             },
             plusLine: {
@@ -3671,7 +3690,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;
@@ -3722,7 +3741,166 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // with hint - either the sum or the difference of two numbers
+        sumOrDifference: {
+            getHint(binaries: number[], determinate: boolean): number[] {
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                let hint = [first + second, first > second ? first - second : second - first];
+                if (determinate) {
+                    return [ArrayUtils.getRandomElement(hint)];
+                }
+                return hint;
+            },
+
+            solveHint(binaries: number[], hint: number[]): number[] {
+                let actualHint = Rule.pair.sumOrDifference.getHint(binaries, false);
+                let possibleHints = [];
+                for (let i = 0; i < hint.length; i++) {
+                    if (actualHint[0] === hint[i] || actualHint[1] === hint[i]) {
+                        possibleHints.push(hint[i]);
+                    }
+                }
+                return possibleHints;
+            },
+
+            solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+                let newFirst = 0;
+                let newSecond = 0;
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                for (let i = 0; i < first.length; i++) {
+                    let one = first[i];
+                    for (let j = 0; j < second.length; j++) {
+                        let two = second[j];
+                        if ( !digitsRepeat && one === two) {
+                            continue;
+                        }
+                        if (one + two === hintValue || (one > two ? one - two : two - one) === hintValue) {
+                            newFirst |= 1 << (one - 1);
+                            newSecond |= 1 << (two - 1);
+                        }
+                    }
+                }
+                binaries[0] = newFirst;
+                binaries[1] = newSecond;
+            },
+
+            solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.pair.sumOrDifference;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return _this.getHint(binaries, true);
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        return _this.solveHint(binaries, hint!);
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
+                        return null;
+                    default:
+                        return null;
+                }
+            },
+        },
+
+        // if the sum of the numbers is not larger than the largest number in fullBinary, then the hint is the sum, otherwise the hint is their difference
+        sumThenDifference: {
+            getHint(binaries: number[], fullBinary: number): number {
+                let lastBit = BinaryUtils.getLastBit(fullBinary);
+                let mask = (lastBit - 1) | lastBit;
+                let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+                let sum = first + second;
+                if (sum < 33 && (mask & (1 << (sum - 1))) !== 0) {
+                    return sum;
+                } else {
+                    return first > second ? first - second : second - first;
+                }
+            },
+
+            solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+                let lastBit = BinaryUtils.getLastBit(fullBinary);
+                let mask = (lastBit - 1) | lastBit;
+                let newFirst = 0;
+                let newSecond = 0;
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                for (let i = 0; i < first.length; i++) {
+                    let one = first[i];
+                    for (let j = 0; j < second.length; j++) {
+                        let two = second[j];
+                        if ( !digitsRepeat && one === two) {
+                            continue;
+                        }
+                        let sum = one + two;
+                        if (sum < 33 && (mask & (1 << (sum - 1))) !== 0) { // do sum
+                            if (sum === hintValue) {
+                                newFirst |= 1 << (one - 1);
+                                newSecond |= 1 << (two - 1);
+                            }
+                        } else { // do difference
+                            if ((one > two ? one - two : two - one) === hintValue) {
+                                newFirst |= 1 << (one - 1);
+                                newSecond |= 1 << (two - 1);
+                            }
+                        }
+                    }
+                }
+                binaries[0] = newFirst;
+                binaries[1] = newSecond;
+            },
+
+            solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): void {
+                let newBinaries = [0, 0];
+                let newHint: number[] = [];
+                for (let i = 0; i < hint.length; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    Rule.pair.sumThenDifference.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                    if (copy[0] !== 0) {
+                        newHint.push(hint[i]);
+                        newBinaries[0] |= copy[0];
+                        newBinaries[1] |= copy[1];
+                    }
+                }
+                binaries[0] &= newBinaries[0];
+                binaries[1] &= newBinaries[1];
+                while (hint.length > 0) {
+                    hint.pop()
+                }
+                for (let i = 0; i < newHint.length; i++) {
+                    hint.push(newHint[i]);
+                }
+            },
+
+            solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+                let _this = Rule.pair.sumThenDifference;
+                switch (solveType) {
+                    case (Rule.GET_HINT):
+                        return [_this.getHint(binaries, fullBinary)];
+                    case (Rule.VERIFY):
+                    case (Rule.SOLVE_HINT):
+                        let newHint = _this.getHint(binaries, fullBinary);
+                        if (hint!.indexOf(newHint) === -1) {
+                            binaries[0] = 0;
+                            return [];
+                        }
+                        return [newHint];
+                    case (Rule.SOLVE_BINARIES):
+                        _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                        return null;
+                    case (Rule.SOLVE_ALL):
+                        _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;
@@ -3882,7 +4060,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;
@@ -3950,7 +4128,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, true);
+                        Rule.pair.solveAllCommon(_this.solveBinaries, binaries, hint!, digitsRepeat);
                         return null;
                     default:
                         return null;
@@ -4184,7 +4362,7 @@ class Rule {
                         _this.solveBinaries(binaries, hint![0], maxSize, digitsRepeat);
                         return null;
                     case (Rule.SOLVE_ALL):
-                        _this.solveAll(binaries, hint!, maxSize, true);
+                        _this.solveAll(binaries, hint!, maxSize, digitsRepeat);
                         return null;
                     default:
                         return null;

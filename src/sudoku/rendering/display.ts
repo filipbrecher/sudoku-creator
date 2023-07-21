@@ -829,6 +829,29 @@ class Display {
     }
 
     public static orthogonal = {
+        displayNumber(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+            if (hintValues === null || region.length < 2) {
+                return;
+            }
+            let square = frame.squares[region[0][0]][region[0][1]];
+            let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+
+            let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, null, 1.6);
+            square.addContent(div);
+            div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], null, Style.color.transparent);
+            square.addContent(div);
+        },
+        displayNumberInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+            if (hintValues === null || region.length < 2) {
+                return;
+            }
+            let y = (region[0][0] + region[1][0]) / 2;
+            let x = (region[0][1] + region[1][1]) / 2;
+            let square = frame.squares[y][x];
+            let div = CellContent.getSingleText(square, hintValues.length > 1 ? "?" : hintValues[0]);
+            square.addContent(div);
+        },
+
         consecutive: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 2 || hintValues.length > 1 || hintValues[0] === 0) {
@@ -1028,36 +1051,46 @@ class Display {
         },
         sum: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-
-                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, null, 1.6);
-                square.addContent(div);
-                div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], null, Style.color.transparent);
-                square.addContent(div);
+                Display.orthogonal.displayNumber(frame, region, hintValues, hintPos);
             },
 
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 2) {
-                    return;
-                }
-                let y = (region[0][0] + region[1][0]) / 2;
-                let x = (region[0][1] + region[1][1]) / 2;
-                let square = frame.squares[y][x];
-                let div = CellContent.getSingleText(square, hintValues.length > 1 ? "?" : hintValues[0]);
-                square.addContent(div);
+                Display.orthogonal.displayNumberInOneCellGap(frame, region, hintValues, hintPos);
             },
         },
         difference: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.orthogonal.sum.display(frame, region, hintValues, hintPos);
+                Display.orthogonal.displayNumber(frame, region, hintValues, hintPos);
             },
 
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.orthogonal.sum.displayInOneCellGap(frame, region, hintValues, hintPos);
+                Display.orthogonal.displayNumberInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
+        sumOrDifference: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.displayNumber(frame, region, hintValues, hintPos);
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.displayNumberInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
+        sumThenDifference: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.displayNumber(frame, region, hintValues, hintPos);
+            },
+
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.displayNumberInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
+        pyramidPair: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (region.length < 2 || hintPos === null) {
+                    return;
+                }
+                Display.region.normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
             },
         },
         plusMinusLine: {
@@ -1083,11 +1116,11 @@ class Display {
         },
         product: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.orthogonal.sum.display(frame, region, hintValues, hintPos);
+                Display.orthogonal.displayNumber(frame, region, hintValues, hintPos);
             },
 
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.orthogonal.sum.displayInOneCellGap(frame, region, hintValues, hintPos);
+                Display.orthogonal.displayNumberInOneCellGap(frame, region, hintValues, hintPos);
             },
         },
         quotient: {

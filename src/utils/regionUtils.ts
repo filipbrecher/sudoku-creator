@@ -79,6 +79,26 @@ class RegionUtils {
         return opposite;
     }
 
+    public static getNextDir(direction: number, isClockwise: boolean): number{
+        if (isClockwise) {
+            if ((direction & RegionUtils.ALL_DIRS_DIAGONAL) !== 0) {
+                return direction >>> 4;
+            } else if (direction === RegionUtils.LEFT) {
+                return RegionUtils.UP_LEFT;
+            } else {
+                return direction << 5;
+            }
+        } else {
+            if ((direction & RegionUtils.ALL_DIRS_4) !== 0) {
+                return direction << 4;
+            } else if (direction === RegionUtils.UP_LEFT) {
+                return RegionUtils.LEFT;
+            } else {
+                return direction >>> 5;
+            }
+        }
+    }
+
     // get indexes of a rectangle within a larger rectangle(of certain width with the starting index of 0)
     public static getRectangle(from: number | [y: number, x: number], masterWidth: number, height: number, width: number): number[] {
         return RegionUtils.getRectangleStretched(from, masterWidth, height, width, 1, 1);
@@ -1169,5 +1189,113 @@ class RegionUtils {
             regions.push(region);
         }
         return regions;
+    }
+
+    // PYRAMID - three cells, first one is the tip, then two cells in the next directions to the specified direction
+
+    // size === floor count
+    public static getPyramidTriplesForArea(ids: number[], masterWidth: number, size: number, direction: number = RegionUtils.DOWN): number[][] {
+        if (BinaryUtils.countBits32(direction) !== 1 || (direction & ~RegionUtils.ALL_DIRS_8) !== 0) {
+            throw "Invalid single direction for pyramid pairs: " + direction;
+        }
+        size -= 1;
+        let neighboringDirs = [RegionUtils.getNextDir(direction, true), RegionUtils.getNextDir(direction, false)];
+        let spacings = [RegionUtils.getSpacing(masterWidth, neighboringDirs[0]), RegionUtils.getSpacing(masterWidth, neighboringDirs[1])];
+        let shuffledIndexes = ArrayUtils.createArray1dIncremented(ids.length, 0, 1);
+        ArrayUtils.shuffle(shuffledIndexes);
+        while (shuffledIndexes.length !== 0) {
+            let triples: number[][] = [];
+            let topId = ids[shuffledIndexes.pop()!];
+            let goesOut = false;
+            for (let i = 0; i < 2; i++) {
+                let dir = neighboringDirs[i];
+                if (
+                    (topId + size * spacings[i] < ids[0]) || (topId + size * spacings[i] > ids[ids.length - 1]) ||
+                    ((dir & (RegionUtils.UP_LEFT | RegionUtils.LEFT | RegionUtils.DOWN_LEFT)) !== 0 && topId % masterWidth < size) ||
+                    ((dir & (RegionUtils.UP_RIGHT | RegionUtils.RIGHT |RegionUtils.DOWN_RIGHT)) !== 0 && topId % masterWidth + 1 > masterWidth - size)
+                ) {
+                    goesOut = true;
+                    break;
+                }
+            }
+            if (goesOut) {
+                continue;
+            }
+            let startIds = [topId];
+            let isPossible = true;
+            for (let i = 0; i < size; i++) {
+                let nextRowIds: number[] = [];
+                for (let j = 0; j < startIds.length; j++) {
+                    let triple: number[] = [startIds[j]];
+                    for (let k = 0; k < 2; k++) {
+                        let id = startIds[j] + spacings[k];
+                        if (ArrayUtils.indexOfNumberSorted(ids, id) === -1) {
+                            isPossible = false;
+                            break;
+                        } else {
+                            triple.push(id);
+                        }
+                        if (k === 0 || j === startIds.length - 1) {
+                            nextRowIds.push(id);
+                        }
+                    }
+                    if ( !isPossible) {
+                        break;
+                    }
+                    triples.push(triple);
+                }
+                if ( !isPossible) {
+                    break;
+                }
+                startIds = nextRowIds;
+            }
+            if (isPossible) {
+                return triples;
+            }
+        }
+        return [];
+    }
+
+    // gets triples of multiple pyramids for an area
+    public static getPyramidsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number, count: number, directions: number): number[][] {
+        if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
+            throw "Invalid directions for pyramid pairs: " + directions;
+        }
+        let triples: number[][] = [];
+        let freeIds = ids;
+        let isIdFree = ArrayUtils.createArray1d(ids.length, true);
+        let triesLeft = 1000;
+        while (count > 0 && triesLeft > 0) {
+            triesLeft--;
+            let size = Math.floor(Math.random() * (maxSize - minSize + 1)) + minSize;
+            let direction = BinaryUtils.getRandomBit(directions);
+            let nextTriples = RegionUtils.getPyramidTriplesForArea(freeIds, masterWidth, size, direction);
+            if (nextTriples.length === 0) {
+                continue;
+            } else {
+                for (let i = 0; i < nextTriples.length; i++) {
+                    triples.push(nextTriples[i]);
+                }
+            }
+            count--;
+            if (count > 0) {
+                for (let i = 0; i < nextTriples.length; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        let nbIndexes = RegionUtils.getNbIndexesByDirections(ids, true, masterWidth, nextTriples[i][j], RegionUtils.ALL_DIRS_8);
+                        for (let k = 0; k < nbIndexes.length; k++) {
+                            isIdFree[nbIndexes[k]] = false;
+                        }
+                    }
+                }
+                let newFreeIds = [];
+                for (let i = 0; i < ids.length; i++) {
+                    if (isIdFree[i]) {
+                        newFreeIds.push(ids[i]);
+                    }
+                }
+                freeIds = newFreeIds;
+            }
+        }
+        return triples;
     }
 }
