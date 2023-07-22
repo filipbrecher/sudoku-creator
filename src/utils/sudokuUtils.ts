@@ -3,7 +3,7 @@ class SudokuUtils {
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "japaneseArrowDiagonal", "japaneseArrowAllDirs",
-        "fortress", "differencePyramid", "clone", "renban", "offset"
+        "fortress", "differencePyramid", "extraRegion", "clone", "renban", "offset"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -1090,6 +1090,41 @@ class SudokuUtils {
                     sudoku.updateBoardPreset("task", pyramidHints, 0);
                 }
                 break;
+            case "extraRegion":
+                min = Math.min(height, width);
+                max = Math.max(height, width);
+                let minFill = 0.1;
+                let maxFill = 1.05;
+                fillInPercent = Math.random() * (maxFill - minFill) + minFill;
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    if (Math.random() < 0.02) {
+                        fillInPercent = Math.random() * (maxFill - minFill) + minFill;
+                    }
+                    sudoku = copy.deepcopy();
+                    triesLeft--;
+
+                    regions = RegionUtils.getExtraRegionsForArea(area, sudoku.width, normalRegions, min, max, fillInPercent, false);
+
+                    sudoku.addSameCluesDiffRegions(
+                        Rule.solve.region.normal.solve,
+                        flags,
+                        Display.region.extraRegion.display,
+                        true,
+                        true,
+                        regions
+                    )
+                    Builder.buildOnlySolution(sudoku);
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  clone region creation was unsuccessful");
+                    return copy;
+                }
+                break;
             case "clone":
                 let cloneMaxHeight = Math.floor(height**0.5 + 1);
                 let cloneMaxWidth = Math.floor(width**0.5 + 1);
@@ -1117,7 +1152,7 @@ class SudokuUtils {
 
                     sudoku.addSameCluesDiffRegions(
                         Rule.solve.region.clone.solve,
-                        null,
+                        flags,
                         Display.region.clone.display,
                         true,
                         true,
@@ -1540,38 +1575,10 @@ class SudokuUtils {
                     sorted = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(regions[i]));
                 }
 
-                let isSubRegion = false;
-                for (let j = 0; j < normalRegions.length; j++) {
-                    let sortedNormal = sortedNormalRegions[j];
-                    if (sorted.length > sortedNormal.length) {
-                        continue;
-                    }
-                    isSubRegion = true;
-                    let k = 0;
-                    let l = 0;
-                    while (k < sorted.length && l < sortedNormal.length) {
-                        let sortedId = sorted[k];
-                        let normalId = sortedNormal[l];
-                        if (sortedId === normalId) {
-                            k++;
-                            l++;
-                        } else if (normalId < sortedId) {
-                            l++;
-                        } else {
-                            isSubRegion = false;
-                            break;
-                        }
-                    }
-                    if (k !== sorted.length) {
-                        isSubRegion = false;
-                    }
-                    if (isSubRegion) {
-                        break;
-                    }
-                }
-                solves.push((digitsRepeat && !isSubRegion) ? solveDigitsRepeat : solve);
+                let isSubregion = RegionUtils.isRegionSubregion(sortedNormalRegions, sorted);
+                solves.push((digitsRepeat && !isSubregion) ? solveDigitsRepeat : solve);
                 let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
-                if ( !digitsRepeat && !isSubRegion && !isDefault) {
+                if ( !digitsRepeat && !isSubregion && !isDefault) {
                     sudoku.addClue(
                         Rule.solve.region.normal.solve,
                         null,

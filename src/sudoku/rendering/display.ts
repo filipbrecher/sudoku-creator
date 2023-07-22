@@ -357,6 +357,12 @@ class Display {
             }
         },
 
+        extraRegion: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
+            },
+        },
+
         clone: {
             // the region is actually two regions joined together
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {

@@ -339,7 +339,6 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.suguru(15, 20, 4, 6, 500);
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
 
-
         // creator.nextSudoku = Creator.get.basic(4, 4, null, "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(6, 6, null, "region", 2, 3);
@@ -481,6 +480,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "differencePyramid", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumOrDifferencePyramid", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumThenDifferencePyramid", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "extraRegion", "irregular", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "clone", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(4, 4, "killer", "none");
         // creator.nextSudoku = Creator.get.basic(6, 5, "killer", "region", 2, 3, false);

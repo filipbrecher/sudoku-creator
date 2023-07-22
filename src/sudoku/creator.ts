@@ -659,7 +659,7 @@ class Creator {
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
                             "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-                            "clone", "killer", "renban", "offset",
+                            "extraRegion", "clone", "killer", "renban", "offset",
                         ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
@@ -677,7 +677,7 @@ class Creator {
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
                             3, 3, 3, 3,
-                            4, 4, 3, 3,
+                            4, 4, 4, 3, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -694,7 +694,7 @@ class Creator {
                                 "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow", "littleKiller"],
-                            ["killer", "clone", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
+                            ["extraRegion", "clone", "killer", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
                             ["skyscraper", "skyscraperVisible", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
