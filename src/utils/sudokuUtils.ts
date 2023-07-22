@@ -3,7 +3,7 @@ class SudokuUtils {
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "japaneseArrowDiagonal", "japaneseArrowAllDirs",
-        "fortress", "differencePyramid", "renban", "offset"
+        "fortress", "differencePyramid", "clone", "renban", "offset"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -392,7 +392,7 @@ class SudokuUtils {
         let solveDigitsRepeat: ClueSolve;
         let display: ClueDisplay | null;
         let turnability: number;
-        let min: number; let max: number; let count: number;
+        let min: number; let max: number; let count: number; let fillInPercent: number;
         let triesLeft;
         switch (rule) {
             case "evenOrOdd":
@@ -1059,7 +1059,6 @@ class SudokuUtils {
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
-                triesLeft = 10;
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     triesLeft--;
@@ -1083,8 +1082,52 @@ class SudokuUtils {
                     )
                     Builder.buildOnlySolution(sudoku);
                 }
+                if ( !sudoku.hasSolution) {
+                    console.log("  pyramid creation was unsuccessful");
+                    return copy;
+                }
                 if (noTaskInBinaries) {
                     sudoku.updateBoardPreset("task", pyramidHints, 0);
+                }
+                break;
+            case "clone":
+                let cloneMaxHeight = Math.floor(height**0.5 + 1);
+                let cloneMaxWidth = Math.floor(width**0.5 + 1);
+                min = Math.min(2, cloneMaxHeight * cloneMaxWidth);
+                max = Math.ceil(cloneMaxHeight * cloneMaxWidth / 2);
+                fillInPercent = 0.1;
+                let minCloneCount = Math.floor(area.length * fillInPercent / ((min + max) / 2));
+                fillInPercent = 0.25;
+                let maxCloneCount = Math.floor(area.length * fillInPercent / ((min + max) / 2));
+                count = Math.floor(Math.random() * (maxCloneCount - minCloneCount + 1)) + minCloneCount;
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    triesLeft--;
+
+                    let clonePairs = RegionUtils.getClonePairsForArea(area, sudoku.width, normalRegions, cloneMaxHeight, cloneMaxWidth, min, max, count);
+                    regions = [];
+                    for (let i = 0; i < clonePairs.length; i++) {
+                        regions.push(clonePairs[i][0].concat(clonePairs[i][1]));
+                    }
+
+                    sudoku.addSameCluesDiffRegions(
+                        Rule.solve.region.clone.solve,
+                        null,
+                        Display.region.clone.display,
+                        true,
+                        true,
+                        regions
+                    );
+                    Builder.buildOnlySolution(sudoku);
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  clone region creation was unsuccessful");
+                    return copy;
                 }
                 break;
             case "killer":
@@ -1157,7 +1200,7 @@ class SudokuUtils {
             case "offset":
                 sudoku.updateBuilderTries(30, 1, 30);
                 triesLeft = Math.floor((1.8)**(area.length**0.5) * 10);
-                let fillInPercent = 1 / area.length**0.5;
+                fillInPercent = 1 / area.length**0.5;
                 if (area.length > 40) {
                     sudoku.updateBuilderTries(50, 1, 50);
                     fillInPercent = 1 / area.length**0.7;

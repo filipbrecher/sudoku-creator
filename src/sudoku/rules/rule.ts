@@ -81,7 +81,7 @@ class Rule {
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "killer", "renban"
+        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "clone", "killer", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -96,7 +96,7 @@ class Rule {
         "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-        "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "killer", "renban", "offset"
+        "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "clone", "killer", "renban", "offset"
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
@@ -146,7 +146,7 @@ class Rule {
         {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "detection", cz: "detekce"},
         {en: "countNeighbors", cz: "počet různých sousedů"}, {en: "fortress", cz: "pevnosti"},
         {en: "differencePyramid", cz: "rozdílová pyramida"}, {en: "sumOrDifferencePyramid", cz: "pyramida součtů nebo rozdílů"},
-        {en: "sumThenDifferencePyramid", cz: "pyramida součtů potom rozdílů"},
+        {en: "sumThenDifferencePyramid", cz: "pyramida součtů potom rozdílů"}, {en: "clone", cz: "klony"},
         {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"}, {en: "offset", cz: "odsazení"},
     ];
 
@@ -173,6 +173,11 @@ class Rule {
             normal: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.region.normal.solve(flags, binaries, fullBinary);
+                },
+            },
+            clone: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.region.clone.solve(binaries);
                 },
             },
             killer: {
@@ -1005,6 +1010,21 @@ class Rule {
                     }
                 }
             },
+        },
+
+        // first half of binaries is the first region, second half is the second region, digits are the same on the same positions
+        clone: {
+            solve(binaries: number[]): void {
+                let half = Math.floor(binaries.length / 2);
+                for (let i = 0; i < half; i++) {
+                    binaries[half + i] &= binaries[i];
+                    binaries[i] &= binaries[half + i];
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                }
+            }
         },
 
         killer: {
@@ -2973,7 +2993,7 @@ class Rule {
             return newHint;
         },
 
-        // no hint - digits aren't the same - antiknight, antiking
+        // no hint - digits aren't the same - antiknight, antiking, etc.
         anti: {
             solve(binaries: number[]): void {
                 if (BinaryUtils.countBits32(binaries[0]) === 1) {

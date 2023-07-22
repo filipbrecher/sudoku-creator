@@ -19,8 +19,8 @@ class ArrayUtils {
         return array;
     }
 
-    public static createArray2d(height: number, width: number, value: number): number[][] {
-        let array = [];
+    public static createArray2d(height: number, width: number, value: (number | string | boolean)): (number[][] | string[][] | boolean[][]) {
+        let array: any = [];
         for (let y = 0; y < height; y++) {
             let row = [];
             for (let x = 0; x < width; x++) {
@@ -126,6 +126,21 @@ class ArrayUtils {
             }
         }
         return [lowestY, lowestX];
+    }
+
+    public static sortedArraysContainSameNumber(arrayOne: number[], arrayTwo: number[]): boolean {
+        let i = 0;
+        let j = 0;
+        while (i < arrayOne.length && j < arrayTwo.length) {
+            if (arrayOne[i] < arrayTwo[j]) {
+                i++;
+            } else if (arrayOne[i] > arrayTwo[j]) {
+                j++;
+            } else {
+                return true;
+            }
+        }
+        return false;
     }
 
     // depth 0 means that Array.isArray(array) is false

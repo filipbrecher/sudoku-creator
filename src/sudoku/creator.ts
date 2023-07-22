@@ -621,7 +621,7 @@ class Creator {
                             "square", "prime", "squarePrime", "makodoku6"],
                         glueWeights: [4, 4, 1, 1, 3, 3,
                             3, 3, 3, 3,
-                            3, 3, 3000, 3,
+                            3, 3, 3, 3,
                             3, 3, 3,
                             4, 4, 4, 4,
                             4, 2, 1, 1, 1, 3,
@@ -641,7 +641,7 @@ class Creator {
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
                         regionTypeWeights: [2, 15, 10, 3, 2],
                         ruleCounts: [0, 1, 2],
-                        ruleCountChance: [3000000, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
+                        ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
                             "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
@@ -658,7 +658,8 @@ class Creator {
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-                            "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "killer", "renban", "offset",
+                            "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
+                            "clone", "killer", "renban", "offset",
                         ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
@@ -675,7 +676,8 @@ class Creator {
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
-                            3, 3, 3, 3, 4, 3, 3,
+                            3, 3, 3, 3,
+                            4, 4, 3, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -692,7 +694,7 @@ class Creator {
                                 "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
                             ["killer", "sumArrow", "littleKiller"],
-                            ["killer", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints
+                            ["killer", "clone", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
                             ["skyscraper", "skyscraperVisible", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
@@ -1036,11 +1038,6 @@ class Creator {
                                             sudoku.updateBoardPreset("fullBinary", allHints, 0b101010);
                                         } else if (data.glue === "firstSeenOdd") {
                                             sudoku.updateBoardPreset("fullBinary", allHints, 0b10101);
-                                        // } else if (data.glue === "firstSeenEvenOrFirstOdd" || data.glue === "secondSeenEvenOrSecondOdd") {
-                                        //     for (let i = 0; i < allHints.length; i++) {
-                                        //         let binary = Math.random() < 0.5 ? 0b101010 : 0b10101;
-                                        //         sudoku.updateBoardPreset("fullBinary", [allHints[i]], binary);
-                                        //     }
                                         } else {
                                             sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
                                         }
@@ -1259,7 +1256,7 @@ class Creator {
                 [sudoku, successful] = _this.tryBuildEachSudoku(sudoku, sudokus, data);
                 if ( !successful) { return null; }
 
-                sudoku.updateSolverFlags(Solver.flags.BABY_STRATEGY);
+                sudoku.updateSolverFlags(Solver.flags.CHILD_STRATEGY);
                 sudoku.updateBuilderTries(500, 10, 5000);
 
                 console.log("4 - GLUE");

@@ -481,6 +481,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "differencePyramid", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumOrDifferencePyramid", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumThenDifferencePyramid", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "clone", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(4, 4, "killer", "none");
         // creator.nextSudoku = Creator.get.basic(6, 5, "killer", "region", 2, 3, false);
         // creator.nextSudoku = Creator.get.basic(6, 6, "killer", "region", 2, 3, true);

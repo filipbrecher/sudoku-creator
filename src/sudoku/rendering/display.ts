@@ -357,6 +357,17 @@ class Display {
             }
         },
 
+        clone: {
+            // the region is actually two regions joined together
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                if (region.length % 2 === 1) {
+                    return;
+                }
+                Display.outskirt.region.displayRegion(frame, region.slice(0, region.length / 2), null, Style.border.style.solid);
+                Display.outskirt.region.displayRegion(frame, region.slice(region.length / 2), null, Style.border.style.solid);
+            },
+        },
+
         killer: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null) {
