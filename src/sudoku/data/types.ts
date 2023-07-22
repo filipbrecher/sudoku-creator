@@ -20,7 +20,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
     "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "countNeighbors" |
     "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" |
-    "extraRegion" | "clone" | "killer" | "renban" | "offset";
+    "extraRegion" | "clone" | "killer" | "killerRepeat" | "renban" | "offset";
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "xSkyscraperVisible" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" |
     "rossini" | "xPositionValue" | "outside" |

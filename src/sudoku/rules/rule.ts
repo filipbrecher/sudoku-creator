@@ -81,7 +81,8 @@ class Rule {
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "clone", "killer", "renban"
+        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
+        "clone", "killer", "killerRepeat", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -97,7 +98,7 @@ class Rule {
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
         "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-        "extraRegion", "clone", "killer", "renban", "offset"
+        "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset"
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
@@ -148,7 +149,8 @@ class Rule {
         {en: "countNeighbors", cz: "počet různých sousedů"}, {en: "fortress", cz: "pevnosti"},
         {en: "differencePyramid", cz: "rozdílová pyramida"}, {en: "sumOrDifferencePyramid", cz: "pyramida součtů nebo rozdílů"},
         {en: "sumThenDifferencePyramid", cz: "pyramida součtů potom rozdílů"}, {en: "extraRegion", cz: "extra regiony"},
-        {en: "clone", cz: "klony"}, {en: "killer", cz: "killer"}, {en: "renban", cz: "renban"}, {en: "offset", cz: "odsazení"},
+        {en: "clone", cz: "klony"}, {en: "killer", cz: "killer"}, {en: "killerRepeat", cz: "killer repeat"},
+        {en: "renban", cz: "renban"}, {en: "offset", cz: "odsazení"},
     ];
 
     public static getCzechName(ruleName: string): string {

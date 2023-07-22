@@ -1166,6 +1166,7 @@ class SudokuUtils {
                 }
                 break;
             case "killer":
+            case "killerRepeat":
                 sudoku.updateBuilderTries(5, 2, 10);
                 if (noTaskInBinaries) {
                     sudoku.updateBuilderTries(5, 1, 5);
@@ -1182,7 +1183,7 @@ class SudokuUtils {
                     if (killerRegions !== null) {
                         regions = killerRegions;
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
-                            sudoku, normalRegions, digitsRepeatInNormalRegions, false,
+                            sudoku, normalRegions, digitsRepeatInNormalRegions, rule === "killerRepeat",
                             Rule.solve.region.killer.solve,
                             Rule.solve.region.killer.solveDigitsRepeat,
                             flags,

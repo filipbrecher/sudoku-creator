@@ -493,6 +493,121 @@ class Creator {
                 return sudoku;
             },
 
+            clones6_s(): Sudoku {
+                let sudoku = new Sudoku(16, 16);
+                sudoku.name = "klonový kruh";
+                let pos: [number, number][] = [
+                    [9, 1], [9, 9], [5, 5], [6, 0], [1, 9], [12, 6], [1, 1], [6, 12], [0, 6]
+                ];
+                let binary = [63, 63, 63, 15, 63, 15, 63, 15, 15];
+                let size = [6, 6, 6, 4, 6, 4, 6, 4, 4];
+
+                let area: number[] = [];
+                let normalRegions = [];
+                for (let i = 0; i < pos.length; i++) {
+                    let subWidth = size[i] === 4 ? 2 : 3;
+                    let nextNormal = SudokuUtils.addRegionSudoku(sudoku, binary[i], pos[i], size[i], size[i], 2, subWidth);
+                    for (let j = 0; j < nextNormal.length; j++) {
+                        normalRegions.push(nextNormal[j]);
+                        for (let k = 0; k < nextNormal[j].length; k++) {
+                            if (area.indexOf(nextNormal[j][k]) === -1) {
+                                area.push(nextNormal[j][k]);
+                            }
+                        }
+                    }
+                }
+                ArrayUtils.sortNumbers(area);
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                sudoku.hasSolution = false;
+                let copy = sudoku.deepcopy();
+                let triesLeft = 1000;
+                let regions: number[][] = [];
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    triesLeft--;
+
+                    let clonePairs = RegionUtils.getClonePairsForArea(area, sudoku.width, normalRegions, 3, 3, 2, 4, 7);
+                    regions = [];
+                    for (let i = 0; i < clonePairs.length; i++) {
+                        regions.push(clonePairs[i][0].concat(clonePairs[i][1]));
+                    }
+
+                    sudoku.addSameCluesDiffRegions(
+                        Rule.solve.region.clone.solve,
+                        null,
+                        Display.region.clone.display,
+                        true,
+                        true,
+                        regions
+                    );
+                    Builder.buildOnlySolution(sudoku);
+                }
+
+                for (let i = 0; i < regions.length; i++) {
+                    sudoku.updateBoardPreset("task", regions[i], 0);
+                }
+                sudoku.updateBuilderTries(1000, 1, 1000);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            killer6_s(): Sudoku {
+                let sudoku = new Sudoku(16, 16);
+                sudoku.name = "killerRepeat kruh";
+                let pos: [number, number][] = [
+                    [9, 1], [9, 9], [5, 5], [6, 0], [1, 9], [12, 6], [1, 1], [6, 12], [0, 6]
+                ];
+                let binary = [63, 63, 63, 15, 63, 15, 63, 15, 15];
+                let size = [6, 6, 6, 4, 6, 4, 6, 4, 4];
+
+                let area: number[] = [];
+                let normalRegions = [];
+                for (let i = 0; i < pos.length; i++) {
+                    let subWidth = size[i] === 4 ? 2 : 3;
+                    let nextNormal = SudokuUtils.addRegionSudoku(sudoku, binary[i], pos[i], size[i], size[i], 2, subWidth);
+                    for (let j = 0; j < nextNormal.length; j++) {
+                        normalRegions.push(nextNormal[j]);
+                        for (let k = 0; k < nextNormal[j].length; k++) {
+                            if (area.indexOf(nextNormal[j][k]) === -1) {
+                                area.push(nextNormal[j][k]);
+                            }
+                        }
+                    }
+                }
+                ArrayUtils.sortNumbers(area);
+
+                sudoku.hasTask = false;
+                sudoku.updateBuilderTries(5, 1, 5);
+                let copy = sudoku.deepcopy();
+                let regions: number[][] = [];
+                let killerRegions: number[][] | null = null;
+                let triesLeft = 100;
+                while ( !sudoku.hasTask && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    sudoku.updateBoardPreset("task", area, 0);
+                    killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 3, 5, 0.4);
+                    if (killerRegions !== null) {
+                        regions = killerRegions;
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                            sudoku, normalRegions, false, true,
+                            Rule.solve.region.killer.solve,
+                            Rule.solve.region.killer.solveDigitsRepeat,
+                            null,
+                            Display.region.killer.display,
+                            false,
+                            true,
+                            regions,
+                            true
+                        );
+                        Builder.build(sudoku);
+                    }
+                    triesLeft--;
+                }
+
+                return sudoku;
+            },
+
             differentBinary6_4(): Sudoku {
                 let sudoku = new Sudoku(16, 16);
                 sudoku.name = "zleva nahoře po směru 1-4 1-2 1-5 1-3 1-7 1-5 1-8 1-6";
@@ -659,7 +774,7 @@ class Creator {
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
                             "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-                            "extraRegion", "clone", "killer", "renban", "offset",
+                            "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset",
                         ],
                         ruleWeights: [
                             3, 3, 3, 3, 3, 3, 3,
@@ -677,7 +792,7 @@ class Creator {
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
                             3, 3, 3, 3,
-                            4, 4, 4, 3, 3,
+                            4, 4, 4, 1, 3, 3,
                         ],
                         noRulesName: "normální",
                         incompatibleRules: [
@@ -693,8 +808,8 @@ class Creator {
                                 "square", "prime", "squarePrime", "makodoku6", "quadro", "fullOrHalf", "groupSum", "clockface",
                                 "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
                             ["diagonal", "antiking", "antiknight"],
-                            ["killer", "sumArrow", "littleKiller"],
-                            ["extraRegion", "clone", "killer", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
+                            ["killer", "killerRepeat", "sumArrow", "littleKiller"],
+                            ["extraRegion", "clone", "killer", "killerRepeat", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
                             ["skyscraper", "skyscraperVisible", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
