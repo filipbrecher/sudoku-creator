@@ -79,7 +79,7 @@ class Rule {
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "groupSum",
-        "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
+        "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
         "clone", "killer", "killerRepeat", "renban"
@@ -94,7 +94,7 @@ class Rule {
         "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
         "square", "prime", "squarePrime", "makodoku5", "makodoku6", "makodoku9",
         "quadro", "fullOrHalf", "groupSum", "clockface",
-        "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
+        "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
         "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
@@ -141,8 +141,8 @@ class Rule {
         {en: "clockface", cz: "ciferníky"},
         {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"}, {en: "sequence", cz: "aritmetické posloupnosti"},
         {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"},
-        {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "skyscraperArrow", cz: "mrakodrapové šipky"},
-        {en: "sumArrow", cz: "součtové šipky"},
+        {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "upAndDown", cz: "nahoru a dolů"},
+        {en: "skyscraperArrow", cz: "mrakodrapové šipky"}, {en: "sumArrow", cz: "součtové šipky"},
         {en: "countTheEvenOnes", cz: "počet sudých"}, {en: "countTheOddOnes", cz: "počet lichých"},
         {en: "countDifferentOnes", cz: "počet různých"}, {en: "japaneseArrowDiagonal", cz: "japonské šipky diagonální"},
         {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "detection", cz: "detekce"},
@@ -394,6 +394,11 @@ class Rule {
             thermometer: {
                 solve(flags: number, binaries: number[], fullBinary: number): void {
                     Rule.line.thermometer.solve(binaries);
+                },
+            },
+            upAndDown: {
+                solve(flags: number, binaries: number[], fullBinary: number): void {
+                    Rule.line.upAndDown.solve(binaries);
                 },
             },
             thermometerUnoriented: {
@@ -2426,6 +2431,42 @@ class Rule {
                         binaries[i] = oppositeBins[binaries.length - 1 - i];
                     } else {
                         binaries[i] |= oppositeBins[binaries.length - 1 - i];
+                    }
+                }
+            },
+        },
+
+        // numbers along the line must go up and down repeatedly
+        upAndDown: {
+            solve(binaries: number[]): void {
+                let newBinaries: number[][] = [binaries, ArrayUtils.deepcopy(binaries)];
+                for (let i = 0; i < 2; i++) {
+                    let dir = i; // 0b0 or 0b1 - 0b0 means next is larger, 0b1 opposite
+                    for (let j = 0; j < binaries.length - 1; j++) {
+                        if (dir === 0) {
+                            newBinaries[i][j] &= BinaryUtils.getLastBit(newBinaries[i][j + 1]) - 1;
+                            newBinaries[i][j + 1] &= (~(BinaryUtils.getFirstBit(newBinaries[i][j]) - 1)) << 1;
+                        } else {
+                            newBinaries[i][j] &= (~(BinaryUtils.getFirstBit(newBinaries[i][j + 1]) - 1)) << 1;
+                            newBinaries[i][j + 1] &= BinaryUtils.getLastBit(newBinaries[i][j]) - 1;
+                        }
+                        if (newBinaries[i][j] === 0 || newBinaries[i][j + 1] === 0) {
+                            newBinaries[i][0] = 0;
+                            break;
+                        }
+                        dir ^= 0b1;
+                    }
+                }
+                if (newBinaries[1][0] === 0) {
+                    return;
+                } else {
+                    let firstPossible = newBinaries[0][0] !== 0;
+                    for (let i = 0; i < binaries.length; i++) {
+                        if ( !firstPossible) {
+                            binaries[i] = newBinaries[1][i];
+                        } else {
+                            binaries[i] |= newBinaries[1][i];
+                        }
                     }
                 }
             },

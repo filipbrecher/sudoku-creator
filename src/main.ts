@@ -440,6 +440,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 6, "consecutiveLine", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "thermometer", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "thermometerUnoriented", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "upAndDown", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumArrow", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperArrow", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countTheEvenOnes", "region", 3, 3, true);

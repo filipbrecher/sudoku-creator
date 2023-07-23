@@ -778,7 +778,7 @@ class Creator {
                             "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6",
                             "quadro", "fullOrHalf", "groupSum", "clockface",
-                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented",
+                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
                             "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
@@ -796,7 +796,7 @@ class Creator {
                             3, 3, 3, 3, 3, 3, 3,
                             1, 1, 1, 1,
                             1, 3, 2, 3,
-                            3, 3, 3, 3, 3, 3,
+                            3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
                             3, 3, 3, 3,
@@ -820,11 +820,11 @@ class Creator {
                             ["extraRegion", "clone", "killer", "killerRepeat", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
                             ["skyscraper", "skyscraperVisible", "skyscraperArrow"],
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
-                            ["greaterThanOrEqual", "thermometer", "thermometerUnoriented"],
+                            ["greaterThanOrEqual", "thermometer", "thermometerUnoriented", "upAndDown"],
                             ["consecutive", "consecutiveLine"],
                             ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                                 "consecutiveLine", "countNeighbors", "plusMinusLine"], // have similar line width
-                            ["palindrome", "thermometer", "thermometerUnoriented", "countNeighbors", "plusMinusLine"], // have similar line width
+                            ["palindrome", "thermometer", "thermometerUnoriented", "upAndDown", "countNeighbors", "plusMinusLine"], // have similar line width
                             ["renban", "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
                                 "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
                         ],

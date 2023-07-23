@@ -759,6 +759,11 @@ class Display {
                 }
             },
         },
+        upAndDown: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.line.thermometerUnoriented.display(frame, region, hintValues, hintPos);
+            },
+        },
         skyscraperArrow: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayArrow(frame, region, hintValues, hintPos);

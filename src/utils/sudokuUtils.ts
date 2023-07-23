@@ -801,6 +801,7 @@ class SudokuUtils {
                 break;
             case "thermometer":
             case "thermometerUnoriented":
+            case "upAndDown":
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
                 max = Math.ceil(area.length**0.25 * 2);
