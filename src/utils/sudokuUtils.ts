@@ -1136,7 +1136,7 @@ class SudokuUtils {
                 let maxCloneCount = Math.floor(area.length * fillInPercent / ((min + max) / 2));
                 count = Math.floor(Math.random() * (maxCloneCount - minCloneCount + 1)) + minCloneCount;
 
-                sudoku.updateBuilderTries(5, 2, 10);
+                sudoku.updateBuilderTries(10, 2, 20);
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);

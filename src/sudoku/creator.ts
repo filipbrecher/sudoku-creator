@@ -226,17 +226,25 @@ class Creator {
 
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
-                    if (Rule.INSIDE_RULES.indexOf(rules[i]) !== -1) {
-                        let rule: any = rules[i];
-                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskInBinaries, flags);
-                    } else if (Rule.OUTSIDE_RULES.indexOf(rules[i]) !== -1) {
-                        let rule: any = rules[i];
-                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskInBinaries, flags);
+                    let  nextRule = rules[i];
+                    let noTaskBins = noTaskInBinaries ? Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(nextRule) !== -1 : false;
+                    if (Rule.INSIDE_RULES.indexOf(nextRule) !== -1) {
+                        let rule: any = nextRule;
+                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskBins, flags);
+                    } else if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
+                        let rule: any = nextRule;
+                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskBins, flags);
                         if (noTaskInBinaries) {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
                     } else {
-                        throw "UnknownRuleType: It is neither INSIDE or OUTSIDE rule: " + rules[i];
+                        throw "UnknownRuleType: It is neither INSIDE or OUTSIDE rule: " + nextRule;
+                    }
+                    if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
+                        return sudoku;
+                    }
+                    if ( !sudoku.hasTask && SudokuUtils.REQUIRE_HAS_TASK_RULES.indexOf(nextRule) !== -1) {
+                        return sudoku;
                     }
                     if (i !== 0) {
                         sudoku.name += ", ";
