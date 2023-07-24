@@ -5,7 +5,7 @@ class CellContent {
 
     // TEXT
 
-    private static getTextDiv(
+    private static getSingleTextDiv(
         wrapperHeight: number,
         wrapperWidth: number,
         text: number | string,
@@ -62,11 +62,89 @@ class CellContent {
         return div;
     }
 
+    private static getMultiTextDiv(
+        wrapperHeight: number,
+        wrapperWidth: number,
+        texts: (number | string)[],
+        color: string | null = null,
+        fontWeight: string | null = null,
+        rotation: number | null = null,
+        textShadow: boolean | null = null,
+        shadowColor: string | null = null,
+        textMultiplier: number | null = null,
+    ): HTMLDivElement {
+        if (rotation === null) {
+            rotation = 0;
+        }
+        let sizeMultiplier = 0.85;
+        let gridSize = Math.ceil(Math.sqrt(texts.length));
+        let gridCellHeight = wrapperHeight / gridSize * sizeMultiplier;
+        let gridCellWidth = wrapperWidth / gridSize * sizeMultiplier;
+
+        let div = document.createElement("div");
+        div.classList.add("multi-text-wrapper");
+        div.style.setProperty("height", `${100 * sizeMultiplier}%`);
+        div.style.setProperty("width", `${100 * sizeMultiplier}%`);
+
+        let gridTemplateColumn = (GraphicUtils.getPxSize(gridCellWidth) + " ").toString().repeat(gridSize);
+        let gridTemplateRow = (GraphicUtils.getPxSize(gridCellHeight) + " ").toString().repeat(gridSize);
+        div.style.setProperty("--grid-template-columns", gridTemplateColumn);
+        div.style.setProperty("--grid-template-rows", gridTemplateRow);
+
+        for (let i = 0; i < texts.length; i++) {
+            let text = texts[i];
+            if (typeof text === "number") {
+                text = text.toString();
+            }
+
+            let textDiv = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, null, textShadow, shadowColor, textMultiplier);
+            textDiv.classList.add("multi-text");
+
+            let colMin = i % gridSize + 1;
+            let rowMin = Math.floor(i / gridSize) + 1;
+            textDiv.style.setProperty("--grid-column-min", colMin.toString());
+            textDiv.style.setProperty("--grid-column-max", (colMin + 1).toString());
+            textDiv.style.setProperty("--grid-row-min", rowMin.toString());
+            textDiv.style.setProperty("--grid-row-max", (rowMin + 1).toString());
+            let size = GraphicUtils.getTextInWrapperSize(gridCellHeight, gridCellWidth, text);
+            textDiv.style.setProperty("font-size", GraphicUtils.getPxSize(size));
+
+            div.appendChild(textDiv);
+        }
+        if (rotation !== 0) {
+            let deg = GraphicUtils.getRotationDegrees(rotation);
+            div.style.setProperty("transform", `rotate(${deg})`);
+        }
+
+        return div;
+    }
+
+    private static getTextDiv(
+        wrapperHeight: number,
+        wrapperWidth: number,
+        text: (number | string)[] | (number | string),
+        color: string | null = null,
+        fontWeight: string | null = null,
+        rotation: number | null = null,
+        textShadow: boolean | null = null,
+        shadowColor: string | null = null,
+        textMultiplier: number | null = null,
+    ): HTMLDivElement {
+        let div: HTMLDivElement;
+        if (Array.isArray(text)) {
+            div = CellContent.getMultiTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
+        } else {
+            div = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
+        }
+        return div;
+    }
+
+
     private static getOutskirtTextWrapper(
         height: number,
         width: number,
         textMultiplier: number,
-        text: number | string,
+        text: (number | string)[] | (number | string),
         color: string | null = null,
         bgColor: string | null = null,
         fontWeight: string | null = null,
@@ -116,9 +194,9 @@ class CellContent {
     }
 
 
-    public static getSingleText(
+    public static getText(
         square: Square,
-        text: number | string,
+        text: (number | string)[] | (number | string),
         color: string | null = null,
         fontWeight: string | null = null,
         rotation: number | null = null,
@@ -128,64 +206,13 @@ class CellContent {
     ): HTMLDivElement {
         let textWrapper = document.createElement("div");
         textWrapper.classList.add("text-wrapper");
+        if (Array.isArray(text)) { // multi-text
+            textWrapper.style.setProperty("z-index", "25");
+        }
 
         let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
 
         textWrapper.appendChild(div);
-
-        return textWrapper;
-    }
-
-    public static getMultiText(
-        square: Square,
-        texts: (number | string)[],
-        color: string | null = null,
-        fontWeight: string | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        textMultiplier: number | null = null,
-    ): HTMLDivElement {
-        let textWrapper = document.createElement("div");
-        textWrapper.classList.add("text-wrapper");
-        textWrapper.style.setProperty("z-index", "25");
-
-        let sizeMultiplier = 0.85;
-        let gridSize = Math.ceil(Math.sqrt(texts.length));
-        let gridCellWidth = square.width / gridSize * sizeMultiplier;
-        let gridCellHeight = square.height / gridSize * sizeMultiplier;
-
-        let wrapper = document.createElement("div");
-        wrapper.classList.add("multi-text-wrapper");
-        wrapper.style.setProperty("height", `${100 * sizeMultiplier}%`);
-        wrapper.style.setProperty("width", `${100 * sizeMultiplier}%`);
-
-        let gridTemplateColumn = (GraphicUtils.getPxSize(gridCellWidth) + " ").toString().repeat(gridSize);
-        let gridTemplateRow = (GraphicUtils.getPxSize(gridCellHeight) + " ").toString().repeat(gridSize);
-        wrapper.style.setProperty("--grid-template-columns", gridTemplateColumn);
-        wrapper.style.setProperty("--grid-template-rows", gridTemplateRow);
-
-        for (let i = 0; i < texts.length; i++) {
-            let text = texts[i];
-            if (typeof text === "number") {
-                text = text.toString();
-            }
-
-            let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, null, textShadow, shadowColor, textMultiplier);
-            div.classList.add("multi-text");
-
-            let colMin = i % gridSize + 1;
-            let rowMin = Math.floor(i / gridSize) + 1;
-            div.style.setProperty("--grid-column-min", colMin.toString());
-            div.style.setProperty("--grid-column-max", (colMin + 1).toString());
-            div.style.setProperty("--grid-row-min", rowMin.toString());
-            div.style.setProperty("--grid-row-max", (rowMin + 1).toString());
-            let size = GraphicUtils.getTextInWrapperSize(gridCellHeight, gridCellWidth, text);
-            div.style.setProperty("font-size", GraphicUtils.getPxSize(size));
-
-            wrapper.appendChild(div);
-        }
-
-        textWrapper.appendChild(wrapper);
         return textWrapper;
     }
 

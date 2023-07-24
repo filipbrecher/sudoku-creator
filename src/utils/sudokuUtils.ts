@@ -1,7 +1,7 @@
 class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
-        "consecutiveLine", "thermometer", "thermometerUnoriented",
+        "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "japaneseArrowDiagonal", "japaneseArrowAllDirs",
         "fortress", "differencePyramid", "extraRegion", "clone", "renban", "offset"
     ];

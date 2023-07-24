@@ -320,7 +320,7 @@ class Main {
 
 
         // return;
-        // this.create.turnaj.fourConnected(2, 1);
+        this.create.turnaj.fourConnected(2, 1);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
