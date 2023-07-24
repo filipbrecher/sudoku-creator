@@ -153,6 +153,12 @@ class Style {
         arrowThin: "arrow-thin",
         arrow: "arrow",
         arrowThick: "arrow-thick",
+        parquetTopLeft: "parquet-top-left",
+        parquetTopRight: "parquet-top-right",
+        parquetBottomRight: "parquet-bottom-right",
+        parquetBottomLeft: "parquet-bottom-left",
+        parquetCenterTopLeft: "parquet-center-top-left",
+        parquetCenterBottomLeft: "parquet-center-bottom-left",
 
         bWidth: {
             thin: 2/50,

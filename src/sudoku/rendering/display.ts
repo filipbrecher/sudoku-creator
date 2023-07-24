@@ -32,6 +32,37 @@ class Display {
     }
 
     public static custom = {
+        parquet: {
+            displayByShape(frame: Frame, region: [number, number][], shape: string): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, 1, null, 3.1);
+                    square.addContent(div);
+                    div = CellContent.getShape(square, shape, Style.color.white, null, null, 1, null, 3.04);
+                    square.addContent(div);
+                }
+            },
+
+            displayTopLeft(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.custom.parquet.displayByShape(frame, region, Style.shape.parquetTopLeft);
+            },
+            displayTopRight(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.custom.parquet.displayByShape(frame, region, Style.shape.parquetTopRight);
+            },
+            displayBottomRight(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.custom.parquet.displayByShape(frame, region, Style.shape.parquetBottomRight);
+            },
+            displayBottomLeft(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.custom.parquet.displayByShape(frame, region, Style.shape.parquetBottomLeft);
+            },
+            displayCenterTopLeft(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.custom.parquet.displayByShape(frame, region, Style.shape.parquetCenterTopLeft);
+            },
+            displayCenterBottomLeft(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                Display.custom.parquet.displayByShape(frame, region, Style.shape.parquetCenterBottomLeft);
+            },
+        },
+
         displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
             Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
         },
@@ -189,6 +220,13 @@ class Display {
         displayNormalBorder(square: Square): void {
             for (let i = 0; i < 4; i++) {
                 square.setBorder(i, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
+            }
+        },
+
+        displayNormalBorders(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            for (let i = 0; i < region.length; i++) {
+                let square = frame.squares[region[i][0]][region[i][1]];
+                Display.border.displayNormalBorder(square);
             }
         },
 
