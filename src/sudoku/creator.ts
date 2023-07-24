@@ -1516,33 +1516,32 @@ class Creator {
                 let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 3, 4, 4);
                 let regs4x4: number[][] = [];
                 for (let i = 0; i < topLeftCorners.length; i++) {
-                    regs4x4 = regs4x4.concat(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
+                    regs4x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
+                }
+                for (let i = 0; i < regs4x4.length; i++) {
+                    sudoku.addCustomDisplay(Display.region.normal.display, regs4x4[i]);
                 }
 
+                let normal = [
+                    2, 3, 4, 5, 10, 11, 15, 16, 23, 24, 31, 32, 36, 37, 42, 43, 44, 45,
+                    48, 49, 54, 55, 56, 57, 60, 67, 68, 75, 76, 83, 86, 87, 88, 89, 94, 95,
+                    98, 99, 100, 101, 106, 107, 111, 112, 119, 120, 127, 128, 132, 133, 138, 139, 140, 141
+                ];
+                sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
+
+                let topLeftDiagonal = [18, 29, 62, 73, 70, 81, 114, 125];
+                let bottomLeftDiagonal = [13, 26, 21, 34, 65, 78, 109, 122, 117, 130];
+                sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+
+
+                sudoku.updateBoardPreset("fullBinary", area, 511);
                 let topLeft = [0, 8, 52, 96, 104];
                 let topRight = [7, 51, 59, 103];
                 let bottomRight = [39, 47, 91, 135, 143];
                 let bottomLeft = [40, 84, 92, 136];
                 let centerTopLeft = [17, 61, 69, 113];
                 let centerBottomLeft = [25, 33, 77, 121, 129];
-                let normal = [
-                    2, 3, 4, 5, 10, 11, 15, 16, 23, 24, 31, 32, 36, 37, 42, 43, 44, 45,
-                    48, 49, 54, 55, 56, 57, 60, 67, 68, 75, 76, 83, 86, 87, 88, 89, 94, 95,
-                    98, 99, 100, 101, 106, 107, 111, 112, 119, 120, 127, 128, 132, 133, 138, 139, 140, 141
-                ];
-
-                for (let i = 0; i < regs4x4.length; i++) {
-                    sudoku.addCustomDisplay(Display.region.normal.display, regs4x4[i]);
-                }
-                sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
-                sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeft, topLeft);
-                sudoku.addCustomDisplay(Display.custom.parquet.displayTopRight, topRight);
-                sudoku.addCustomDisplay(Display.custom.parquet.displayBottomRight, bottomRight);
-                sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeft, bottomLeft);
-                sudoku.addCustomDisplay(Display.custom.parquet.displayCenterTopLeft, centerTopLeft);
-                sudoku.addCustomDisplay(Display.custom.parquet.displayCenterBottomLeft, centerBottomLeft);
-
-                sudoku.updateBoardPreset("fullBinary", area, 511);
                 let otherThanNormal = topLeft.concat(topRight, bottomRight, bottomLeft, centerTopLeft, centerBottomLeft);
                 sudoku.updateBoardPreset("task", otherThanNormal, 0);
                 Builder.build(sudoku);
