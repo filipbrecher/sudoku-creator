@@ -7,7 +7,7 @@ class SudokuUtils {
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
-        "palindrome", "sequence", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer"
+        "starProduct", "palindrome", "sequence", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer"
     ];
 
     // BASIC SUDOKU
@@ -154,7 +154,7 @@ class SudokuUtils {
         directions: number | null = null,
         noTaskInBinaries: boolean | null = null,
         flags: number | null = null,
-    ): void {
+    ): Sudoku {
         if (hasHintPos === null) {
             hasHintPos = false;
         }
@@ -179,6 +179,7 @@ class SudokuUtils {
         let solve: ClueSolve;
         let display: ClueDisplay | null;
         let isForced: boolean;
+        let triesLeft: number; let copy: Sudoku;
         switch (rule) {
             case "skyscraper":
             case "skyscraperVisible":
@@ -339,6 +340,83 @@ class SudokuUtils {
                 sudoku.updateBoardPreset("task", singleRegionHintPos, 1);
                 regions = regions.concat(singleRegions);
                 break;
+            case "starProduct":
+                let rowMin = Math.min(height, Math.floor(height / 3));
+                let rowMax = Math.min(height, Math.floor(height * 2 / 3));
+                let colMin = Math.min(width, Math.floor(width / 3));
+                let colMax = Math.min(width, Math.floor(width * 2 / 3));
+                let rowCount = Math.floor(Math.random() * (rowMax - rowMin + 1)) + rowMin;
+                let columnCount = Math.floor(Math.random() * (colMax - colMin + 1)) + colMin;
+                let minStarCount = 2;
+
+                let starProductDirs = 0;
+                let verticalDirs = orthogonals & (RegionUtils.UP | RegionUtils.DOWN);
+                let horizontalDirs = orthogonals & (RegionUtils.RIGHT | RegionUtils.LEFT);
+                if (verticalDirs !== 0) {
+                    if ((BinaryUtils.countBits32(verticalDirs) === 2)) {
+                        starProductDirs |= RegionUtils.DOWN;
+                    } else {
+                        starProductDirs |= verticalDirs;
+                    }
+                }
+                if (horizontalDirs !== 0) {
+                    if (BinaryUtils.countBits32(horizontalDirs) === 2) {
+                        starProductDirs |= RegionUtils.RIGHT;
+                    } else {
+                        starProductDirs |= horizontalDirs;
+                    }
+                }
+                starProductDirs = RegionUtils.getOppositeDirs(starProductDirs);
+
+                sudoku.updateBuilderTries(5, 2, 10);
+                triesLeft = Math.floor(area.length);
+                sudoku.hasTask = false;
+                copy = sudoku.deepcopy();
+                let starRegions: number[][];
+                let haveStarIds: number[];
+                while ( !sudoku.hasTask && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+
+                    [starRegions, haveStarIds] = RegionUtils.getStarProductRegionsForRectangle(area, sudoku.width, rowCount, columnCount, minStarCount, starProductDirs);
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                        Rule.solve.region.starProduct.solve,
+                        Rule.solve.region.starProduct.solveDigitsRepeat,
+                        flags,
+                        Display.region.starProduct.displayHint,
+                        false,
+                        true,
+                        starRegions,
+                        true
+                    );
+                    sudoku.addCustomDisplay(
+                        Display.region.starProduct.displayStars,
+                        haveStarIds
+                    );
+
+                    regions = [];
+                    for (let i = 0; i < starRegions.length; i++) {
+                        let region = [];
+                        for (let j = 1; j < starRegions[i].length; j++) {
+                            region.push(starRegions[i][j]);
+                        }
+                        regions.push(region);
+                    }
+                    if (regions.length > 0) {
+                        if (noTaskInBinaries) {
+                            for (let i = 0; i < regions.length; i++) {
+                                sudoku.updateBoardPreset("task", regions[i], 0);
+                            }
+                        }
+                        Builder.build(sudoku);
+                    }
+                    triesLeft--;
+                }
+                if ( !sudoku.hasTask) {
+                    console.log("  starProduct region creation was unsuccessful");
+                    return copy;
+                }
+                break;
             case "rossini":
                 solve = digitsRepeatInNormalRegions ? Rule.solve.line.rossini.solveDigitsRepeat : Rule.solve.line.rossini.solve;
                 outsideRegs = [];
@@ -428,6 +506,7 @@ class SudokuUtils {
                 sudoku.updateBoardPreset("task", regions[i], 0);
             }
         }
+        return sudoku;
     }
 
     public static addBasicInsideRule(

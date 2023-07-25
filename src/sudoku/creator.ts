@@ -147,8 +147,8 @@ class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
-                SudokuUtils.addBasicInsideRule(sudoku, area, 4, 4, normalRegions, "sum", false, true);
-                // SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "firstSeenEvenFirstOdd", false, false, null, true);
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 4, 4, normalRegions, "sum", false, true);
+                // sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "firstSeenEvenFirstOdd", false, false, null, true);
 
                 sudoku.addCustomDisplay(Display.custom.testing.displayLine, [7]);
                 sudoku.updateBoardPreset("task", [7], 0);
@@ -228,15 +228,15 @@ class Creator {
 
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
-                    let  nextRule = rules[i];
+                    let nextRule = rules[i];
                     let noTaskBins = noTaskInBinaries ? Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(nextRule) !== -1 : false;
                     if (Rule.INSIDE_RULES.indexOf(nextRule) !== -1) {
                         let rule: any = nextRule;
                         sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskBins, flags);
                     } else if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                         let rule: any = nextRule;
-                        SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskBins, flags);
-                        if (noTaskInBinaries) {
+                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskBins, flags);
+                        if (noTaskInBinaries && nextRule !== "starProduct") {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
                     } else {
@@ -766,10 +766,11 @@ class Creator {
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
                         regionTypeWeights: [2, 15, 10, 3, 2],
                         ruleCounts: [0, 1, 2],
-                        ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
+                        ruleCountChance: [3, 14, 10], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
-                            "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
+                            "skyscraper", "skyscraperVisible", "xSkyscraperVisible",
+                            "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "starProduct",
                             "rossini", "xPositionValue", "outside",
                             "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                             "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -787,7 +788,8 @@ class Creator {
                             "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset",
                         ],
                         ruleWeights: [
-                            3, 3, 3, 3, 3, 3, 3,
+                            3, 3, 3,
+                            3, 3, 3, 3, 3,
                             3, 3, 3,
                             3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3,
@@ -807,7 +809,7 @@ class Creator {
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
-                                "xSum", "rossini", "xPositionValue", "outside",
+                                "xSum", "starProduct", "rossini", "xPositionValue", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
                                 "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
@@ -824,8 +826,9 @@ class Creator {
                             ["evenOrOdd", "evenAndOdd", "even", "odd"],
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented", "upAndDown"],
                             ["consecutive", "consecutiveLine"],
+                            ["plusMinusLine", "starProduct"], // horizontal line is not much visible behind the star
                             ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-                                "consecutiveLine", "countNeighbors", "plusMinusLine"], // have similar line width
+                                "consecutiveLine", "countNeighbors", "japaneseArrowDiagonal", "japaneseArrowAllDirs"], // have similar line width
                             ["palindrome", "thermometer", "thermometerUnoriented", "upAndDown", "countNeighbors", "plusMinusLine"], // have similar line width
                             ["renban", "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
                                 "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
@@ -987,26 +990,26 @@ class Creator {
                             let regs: number[][];
                             let noTaskInBinaries = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(nextRule) !== -1;
                             if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
-                                let skyscraperDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
+                                let outsideDirs = [RegionUtils.DOWN, RegionUtils.LEFT, RegionUtils.UP, RegionUtils.RIGHT];
                                 let isForced: boolean;
                                 if (nextRule === "skyscraper") {
                                     isForced = true!;
                                 } else {
                                     isForced = false;
                                 }
-                                let dirs = skyscraperDirs[i] | skyscraperDirs[(i + 3) % 4];
-                                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, false, dirs, noTaskInBinaries);
+                                let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
+                                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, false, dirs, noTaskInBinaries);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskInBinaries);
-                                if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
-                                    return [sudoku, false];
-                                }
-                                if ( !sudoku.hasTask && SudokuUtils.REQUIRE_HAS_TASK_RULES.indexOf(nextRule) !== -1) {
-                                    return [sudoku, false];
-                                }
+                            }
+                            if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
+                                return [sudoku, false];
+                            }
+                            if ( !sudoku.hasTask && SudokuUtils.REQUIRE_HAS_TASK_RULES.indexOf(nextRule) !== -1) {
+                                return [sudoku, false];
                             }
                         }
                     }
@@ -1645,7 +1648,7 @@ class Creator {
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
-                SudokuUtils.addBasicInsideRule(sudoku, area, height, width, [], "antiking", true, false);
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, height, width, [], "antiking", true, false);
 
                 let regionCreator = new RegionCreator(area, sudoku.width);
                 regionCreator.setRegionConditions(0.8, 1, true, maxSize, minSize, maxSize);
@@ -2053,7 +2056,7 @@ class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "skyscraper", false, true);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "skyscraper", false, true);
 
                 let skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
@@ -2159,7 +2162,7 @@ class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.DOWN | RegionUtils.RIGHT);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.DOWN | RegionUtils.RIGHT);
 
                 Builder.build(sudoku);
                 return sudoku;
@@ -2172,7 +2175,7 @@ class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 63, [1, 1], 6, 6);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(2000, 1, 2000);
@@ -2200,8 +2203,8 @@ class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, "diagonal", false, true);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, "diagonal", false, true);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(3000, 1, 3000);
@@ -2216,7 +2219,7 @@ class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 31, [1, 1], 5, 5);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(1000, 1, 1000);
@@ -2231,8 +2234,8 @@ class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 31, [1, 1], 5, 5);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
-                SudokuUtils.addBasicInsideRule(sudoku, area, 5, 5, normalRegions, "diagonal", false, true);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 5, 5, normalRegions, "diagonal", false, true);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 Builder.build(sudoku);
@@ -2246,7 +2249,7 @@ class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4)
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 Builder.build(sudoku);
@@ -2260,7 +2263,7 @@ class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 15, [1, 1], 4, 4);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
-                SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
 
                 sudoku.updateBoardPreset("task", area, 0);
                 Builder.build(sudoku);

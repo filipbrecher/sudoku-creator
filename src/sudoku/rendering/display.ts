@@ -440,6 +440,36 @@ class Display {
             },
         },
 
+        starProduct: {
+            displayHint(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (region.length < 2 || hintPos !== null || hintValues === null || hintValues.length === 0) {
+                    return;
+                }
+                let yDiff = region[region.length - 1][0] - region[0][0];
+                let xDiff = region[region.length - 1][1] - region[0][1];
+                let dir: number;
+                if (yDiff === 0) {
+                    dir = xDiff > 0 ? Style.LEFT : Style.RIGHT;
+                } else {
+                    dir = yDiff > 0 ? Style.TOP : Style.BOTTOM;
+                }
+                let y = region[0][0] + Style.DIRS_8_XY[dir].y;
+                let x = region[0][1] + Style.DIRS_8_XY[dir].x;
+                let square = frame.squares[y][x];
+                let text: string = hintValues.length > 1 ? "?" : hintValues[0].toString();
+                let textMultiplier = text.length > 2 ? 1.5 : 1;
+                let div = CellContent.getText(square, text, null, null, null, null, null, textMultiplier);
+                square.addContent(div);
+            },
+            displayStars(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let div = CellContent.getShape(square, Style.shape.star, Style.color.black, null, null, 0.25, 0, 0.7);
+                    square.addContent(div);
+                }
+            },
+        },
+
         renban: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
