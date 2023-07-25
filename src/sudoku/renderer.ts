@@ -7,24 +7,26 @@ class Renderer {
     }
 
     private static renderBinaries(frame: Frame): void {
+        let sudoku = frame.state.sudoku;
+        let binaryDisplay = sudoku.binaryDisplay;
         for (let y = 0; y < frame.squares.length; y++) {
             for (let x = 0; x < frame.squares[y].length; x++) {
                 let square = frame.squares[y][x];
                 let isNotSameInTask = false;
                 let notRenderOne = false;
-                if (frame.state.sudoku.hasTask) {
+                if (sudoku.hasTask) {
                     let id = y * frame.sudokuWidth + x;
-                    if (frame.state.sudoku.task.board[id] !== frame.state.board[id]) {
+                    if (sudoku.task.board[id] !== frame.state.board[id]) {
                         isNotSameInTask = true;
                     }
-                    if (square.fullBinary === 1 && frame.state.sudoku.board.defaults.task[id] !== 1) {
+                    if (square.fullBinary === 1 && sudoku.board.defaults.task[id] !== 1) {
                         isNotSameInTask = true;
-                        if (frame.state.sudoku.task === frame.state) {
+                        if (sudoku.task === frame.state) {
                             notRenderOne = true;
                         }
                     }
                 }
-                Display.default.renderer.displayBinary(square, isNotSameInTask, notRenderOne);
+                binaryDisplay(square, isNotSameInTask, notRenderOne);
             }
         }
     }

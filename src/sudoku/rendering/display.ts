@@ -4,9 +4,9 @@ class Display {
         return;
     }
 
-    public static default = {
-        renderer: {
-            displayBinary(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+    public static binary = {
+        default: {
+            display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
                 if (square.binary === null || notRenderOne) {
                     return;
                 }
@@ -14,17 +14,65 @@ class Display {
                 if (binaryCount > 1 && square.binary === square.fullBinary) {
                     return;
                 }
-                let div: HTMLDivElement;
+                let text: (number | string)[] | (number | string);
+                let color: string;
+                let textShadow: boolean;
                 if (binaryCount <= 1) {
-                    let text = (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
-                    if (binaryCount === 0) {
-                        text = "☒";
-                    }
-                    div = CellContent.getText(square, text, isNotSameInTask ? Style.color.darkgray : Style.color.black, null, null,
-                        isNotSameInTask, Style.color.white);
+                    text = binaryCount === 0 ? "☒" : (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                    color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
+                    textShadow = isNotSameInTask;
                 } else {
-                    let text = BinaryUtils.binary32ToNumbers(square.binary);
-                    div = CellContent.getText(square, text, Style.color.darkgray, null, null, true, Style.color.white);
+                    text = BinaryUtils.binary32ToNumbers(square.binary);
+                    color = Style.color.darkgray;
+                    textShadow = true;
+                }
+                let div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
+                square.addContent(div);
+            },
+        },
+
+        parquet: {
+            notCenterIds: [
+                0, 7, 8, 17, 25, 33, 39, 40, 47,
+                51, 52, 59, 61, 69, 77, 84, 91, 92,
+                96, 103, 104, 113, 121, 129, 135, 136, 143
+            ],
+            dirs: [Style.TOP_LEFT, Style.TOP_RIGHT, Style.BOTTOM_RIGHT, Style.BOTTOM_LEFT],
+            dirForIds: [
+                2, 3, 2, 2, 1, 1, 0, 1, 0,
+                3, 2, 3, 2, 2, 1, 1, 0, 1,
+                2, 3, 2, 2, 1, 1, 0, 1, 0
+            ],
+            display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                if (square.binary === null || notRenderOne) {
+                    return;
+                }
+                let binaryCount = BinaryUtils.countBits32(square.binary);
+                if (binaryCount > 1 && square.binary === square.fullBinary) {
+                    return;
+                }
+                let text: (number | string)[] | (number | string);
+                let color: string;
+                let textShadow: boolean;
+                if (binaryCount <= 1) {
+                    text = binaryCount === 0 ? "☒" : (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                    color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
+                    textShadow = isNotSameInTask;
+                } else {
+                    text = BinaryUtils.binary32ToNumbers(square.binary);
+                    color = Style.color.darkgray;
+                    textShadow = true;
+                }
+
+                let _this = Display.binary.parquet;
+                let div: HTMLDivElement;
+                let squareId = square.y * square.frame.sudokuWidth + square.x;
+                let index = ArrayUtils.indexOfNumberSorted(_this.notCenterIds, squareId);
+                if (index === -1) {
+                    div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
+                } else {
+                    let dir = _this.dirs[_this.dirForIds[index]];
+                    div = CellContent.getBorderText(square, dir, text, color, Style.color.transparent, Style.text.fontWeight.normal, null, textShadow, Style.color.white, 1, 2);
                 }
                 square.addContent(div);
             },
@@ -32,6 +80,23 @@ class Display {
     }
 
     public static custom = {
+        stretched: {
+            displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+                    square.addContent(div);
+                }
+            },
+            displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+                    square.addContent(div);
+                }
+            },
+        },
+
         parquet: {
             displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length; i++) {
@@ -55,64 +120,46 @@ class Display {
             Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
         },
 
-        displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            for (let i = 0; i < region.length; i++) {
-                let square = frame.squares[region[i][0]][region[i][1]];
-                let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+        mashup: {
+            // display the size of the region in the top left corner of the first cell of that region
+            displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let text = region.length;
+                let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null,
+                    null, null, 0.4, 1.5);
                 square.addContent(div);
-            }
+            },
         },
-        displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            for (let i = 0; i < region.length; i++) {
-                let square = frame.squares[region[i][0]][region[i][1]];
-                let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+
+        testing: {
+            displayShape(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let shape = Style.shape.circle;
+                let color = Style.color.black;
+                let borderColor = Style.color.black;
+                let bWidth = Style.shape.bWidth.normal;
+                let opacity = 0.5;
+                let rotation = 0;
+                let shapeMultiplier = 0.9;
+                let div = CellContent.getShape(square, shape, color, borderColor, bWidth, opacity, rotation, shapeMultiplier);
                 square.addContent(div);
-            }
+            },
+
+            displayLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let lengthDown = 1;
+                let lengthRight = 2;
+                let moveDown = -0.5;
+                let moveRight = -0.5;
+                let width = Style.line.width.normal;
+                let color = Style.color.darkgray;
+                let style = Style.line.style.dashed;
+                let opacity = 0.5;
+                let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, width, color, style, opacity);
+                square.addContent(div);
+            },
         },
 
-        testTextDisplayAllDirs(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            let square = frame.squares[region[0][0]][region[0][1]];
-            let text = "14";
-            for (let i = 4; i < 5; i++) {
-                Display.outskirt.text.displayByDir(square, i, text);
-            }
-        },
-
-        // display the size of the region in the top left corner of the first cell of that region
-        displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            let square = frame.squares[region[0][0]][region[0][1]];
-            let text = region.length;
-            let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null,
-                null, null, 0.4, 1.5);
-            square.addContent(div);
-        },
-
-        testDisplayShape(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            let square = frame.squares[region[0][0]][region[0][1]];
-            let shape = Style.shape.circle;
-            let color = Style.color.black;
-            let borderColor = Style.color.black;
-            let bWidth = Style.shape.bWidth.normal;
-            let opacity = 0.5;
-            let rotation = 0;
-            let shapeMultiplier = 0.9;
-            let div = CellContent.getShape(square, shape, color, borderColor, bWidth, opacity, rotation, shapeMultiplier);
-            square.addContent(div);
-        },
-
-        testDisplayLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-            let square = frame.squares[region[0][0]][region[0][1]];
-            let lengthDown = 1;
-            let lengthRight = 2;
-            let moveDown = -0.5;
-            let moveRight = -0.5;
-            let width = Style.line.width.normal;
-            let color = Style.color.darkgray;
-            let style = Style.line.style.dashed;
-            let opacity = 0.5;
-            let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, width, color, style, opacity);
-            square.addContent(div);
-        },
     }
 
     public static outskirt = {
@@ -198,10 +245,6 @@ class Display {
                 }
             },
         },
-
-        borderText: {
-
-        }
     }
 
     public static border = {

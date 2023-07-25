@@ -174,7 +174,7 @@ class CellContent {
         height: number,
         width: number,
         textMultiplier: number,
-        text: number | string,
+        text: (number | string)[] | (number | string),
         color: string | null = null,
         bgColor: string | null = null,
         fontWeight: string | null = null,
@@ -220,7 +220,7 @@ class CellContent {
     public static getOutskirtText(
         square: Square,
         dir: number,
-        text: number | string,
+        text: (number | string)[] | (number | string),
         color: string | null = null,
         bgColor: string | null = null,
         fontWeight: string | null = null,
@@ -252,7 +252,7 @@ class CellContent {
     public static getBorderText(
         square: Square,
         dir: number,
-        text: number | string,
+        text: (number | string)[] | (number | string),
         color: string | null = null,
         bgColor: string | null = null,
         fontWeight: string | null = null,

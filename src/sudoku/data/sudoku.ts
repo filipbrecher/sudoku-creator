@@ -5,6 +5,7 @@ class Sudoku {
     public readonly width: number;
 
     public clues: Clue[] = [];
+    public binaryDisplay: BinaryDisplay = Display.binary.default.display;
     public customDisplays: CustomDisplay[] = [];
 
     public hasSolution: boolean = false;
@@ -236,6 +237,12 @@ class Sudoku {
         }
     }
 
+    public setBinaryDisplay(
+        binaryDisplay: BinaryDisplay,
+    ): void {
+        this.binaryDisplay = binaryDisplay;
+    }
+
     public deepcopy(): Sudoku {
         let sudoku = new Sudoku(this.height, this.width);
         sudoku.name = this.name;
@@ -244,6 +251,7 @@ class Sudoku {
             let clue = this.clues[i].deepcopy();
             sudoku.clues.push(clue);
         }
+        sudoku.binaryDisplay = this.binaryDisplay;
         for (let i = 0; i < this.customDisplays.length; i++) {
             let customDisplay = this.customDisplays[i].deepcopy();
             sudoku.customDisplays.push(customDisplay);

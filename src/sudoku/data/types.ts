@@ -51,6 +51,9 @@ type ClueSolve =
 
 // Clue[clueType][rule].display and custom sudoku renders
 type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
+// for renderer
+type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean) => void;
+
 
 // Rule
 type GetHintFunction = (binaries: number[]) => number;
