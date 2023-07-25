@@ -202,6 +202,61 @@ class SudokuUtils {
                     hintPos
                 );
                 break;
+            case "outsideSum":
+                // can be funky if rules with Display.region.normal.display repeat digits but digitsRepeatInNormalRegions is false and vice versa
+                let outlinedRegions = [];
+                for (let i = 0; i < sudoku.clues.length; i++) {
+                    if (sudoku.clues[i]._display === Display.region.normal.display) {
+                        outlinedRegions.push(sudoku.clues[i].region);
+                    }
+                }
+                outsideRegs = [];
+                for (let i = 0; i < regions.length; i++) {
+                    let region = regions[i];
+                    let isInRegs = [];
+                    for (let j = 0; j < outlinedRegions.length; j++) {
+                        if (outlinedRegions[j].indexOf(region[0]) !== -1) {
+                            isInRegs.push(j);
+                        }
+                    }
+                    let outsideReg: number[] = [region[0]];
+                    for (let j = 1; j < region.length; j++) {
+                        let id = region[j];
+                        let changedRegions = false;
+                        for (let k = 0; k < outlinedRegions.length; k++) {
+                            let shouldBeOut = isInRegs.indexOf(k) === -1;
+                            let isOut = outlinedRegions[k].indexOf(id) === -1;
+                            if (
+                                (shouldBeOut && !isOut) ||
+                                ( !shouldBeOut && isOut)
+                            ) {
+                                changedRegions = true;
+                                break;
+                            }
+                        }
+                        if (changedRegions) {
+                            break;
+                        } else {
+                            outsideReg.push(id);
+                        }
+                    }
+                    if (outsideReg.length > 1) {
+                        outsideRegs.push(outsideReg);
+                    }
+                }
+                regions = outsideRegs;
+                sudoku.addClues(
+                    regions.length,
+                    digitsRepeatInNormalRegions ? Rule.solve.line.outsideSum.solveDigitsRepeat : Rule.solve.line.outsideSum.solve,
+                    flags,
+                    Display.line.outsideSum.display,
+                    hasHintPos,
+                    false,
+                    regions,
+                    true,
+                    hintPos
+                );
+                break;
             case "outsideSumOfTwo":
             case "outsideSumOfThree":
                 let regionLength = rule === "outsideSumOfTwo" ? 2 : 3;

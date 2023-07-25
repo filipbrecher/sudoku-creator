@@ -52,21 +52,13 @@ class Display {
                     color = Style.color.darkgray;
                     textShadow = true;
                 }
-                let div = CellContent.getBorderText(square, direction, text, color, Style.color.transparent, Style.text.fontWeight.normal, null, textShadow, Style.color.white, 1, 2);
+                let div = CellContent.getBorderText(square, direction, text, color,
+                    Style.color.transparent, Style.text.fontWeight.normal, null, textShadow, Style.color.white, 1, 1.5);
                 square.addContent(div);
             },
 
-            displayInTopLeft(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.TOP_LEFT);
-            },
-            displayInTopRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.TOP_RIGHT);
-            },
             displayInBottomRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
                 Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayInBottomLeft(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM_LEFT);
             },
         },
     }

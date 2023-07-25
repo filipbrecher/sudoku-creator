@@ -73,7 +73,7 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
-        "outsideSumOfTwo", "outsideSumOfThree", "xSum", "xPositionValue", "outside",
+        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "xPositionValue", "outside",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
@@ -101,7 +101,8 @@ class Rule {
         "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset"
     ];
     public static OUTSIDE_RULES = [
-        "skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
+        "skyscraper", "skyscraperVisible", "xSkyscraperVisible",
+        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller",
         "rossini", "xPositionValue", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -109,7 +110,8 @@ class Rule {
     ];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
-        {en: "skyscraper", cz: "mrakodrapy"}, {en: "skyscraperVisible", cz: "viditelné mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
+        {en: "skyscraper", cz: "mrakodrapy"}, {en: "skyscraperVisible", cz: "viditelné mrakodrapy"},
+        {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"}, {en: "outsideSum", cz: "vnější součty"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
         {en: "xSum", cz: "X sumy"}, {en: "littleKiller", cz: "zabijáček"}, {en: "rossini", cz: "rossini"},
         {en: "xPositionValue", cz: "číslo na pozici X"}, {en: "outside", cz: "outside"},

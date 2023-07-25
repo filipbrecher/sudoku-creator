@@ -340,6 +340,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.suguru(15, 20, 4, 6, 500);
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
 
+
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "irregular");
@@ -354,6 +355,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperVisible", "region", 3, 3, false, 1000, null, 12, 30);
         // creator.nextSudoku = Creator.get.basic(7, 7, "xSkyscraperVisible", "irregular");
         // creator.nextSudoku = Creator.get.basic(6, 6, "xSkyscraperVisible", "region", 2, 3);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "outsideSum", "irregular", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfTwo", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfThree", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xSum", "region", 3, 3, true);

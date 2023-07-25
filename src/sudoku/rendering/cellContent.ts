@@ -76,6 +76,9 @@ class CellContent {
         if (rotation === null) {
             rotation = 0;
         }
+        if (textMultiplier === null) {
+            textMultiplier = 1;
+        }
         let sizeMultiplier = 0.85;
         let gridSize = Math.ceil(Math.sqrt(texts.length));
         let gridCellHeight = wrapperHeight / gridSize * sizeMultiplier;
@@ -97,7 +100,7 @@ class CellContent {
                 text = text.toString();
             }
 
-            let textDiv = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, null, textShadow, shadowColor, textMultiplier);
+            let textDiv = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, null, textShadow, shadowColor, 1);
             textDiv.classList.add("multi-text");
 
             let colMin = i % gridSize + 1;
@@ -106,7 +109,7 @@ class CellContent {
             textDiv.style.setProperty("--grid-column-max", (colMin + 1).toString());
             textDiv.style.setProperty("--grid-row-min", rowMin.toString());
             textDiv.style.setProperty("--grid-row-max", (rowMin + 1).toString());
-            let size = GraphicUtils.getTextInWrapperSize(gridCellHeight, gridCellWidth, text);
+            let size = GraphicUtils.getTextInWrapperSize(gridCellHeight, gridCellWidth, text) * textMultiplier;
             textDiv.style.setProperty("font-size", GraphicUtils.getPxSize(size));
 
             div.appendChild(textDiv);

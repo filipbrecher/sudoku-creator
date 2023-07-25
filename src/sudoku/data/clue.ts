@@ -4,7 +4,7 @@ class Clue {
 
     public _solve: ClueSolve = Rule.solve.doNothing;
     private flags: number = Solver.flags.BASIC_STRATEGY;
-    private _display: ClueDisplay = Display.none;
+    public _display: ClueDisplay = Display.none;
 
     public readonly isDefault: boolean;
     public readonly isForced: boolean;
