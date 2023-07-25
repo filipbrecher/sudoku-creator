@@ -32,18 +32,7 @@ class Display {
         },
 
         parquet: {
-            notCenterIds: [
-                0, 7, 8, 17, 25, 33, 39, 40, 47,
-                51, 52, 59, 61, 69, 77, 84, 91, 92,
-                96, 103, 104, 113, 121, 129, 135, 136, 143
-            ],
-            dirs: [Style.TOP_LEFT, Style.TOP_RIGHT, Style.BOTTOM_RIGHT, Style.BOTTOM_LEFT],
-            dirForIds: [
-                2, 3, 2, 2, 1, 1, 0, 1, 0,
-                3, 2, 3, 2, 2, 1, 1, 0, 1,
-                2, 3, 2, 2, 1, 1, 0, 1, 0
-            ],
-            display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+            displayByDir(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, direction: number): void {
                 if (square.binary === null || notRenderOne) {
                     return;
                 }
@@ -63,18 +52,21 @@ class Display {
                     color = Style.color.darkgray;
                     textShadow = true;
                 }
-
-                let _this = Display.binary.parquet;
-                let div: HTMLDivElement;
-                let squareId = square.y * square.frame.sudokuWidth + square.x;
-                let index = ArrayUtils.indexOfNumberSorted(_this.notCenterIds, squareId);
-                if (index === -1) {
-                    div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
-                } else {
-                    let dir = _this.dirs[_this.dirForIds[index]];
-                    div = CellContent.getBorderText(square, dir, text, color, Style.color.transparent, Style.text.fontWeight.normal, null, textShadow, Style.color.white, 1, 2);
-                }
+                let div = CellContent.getBorderText(square, direction, text, color, Style.color.transparent, Style.text.fontWeight.normal, null, textShadow, Style.color.white, 1, 2);
                 square.addContent(div);
+            },
+
+            displayInTopLeft(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.TOP_LEFT);
+            },
+            displayInTopRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.TOP_RIGHT);
+            },
+            displayInBottomRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
+            },
+            displayInBottomLeft(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM_LEFT);
             },
         },
     }

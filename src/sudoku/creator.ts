@@ -1057,8 +1057,8 @@ class Creator {
                                     true,
                                     stretchedRegions
                                 )
-                                sudoku.addSameCustomDisplaysDiffRegions(Display.custom.stretched.displayOctagonSquareOutline, [onlyRegions[0], onlyRegions[3], onlyRegions[4]]);
-                                sudoku.addSameCustomDisplaysDiffRegions(Display.custom.stretched.displaySquareOutline, [onlyRegions[1], onlyRegions[2], onlyRegions[5]]);
+                                sudoku.addCustomDisplays(Display.custom.stretched.displayOctagonSquareOutline, [onlyRegions[0], onlyRegions[3], onlyRegions[4]]);
+                                sudoku.addCustomDisplays(Display.custom.stretched.displaySquareOutline, [onlyRegions[1], onlyRegions[2], onlyRegions[5]]);
                                 break;
                             case "stretchedDiagonal":
                                 let rowStarts = RegionUtils.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, RegionUtils.DOWN_RIGHT);
@@ -1089,8 +1089,8 @@ class Creator {
                                     rows.concat(columns, diagonalRegs),
                                 )
                                 sudoku.updateBoardPreset("fullBinary", area, 63);
-                                sudoku.addSameCustomDisplaysDiffRegions(Display.custom.stretched.displayOctagonSquareOutline, [diagonalRegs[0], diagonalRegs[3], diagonalRegs[4]]);
-                                sudoku.addSameCustomDisplaysDiffRegions(Display.custom.stretched.displaySquareOutline, [diagonalRegs[1], diagonalRegs[2], diagonalRegs[5]]);
+                                sudoku.addCustomDisplays(Display.custom.stretched.displayOctagonSquareOutline, [diagonalRegs[0], diagonalRegs[3], diagonalRegs[4]]);
+                                sudoku.addCustomDisplays(Display.custom.stretched.displaySquareOutline, [diagonalRegs[1], diagonalRegs[2], diagonalRegs[5]]);
                                 break;
                             case "skyscraper":
                             case "skyscraperVisible":
@@ -1519,7 +1519,7 @@ class Creator {
                 for (let i = 0; i < topLeftCorners.length; i++) {
                     regs4x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
                 }
-                sudoku.addSameCustomDisplaysDiffRegions(Display.region.normal.display, regs4x4);
+                sudoku.addCustomDisplays(Display.region.normal.display, regs4x4);
 
                 let normal = [
                     2, 3, 4, 5, 10, 11, 15, 16, 23, 24, 31, 32, 36, 37, 42, 43, 44, 45,
@@ -1533,7 +1533,18 @@ class Creator {
                 sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
                 sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
-                sudoku.setBinaryDisplay(Display.binary.parquet.display);
+                // add binary displays
+                let topLeft = [0, 8, 52, 96, 104];
+                let topRight = [7, 51, 59, 103];
+                let bottomRight = [39, 47, 91, 135, 143];
+                let bottomLeft = [40, 84, 92, 136];
+                let centerTopLeft = [17, 61, 69, 113];
+                let centerBottomLeft = [25, 33, 77, 121, 129];
+                sudoku.addBinaryDisplay(Display.binary.default.display, normal);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInTopLeft, bottomRight);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInTopRight, bottomLeft.concat(centerBottomLeft));
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, topLeft.concat(centerTopLeft));
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomLeft, topRight);
 
                 sudoku.updateBoardPreset("fullBinary", area, 511);
                 // sudoku.updateGivens("binaries", null, 9);

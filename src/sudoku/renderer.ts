@@ -8,9 +8,16 @@ class Renderer {
 
     private static renderBinaries(frame: Frame): void {
         let sudoku = frame.state.sudoku;
-        let binaryDisplay = sudoku.binaryDisplay;
-        for (let y = 0; y < frame.squares.length; y++) {
-            for (let x = 0; x < frame.squares[y].length; x++) {
+        let binaryDisplays = sudoku.customBinaryDisplays;
+        if (binaryDisplays.length === 0) {
+            let defaultDisplay = new CustomBinaryDisplay(Display.binary.default.display, ArrayUtils.createArray1dIncremented(sudoku.board.fullBinary.length, 0, 1));
+            binaryDisplays = [defaultDisplay];
+        }
+        for (let i = 0; i < binaryDisplays.length; i++) {
+            let binaryDisplay = binaryDisplays[i];
+            let region = binaryDisplay.getXYRegion(frame.sudokuWidth);
+            for (let j = 0; j < region.length; j++) {
+                let [y, x] = region[j];
                 let square = frame.squares[y][x];
                 let isNotSameInTask = false;
                 let notRenderOne = false;
@@ -26,7 +33,7 @@ class Renderer {
                         }
                     }
                 }
-                binaryDisplay(square, isNotSameInTask, notRenderOne);
+                binaryDisplay.display(square, isNotSameInTask, notRenderOne);
             }
         }
     }

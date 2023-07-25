@@ -5,7 +5,7 @@ class Sudoku {
     public readonly width: number;
 
     public clues: Clue[] = [];
-    public binaryDisplay: BinaryDisplay = Display.binary.default.display;
+    public customBinaryDisplays: CustomBinaryDisplay[] = []; // if empty, use default display
     public customDisplays: CustomDisplay[] = [];
 
     public hasSolution: boolean = false;
@@ -228,19 +228,32 @@ class Sudoku {
         this.customDisplays.push(customDisplay);
     }
 
-    public addSameCustomDisplaysDiffRegions(
-        display: ClueDisplay,
+    public addCustomDisplays(
+        displays: ClueDisplay[] | ClueDisplay,
         regions: number[][],
     ): void {
         for (let i = 0; i < regions.length; i++) {
+            let display = Array.isArray(displays) ? displays[i] : displays;
             this.addCustomDisplay(display, regions[i]);
         }
     }
 
-    public setBinaryDisplay(
+    public addBinaryDisplay(
         binaryDisplay: BinaryDisplay,
+        region: number[]
     ): void {
-        this.binaryDisplay = binaryDisplay;
+        let customBinaryDisplay = new CustomBinaryDisplay(binaryDisplay, region);
+        this.customBinaryDisplays.push(customBinaryDisplay);
+    }
+
+    public addBinaryDisplays(
+        displays: BinaryDisplay[] | BinaryDisplay,
+        regions: number[][],
+    ): void {
+        for (let i = 0; i < regions.length; i++) {
+            let display = Array.isArray(displays) ? displays[i] : displays;
+            this.addBinaryDisplay(display, regions[i]);
+        }
     }
 
     public deepcopy(): Sudoku {
@@ -251,7 +264,10 @@ class Sudoku {
             let clue = this.clues[i].deepcopy();
             sudoku.clues.push(clue);
         }
-        sudoku.binaryDisplay = this.binaryDisplay;
+        for (let i = 0; i < this.customBinaryDisplays.length; i++) {
+            let binaryDisplay = this.customBinaryDisplays[i].deepcopy();
+            sudoku.customBinaryDisplays.push(binaryDisplay);
+        }
         for (let i = 0; i < this.customDisplays.length; i++) {
             let customDisplay = this.customDisplays[i].deepcopy();
             sudoku.customDisplays.push(customDisplay);
