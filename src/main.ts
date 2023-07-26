@@ -341,7 +341,6 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
 
 
-
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "irregular");
@@ -435,6 +434,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 5, "makodoku6", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 5, "makodoku5", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "makodoku9", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "quadruple", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "quadro", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fullOrHalf", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "groupSum", "region", 2, 3, true);
@@ -530,6 +530,7 @@ class Main {
         creator.printInBatches(1, true);
 
         // this.testing();
+
 
 
 

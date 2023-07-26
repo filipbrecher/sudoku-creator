@@ -756,6 +756,18 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "quadruple":
+                regions = RegionUtils.getQuadsForArea(area, sudoku.width);
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.quad.quadruple.solve,
+                    flags,
+                    Display.quad.quadruple.display,
+                    false,
+                    false,
+                    regions,
+                    true
+                );
+                break;
             case "quadro":
                 regions = RegionUtils.getQuadsForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(

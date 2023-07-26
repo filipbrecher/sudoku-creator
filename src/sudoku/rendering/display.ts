@@ -1394,6 +1394,26 @@ class Display {
     }
 
     public static quad = {
+        quadruple: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintPos !== null || region.length < 4) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let dir = Style.BOTTOM_RIGHT;
+
+                let hint = [];
+                let hintValue = hintValues[0];
+                while (hintValue !== 0) {
+                    hint.push(hintValue % 100);
+                    hintValue = Math.floor(hintValue / 100);
+                }
+
+                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hint, null, Style.color.transparent,
+                    null, null, true, Style.color.white, 0.9, 1.4);
+                square.addContent(div);
+            },
+        },
         fullOrHalf: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || region.length < 4 || (hintValues.length === 1 && hintValues[0] === 1)) {
@@ -1413,7 +1433,7 @@ class Display {
         },
         groupSum: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 4) {
+                if (hintValues === null || hintPos !== null || region.length < 4) {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];

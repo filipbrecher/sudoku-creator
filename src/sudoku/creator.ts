@@ -766,7 +766,7 @@ class Creator {
                         regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
                         regionTypeWeights: [2, 15, 10, 3, 2],
                         ruleCounts: [0, 1, 2],
-                        ruleCountChance: [3, 14, 10], // how many without rules, with 1 rule and with 2 rules proportionately
+                        ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
                         rules: [
                             "skyscraper", "skyscraperVisible", "xSkyscraperVisible",
@@ -780,7 +780,7 @@ class Creator {
                             "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection", "XV", "XVIXV",
                             "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
                             "square", "prime", "squarePrime", "makodoku6",
-                            "quadro", "fullOrHalf", "groupSum", "clockface",
+                            "quadruple", "quadro", "fullOrHalf", "groupSum", "clockface",
                             "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
                             "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                             "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
@@ -799,7 +799,7 @@ class Creator {
                             3, 1, 1, 1, 1, 3, 3, 3,
                             3, 3, 3, 3, 3, 3, 3,
                             1, 1, 1, 1,
-                            1, 3, 2, 3,
+                            3, 1, 3, 2, 3,
                             3, 3, 3, 3, 3, 3, 3,
                             3, 3, 3, 3, 3,
                             3, 1, 3, 3,
@@ -809,7 +809,7 @@ class Creator {
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
-                                "xSum", "starProduct", "rossini", "xPositionValue", "outside",
+                                "xSum", "littleKiller", "starProduct", "rossini", "xPositionValue", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
                                 "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
@@ -817,21 +817,29 @@ class Creator {
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                                 "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection",
                                 "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
-                                "square", "prime", "squarePrime", "makodoku6", "quadro", "fullOrHalf", "groupSum", "clockface",
-                                "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "littleKiller"], // similar rendering
-                            ["diagonal", "antiking", "antiknight"],
-                            ["killer", "killerRepeat", "sumArrow", "littleKiller"],
+                                "square", "prime", "squarePrime", "makodoku6", "quadruple", "quadro", "fullOrHalf", "groupSum", "clockface",
+                                "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // similar rendering - orthogonal and quad + outskirt
+
+                            ["diagonal", "antiking", "antiknight"], // sudoku has hardly any solutions when together
+                            ["skyscraper", "skyscraperVisible", "skyscraperArrow"], // similar rules
+                            ["evenOrOdd", "evenAndOdd", "even", "odd"], // similar rules
+                            ["consecutive", "consecutiveLine"], // similar rules
+                            ["greaterThanOrEqual", "thermometer", "thermometerUnoriented", "upAndDown"], // similar rules
+                            ["killer", "killerRepeat", "sumArrow", "littleKiller"], // similar rules
+
                             ["extraRegion", "clone", "killer", "killerRepeat", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
-                            ["skyscraper", "skyscraperVisible", "skyscraperArrow"],
-                            ["evenOrOdd", "evenAndOdd", "even", "odd"],
-                            ["greaterThanOrEqual", "thermometer", "thermometerUnoriented", "upAndDown"],
-                            ["consecutive", "consecutiveLine"],
                             ["plusMinusLine", "starProduct"], // horizontal line is not much visible behind the star
+                            ["quadruple", "evenAndOdd"], // can hide the edges, so you wouldn't see if it is a circle or a square
+                            ["quadruple", "killer", "killerRepeat"], // quadruple collide with killer hints
+
+
                             ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                                 "consecutiveLine", "countNeighbors", "japaneseArrowDiagonal", "japaneseArrowAllDirs"], // have similar line width
                             ["palindrome", "thermometer", "thermometerUnoriented", "upAndDown", "countNeighbors", "plusMinusLine"], // have similar line width
-                            ["renban", "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-                                "evenOrOdd", "evenAndOdd", "even", "odd"], // have grey background
+
+                            ["evenOrOdd", "evenAndOdd", "even", "odd", "fortress",
+                                "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
+                                "renban", "offset"], // have grey background
                         ],
                         sizeIncrease: [],
                         areas: [],
