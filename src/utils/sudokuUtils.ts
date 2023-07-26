@@ -167,12 +167,16 @@ class SudokuUtils {
         let orthogonals = directions & RegionUtils.ALL_DIRS_4;
         let diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
 
-        let regions = RegionUtils.getGridlinesForArea(area, sudoku.width, orthogonals);
-        regions = regions.concat(RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, diagonals));
+        let regions = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.getOppositeDirs(orthogonals));
+        let diagonalRegions = RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, RegionUtils.getOppositeDirs(diagonals));
 
         let hintPos: number[] | null = null;
         if (hasHintPos) {
             hintPos = RegionUtils.getHintPosForDirectionalRegions(regions);
+        }
+        let diagonalHintPos: number[] | null = null;
+        if (hasHintPos) {
+            diagonalHintPos = RegionUtils.getHintPosForDirectionalRegions(diagonalRegions);
         }
 
         let outsideRegs: number[][];
@@ -180,6 +184,7 @@ class SudokuUtils {
         let display: ClueDisplay | null;
         let isForced: boolean;
         let triesLeft: number; let copy: Sudoku;
+        let verticalDirs: number; let horizontalDirs: number; let flattenedDirs: number;
         switch (rule) {
             case "skyscraper":
             case "skyscraperVisible":
@@ -187,7 +192,7 @@ class SudokuUtils {
                 if (rule === "skyscraper" || rule === "skyscraperVisible") {
                     isForced = false;
                 } else {
-                    isForced = true;
+                    isForced = true!;
                 }
                 solve = digitsRepeatInNormalRegions ? Rule.solve.line[rule].solveDigitsRepeat : Rule.solve.line[rule].solve;
                 display = Display.line[rule].display;
@@ -202,6 +207,17 @@ class SudokuUtils {
                     true,
                     hintPos
                 );
+                sudoku.addClues(
+                    diagonalRegions.length,
+                    Rule.solve.line[rule].solveDigitsRepeat,
+                    flags,
+                    display,
+                    hasHintPos,
+                    hasHintPos ? true : isForced,
+                    diagonalRegions,
+                    true,
+                    diagonalHintPos
+                );
                 break;
             case "outsideSum":
                 // can be funky if rules with Display.region.normal.display repeat digits but digitsRepeatInNormalRegions is false and vice versa
@@ -212,6 +228,7 @@ class SudokuUtils {
                     }
                 }
                 outsideRegs = [];
+                regions = regions.concat(diagonalRegions);
                 for (let i = 0; i < regions.length; i++) {
                     let region = regions[i];
                     let isInRegs = [];
@@ -246,6 +263,12 @@ class SudokuUtils {
                     }
                 }
                 regions = outsideRegs;
+                let diagonalRegsCount = diagonalRegions.length;
+                diagonalRegions = [];
+                diagonalHintPos = [];
+                for (let i = 0; i < diagonalRegsCount; i++) {
+                    diagonalRegions.push(regions.pop()!);
+                }
                 sudoku.addClues(
                     regions.length,
                     digitsRepeatInNormalRegions ? Rule.solve.line.outsideSum.solveDigitsRepeat : Rule.solve.line.outsideSum.solve,
@@ -256,6 +279,17 @@ class SudokuUtils {
                     regions,
                     true,
                     hintPos
+                );
+                sudoku.addClues(
+                    diagonalRegions.length,
+                    Rule.solve.line.outsideSum.solveDigitsRepeat,
+                    flags,
+                    Display.line.outsideSum.display,
+                    hasHintPos,
+                    false,
+                    diagonalRegions,
+                    true,
+                    diagonalHintPos
                 );
                 break;
             case "outsideSumOfTwo":
@@ -278,6 +312,22 @@ class SudokuUtils {
                     true,
                     hintPos
                 );
+                outsideRegs = [];
+                for (let i = 0; i < diagonalRegions.length; i++) {
+                    outsideRegs.push(diagonalRegions[i].slice(0, regionLength));
+                }
+                diagonalRegions = outsideRegs;
+                sudoku.addClues(
+                    diagonalRegions.length,
+                    Rule.solve.line.outsideSum.solveDigitsRepeat,
+                    flags,
+                    Display.line.outsideSum.display,
+                    hasHintPos,
+                    false,
+                    diagonalRegions,
+                    true,
+                    diagonalHintPos
+                );
                 break;
             case "xSum":
                 solve = digitsRepeatInNormalRegions ? Rule.solve.line.xSum.solveDigitsRepeat : Rule.solve.line.xSum.solve;
@@ -292,11 +342,21 @@ class SudokuUtils {
                     true,
                     hintPos
                 );
+                sudoku.addClues(
+                    diagonalRegions.length,
+                    Rule.solve.line.xSum.solveDigitsRepeat,
+                    flags,
+                    Display.line.xSum.display,
+                    hasHintPos,
+                    false,
+                    diagonalRegions,
+                    true,
+                    diagonalHintPos
+                );
                 break;
             case "littleKiller":
                 regions = [];
-                let littleKillerDirs = RegionUtils.getOppositeDirs(directions);
-                let littleKillerRegions = RegionUtils.getLittleKillerLinesForRectangle(area, area[0], sudoku.width, height, width, littleKillerDirs, 2, null, true);
+                let littleKillerRegions = RegionUtils.getLittleKillerLinesForRectangle(area, area[0], sudoku.width, height, width, directions, 2, null, true);
                 let singleRegionIds = [];
                 for (let i = 0; i < littleKillerRegions.length; i++) {
                     if (littleKillerRegions[i].length === 2) {
@@ -349,24 +409,7 @@ class SudokuUtils {
                 let columnCount = Math.floor(Math.random() * (colMax - colMin + 1)) + colMin;
                 let minStarCount = 2;
 
-                let starProductDirs = 0;
-                let verticalDirs = orthogonals & (RegionUtils.UP | RegionUtils.DOWN);
-                let horizontalDirs = orthogonals & (RegionUtils.RIGHT | RegionUtils.LEFT);
-                if (verticalDirs !== 0) {
-                    if ((BinaryUtils.countBits32(verticalDirs) === 2)) {
-                        starProductDirs |= RegionUtils.DOWN;
-                    } else {
-                        starProductDirs |= verticalDirs;
-                    }
-                }
-                if (horizontalDirs !== 0) {
-                    if (BinaryUtils.countBits32(horizontalDirs) === 2) {
-                        starProductDirs |= RegionUtils.RIGHT;
-                    } else {
-                        starProductDirs |= horizontalDirs;
-                    }
-                }
-                starProductDirs = RegionUtils.getOppositeDirs(starProductDirs);
+                flattenedDirs = RegionUtils.flattenDirs(orthogonals, RegionUtils.RIGHT | RegionUtils.DOWN, false);
 
                 sudoku.updateBuilderTries(5, 2, 10);
                 triesLeft = Math.floor(area.length);
@@ -377,7 +420,7 @@ class SudokuUtils {
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
 
-                    [starRegions, haveStarIds] = RegionUtils.getStarProductRegionsForRectangle(area, sudoku.width, rowCount, columnCount, minStarCount, starProductDirs);
+                    [starRegions, haveStarIds] = RegionUtils.getStarProductRegionsForRectangle(area, sudoku.width, rowCount, columnCount, minStarCount, flattenedDirs);
                     SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                         sudoku, normalRegions, digitsRepeatInNormalRegions, true,
                         Rule.solve.region.starProduct.solve,
@@ -416,6 +459,9 @@ class SudokuUtils {
                     console.log("  starProduct region creation was unsuccessful");
                     return copy;
                 }
+                // DOESN'T WORK WITH DIAGONAL REGIONS
+                diagonalRegions = [];
+                diagonalHintPos = [];
                 break;
             case "rossini":
                 solve = digitsRepeatInNormalRegions ? Rule.solve.line.rossini.solveDigitsRepeat : Rule.solve.line.rossini.solve;
@@ -434,6 +480,106 @@ class SudokuUtils {
                     regions,
                     true,
                     hintPos
+                );
+                outsideRegs = [];
+                for (let i = 0; i < diagonalRegions.length; i++) {
+                    outsideRegs.push(diagonalRegions[i].slice(0, 3));
+                }
+                diagonalRegions = outsideRegs;
+                sudoku.addClues(
+                    diagonalRegions.length,
+                    Rule.solve.line.rossini.solveDigitsRepeat,
+                    flags,
+                    Display.line.rossini.display,
+                    hasHintPos,
+                    true,
+                    diagonalRegions,
+                    true,
+                    diagonalHintPos
+                );
+                break;
+            case "xPositionValue":
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line.xPositionValue.solveDigitsRepeat : Rule.solve.line.xPositionValue.solve;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    flags,
+                    Display.line.xPositionValue.display,
+                    hasHintPos,
+                    false,
+                    regions,
+                    true,
+                    hintPos
+                );
+                sudoku.addClues(
+                    diagonalRegions.length,
+                    Rule.solve.line.xPositionValue.solveDigitsRepeat,
+                    flags,
+                    Display.line.xPositionValue.display,
+                    hasHintPos,
+                    false,
+                    diagonalRegions,
+                    true,
+                    diagonalHintPos
+                );
+                break;
+            case "nextToSmallest":
+            case "nextToBiggest":
+                flattenedDirs = RegionUtils.flattenDirs(orthogonals, RegionUtils.RIGHT | RegionUtils.DOWN, false);
+                flattenedDirs = RegionUtils.getOppositeDirs(flattenedDirs);
+                regions = RegionUtils.getGridlinesForArea(area, sudoku.width, flattenedDirs & RegionUtils.ALL_DIRS_4);
+                hintPos = hintPos === null ? null : RegionUtils.getHintPosForDirectionalRegions(regions);
+
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line[rule].solveDigitsRepeat : Rule.solve.line[rule].solve;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    flags,
+                    Display.line.nextToSmallBig.display,
+                    hasHintPos,
+                    true,
+                    regions,
+                    true,
+                    hintPos
+                );
+                // DOESN'T WORK WITH DIAGONAL REGIONS
+                diagonalRegions = [];
+                diagonalHintPos = [];
+                break;
+            case "outside":
+                solve = digitsRepeatInNormalRegions ? Rule.solve.line.outside.solveDigitsRepeat : Rule.solve.line.outside.solve;
+                outsideRegs = [];
+                for (let i = 0; i < regions.length; i++) {
+                    outsideRegs.push(regions[i].slice(0, 3));
+                }
+                regions = outsideRegs;
+                sudoku.addClues(
+                    regions.length,
+                    solve,
+                    flags,
+                    Display.line.outside.display,
+                    hasHintPos,
+                    false,
+                    regions,
+                    true,
+                    hintPos
+                );
+
+                outsideRegs = [];
+                for (let i = 0; i < diagonalRegions.length; i++) {
+                    outsideRegs.push(diagonalRegions[i].slice(0, 3));
+                }
+                diagonalRegions = outsideRegs;
+                sudoku.addClues(
+                    diagonalRegions.length,
+                    Rule.solve.line.outside.solveDigitsRepeat,
+                    flags,
+                    Display.line.outside.display,
+                    hasHintPos,
+                    false,
+                    diagonalRegions,
+                    true,
+                    diagonalHintPos
                 );
                 break;
             case "firstSeenEven":
@@ -464,39 +610,9 @@ class SudokuUtils {
                     regions,
                     true
                 );
-                break;
-            case "xPositionValue":
-                solve = digitsRepeatInNormalRegions ? Rule.solve.line.xPositionValue.solveDigitsRepeat : Rule.solve.line.xPositionValue.solve;
-                sudoku.addClues(
-                    regions.length,
-                    solve,
-                    flags,
-                    Display.line.xPositionValue.display,
-                    hasHintPos,
-                    false,
-                    regions,
-                    true,
-                    hintPos
-                );
-                break;
-            case "outside":
-                solve = digitsRepeatInNormalRegions ? Rule.solve.line.outside.solveDigitsRepeat : Rule.solve.line.outside.solve;
-                outsideRegs = [];
-                for (let i = 0; i < regions.length; i++) {
-                    outsideRegs.push(regions[i].slice(0, 3));
-                }
-                regions = outsideRegs;
-                sudoku.addClues(
-                    regions.length,
-                    solve,
-                    flags,
-                    Display.line.outside.display,
-                    hasHintPos,
-                    false,
-                    regions,
-                    true,
-                    hintPos
-                );
+                // DOESN'T WORK WITH DIAGONAL REGIONS
+                diagonalRegions = [];
+                diagonalHintPos = [];
                 break;
             default:
                 throw "Invalid OutsideRuleType: " + rule;
@@ -504,6 +620,9 @@ class SudokuUtils {
         if (noTaskInBinaries) {
             for (let i = 0; i < regions.length; i++) {
                 sudoku.updateBoardPreset("task", regions[i], 0);
+            }
+            for (let i = 0; i < diagonalRegions.length; i++) {
+                sudoku.updateBoardPreset("task", diagonalRegions[i], 0);
             }
         }
         return sudoku;

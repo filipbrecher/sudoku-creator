@@ -333,8 +333,9 @@ class Main {
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.variations.shifted(9);
-        // creator.nextSudoku = Creator.get.variations.parquet66();
-        // creator.nextSudoku = Creator.get.variations.parquet99();
+        // creator.nextSudoku = Creator.get.variations.parquet(4);
+        // creator.nextSudoku = Creator.get.variations.parquet(6);
+        // creator.nextSudoku = Creator.get.variations.parquet(9);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
@@ -363,6 +364,10 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "littleKiller", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "starProduct", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "rossini", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "nextToSmallest", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenEven", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenEven", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOdd", "region", 3, 3, true);
@@ -376,8 +381,6 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenSameParity", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOtherParity", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenOtherParity", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOrOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenAndOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "even", "region", 3, 3);
@@ -531,7 +534,6 @@ class Main {
         creator.printInBatches(1, true);
 
         // this.testing();
-
 
 
 

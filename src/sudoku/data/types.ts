@@ -24,7 +24,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "xSkyscraperVisible" |
     "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "littleKiller" | "starProduct" |
-    "rossini" | "xPositionValue" | "outside" |
+    "rossini" | "xPositionValue" | "nextToSmallest" | "nextToBiggest" | "outside" |
     "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |
     "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" |
     "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity";

@@ -612,6 +612,11 @@ class Display {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
+        nextToSmallBig: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.line.outside.display(frame, region, hintValues, hintPos);
+            },
+        },
         outside: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null) {
@@ -660,7 +665,7 @@ class Display {
                         }
                         div = CellContent.getText(square, text, null, null, rotation, null, null, textMultiplier);
                     } else {
-                        div = CellContent.getText(square, hint, Style.color.black);
+                        div = CellContent.getText(square, hint, Style.color.black, null, rotation);
                     }
                 }
                 square.addContent(div);
@@ -1430,6 +1435,7 @@ class Display {
                     hint.push(hintValue % 100);
                     hintValue = Math.floor(hintValue / 100);
                 }
+                ArrayUtils.sortNumbers(hint);
 
                 let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hint, null, Style.color.transparent,
                     null, null, true, Style.color.white, 0.9, 1.4);

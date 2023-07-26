@@ -11,6 +11,8 @@ class RegionUtils {
     public static readonly DOWN_LEFT = RegionUtils.DOWN_RIGHT << 1;
     public static readonly ALL_DIRS_DIAGONAL = this.UP_LEFT | this.UP_RIGHT | this.DOWN_RIGHT | this.DOWN_LEFT;
     public static readonly ALL_DIRS_8 = this.ALL_DIRS_4 | this.ALL_DIRS_DIAGONAL;
+    public static readonly DIRS_VERTICAL = this.UP | this.DOWN;
+    public static readonly DIRS_HORIZONTAL = this.RIGHT | this.LEFT;
 
     public static TURNABILITY = {
         _0: 1,
@@ -97,6 +99,40 @@ class RegionUtils {
                 return direction >>> 5;
             }
         }
+    }
+
+    // if there are two opposite dirs, this function will choose the preferredOne(it will flatten the dirs to that one)
+    // if doStrict, then this will also change directions to their flattened variant
+    public static flattenDirs(directions: number, flattenToDirs: number, doStrict: boolean): number {
+        let flattenedDirs = 0;
+        let dirs = [
+            directions & RegionUtils.DIRS_VERTICAL,
+            directions & RegionUtils.DIRS_HORIZONTAL,
+            directions & (RegionUtils.UP_LEFT | RegionUtils.DOWN_RIGHT),
+            directions & (RegionUtils.UP_RIGHT | RegionUtils.DOWN_LEFT)
+        ];
+        let flattenTo = [
+            flattenToDirs & RegionUtils.DIRS_VERTICAL,
+            flattenToDirs & RegionUtils.DIRS_HORIZONTAL,
+            flattenToDirs & (RegionUtils.UP_LEFT | RegionUtils.DOWN_RIGHT),
+            flattenToDirs & (RegionUtils.UP_RIGHT | RegionUtils.DOWN_LEFT)
+        ];
+
+        for (let i = 0; i < dirs.length; i++) {
+            if (dirs[i] === 0) {
+                continue;
+            }
+            if (doStrict) {
+                flattenedDirs |= flattenTo[i];
+            } else {
+                if ((BinaryUtils.countBits32(dirs[i]) === 2)) {
+                    flattenedDirs |= flattenTo[i];
+                } else {
+                    flattenedDirs |= dirs[i];
+                }
+            }
+        }
+        return flattenedDirs;
     }
 
     // get indexes of a rectangle within a larger rectangle(of certain width with the starting index of 0)
