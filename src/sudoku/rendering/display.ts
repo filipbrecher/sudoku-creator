@@ -104,6 +104,12 @@ class Display {
                     square.addContent(div);
                 }
             },
+            displayRightBorderNormal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    square.setBorder(Style.RIGHT, Style.border.width.normal, null, null);
+                }
+            },
             displayLightningStrike(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 let startsRight =  region[1][1] > region[2][1];
                 for (let i = 0; i < region.length; i++) {

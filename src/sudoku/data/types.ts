@@ -33,11 +33,10 @@ type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
 type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: string[], y: number, x: number};
 type FourConnectDataType = {
-    glues: string[], glueWeights: number[], glue: string, glueableNames: string[], checkForConnectionGlues: string[],
-    regionType: string[], regionTypeWeights: number[],
-    ruleCounts: number[], ruleCountChance: number[], similarRuleTolerance: number,
-    rules: BasicRuleType[], ruleWeights: number[], noRulesName: string,
-    incompatibleRules: BasicRuleType[][],
+    regionTypes: string[], regionTypeWeights: number[],
+    ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,
+    rules: BasicRuleType[], ruleWeights: number[], noRulesName: string, incompatibleRules: BasicRuleType[][],
+    glues: string[], glueTranslations: string[], glueWeights: number[], checkForConnectionGlues: string[], glue: string,
     sizeIncrease: number[],
     areas: number[][],
     glueOrthogonals: [number, number][],

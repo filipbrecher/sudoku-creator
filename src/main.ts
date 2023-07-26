@@ -336,6 +336,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.parquet(4);
         // creator.nextSudoku = Creator.get.variations.parquet(6);
         // creator.nextSudoku = Creator.get.variations.parquet(9);
+        // creator.nextSudoku = Creator.get.variations.parquetOther66();
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);

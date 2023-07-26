@@ -735,80 +735,66 @@ class Creator {
         fourConnected: {
             functions : {
                 getData(): FourConnectDataType {
+                    let regions: {type: string, weight: number}[] = [
+                        {type: "none", weight: 2}, {type: "wide", weight: 15}, {type: "tall", weight: 10},
+                        {type: "irregular", weight: 3}, {type: "scattered", weight: 2},
+                    ];
+                    let ruleCounts: {count: number, weight: number}[] = [ // rule counts in each sudoku separately
+                        {count: 0, weight: 3}, {count: 1, weight: 14}, {count: 2, weight: 1},
+                    ];
+                    let rules: [BasicRuleType, number][] = [
+                        ["skyscraper", 3], ["skyscraperVisible", 3], ["xSkyscraperVisible", 3],
+                        ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3],
+                        ["littleKiller", 3], ["starProduct", 3], ["rossini", 3],
+                        ["xPositionValue", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
+                        ["firstSeenEven", 1], ["secondSeenEven", 1], ["firstSeenOdd", 1], ["secondSeenOdd", 1],
+                        ["firstSeenEvenOrFirstOdd", 1], ["secondSeenEvenOrSecondOdd", 1],
+                        ["firstSeenEvenFirstOdd", 1], ["firstSeenEvenSecondOdd", 1], ["secondSeenEvenFirstOdd", 1], ["secondSeenEvenSecondOdd", 1],
+                        ["secondSeenSameParity", 1], ["firstSeenOtherParity", 1], ["secondSeenOtherParity", 1],
+                        ["evenOrOdd", 3], ["evenAndOdd", 1], ["even", 1], ["odd", 1], ["antiking", 3], ["antiknight", 3],
+                        ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
+                        ["kropki", 3], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
+                        ["romanIntersection", 3], ["XV", 3], ["XVIXV", 2],
+                        ["sum", 3], ["difference", 3], ["sumOrDifference", 3], ["sumThenDifference", 3], ["plusMinusLine", 3],
+                        ["product", 3], ["quotient", 3], ["square", 1], ["prime", 1], ["squarePrime", 1], ["makodoku6", 1],
+                        ["quadruple", 3], ["quadro", 1], ["fullOrHalf", 3], ["groupSum", 2], ["clockface", 3],
+                        ["diagonal", 3], ["palindrome", 3], ["sequence", 3], ["consecutiveLine", 3],
+                        ["thermometer", 3], ["thermometerUnoriented", 3], ["upAndDown", 3],
+                        ["skyscraperArrow", 3], ["sumArrow", 3], ["countTheEvenOnes", 3], ["countTheOddOnes", 3], ["countDifferentOnes", 3],
+                        ["japaneseArrowDiagonal", 3], ["japaneseArrowAllDirs", 1], ["detection", 3],
+                        ["countNeighbors", 3], ["fortress", 3], ["differencePyramid", 3], ["sumOrDifferencePyramid", 3], ["sumThenDifferencePyramid", 3],
+                        ["extraRegion", 4], ["clone", 4], ["killer", 4], ["killerRepeat", 1], ["renban", 3], ["offset", 3],
+                    ];
+                    let glues: [string, string, number][] = [
+                        ["stretched", "roztáhlým sudoku", 4], ["stretchedDiagonal", "diagonálně roztáhlým sudoku", 4],
+                        ["skyscraper", "mrakodrapy", 1], ["skyscraperVisible", "viditelnými mrakodrapy", 2],
+                        ["outsideSumOfTwo", "vnějšími dvojsoučty", 3], ["outsideSumOfThree", "vnějšími trojsoučty", 3],
+                        ["xSum", "X sumami", 3], ["littleKiller", "zabijáčkem", 3], ["xPositionValue", "hodnotami na pozici X", 3],
+                        ["outside", "outside", 3], ["firstSeenEven", "prvním sudým", 1], ["firstSeenOdd", "prvním lichým", 1],
+                        ["firstSeenEvenOrFirstOdd", "prvním lichým nebo sudým", 1], ["secondSeenEvenOrSecondOdd", "druhým lichým nebo sudým", 1],
+                        ["secondSeenSameParity", "druhým stejné parity", 1], ["firstSeenOtherParity", "prvním opačné parity", 1],
+                        ["secondSeenOtherParity", "druhým opačné parity", 1], ["nonconsecutive", "nesousledně", 4],
+                        ["consecutive", "sousledně", 4], ["greaterThanConsecutive", "souslednými zobáčky", 4],
+                        ["greaterThanOrEqual", "ne(rovnostmi)", 4], ["kropki", "kropkami", 4], ["fadedKropki", "vybledlými kropkami", 2],
+                        ["twoThreeKropki", "2+3* kropkami", 1], ["doubleKropki", "dvojnásobnými kropkami", 1],
+                        ["kropkiSquared", "kropkami na druhou", 1], ["romanIntersection", "římskými průniky", 3],
+                        ["XV", "XV", 3], ["XVIXV", "X+VI+XV", 2], ["sum", "součty", 4], ["difference", "rozdíly", 4],
+                        ["sumOrDifference", "součty nebo rozdíly", 2], ["sumThenDifference", "součty potom rozdíly", 2],
+                        ["product", "součiny", 4], ["quotient", "podíly", 4], ["square", "druhými mocninami", 1],
+                        ["prime", "prvočísly", 1], ["squarePrime", "druhými mocninami a prvočísly", 1], ["makodoku6", "makodoku6", 1],
+                    ];
+
                     let data: FourConnectDataType = {
-                        glues: ["stretched", "stretchedDiagonal", "skyscraper", "skyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
-                            "xSum", "littleKiller", "xPositionValue", "outside",
-                            "firstSeenEven", "firstSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
-                            "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
-                            "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-                            "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection",
-                            "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
-                            "square", "prime", "squarePrime", "makodoku6"],
-                        glueWeights: [4, 4, 1, 1, 3, 3,
-                            3, 3, 3, 3,
-                            3, 3, 3, 3,
-                            3, 3, 3,
-                            4, 4, 4, 4,
-                            4, 2, 1, 1, 1, 3,
-                            3, 2, 4, 4, 2, 2, 4, 4,
-                            1, 1, 1, 1],
-                        glue: "",
-                        glueableNames: ["roztáhlým sudoku", "diagonálně roztáhlým sudoku", "mrakodrapy", "viditelnými mrakodrapy", "vnějšími dvojsoučty", "vnějšími trojsoučty",
-                            "X sumami", "zabijáčkem", "hodnotami na pozici X", "outside",
-                            "prvním sudým", "prvním lichým", "prvním lichým nebo sudým", "druhým lichým nebo sudým",
-                            "druhým stejné parity", "prvním opačné parity", "druhým opačné parity",
-                            "nesousledně", "sousledně", "souslednými zobáčky", "ne(rovnostmi)",
-                            "kropkami", "vybledlými kropkami", "2+3* kropkami", "dvojnásobnými kropkami", "kropkami na druhou", "římskými průniky",
-                            "XV", "X+VI+XV", "součty", "rozdíly", "součty nebo rozdíly", "součty potom rozdíly", "součiny", "podíly",
-                            "druhými mocninami", "prvočísly", "druhými mocninami a prvočísly", "makodoku6"],
-                        checkForConnectionGlues: ["greaterThanOrEqual", "romanIntersection",
-                            "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient"], // basically isForced === false && hintPos === null
-                        regionType: ["none", "wide", "tall", "irregular", "scattered"], // wide is 2x3, tall is 3x2
-                        regionTypeWeights: [2, 15, 10, 3, 2],
-                        ruleCounts: [0, 1, 2],
-                        ruleCountChance: [3, 14, 1], // how many without rules, with 1 rule and with 2 rules proportionately
+                        regionTypes: [],
+                        regionTypeWeights: [],
+                        ruleCounts: [],
+                        ruleCountWeights: [],
                         similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
-                        rules: [
-                            "skyscraper", "skyscraperVisible", "xSkyscraperVisible",
-                            "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "starProduct",
-                            "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
-                            "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
-                            "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
-                            "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
-                            "evenOrOdd", "evenAndOdd", "even", "odd", "antiking", "antiknight",
-                            "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-                            "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection", "XV", "XVIXV",
-                            "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
-                            "square", "prime", "squarePrime", "makodoku6",
-                            "quadruple", "quadro", "fullOrHalf", "groupSum", "clockface",
-                            "diagonal", "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-                            "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-                            "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-                            "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-                            "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset",
-                        ],
-                        ruleWeights: [
-                            3, 3, 3,
-                            3, 3, 3, 3, 3,
-                            3, 3, 3, 3, 3,
-                            3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3,
-                            3, 3, 3,
-                            3, 1, 1, 1, 3, 3,
-                            3, 3, 3, 3,
-                            3, 1, 1, 1, 1, 3, 3, 3,
-                            3, 3, 3, 3, 3, 3, 3,
-                            1, 1, 1, 1,
-                            3, 1, 3, 2, 3,
-                            3, 3, 3, 3, 3, 3, 3,
-                            3, 3, 3, 3, 3,
-                            3, 1, 3, 3,
-                            3, 3, 3, 3,
-                            4, 4, 4, 1, 3, 3,
-                        ],
+                        rules: [],
+                        ruleWeights: [],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSumOfTwo", "outsideSumOfThree",
+                            ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree",
                                 "xSum", "littleKiller", "starProduct", "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -841,10 +827,34 @@ class Creator {
                                 "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
                                 "renban", "offset"], // have grey background
                         ],
+                        glues: [],
+                        glueTranslations: [],
+                        glueWeights: [],
+                        glue: "",
+                        checkForConnectionGlues: ["greaterThanOrEqual", "romanIntersection",
+                            "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient"], // basically isForced === false && hintPos === null
                         sizeIncrease: [],
                         areas: [],
                         glueOrthogonals: [],
                         normalRegions: [[], [], [], []],
+                    }
+
+                    for (let i = 0; i < regions.length; i++) {
+                        data.regionTypes.push(regions[i].type);
+                        data.regionTypeWeights.push(regions[i].weight);
+                    }
+                    for (let i = 0; i < ruleCounts.length; i++) {
+                        data.ruleCounts.push(ruleCounts[i].count);
+                        data.ruleCountWeights.push(ruleCounts[i].weight);
+                    }
+                    for (let i = 0; i < rules.length; i++) {
+                        data.rules.push(rules[i][0]);
+                        data.ruleWeights.push(rules[i][1]);
+                    }
+                    for (let i = 0; i < glues.length; i++) {
+                        data.glues.push(glues[i][0]);
+                        data.glueTranslations.push(glues[i][1]);
+                        data.glueWeights.push(glues[i][2]);
                     }
                     return data!;
                 },
@@ -853,7 +863,7 @@ class Creator {
                     let sudokus: FourConnectSudokuType[] = []; // first is top-left, then top-right, bottom-right, bottom-left,
                     for (let i = 0; i < 4; i++) {
                         sudokus.push({
-                            regionType: ArrayUtils.getRandomElementWithWeights(data.regionType, data.regionTypeWeights),
+                            regionType: ArrayUtils.getRandomElementWithWeights(data.regionTypes, data.regionTypeWeights),
                             rules: [],
                             y: 0,
                             x: 0,
@@ -879,7 +889,7 @@ class Creator {
                     while (tooSame) {
                         data.sizeIncrease = [0, 0, 0, 0];
                         for (let i = 0; i < sudokus.length; i++) {
-                            let ruleCount = ArrayUtils.getRandomElementWithWeights(data.ruleCounts, data.ruleCountChance);
+                            let ruleCount = ArrayUtils.getRandomElementWithWeights(data.ruleCounts, data.ruleCountWeights);
                             let areRulesCompatible: boolean[] = ArrayUtils.createArray1d(data.rules.length, true);
                             rulesToAdd[i] = [];
                             while (ruleCount > 0) {
@@ -952,7 +962,7 @@ class Creator {
                         }
                         sudokuName += " ・ ";
                     }
-                    sudokuName += `spojené ${data.glueableNames[data.glues.indexOf(data.glue)]}`;
+                    sudokuName += `spojené ${data.glueTranslations[data.glues.indexOf(data.glue)]}`;
                     sudoku.name = sudokuName;
                     console.log("4 - sudoku.name:", sudoku.name, "dimensions:", sudoku.height, sudoku.width);
                 },
@@ -1515,62 +1525,52 @@ class Creator {
                     Builder.build(sudoku);
                     return sudoku;
                 } else if (size === 6) {
-                    let sudoku = new Sudoku(12, 12);
+                    let sudoku = new Sudoku(9, 8);
                     sudoku.name = "parkety";
 
                     let area = [
-                        0, 2, 9, 11,
-                        16, 18,
-                        24, 27, 32, 34,
-                        41, 42,
-                        51, 53, 54, 56,
-                        60, 70,
-                        74, 76, 78, 81,
-                        84, 95,
-                        96, 98, 105, 107,
-                        112, 114,
-                        120, 123, 128, 130,
-                        137, 138
+                        0, 1, 3, 4, 5, 7,
+                        10, 12,
+                        16, 17, 22, 23,
+                        24, 25, 26, 28, 30, 31,
+                        32, 33, 37, 39,
+                        43, 44,
+                        48, 49, 51, 52, 53, 55,
+                        58, 60,
+                        64, 65, 70, 71
                     ];
 
                     let rows = [
-                        [0, 2, 16, 18, 9, 11],
-                        [24, 2, 16, 18, 9, 34],
-                        [24, 27, 16, 18, 32, 34],
-                        [24, 27, 41, 42, 32, 34],
-                        [60, 51, 53, 54, 56, 70],
-                        [60, 51, 76, 78, 56, 70],
-                        [60, 74, 76, 78, 81, 70],
-                        [84, 74, 76, 78, 81, 95],
-                        [96, 98, 112, 114, 105, 107],
-                        [120, 98, 112, 114, 105, 130],
-                        [120, 123, 112, 114, 128, 130],
-                        [120, 123, 137, 138, 128, 130],
+                        [0, 1, 3, 4, 5, 7],
+                        [0, 1, 10, 12, 5, 7],
+                        [16, 17, 10, 12, 22, 23],
+                        [24, 25, 26, 28, 30, 31],
+                        [32, 33, 26, 28, 37, 39],
+                        [32, 33, 43, 44, 37, 39],
+                        [48, 49, 51, 52, 53, 55],
+                        [48, 49, 58, 60, 53, 55],
+                        [64, 65, 58, 60, 70, 71],
                     ];
 
                     let columns = [
-                        [0, 24, 60, 84, 96, 120],
-                        [2, 24, 60, 74, 98, 120],
-                        [2, 27, 51, 74, 98, 123],
-                        [2, 27, 51, 74, 98, 123],
-                        [16, 27, 51, 76, 112, 123],
-                        [16, 41, 53, 76, 112, 137],
-                        [18, 42, 54, 78, 114, 138],
-                        [18, 32, 56, 78, 114, 128],
-                        [9, 32, 56, 81, 105, 128],
-                        [9, 32, 56, 81, 105, 128],
-                        [9, 34, 70, 81, 105, 130],
-                        [11, 34, 70, 95, 107, 130],
+                        [0, 16, 24, 32, 48, 64],
+                        [1, 17, 25, 33, 49, 65],
+                        [1, 10, 26, 33, 49, 58],
+                        [3, 10, 26, 43, 51, 58],
+                        [4, 12, 28, 44, 52, 60],
+                        [5, 12, 28, 37, 53, 60],
+                        [5, 22, 30, 37, 53, 70],
+                        [7, 23, 31, 39, 55, 71],
                     ];
 
                     let regions = [
-                        [0, 2, 16, 24, 27, 41],
-                        [9, 11, 18, 32, 34, 42],
-                        [51, 53, 60, 74, 76, 84],
-                        [54, 56, 70, 78, 81, 95],
-                        [96, 98, 112, 120, 123, 137],
-                        [105, 107, 114, 128, 130, 138],
-                    ];
+                        [0, 1, 3, 10, 16, 17],
+                        [4, 5, 7, 12, 22, 23],
+                        [24, 25, 26, 32, 33, 43],
+                        [28, 30, 31, 37, 39, 44],
+                        [48, 49, 51, 58, 64, 65],
+                        [52, 53, 55, 60, 70, 71],
+                    ]
 
                     sudoku.addSameCluesDiffRegions(
                         Rule.solve.region.normal.solve,
@@ -1581,39 +1581,33 @@ class Creator {
                         rows.concat(columns, regions)
                     );
 
-                    let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 4, 6);
-                    let regs4x6: number[][] = [];
+                    let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 3, 4);
+                    let regs3x4: number[][] = [];
                     for (let i = 0; i < topLeftCorners.length; i++) {
-                        regs4x6.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 6));
+                        regs3x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 4));
                     }
-                    sudoku.addCustomDisplays(Display.region.normal.display, regs4x6);
+                    sudoku.addCustomDisplays(Display.region.normal.display, regs3x4);
 
-                    let normal = [0, 11, 41, 42, 53, 54, 84, 95, 96, 107, 137, 138];
-                    let normalS = [
-                        [3, 15, 26, 38],
-                        [8, 20, 33, 45],
-                        [50, 62, 75, 87],
-                        [57, 69, 80, 92],
-                        [99, 111, 122, 134],
-                        [104, 116, 129, 141],
-                    ];
+                    let normal = [3, 4, 16, 17, 22, 23, 24, 25, 30, 31, 43, 44, 51, 52, 64, 65, 70, 71];
+                    let rightBorder = [0, 8, 6, 14, 32, 40, 38, 46, 48, 56, 54, 62];
                     sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
-                    sudoku.addCustomDisplays(Display.custom.parquet.displayLightningStrike, normalS);
+                    sudoku.addCustomDisplay(Display.custom.parquet.displayRightBorderNormal, rightBorder);
 
-                    let topLeftDiagonal = [13, 28, 67, 82, 109, 124];
-                    let bottomLeftDiagonal = [22, 31, 64, 73, 118, 127];
+
+                    let topLeftDiagonal = [13, 34, 61];
+                    let bottomLeftDiagonal = [10, 37, 58];
                     sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
                     sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
                     // add binary displays
-                    let bigDown = [2, 9, 27, 32, 51, 56, 74, 81, 98, 105, 123, 128];
-                    let bigRight = [16, 18, 24, 34, 60, 70, 76, 78, 112, 114, 120, 130];
+                    let bottom = [0, 7, 32, 39, 48, 55];
+                    let bottomRight = [1, 5, 10, 12, 26, 28, 33, 37, 49, 53, 58, 60];
                     sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bigDown);
-                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInRight, bigRight);
+                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bottom);
+                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, bottomRight);
 
                     sudoku.updateBoardPreset("fullBinary", area, 63);
-                    // sudoku.updateGivens("binaries", null, 5);
+                    // sudoku.updateGivens("binaries", null, 6);
                     sudoku.updateBuilderTries(100, 2, 200);
                     sudoku.updateSolverFlags(Solver.flags.BRUTEFORCE);
                     Builder.build(sudoku);
@@ -1737,6 +1731,112 @@ class Creator {
                     Builder.build(sudoku);
                     return sudoku;
                 }
+            },
+
+            parquetOther66(): Sudoku {
+                let sudoku = new Sudoku(12, 12);
+                sudoku.name = "parkety";
+
+                let area = [
+                    0, 2, 9, 11,
+                    16, 18,
+                    24, 27, 32, 34,
+                    41, 42,
+                    51, 53, 54, 56,
+                    60, 70,
+                    74, 76, 78, 81,
+                    84, 95,
+                    96, 98, 105, 107,
+                    112, 114,
+                    120, 123, 128, 130,
+                    137, 138
+                ];
+
+                let rows = [
+                    [0, 2, 16, 18, 9, 11],
+                    [24, 2, 16, 18, 9, 34],
+                    [24, 27, 16, 18, 32, 34],
+                    [24, 27, 41, 42, 32, 34],
+                    [60, 51, 53, 54, 56, 70],
+                    [60, 51, 76, 78, 56, 70],
+                    [60, 74, 76, 78, 81, 70],
+                    [84, 74, 76, 78, 81, 95],
+                    [96, 98, 112, 114, 105, 107],
+                    [120, 98, 112, 114, 105, 130],
+                    [120, 123, 112, 114, 128, 130],
+                    [120, 123, 137, 138, 128, 130],
+                ];
+
+                let columns = [
+                    [0, 24, 60, 84, 96, 120],
+                    [2, 24, 60, 74, 98, 120],
+                    [2, 27, 51, 74, 98, 123],
+                    [2, 27, 51, 74, 98, 123],
+                    [16, 27, 51, 76, 112, 123],
+                    [16, 41, 53, 76, 112, 137],
+                    [18, 42, 54, 78, 114, 138],
+                    [18, 32, 56, 78, 114, 128],
+                    [9, 32, 56, 81, 105, 128],
+                    [9, 32, 56, 81, 105, 128],
+                    [9, 34, 70, 81, 105, 130],
+                    [11, 34, 70, 95, 107, 130],
+                ];
+
+                let regions = [
+                    [0, 2, 16, 24, 27, 41],
+                    [9, 11, 18, 32, 34, 42],
+                    [51, 53, 60, 74, 76, 84],
+                    [54, 56, 70, 78, 81, 95],
+                    [96, 98, 112, 120, 123, 137],
+                    [105, 107, 114, 128, 130, 138],
+                ];
+
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.region.normal.solve,
+                    Solver.flags.NORMAL_TRIPLE,
+                    Display.none,
+                    true,
+                    true,
+                    rows.concat(columns, regions)
+                );
+
+                let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 4, 6);
+                let regs4x6: number[][] = [];
+                for (let i = 0; i < topLeftCorners.length; i++) {
+                    regs4x6.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 6));
+                }
+                sudoku.addCustomDisplays(Display.region.normal.display, regs4x6);
+
+                let normal = [0, 11, 41, 42, 53, 54, 84, 95, 96, 107, 137, 138];
+                let normalS = [
+                    [3, 15, 26, 38],
+                    [8, 20, 33, 45],
+                    [50, 62, 75, 87],
+                    [57, 69, 80, 92],
+                    [99, 111, 122, 134],
+                    [104, 116, 129, 141],
+                ];
+                sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
+                sudoku.addCustomDisplays(Display.custom.parquet.displayLightningStrike, normalS);
+
+                let topLeftDiagonal = [13, 28, 67, 82, 109, 124];
+                let bottomLeftDiagonal = [22, 31, 64, 73, 118, 127];
+                sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+
+                // add binary displays
+                let bigDown = [2, 9, 27, 32, 51, 56, 74, 81, 98, 105, 123, 128];
+                let bigRight = [16, 18, 24, 34, 60, 70, 76, 78, 112, 114, 120, 130];
+                sudoku.addBinaryDisplay(Display.binary.default.display, normal);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bigDown);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInRight, bigRight);
+
+                sudoku.updateBoardPreset("fullBinary", area, 63);
+                // sudoku.updateGivens("binaries", null, 5);
+                sudoku.updateBuilderTries(100, 2, 200);
+                sudoku.updateSolverFlags(Solver.flags.BRUTEFORCE);
+                Builder.build(sudoku);
+                return sudoku;
             },
 
             disjointGroups(size: 4 | 6 | 8 | 9): Sudoku {
