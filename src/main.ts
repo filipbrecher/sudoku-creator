@@ -333,7 +333,8 @@ class Main {
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.variations.shifted(9);
-        // creator.nextSudoku = Creator.get.variations.parquet();
+        // creator.nextSudoku = Creator.get.variations.parquet66();
+        // creator.nextSudoku = Creator.get.variations.parquet99();
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);

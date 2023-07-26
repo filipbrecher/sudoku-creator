@@ -1447,7 +1447,112 @@ class Creator {
                 return sudoku;
             },
 
-            parquet(): Sudoku {
+            parquet66(): Sudoku {
+                let sudoku = new Sudoku(12, 12);
+                sudoku.name = "parkety";
+
+                let area = [
+                    0, 2, 9, 11,
+                    16, 18,
+                    24, 27, 32, 34,
+                    41, 42,
+                    51, 53, 54, 56,
+                    60, 70,
+                    74, 76, 78, 81,
+                    84, 95,
+                    96, 98, 105, 107,
+                    112, 114,
+                    120, 123, 128, 130,
+                    137, 138
+                ];
+
+                let rows = [
+                    [0, 2, 16, 18, 9, 11],
+                    [24, 2, 16, 18, 9, 34],
+                    [24, 27, 16, 18, 32, 34],
+                    [24, 27, 41, 42, 32, 34],
+                    [60, 51, 53, 54, 56, 70],
+                    [60, 51, 76, 78, 56, 70],
+                    [60, 74, 76, 78, 81, 70],
+                    [84, 74, 76, 78, 81, 95],
+                    [96, 98, 112, 114, 105, 107],
+                    [120, 98, 112, 114, 105, 130],
+                    [120, 123, 112, 114, 128, 130],
+                    [120, 123, 137, 138, 128, 130],
+                ];
+
+                let columns = [
+                    [0, 24, 60, 84, 96, 120],
+                    [2, 24, 60, 74, 98, 120],
+                    [2, 27, 51, 74, 98, 123],
+                    [2, 27, 51, 74, 98, 123],
+                    [16, 27, 51, 76, 112, 123],
+                    [16, 41, 53, 76, 112, 137],
+                    [18, 42, 54, 78, 114, 138],
+                    [18, 32, 56, 78, 114, 128],
+                    [9, 32, 56, 81, 105, 128],
+                    [9, 32, 56, 81, 105, 128],
+                    [9, 34, 70, 81, 105, 130],
+                    [11, 34, 70, 95, 107, 130],
+                ];
+
+                let regions = [
+                    [0, 2, 16, 24, 27, 41],
+                    [9, 11, 18, 32, 34, 42],
+                    [51, 53, 60, 74, 76, 84],
+                    [54, 56, 70, 78, 81, 95],
+                    [96, 98, 112, 120, 123, 137],
+                    [105, 107, 114, 128, 130, 138],
+                ];
+
+                sudoku.addSameCluesDiffRegions(
+                    Rule.solve.region.normal.solve,
+                    Solver.flags.NORMAL_TRIPLE,
+                    Display.none,
+                    true,
+                    true,
+                    rows.concat(columns, regions)
+                );
+
+                let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 4, 6);
+                let regs4x6: number[][] = [];
+                for (let i = 0; i < topLeftCorners.length; i++) {
+                    regs4x6.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 6));
+                }
+                sudoku.addCustomDisplays(Display.region.normal.display, regs4x6);
+
+                let normal = [0, 11, 41, 42, 53, 54, 84, 95, 96, 107, 137, 138];
+                let normalS = [
+                    [3, 15, 26, 38],
+                    [8, 20, 33, 45],
+                    [50, 62, 75, 87],
+                    [57, 69, 80, 92],
+                    [99, 111, 122, 134],
+                    [104, 116, 129, 141],
+                ];
+                sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
+                sudoku.addCustomDisplays(Display.custom.parquet.displayLightningStrike, normalS);
+
+                let topLeftDiagonal = [13, 28, 67, 82, 109, 124];
+                let bottomLeftDiagonal = [22, 31, 64, 73, 118, 127];
+                sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+
+                // add binary displays
+                let bigDown = [2, 9, 27, 32, 51, 56, 74, 81, 98, 105, 123, 128];
+                let bigRight = [16, 18, 24, 34, 60, 70, 76, 78, 112, 114, 120, 130];
+                sudoku.addBinaryDisplay(Display.binary.default.display, normal);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bigDown);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayInRight, bigRight);
+
+                sudoku.updateBoardPreset("fullBinary", area, 63);
+                // sudoku.updateGivens("binaries", null, 5);
+                sudoku.updateBuilderTries(1000, 20, 20000);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            parquet99(): Sudoku {
                 let sudoku = new Sudoku(12, 12);
                 sudoku.name = "parkety";
 
@@ -1466,7 +1571,7 @@ class Creator {
                     132, 133, 138, 139, 140, 141,
                 ];
 
-                 let rows = [
+                let rows = [
                     [0, 2, 3, 4, 5, 6, 8, 10, 11],
                     [0, 13, 15, 16, 17, 6, 8, 21, 23],
                     [24, 13, 26, 28, 17, 31, 32, 21, 34],

@@ -53,12 +53,18 @@ class Display {
                     textShadow = true;
                 }
                 let div = CellContent.getBorderText(square, direction, text, color,
-                    Style.color.transparent, Style.text.fontWeight.normal, null, textShadow, Style.color.white, 1, 1.5);
+                    Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 1, 1.5);
                 square.addContent(div);
             },
 
             displayInBottomRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
                 Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
+            },
+            displayInBottom(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM);
+            },
+            displayInRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.RIGHT);
             },
         },
     }
@@ -98,6 +104,22 @@ class Display {
                     square.addContent(div);
                 }
             },
+            displayLightningStrike(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                let startsRight =  region[1][1] > region[2][1];
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    if (i < 2) {
+                        square.setBorder(startsRight ? Style.RIGHT : Style.LEFT, Style.border.width.normal, null, null);
+                    } else {
+                        square.setBorder(startsRight ? Style.LEFT : Style.RIGHT, Style.border.width.normal, null, null);
+                    }
+                    if (i === 1) {
+                        square.setBorder(Style.BOTTOM, Style.border.width.normal, null, null);
+                    } else if (i === 2) {
+                        square.setBorder(Style.TOP, Style.border.width.normal, null, null);
+                    }
+                }
+            }
         },
 
         displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
