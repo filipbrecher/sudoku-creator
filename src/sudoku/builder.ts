@@ -32,11 +32,14 @@ class Builder {
             Builder.solution.setBoard(sudoku);
             Builder.solution.setClues(sudoku);
 
+            // TODO make it easier to count all solutions - eg. set binaries so that it doesn't do number permutations
+            // console.log("ALL solution count", Solver.countSolutionsBruteforce(sudoku.solution, true));
+            // return true;
+
             let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, 0);
             if (solutionCount === 0) {
                 return false;
             }
-
             let extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
             let chosenCell;
 

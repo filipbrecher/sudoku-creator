@@ -1552,7 +1552,7 @@ class SudokuUtils {
             for (let i = 0; i < copy.clues.length; i++) {
                 copy.task.clues.push(copy.clues[i].deepcopy());
             }
-            let solutionCount = Solver.countSolutionsBruteforce(copy.task, copy.solverFlags, 0);
+            let solutionCount = Solver.countSolutionsBruteforce(copy.task, false);
             if (solutionCount > 1) {
                 isSolvableNormally = false;
             }

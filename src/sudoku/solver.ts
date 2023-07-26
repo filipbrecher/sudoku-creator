@@ -87,30 +87,32 @@ class Solver {
         }
     }
 
-    public static countSolutionsBruteforce(state: State, solverFlags: number, solutionCount: number): number {
+    public static countSolutionsBruteforce(state: State, countAll: boolean): number {
         let copy = state.deepcopy();
-        Solver.solve(copy, solverFlags);
+        Solver.solve(copy, Solver.flags.NORMAL_DOUBLE);
 
         let thisSolutionCount = Solver.countSolutionsSolved(copy);
         if (thisSolutionCount === 0) {
-            return solutionCount;
+            return 0;
         } else if (thisSolutionCount === 1) {
-            return solutionCount + 1;
+            // Renderer.render(copy.deepcopy(), null, 200, false);
+            return 1;
         } else {
+            let solutionCount = 0;
             let chosenCell = BinaryUtils.getBinaryIdWithLeastValues(copy.board);
             let chosenBinary: number = copy.board[chosenCell]!;
             while (chosenBinary !== 0) {
                 let nextBit = BinaryUtils.getFirstBit(chosenBinary);
                 chosenBinary &= ~nextBit;
                 copy.board[chosenCell] = nextBit;
-                solutionCount = Solver.countSolutionsBruteforce(copy, solverFlags, solutionCount);
+                solutionCount += Solver.countSolutionsBruteforce(copy, countAll);
 
-                if (solutionCount > 1) {
-                    return solutionCount;
+                if ( !countAll && solutionCount > 1) {
+                    return 2;
                 }
             }
+            return solutionCount;
         }
-        return solutionCount;
     }
 
     public static countSolutionsSolved(state: State): number {
@@ -123,7 +125,7 @@ class Solver {
 
     public static countSolutionsUnsolved(state: State, solverFlags: number): number {
         if ((state.sudoku.solverFlags & Solver.flags.BRUTEFORCE) !== 0) {
-            return Solver.countSolutionsBruteforce(state, solverFlags, 0);
+            return Solver.countSolutionsBruteforce(state, false);
         } else {
             let stateCopy = state.deepcopy();
             Solver.solve(stateCopy, solverFlags);
