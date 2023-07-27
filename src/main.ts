@@ -297,7 +297,7 @@ class Main {
         let then = new Date().getTime();
         for (let i = 0; i < 1000; i++) {
             deep = ArrayUtils.deepcopy(arrs[i]);
-            Rule.line.sequence.solve(deep);
+            LineRule.sequence.solve(deep);
         }
         let now = new Date().getTime();
         console.log("bef", arrs[999]);
@@ -320,7 +320,7 @@ class Main {
 
 
         // return;
-        // this.create.turnaj.fourConnected(2, 1);
+        this.create.turnaj.fourConnected(2, 1);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);

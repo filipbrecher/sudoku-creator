@@ -359,7 +359,7 @@ class Creator {
                 sudoku.updateBoardPreset("fullBinary", stretchedArea, 511);
                 let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 3, 3);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     Solver.flags.BASIC_STRATEGY,
                     Display.region.normal.displayGreyBackground,
                     true,
@@ -397,7 +397,7 @@ class Creator {
                 let hintPoss = RegionUtils.getHintPosForDirectionalRegions(allSkyscraperRegs);
                 sudoku.addClues(
                     allSkyscraperRegs.length,
-                    Rule.solve.line.skyscraper.solve,
+                    Solve.line.skyscraper.solve,
                     null,
                     Display.line.skyscraper.display,
                     true,
@@ -415,7 +415,7 @@ class Creator {
                     [199, 218, 237, 256, 275, 294, 313, 332, 351]
                 ];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.line.skyscraper.solveDigitsRepeat,
+                    Solve.line.skyscraper.solveDigitsRepeat,
                     null,
                     Display.line.skyscraper.displayForRecursion,
                     true,
@@ -452,7 +452,7 @@ class Creator {
                 sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
                 let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     Solver.flags.BASIC_STRATEGY,
                     Display.region.normal.displayGreyBackground,
                     true,
@@ -544,7 +544,7 @@ class Creator {
                     }
 
                     sudoku.addSameCluesDiffRegions(
-                        Rule.solve.region.clone.solve,
+                        Solve.region.clone.solve,
                         null,
                         Display.region.clone.display,
                         true,
@@ -601,8 +601,8 @@ class Creator {
                         regions = killerRegions;
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, true,
-                            Rule.solve.region.killer.solve,
-                            Rule.solve.region.killer.solveDigitsRepeat,
+                            Solve.region.killer.solve,
+                            Solve.region.killer.solveDigitsRepeat,
                             null,
                             Display.region.killer.display,
                             false,
@@ -1064,7 +1064,7 @@ class Creator {
                                 let onlyRegions = RegionUtils.getRegionsForRectangle(stretchedArea, 2, 3);
                                 let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.region.normal.solve,
+                                    Solve.region.normal.solve,
                                     Solver.flags.BASIC_STRATEGY,
                                     null,
                                     true,
@@ -1095,7 +1095,7 @@ class Creator {
                                 }
                                 let diagonalRegs = RegionUtils.getRegionsForRectangle(area, 2, 3);
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.region.normal.solve,
+                                    Solve.region.normal.solve,
                                     Solver.flags.BASIC_STRATEGY,
                                     null,
                                     true,
@@ -1144,19 +1144,19 @@ class Creator {
                                                 sudoku.updateBoardPreset("fullBinary", hints[i], 0b1111);
                                             }
                                         }
-                                        solve = Rule.solve.line.skyscraper.solve;
+                                        solve = Solve.line.skyscraper.solve;
                                         break;
                                     case "skyscraperVisible":
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
-                                        solve = Rule.solve.line.skyscraperVisible.solve;
+                                        solve = Solve.line.skyscraperVisible.solve;
                                         break;
                                     case "xSum":
                                         sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
-                                        solve = Rule.solve.line.xSum.solve;
+                                        solve = Solve.line.xSum.solve;
                                         break;
                                     case "xPositionValue":
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
-                                        solve = Rule.solve.line.xPositionValue.solve;
+                                        solve = Solve.line.xPositionValue.solve;
                                         break;
                                     case "firstSeenEven":
                                     case "firstSeenOdd":
@@ -1172,7 +1172,7 @@ class Creator {
                                         } else {
                                             sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
                                         }
-                                        solve = Rule.solve.line[data.glue].solve;
+                                        solve = Solve.line[data.glue].solve;
                                         break;
                                     case "outsideSumOfTwo":
                                     case "outsideSumOfThree":
@@ -1183,7 +1183,7 @@ class Creator {
                                             outsideSumRegs.push(allRegs[i].slice(0, regionLength));
                                         }
                                         allRegs = outsideSumRegs;
-                                        solve = Rule.solve.line.outsideSum.solve;
+                                        solve = Solve.line.outsideSum.solve;
                                         break;
                                     case "outside":
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
@@ -1192,7 +1192,7 @@ class Creator {
                                             outsideRegs.push(allRegs[i].slice(0, 3));
                                         }
                                         allRegs = outsideRegs;
-                                        solve = Rule.solve.line.outside.solve;
+                                        solve = Solve.line.outside.solve;
                                         break;
                                     default: throw "Impossible to reach";
                                 }
@@ -1227,8 +1227,8 @@ class Creator {
                                     }
                                     SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                                         sudoku, data.normalRegions[i], false, true,
-                                        Rule.solve.region.killer.solve,
-                                        Rule.solve.region.killer.solveDigitsRepeat,
+                                        Solve.region.killer.solve,
+                                        Solve.region.killer.solveDigitsRepeat,
                                         null,
                                         Display.line.littleKiller.display,
                                         true,
@@ -1242,7 +1242,7 @@ class Creator {
                                 break;
                             case "nonconsecutive":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                                     null,
                                     null,
                                     true,
@@ -1252,7 +1252,7 @@ class Creator {
                                 break;
                             case "consecutive":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair.consecutive.solveDigitsRepeat,
+                                    Solve.pair.consecutive.solveDigitsRepeat,
                                     null,
                                     Display.orthogonal.consecutive.displayInOneCellGap,
                                     false,
@@ -1263,7 +1263,7 @@ class Creator {
                                 break;
                             case "greaterThanConsecutive":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair.greaterThanConsecutive.solveDigitsRepeat,
+                                    Solve.pair.greaterThanConsecutive.solveDigitsRepeat,
                                     null,
                                     Display.orthogonal.greaterThanConsecutive.displayInOneCellGap,
                                     false,
@@ -1274,7 +1274,7 @@ class Creator {
                                 break;
                             case "greaterThanOrEqual":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair.greaterThanOrEqual.solve,
+                                    Solve.pair.greaterThanOrEqual.solve,
                                     null,
                                     Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
                                     false,
@@ -1291,7 +1291,7 @@ class Creator {
                             case "XV":
                             case "XVIXV":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair[data.glue].solveDigitsRepeat,
+                                    Solve.pair[data.glue].solveDigitsRepeat,
                                     null,
                                     Display.orthogonal[data.glue].displayInOneCellGap,
                                     false,
@@ -1308,7 +1308,7 @@ class Creator {
                             case "product":
                             case "quotient":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair[data.glue].solveDigitsRepeat,
+                                    Solve.pair[data.glue].solveDigitsRepeat,
                                     null,
                                     Display.orthogonal[data.glue].displayInOneCellGap,
                                     false,
@@ -1321,7 +1321,7 @@ class Creator {
                             case "prime":
                             case "squarePrime":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair[data.glue].solveDigitsRepeat,
+                                    Solve.pair[data.glue].solveDigitsRepeat,
                                     null,
                                     Display.orthogonal.squarePrime.displayInOneCellGap,
                                     false,
@@ -1332,7 +1332,7 @@ class Creator {
                                 break;
                             case "makodoku6":
                                 sudoku.addSameCluesDiffRegions(
-                                    Rule.solve.pair.makodoku6.solveDigitsRepeat,
+                                    Solve.pair.makodoku6.solveDigitsRepeat,
                                     null,
                                     Display.orthogonal.makodoku.displayInOneCellGap,
                                     false,
@@ -1425,7 +1425,7 @@ class Creator {
                 for (let i = 0; i < corners.length; i++) {
                     let region = RegionUtils.getRectangle(corners[i], sudoku.width, subHeight, subWidth);
                     sudoku.addClue(
-                        Rule.solve.region.normal.solve,
+                        Solve.region.normal.solve,
                         Solver.flags.NORMAL_TRIPLE,
                         Display.region.normal.display,
                         true,
@@ -1436,7 +1436,7 @@ class Creator {
                 }
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
                     null,
                     true,
@@ -1490,7 +1490,7 @@ class Creator {
                     ];
 
                     sudoku.addSameCluesDiffRegions(
-                        Rule.solve.region.normal.solve,
+                        Solve.region.normal.solve,
                         Solver.flags.NORMAL_DOUBLE,
                         Display.none,
                         true,
@@ -1573,7 +1573,7 @@ class Creator {
                     ]
 
                     sudoku.addSameCluesDiffRegions(
-                        Rule.solve.region.normal.solve,
+                        Solve.region.normal.solve,
                         Solver.flags.NORMAL_TRIPLE,
                         Display.none,
                         true,
@@ -1683,7 +1683,7 @@ class Creator {
                     ];
 
                     sudoku.addSameCluesDiffRegions(
-                        Rule.solve.region.normal.solve,
+                        Solve.region.normal.solve,
                         Solver.flags.NORMAL_TRIPLE,
                         Display.none,
                         true,
@@ -1792,7 +1792,7 @@ class Creator {
                 ];
 
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
                     Display.none,
                     true,
@@ -1863,7 +1863,7 @@ class Creator {
                     }
                 }
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     null,
                     null,
                     true,
@@ -1903,7 +1903,7 @@ class Creator {
                     }
                     sudoku.addClues(
                         regions.length,
-                        Rule.solve.region.normal.solve,
+                        Solve.region.normal.solve,
                         Solver.flags.NORMAL_TRIPLE,
                         displays,
                         true,
@@ -1915,7 +1915,7 @@ class Creator {
                 let spiral = RegionUtils.getSpiralForRectangle(0, sudoku.width, size, size);
                 for (let i = 0; i < spiral.length - 1; i++) {
                     sudoku.addClue(
-                        Rule.solve.pair.nonconsecutive.solve,
+                        Solve.pair.nonconsecutive.solve,
                         null,
                         null,
                         true,
@@ -1956,7 +1956,7 @@ class Creator {
                     let regions = regionCreator.regions;
 
                     sudoku.addSameCluesDiffRegions(
-                        Rule.solve.region.normal.solve,
+                        Solve.region.normal.solve,
                         null,
                         Display.region.normal.display,
                         true,
@@ -2001,7 +2001,7 @@ class Creator {
                     for (let i = 0; i < regions.length; i++) {
                         let hintPos = regions[i].shift();
                         sudoku.addClue(
-                            Rule.solve.line.countDifferentOnes.solveDigitsRepeat,
+                            Solve.line.countDifferentOnes.solveDigitsRepeat,
                             null,
                             Display.line.japaneseArrow.displayBigArrow,
                             true,
@@ -2064,7 +2064,7 @@ class Creator {
                         sudoku.updateBoardPreset("fullBinary", areas[i], fullBinary);
                         sudoku.updateBoardPreset("fullBinary", hintPoss[i], fullBinary);
                         sudoku.addSameCluesDiffRegions(
-                            Rule.solve.region.normal.solve,
+                            Solve.region.normal.solve,
                             Solver.flags.NORMAL_TRIPLE,
                             null,
                             true,
@@ -2073,7 +2073,7 @@ class Creator {
                         );
                         sudoku.addClues(
                             gridlines[i].length,
-                            Rule.solve.line.skyscraper.solve,
+                            Solve.line.skyscraper.solve,
                             null,
                             Display.line.skyscraper.display,
                             true,
@@ -2094,7 +2094,7 @@ class Creator {
                 }
                 sudoku.addClues(
                     gridlines[1].length,
-                    Rule.solve.pair.sum.solveDigitsRepeat,
+                    Solve.pair.sum.solveDigitsRepeat,
                     null,
                     Display.pair.displayWithHintPos,
                     true,
@@ -2130,7 +2130,7 @@ class Creator {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.line.skyscraper.solve,
+                    Solve.line.skyscraper.solve,
                     null,
                     Display.line.skyscraper.display,
                     true,
@@ -2143,7 +2143,7 @@ class Creator {
 
                 let nonconsecRegs = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [7, 14], [14, 21], [21, 28], [28, 35], [35, 42]];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solve,
                     null,
                     null,
                     true,
@@ -2169,7 +2169,7 @@ class Creator {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.line.skyscraper.solve,
+                    Solve.line.skyscraper.solve,
                     null,
                     Display.line.skyscraper.display,
                     true,
@@ -2181,7 +2181,7 @@ class Creator {
                 );
                 skyscraperRegs = [[1, 2, 3, 4, 5, 6], [7, 14, 21, 28, 35, 42]];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.line.skyscraper.solveDigitsRepeat,
+                    Solve.line.skyscraper.solveDigitsRepeat,
                     null,
                     Display.line.skyscraper.displayForRecursion,
                     true,
@@ -2211,7 +2211,7 @@ class Creator {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.line.skyscraper.solve,
+                    Solve.line.skyscraper.solve,
                     null,
                     Display.line.skyscraper.display,
                     true,
@@ -2229,7 +2229,7 @@ class Creator {
                 ];
                 sudoku.addClues(
                     8,
-                    Rule.solve.line.skyscraper.solveDigitsRepeat,
+                    Solve.line.skyscraper.solveDigitsRepeat,
                     null,
                     Display.line.skyscraper.displayForRecursion,
                     true,
@@ -2258,7 +2258,7 @@ class Creator {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.line.skyscraper.solve,
+                    Solve.line.skyscraper.solve,
                     null,
                     Display.line.skyscraper.display,
                     true,
@@ -2272,7 +2272,7 @@ class Creator {
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.line.skyscraper.solveDigitsRepeat,
+                    Solve.line.skyscraper.solveDigitsRepeat,
                     null,
                     Display.line.skyscraper.displayForRecursion,
                     true,
@@ -2302,7 +2302,7 @@ class Creator {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.line.skyscraper.solve,
+                    Solve.line.skyscraper.solve,
                     null,
                     Display.line.skyscraper.display,
                     true,
@@ -2316,7 +2316,7 @@ class Creator {
                     [29, 23, 17, 11], [34, 33, 32, 31], [31, 32, 33, 34], [24, 18, 12, 6]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.line.skyscraper.solveDigitsRepeat,
+                    Solve.line.skyscraper.solveDigitsRepeat,
                     null,
                     Display.line.skyscraper.displayForRecursion,
                     true,
@@ -2348,7 +2348,7 @@ class Creator {
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
                 sudoku.addClues(
                     8,
-                    Rule.solve.line.skyscraper.solveDigitsRepeat,
+                    Solve.line.skyscraper.solveDigitsRepeat,
                     null,
                     Display.line.skyscraper.displayForRecursion,
                     true,
@@ -2368,7 +2368,7 @@ class Creator {
                     let renbanRegions = RegionUtils.getRenbanRegionsForArea(allArea, sudoku.width, 4, 6, 3, false);
                     if (renbanRegions !== null) {
                         sudoku.addSameCluesDiffRegions(
-                            Rule.solve.region.renban.solve,
+                            Solve.region.renban.solve,
                             null,
                             Display.region.renban.displayGreyBackground,
                             true,
@@ -2397,7 +2397,7 @@ class Creator {
 
                 let diagonals = RegionUtils.getDiagonalsByDirections([1, 1], sudoku.width, 7, 7);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
                     Display.line.diagonal.display,
                     true,
@@ -2409,7 +2409,7 @@ class Creator {
                 let allDiagonals = RegionUtils.getDiagonalsByDirections([1, 1], sudoku.width, 7, 7, RegionUtils.ALL_DIRS_DIAGONAL);
                 xSkyscraperRegs = xSkyscraperRegs.concat(allDiagonals);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.line.xSkyscraperVisible.solve,
+                    Solve.line.xSkyscraperVisible.solve,
                     null,
                     Display.line.xSkyscraperVisible.display,
                     false,
@@ -2429,7 +2429,7 @@ class Creator {
                 regCreator.createNewRegionSizes();
                 SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 1000,
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
                     Display.region.normal.display,
                     true,
@@ -2471,7 +2471,7 @@ class Creator {
                 regCreator.createNewRegionSizes();
                 SudokuUtils.buildSudokuSolutionWithIrregularRegions(
                     sudoku, regCreator, 200,
-                    Rule.solve.region.normal.solve,
+                    Solve.region.normal.solve,
                     Solver.flags.NORMAL_TRIPLE,
                     Display.region.normal.display,
                     true,
@@ -2573,7 +2573,7 @@ class Creator {
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperHintPoss.length,
-                    Rule.solve.line.skyscraper.solve,
+                    Solve.line.skyscraper.solve,
                     null,
                     Display.line.skyscraper.display,
                     true,
@@ -2596,7 +2596,7 @@ class Creator {
                 skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(
                     skyscraperRegs.length,
-                    Rule.solve.line.skyscraper.solveDigitsRepeat,
+                    Solve.line.skyscraper.solveDigitsRepeat,
                     null,
                     Display.line.skyscraper.displayForRecursion,
                     true,
@@ -2612,7 +2612,7 @@ class Creator {
                 xRegs = xRegs.concat(xDiagonals);
                 sudoku.addClues(
                     xRegs.length,
-                    Rule.solve.line.xSkyscraperVisible.solveDigitsRepeat,
+                    Solve.line.xSkyscraperVisible.solveDigitsRepeat,
                     null,
                     Display.line.xSkyscraperVisible.display,
                     false,
@@ -2639,7 +2639,7 @@ class Creator {
 
                 let orthogonalRegs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.RIGHT);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solve,
                     null,
                     null,
                     true,
@@ -2662,7 +2662,7 @@ class Creator {
                 let sudokuRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
                 let orthogonalRegs = RegionUtils.getNeighborPairsForRegions(sudokuRegions, sudoku.width);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solve,
                     null,
                     null,
                     true,
@@ -2684,8 +2684,8 @@ class Creator {
                 let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
-                    Rule.solve.pair.nonconsecutive.solve,
-                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                     null,
                     null,
                     true,
@@ -2708,8 +2708,8 @@ class Creator {
                 let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
-                    Rule.solve.pair.nonconsecutive.solve,
-                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                     null,
                     null,
                     true,
@@ -2731,8 +2731,8 @@ class Creator {
                 let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
-                    Rule.solve.pair.nonconsecutive.solve,
-                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                     null,
                     null,
                     true,
@@ -2754,8 +2754,8 @@ class Creator {
                 let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, regions, false, true,
-                    Rule.solve.pair.nonconsecutive.solve,
-                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                     null,
                     null,
                     true,
@@ -2775,7 +2775,7 @@ class Creator {
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
                 let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                     null,
                     null,
                     true,
@@ -2796,7 +2796,7 @@ class Creator {
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
                 let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                     null,
                     null,
                     true,
@@ -2838,8 +2838,8 @@ class Creator {
                     }
                     SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                         sudoku, normalRegions, false, true,
-                        Rule.solve.pair.consecutive.solve,
-                        Rule.solve.pair.consecutive.solveDigitsRepeat,
+                        Solve.pair.consecutive.solve,
+                        Solve.pair.consecutive.solveDigitsRepeat,
                         null,
                         null,
                         true,
@@ -2887,8 +2887,8 @@ class Creator {
                     }
                     SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                         sudoku, normalRegions, false, true,
-                        Rule.solve.pair.consecutive.solve,
-                        Rule.solve.pair.consecutive.solveDigitsRepeat,
+                        Solve.pair.consecutive.solve,
+                        Solve.pair.consecutive.solveDigitsRepeat,
                         null,
                         null,
                         true,
@@ -2927,7 +2927,7 @@ class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.line.palindrome.solve,
+                            Solve.line.palindrome.solve,
                             null,
                             Display.line.palindrome.displayNumbered,
                             true,
@@ -2961,7 +2961,7 @@ class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.line.palindrome.solve,
+                            Solve.line.palindrome.solve,
                             null,
                             Display.line.palindrome.displayNumbered,
                             true,
@@ -2995,7 +2995,7 @@ class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.line.palindrome.solve,
+                            Solve.line.palindrome.solve,
                             null,
                             Display.line.palindrome.displayNumbered,
                             true,
@@ -3028,7 +3028,7 @@ class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(
-                            Rule.solve.line.palindrome.solve,
+                            Solve.line.palindrome.solve,
                             null,
                             Display.line.palindrome.displayNumbered,
                             true,
@@ -3064,8 +3064,8 @@ class Creator {
                     if (killerRegions !== null) {
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.region.killer.solve,
-                            Rule.solve.region.killer.solveDigitsRepeat,
+                            Solve.region.killer.solve,
+                            Solve.region.killer.solveDigitsRepeat,
                             null,
                             Display.region.killer.display,
                             false,
@@ -3100,8 +3100,8 @@ class Creator {
                     if (killerRegions !== null) {
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.region.killer.solve,
-                            Rule.solve.region.killer.solveDigitsRepeat,
+                            Solve.region.killer.solve,
+                            Solve.region.killer.solveDigitsRepeat,
                             null,
                             Display.region.killer.display,
                             false,
@@ -3136,8 +3136,8 @@ class Creator {
                     if (killerRegions !== null) {
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.region.killer.solve,
-                            Rule.solve.region.killer.solveDigitsRepeat,
+                            Solve.region.killer.solve,
+                            Solve.region.killer.solveDigitsRepeat,
                             null,
                             Display.region.killer.display,
                             false,
@@ -3179,8 +3179,8 @@ class Creator {
                         }
                         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                             sudoku, normalRegions, false, false,
-                            Rule.solve.region.killer.solve,
-                            Rule.solve.region.killer.solveDigitsRepeat,
+                            Solve.region.killer.solve,
+                            Solve.region.killer.solveDigitsRepeat,
                             null,
                             Display.region.killer.display,
                             false,
@@ -3209,7 +3209,7 @@ class Creator {
 
                 let renbanRegions = [[0, 1, 6], [29, 34, 35], [4, 5, 11], [24, 30, 31]];
                 sudoku.addSameCluesDiffRegions(
-                    Rule.solve.region.renban.solve,
+                    Solve.region.renban.solve,
                     null,
                     Display.region.renban.displayGreyBackground,
                     true,

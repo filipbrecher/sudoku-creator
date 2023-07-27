@@ -2,7 +2,7 @@ class Clue {
 
     private static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
 
-    public _solve: ClueSolve = Rule.solve.doNothing;
+    public _solve: ClueSolve = Solve.doNothing;
     private flags: number = Solver.flags.BASIC_STRATEGY;
     public _display: ClueDisplay = Display.none;
 

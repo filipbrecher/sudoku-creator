@@ -1,0 +1,521 @@
+class QuadRule {
+    // region - always four squares in the order from top left in the clockwise direction
+    
+    
+    
+    // common is for fullOrHalf
+    private static solveAllCommon(solveBinaries: QuadSolveBinaries, binaries: number[], hint: number[]): number[] {
+        let newBinaries = [0, 0, 0, 0];
+        let newHint: number[] = [];
+        for (let i = 0; i < hint.length; i++) {
+            let copy = ArrayUtils.deepcopy(binaries);
+            solveBinaries(copy, hint[i]);
+            if (copy[0] !== 0) {
+                newHint.push(hint[i]);
+                for (let j = 0; j < 4; j++) {
+                    newBinaries[j] |= copy[j];
+                }
+            }
+        }
+
+        for (let i = 0; i < 4; i++) {
+            binaries[i] &= newBinaries[i];
+        }
+        return newHint;
+    }
+
+    // hint - four numbers that appear in the 2x2 region
+    public static quadruple = {
+        getHint(binaries: number[]): number {
+            let hintValue = 0;
+            let multiplier = 1;
+            for (let i = 0; i < 4; i++) {
+                hintValue += (BinaryUtils.getFirstBitShift(binaries[i]) + 1) * multiplier;
+                multiplier *= 100;
+            }
+            return hintValue;
+        },
+
+        solveHint(binaries: number[], hint: number[]): number[] {
+            let hintValue = 0;
+            let multiplier = 1;
+            let hintValues = [];
+            for (let i = 0; i < 4; i++) {
+                let value = BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                hintValues.push(value);
+                hintValue += value * multiplier;
+                multiplier *= 100;
+            }
+            if (hint[0] === hintValue) {
+                return [hintValue];
+            }
+            ArrayUtils.sortNumbers(hintValues);
+            for (let i = 0; i < hint.length; i++) {
+                let nextHint = hint[i];
+                let nextValues = [];
+                for (let j = 0; j < 4; j++) {
+                    nextValues.push(nextHint % 100);
+                    nextHint = Math.floor(nextHint / 100);
+                }
+                ArrayUtils.sortNumbers(nextValues);
+                let isPossible = true;
+                for (let j = 0; j < 4; j++) {
+                    if (hintValues[j] !== nextValues[j]) {
+                        isPossible = false;
+                        break;
+                    }
+                }
+                if (isPossible) {
+                    return [hintValue];
+                }
+            }
+            binaries[0] = 0;
+            return [];
+        },
+
+        solveBinaries(binaries: number[], hintValue: number): void {
+            let hintBefor = hintValue;
+            let once = 0;
+            let twice = 0;
+            let thrice = 0;
+            let fourTimes = 0;
+            for (let j = 0; j < 4; j++) {
+                let hintBinary = 1 << (hintValue % 100 - 1);
+                hintValue = Math.floor(hintValue / 100);
+                fourTimes |= thrice & hintBinary;
+                thrice |= twice & hintBinary;
+                twice |= once & hintBinary;
+                once |= hintBinary;
+            }
+            let all = once;
+            once &= ~twice;
+            twice &= ~thrice;
+            thrice &= ~fourTimes;
+
+            for (let i = 0; i < binaries.length; i++) {
+                binaries[i] &= all;
+                if (binaries[i] === 0) {
+                    binaries[0] = 0;
+                    return;
+                }
+            }
+
+            if (fourTimes !== 0) {
+                return;
+            } else if (thrice !== 0) {
+                let threeCount = 0;
+                let oneCount = 0;
+                let bothPos = [];
+                for (let i = 0; i < binaries.length; i++) {
+                    if (binaries[i] === once) {
+                        oneCount++;
+                    } else if (binaries[i] === thrice) {
+                        threeCount++;
+                    } else {
+                        bothPos.push(i);
+                        oneCount++;
+                        threeCount++;
+                    }
+                }
+                if (oneCount < 1 || threeCount < 3) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (oneCount === 1 || threeCount === 3) {
+                    for (let i = 0; i < bothPos.length; i++) {
+                        binaries[bothPos[i]] = oneCount === 1 ? once : thrice;
+                    }
+                }
+            } else if (twice !== 0) {
+                if (once === 0) { // has two times two numbers
+                    let first = BinaryUtils.getFirstBit(twice);
+                    let second = BinaryUtils.getLastBit(twice);
+                    let firstCount = 0;
+                    let secondCount = 0;
+                    let bothPos = [];
+                    for (let i = 0; i < binaries.length; i++) {
+                        if (binaries[i] === first) {
+                            firstCount++;
+                        } else if (binaries[i] === second) {
+                            secondCount++;
+                        } else {
+                            bothPos.push(i);
+                            firstCount++;
+                            secondCount++;
+                        }
+                    }
+                    if (firstCount < 2 || secondCount < 2) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    if (firstCount === 2 || secondCount === 2) {
+                        for (let i = 0; i < bothPos.length; i++) {
+                            binaries[bothPos[i]] = firstCount === 2 ? first : second;
+                        }
+                    }
+                } else { // has exactly one number twice
+                    let twiceCount = 0;
+                    let twicePos = [];
+                    for (let i = 0; i < binaries.length; i++) {
+                        if ((binaries[i] & twice) !== 0) {
+                            twiceCount++;
+                            twicePos.push(i);
+                        }
+                    }
+                    if (twiceCount < 2) {
+                        binaries[0] = 0;
+                        return;
+                    } else if (twiceCount === 2) {
+                        for (let i = 0; i < twicePos.length; i++) {
+                            binaries[twicePos[i]] = twice;
+                        }
+                    }
+                    let first = BinaryUtils.getFirstBit(once);
+                    let second = BinaryUtils.getLastBit(once);
+                    let firstCount = 0;
+                    let secondCount = 0;
+                    let bothPos = [];
+                    let lastPos = [-1, -1];
+                    for (let i = 0; i < binaries.length; i++) {
+                        let onceBits = binaries[i] & once;
+                        if (onceBits === first) {
+                            firstCount++;
+                            lastPos[0] = i;
+                        } else if (onceBits === second) {
+                            secondCount++;
+                            lastPos[1] = i;
+                        } else if (onceBits !== 0) {
+                            bothPos.push(i);
+                            firstCount++;
+                            secondCount++;
+                        }
+                    }
+                    if (firstCount < 1 || secondCount < 1) {
+                        binaries[0] = 0;
+                        return;
+                    } else if (firstCount === 1 && secondCount === 1) {
+                        if (bothPos.length === 1) {
+                            binaries[0] = 0;
+                            return;
+                        } else {
+                            binaries[lastPos[0]] = first;
+                            binaries[lastPos[1]] = second;
+                        }
+                    } else if (firstCount === 1 || secondCount === 1) {
+                        if (bothPos.length === 1) {
+                            binaries[bothPos[0]] = firstCount === 1 ? first : second;
+                            if (firstCount === 2 || secondCount === 2) {
+                                binaries[lastPos[firstCount === 2 ? 0 : 1]] = firstCount === 2 ? first : second;
+                            }
+                        } else {
+                            binaries[lastPos[firstCount === 1 ? 0 : 1]] = firstCount === 1 ? first : second;
+                        }
+                    } else if (firstCount === 2 && secondCount === 2) {
+                        if (bothPos.length === 2) {
+                            binaries[bothPos[0]] = once;
+                            binaries[bothPos[1]] = once;
+                        }
+                    }
+                }
+            } else { // numbers do not repeat
+                RegionRule.normal.solve(Solver.flags.NORMAL_DOUBLE, binaries, once);
+            }
+        },
+
+        solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
+            let _this = QuadRule.quadruple;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return _this.solveHint(binaries, hint!);
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, hint![0]);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return QuadRule.solveAllCommon(_this.solveBinaries, binaries, hint!);
+                default:
+                    return null;
+            }
+        },
+    }
+
+    // no hint - there is at least one odd and one even number in a 2x2 region
+    public static quadro = {
+        solve(binaries: number[]): void {
+            let oddCount = 0;
+            let evenCount = 0;
+            for (let i = 0; i < 4; i++) {
+                if (BinaryUtils.getOddBits(binaries[i]) !== 0) {
+                    oddCount++;
+                }
+                if (BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                    evenCount++;
+                }
+            }
+            if (oddCount !== 1 && evenCount !== 1) {
+                if (oddCount === 0 || evenCount === 0) {
+                    binaries[0] = 0;
+                }
+                return;
+            }
+
+            for (let i = 0; i < 4; i++) {
+                if (oddCount === 1 && BinaryUtils.getOddBits(binaries[i]) !== 0) {
+                    binaries[i] = BinaryUtils.getOddBits(binaries[i]);
+                }
+                if (evenCount === 1 && BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                    binaries[i] = BinaryUtils.getEvenBits(binaries[i]);
+                }
+            }
+        },
+    }
+    
+    // with hint - 0 means all four numbers are either odd or even, 1 means there is exactly one even or one odd number,
+    // 2 means that two numbers are odd and two numbers are even
+    public static fullOrHalf = {
+        getHint(binaries: number[]): number {
+            let oddCount = 0;
+            let evenCount = 0;
+            for (let i = 0; i < 4; i++) {
+                if (BinaryUtils.getOddBits(binaries[i]) === 0) {
+                    evenCount++;
+                } else {
+                    oddCount++;
+                }
+            }
+            if (oddCount === 2) {
+                return 2;
+            } else if (oddCount === 0 || oddCount === 4) {
+                return 0;
+            } else {
+                return 1;
+            }
+        },
+
+        solveBinaries(binaries: number[], hintValue: number): void {
+            if (hintValue === 1) {
+                let oddCount = 0;
+                let evenCount = 0;
+                let onlyOdd = 0;
+                let onlyEven = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (BinaryUtils.getOddBits(binaries[i]) === 0) {
+                        onlyEven++;
+                    } else {
+                        oddCount++;
+                    }
+                    if (BinaryUtils.getEvenBits(binaries[i]) === 0) {
+                        onlyOdd++;
+                    } else {
+                        evenCount++;
+                    }
+                }
+                if ((oddCount < 3 && evenCount < 3) || oddCount === 0 || evenCount === 0) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (oddCount + evenCount === 5) {
+                    let noMoreOdd = (onlyOdd === 1 || onlyOdd === 3);
+                    for (let i = 0; i < 4; i++) {
+                        if (BinaryUtils.getOddBits(binaries[i]) !== 0 && BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                            if (noMoreOdd) {
+                                binaries[i] = BinaryUtils.getEvenBits(binaries[i]);
+                            } else {
+                                binaries[i] = BinaryUtils.getOddBits(binaries[i]);
+                            }
+                        }
+                    }
+                }
+            } else if (hintValue === 0) {
+                let mustBeOdd = false;
+                let mustBeEven = false;
+                for (let i = 0; i < 4; i++) {
+                    if (BinaryUtils.getOddBits(binaries[i]) === 0) {
+                        mustBeEven = true;
+                    } else if (BinaryUtils.getEvenBits(binaries[i]) === 0) {
+                        mustBeOdd = true;
+                    }
+                }
+                if (mustBeEven || mustBeOdd) {
+                    for (let i = 0; i < 4; i++) {
+                        if (mustBeOdd) {
+                            binaries[i] = BinaryUtils.getOddBits(binaries[i]);
+                        }
+                        if (mustBeEven) {
+                            binaries[i] = BinaryUtils.getEvenBits(binaries[i]);
+                        }
+                    }
+                }
+            } else { // hintValue === 2
+                let oddCount = 0;
+                let evenCount = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (BinaryUtils.getOddBits(binaries[i]) !== 0) {
+                        oddCount++;
+                    }
+                    if (BinaryUtils.getEvenBits(binaries[i]) !== 0) {
+                        evenCount++;
+                    }
+                }
+                if (oddCount < 2 || evenCount < 2) {
+                    binaries[0] = 0;
+                    return;
+                }
+                if (oddCount === 2) {
+                    for (let i = 0; i < 4; i++) {
+                        let oddBits = BinaryUtils.getOddBits(binaries[i]);
+                        if (oddBits !== 0) {
+                            binaries[i] = oddBits;
+                        }
+                    }
+                } else if (evenCount === 2) {
+                    for (let i = 0; i < 4; i++) {
+                        let evenBits = BinaryUtils.getEvenBits(binaries[i]);
+                        if (evenBits !== 0) {
+                            binaries[i] = evenBits;
+                        }
+                    }
+                }
+            }
+        },
+
+        solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
+            let _this = QuadRule.fullOrHalf;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    let newHint = _this.getHint(binaries);
+                    if (hint!.indexOf(newHint) === -1) {
+                        binaries[0] = 0;
+                        return [];
+                    }
+                    return [newHint];
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, hint![0]);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return QuadRule.solveAllCommon(_this.solveBinaries, binaries, hint!);
+                default:
+                    return null;
+            }
+        },
+    }
+
+    // 1 means numbers increase in the clockwise direction, 2 means they increase in the anti-clockwise direction, 0 means neither 1 nor 2
+    public static clockface = {
+        getHint(binaries: number[]): number {
+            let smallerCount = 0;
+            let biggerCount = 0;
+            for (let i = 0; i < 4; i++) {
+                let first = binaries[i];
+                let second = binaries[(i + 1) % 4];
+                if ((first & (second - 1)) !== 0) {
+                    smallerCount++;
+                } else if ((second & (first - 1)) !== 0) {
+                    biggerCount++;
+                } else {
+                    return 0;
+                }
+            }
+            if (smallerCount === 3 && biggerCount === 1) {
+                return 1;
+            } else if (smallerCount === 1 && biggerCount === 3) {
+                return 2;
+            }
+            return 0;
+        },
+
+        assessHintLimit(binaries: number[], hintValue: number): boolean {
+            return true;
+        },
+
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+            if (hintValue === 0) {
+                Rule.clue.solveBruteforceCommon(binaries, fullBinary, hintValue, digitsRepeat, QuadRule.clockface.getHint, QuadRule.clockface.assessHintLimit);
+            } else {
+                let newBinaries = [0, 0, 0, 0];
+                for (let i = 0; i < 4; i++) {
+                    let copy = ArrayUtils.deepcopy(binaries);
+                    let isPossible = true;
+                    let increment = hintValue === 1 ? 1 : -1;
+                    for (let j = 0; j * increment < 3; j += increment) {
+                        let idOne = (i + j + 4) % 4;
+                        let idTwo = (idOne + 4 + increment) % 4;
+                        copy[idTwo] &= (~(BinaryUtils.getFirstBit(copy[idOne]) - 1)) << 1;
+                        if (copy[idTwo] === 0) {
+                            isPossible = false;
+                            break;
+                        }
+                    }
+                    if ( !isPossible) {
+                        continue;
+                    }
+                    increment = hintValue === 1 ? -1 : 1;
+                    for (let j = 0; j < 3; j++) {
+                        let idOne = (hintValue === 1 ? (i + 3 - j) : (i + 1 + j)) % 4;
+                        let idTwo = (idOne + 4 + increment) % 4;
+                        copy[idTwo] &= BinaryUtils.getLastBit(copy[idOne]) - 1;
+                        if (copy[idTwo] === 0) {
+                            isPossible = false;
+                            break;
+                        }
+                    }
+                    if (isPossible) {
+                        for (let j = 0; j < copy.length; j++) {
+                            newBinaries[j] |= copy[j];
+                        }
+                    }
+                }
+                for (let i = 0; i < newBinaries.length; i++) {
+                    binaries[i] = newBinaries[i];
+                }
+            }
+        },
+
+        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
+            let newBinaries = [0, 0, 0, 0];
+            let newHint: number[] = [];
+            for (let i = 0; i < hint.length; i++) {
+                let copy = ArrayUtils.deepcopy(binaries);
+                QuadRule.clockface.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
+                if (copy[0] !== 0) {
+                    newHint.push(hint[i]);
+                    for (let j = 0; j < 4; j++) {
+                        newBinaries[j] |= copy[j];
+                    }
+                }
+            }
+            for (let i = 0; i < 4; i++) {
+                binaries[i] &= newBinaries[i];
+            }
+            return newHint;
+        },
+
+        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+            let _this = QuadRule.clockface;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    let newHint = _this.getHint(binaries);
+                    if (hint!.indexOf(newHint) === -1) {
+                        binaries[0] = 0;
+                        return [];
+                    }
+                    return [newHint];
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                default:
+                    return null;
+            }
+        }
+    }
+}

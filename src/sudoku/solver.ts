@@ -16,21 +16,21 @@ class Solver {
     public static solveOnce(state: State, solverFlags: number): void {
         if ((solverFlags & Solver.flags.BABY_STRATEGY) !== 0) {
             for (let i = 0; i < state.clues.length; i++) {
-                if (state.clues[i]._solve === Rule.solve.region.normal.solve) {
+                if (state.clues[i]._solve === Solve.region.normal.solve) {
                     state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
                 }
             }
             let boardCopy = ArrayUtils.deepcopy(state.board);
             for (let i = 0; i < state.clues.length; i++) {
                 let clue = state.clues[i];
-                if (clue._solve !== Rule.solve.region.normal.solve) {
+                if (clue._solve !== Solve.region.normal.solve) {
                     let hintBefore = null;
                     if (clue.hasHint) {
                         hintBefore = ArrayUtils.deepcopy(clue.getHintValues(state.board));
                     }
                     clue.solve(state.board, state.fullBinary, solverFlags);
                     for (let j = 0; j < state.clues.length; j++) {
-                        if (state.clues[j]._solve === Rule.solve.region.normal.solve) {
+                        if (state.clues[j]._solve === Solve.region.normal.solve) {
                             state.clues[j].solve(state.board, state.fullBinary, Solver.flags.HIDDEN_SINGLE);
                         }
                     }
@@ -50,18 +50,18 @@ class Solver {
             }
         } else if ((solverFlags & Solver.flags.CHILD_STRATEGY) !== 0) {
             for (let i = 0; i < state.clues.length; i++) {
-                if (state.clues[i]._solve === Rule.solve.region.normal.solve) {
+                if (state.clues[i]._solve === Solve.region.normal.solve) {
                     state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
                 }
             }
             for (let i = 0; i < state.clues.length; i++) {
                 let clue = state.clues[i];
-                if (clue._solve !== Rule.solve.region.normal.solve) {
+                if (clue._solve !== Solve.region.normal.solve) {
                     clue.solve(state.board, state.fullBinary, solverFlags);
                 }
             }
             for (let i = 0; i < state.clues.length; i++) {
-                if (state.clues[i]._solve === Rule.solve.region.normal.solve) {
+                if (state.clues[i]._solve === Solve.region.normal.solve) {
                     state.clues[i].solve(state.board, state.fullBinary, Solver.flags.HIDDEN_SINGLE);
                 }
             }
