@@ -743,7 +743,7 @@ class Creator {
                         {count: 0, weight: 3}, {count: 1, weight: 14}, {count: 2, weight: 1},
                     ];
                     let rules: [BasicRuleType, number][] = [
-                        ["skyscraper", 3], ["skyscraperVisible", 3], ["xSkyscraperVisible", 3],
+                        ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
                         ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3],
                         ["littleKiller", 3], ["starProduct", 3], ["rossini", 3],
                         ["xPositionValue", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],

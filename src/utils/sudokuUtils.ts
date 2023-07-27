@@ -188,10 +188,11 @@ class SudokuUtils {
         switch (rule) {
             case "skyscraper":
             case "skyscraperVisible":
+            case "skyscraperFirstHidden":
             case "xSkyscraperVisible":
                 if (rule === "skyscraper" || rule === "skyscraperVisible") {
                     isForced = false;
-                } else {
+                } else { // rule === "skyscraperFirstHidden" || rule === "xSkyscraperVisible"
                     isForced = true!;
                 }
                 solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
@@ -1526,6 +1527,12 @@ class SudokuUtils {
                 if ( !sudoku.hasSolution) {
                     console.log("  offset region creation was unsuccessful");
                     return copy;
+                }
+                if (noTaskInBinaries) {
+                    noTaskInBinaries = false;
+                    for (let i = 0; i < regions.length; i++) {
+                        sudoku.updateBoardPreset("task", [regions[i][0]], 0);
+                    }
                 }
                 break;
             default:

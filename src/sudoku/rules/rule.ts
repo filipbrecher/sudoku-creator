@@ -73,7 +73,7 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
-        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "starProduct",
+        "skyscraperFirstHidden", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "starProduct",
         "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
@@ -83,7 +83,7 @@ class Rule {
         "palindrome", "sequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-        "clone", "killer", "killerRepeat", "renban"
+        "clone", "killer", "killerRepeat", "renban", "offset"
     ];
 
     public static INSIDE_RULES = [
@@ -102,7 +102,7 @@ class Rule {
         "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset"
     ];
     public static OUTSIDE_RULES = [
-        "skyscraper", "skyscraperVisible", "xSkyscraperVisible",
+        "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
         "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "starProduct",
         "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
@@ -113,6 +113,7 @@ class Rule {
     
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "skyscraperVisible", cz: "viditelné mrakodrapy"},
+        {en: "skyscraperFirstHidden", cz: "první skryté mrakodrapy"},
         {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"}, {en: "outsideSum", cz: "vnější součty"},
         {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
         {en: "xSum", cz: "X sumy"}, {en: "littleKiller", cz: "zabijáček"}, {en: "starProduct", cz: "hvězdné součiny"},

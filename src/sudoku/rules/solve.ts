@@ -67,6 +67,14 @@ class Solve {
                 return LineRule.skyscraperVisible.solve(binaries, fullBinary, hint, solveType, true);
             },
         },
+        skyscraperFirstHidden: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return LineRule.skyscraperFirstHidden.solve(binaries, fullBinary, hint, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return LineRule.skyscraperFirstHidden.solve(binaries, fullBinary, hint, solveType, true);
+            },
+        },
         xSkyscraperVisible: {
             solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                 return LineRule.xSkyscraperVisible.solve(binaries, fullBinary, hint, solveType, false);

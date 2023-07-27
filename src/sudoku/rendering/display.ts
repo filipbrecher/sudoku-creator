@@ -548,6 +548,11 @@ class Display {
                 Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
             },
         },
+        skyscraperFirstHidden: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+            },
+        },
         skyscraperVisible: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);

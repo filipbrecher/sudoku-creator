@@ -258,6 +258,150 @@ class LineRule {
         },
     }
 
+    // hint tells you the first hidden skyscraper - 0 means all skyscrapers are visible
+    public static skyscraperFirstHidden = {
+        getHint(binaries: number[]): number {
+            let smallerMask = 0;
+            for (let i = 0; i < binaries.length; i++) {
+                if ((binaries[i] & smallerMask) !== 0) {
+                    return BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                } else if (binaries[i] === 1 << 31) {
+                    smallerMask = -1;
+                } else {
+                    smallerMask = (binaries[i] << 1) - 1;
+                }
+            }
+            return 0;
+        },
+
+        getPossibleHintBits(binaries: number[]): number {
+            let possibleHintBits = 0;
+            let possibleMask = 0;
+            let biggerThanLowestPossMask = -1;
+            for (let i = 0; i < binaries.length; i++) {
+                let binary = binaries[i];
+                let highest = BinaryUtils.getLastBit(binary);
+                let biggerThanLowestPoss = binary & biggerThanLowestPossMask;
+
+                if (biggerThanLowestPoss === 0) {
+                    possibleHintBits |= binary;
+                    return possibleHintBits;
+                }
+                possibleHintBits |= possibleMask & binary;
+
+                let thisLowestPoss = BinaryUtils.getFirstBit(biggerThanLowestPoss);
+                biggerThanLowestPossMask = ~((thisLowestPoss - 1) | thisLowestPoss);
+                possibleMask = (highest - 1) | highest;
+            }
+            return possibleHintBits;
+        },
+
+        assessHintLimit(binaries: number[], hintValue: number): boolean {
+            let possibleHintBits = LineRule.skyscraperFirstHidden.getPossibleHintBits(binaries);
+            let hintBit = 1 << (hintValue - 1);
+            return (possibleHintBits & hintBit) !== 0;
+        },
+
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
+            if (hintValue === 0) {
+                LineRule.thermometer.solve(binaries);
+                for (let i = 0; i < binaries.length; i++) {
+                    if (binaries[i] === 0) {
+                        binaries[0] = 0;
+                        break;
+                    }
+                }
+                return;
+            }
+            if (possible === null) {
+                possible = ArrayUtils.createArray1d(binaries.length, 0);
+            } else {
+                // check if the hint has any solution
+                let solution = Rule.clue.solveBruteforceCommon(
+                    binaries, fullBinary, hintValue, digitsRepeat, LineRule.skyscraperFirstHidden.getHint, LineRule.skyscraperFirstHidden.assessHintLimit
+                );
+                if (solution[0] === 0) {
+                    binaries[0] = 0;
+                    return;
+                } else {
+                    for (let i = 0; i < solution.length; i++) {
+                        possible[i] |= solution[i];
+                    }
+                }
+            }
+
+            let toCheck = ArrayUtils.deepcopy(binaries);
+            for (let i = 0; i < toCheck.length; i++) {
+                while (toCheck[i] !== 0) {
+                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                    toCheck[i] &= ~nextBit;
+                    if ((possible[i] & nextBit) === 0) {
+                        let copy = ArrayUtils.deepcopy(binaries);
+                        copy[i] = nextBit;
+                        let solution = Rule.clue.solveBruteforceCommon(
+                            copy, fullBinary, hintValue, digitsRepeat, LineRule.skyscraperFirstHidden.getHint, LineRule.skyscraperFirstHidden.assessHintLimit
+                        );
+                        if (solution[0] === 0) {
+                            binaries[i] &= ~nextBit;
+                        } else {
+                            for (let j = 0; j < solution.length; j++) {
+                                possible[j] |= solution[j];
+                            }
+                        }
+                    }
+                }
+                if (binaries[i] === 0) {
+                    binaries[0] = 0;
+                    return;
+                }
+            }
+        },
+
+        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
+            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+            let newHint = [];
+            let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+            for (let i = 0; i < hint.length; i++) {
+                let copy = ArrayUtils.deepcopy(binaries);
+
+                LineRule.skyscraperFirstHidden.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                if (copy[0] !== 0) {
+                    newHint.push(hint[i])
+                    for (let j = 0; j < copy.length; j++) {
+                        newBinaries[j] |= copy[j];
+                    }
+                }
+            }
+            for (let i = 0; i < binaries.length; i++) {
+                binaries[i] &= newBinaries[i];
+            }
+            return newHint;
+        },
+
+        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+            let _this = LineRule.skyscraperFirstHidden;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    let newHint = _this.getHint(binaries);
+                    if (hint!.indexOf(newHint) === -1) {
+                        binaries[0] = 0;
+                        return [];
+                    }
+                    return [newHint];
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                default:
+                    return null;
+            }
+        },
+    }
+
     // this rule tells you whether x skyscrapers are seen, where x is the first number, 0 tells you it is not true, 1 tells that it is true
     public static xSkyscraperVisible = {
         getHint(binaries: number[]): number {
