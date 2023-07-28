@@ -318,8 +318,6 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // TODO make it so that only a subrectangle of the board can be rendered (saved in sudoku) - rest of the cells will have height and width of 0
-
         // return;
         // this.create.turnaj.fourConnected(2, 1);
         // this.create.turnaj.small66(2);

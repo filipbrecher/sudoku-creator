@@ -22,6 +22,8 @@ class Frame {
         this.table = table;
         this.squares = [];
 
+        let renderScope = state.sudoku.renderScope;
+
         for (let y = 0; y < this.sudokuHeight; y++) {
             let row = document.createElement("tr");
             let squareRow = [];
@@ -36,7 +38,11 @@ class Frame {
                 column.appendChild(cell);
 
                 let id = y * this.sudokuWidth + x;
-                let square = new Square(this, column, cell, y, x, state.board[id], state.fullBinary[id]);
+                let doRender = true;
+                if (renderScope !== null) {
+                    doRender = y >= renderScope.from.y && y <= renderScope.to.y && x >= renderScope.from.x && x <= renderScope.to.x;
+                }
+                let square = new Square(this, column, cell, y, x, state.board[id], state.fullBinary[id], doRender);
 
                 row.appendChild(column);
                 squareRow.push(square);

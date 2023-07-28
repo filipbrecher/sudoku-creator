@@ -1,5 +1,6 @@
 class Sudoku {
     public name: string | null = null;
+    public renderScope: {from: {y: number, x: number}, to: {y: number, x: number}} | null = null; // anything outside the renderScope won't be rendered
 
     public readonly height: number;
     public readonly width: number;
@@ -82,6 +83,50 @@ class Sudoku {
         this.solutionWithTaskClues = this.task.deepcopy();
     }
 
+    public setRenderScope(renderScope: {from: {y: number, x: number}, to: {y: number, x: number}} | null) {
+        this.renderScope = renderScope;
+    }
+
+    public addBinaryDisplay(
+        binaryDisplay: BinaryDisplay,
+        region: number[]
+    ): void {
+        let customBinaryDisplay = new CustomBinaryDisplay(binaryDisplay, region);
+        this.customBinaryDisplays.push(customBinaryDisplay);
+    }
+
+    public addBinaryDisplays(
+        displays: BinaryDisplay[] | BinaryDisplay,
+        regions: number[][],
+    ): void {
+        for (let i = 0; i < regions.length; i++) {
+            let display = Array.isArray(displays) ? displays[i] : displays;
+            this.addBinaryDisplay(display, regions[i]);
+        }
+    }
+
+    public addCustomDisplay(
+        display: ClueDisplay,
+        region: number[]
+    ): void {
+        let customDisplay = new CustomDisplay(display, region);
+        this.customDisplays.push(customDisplay);
+    }
+
+    public addCustomDisplays(
+        displays: ClueDisplay[] | ClueDisplay,
+        regions: number[][],
+    ): void {
+        for (let i = 0; i < regions.length; i++) {
+            let display = Array.isArray(displays) ? displays[i] : displays;
+            this.addCustomDisplay(display, regions[i]);
+        }
+    }
+
+    public updateSolverFlags(flags: number): void {
+        this.solverFlags = flags;
+    }
+
     // null will reset the value to default (it will set it to -1 for "task")
     public updateBoardPreset(type: "fullBinary" | "solution" | "task", indexes: number[], binary: (number | null)[] | (number | null)): void {
         if (typeof binary !== "number" && binary !== null && binary.length !== indexes.length) {
@@ -130,10 +175,6 @@ class Sudoku {
             default:
                 throw "Invalid givens type: " + type;
         }
-    }
-
-    public updateSolverFlags(flags: number): void {
-        this.solverFlags = flags;
     }
 
     public updateBuilderTries(solutionTries: number | null, taskTriesPerSolution: number | null, taskTries: number | null): void {
@@ -217,42 +258,6 @@ class Sudoku {
             }
 
             this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
-        }
-    }
-
-    public addCustomDisplay(
-        display: ClueDisplay,
-        region: number[]
-    ): void {
-        let customDisplay = new CustomDisplay(display, region);
-        this.customDisplays.push(customDisplay);
-    }
-
-    public addCustomDisplays(
-        displays: ClueDisplay[] | ClueDisplay,
-        regions: number[][],
-    ): void {
-        for (let i = 0; i < regions.length; i++) {
-            let display = Array.isArray(displays) ? displays[i] : displays;
-            this.addCustomDisplay(display, regions[i]);
-        }
-    }
-
-    public addBinaryDisplay(
-        binaryDisplay: BinaryDisplay,
-        region: number[]
-    ): void {
-        let customBinaryDisplay = new CustomBinaryDisplay(binaryDisplay, region);
-        this.customBinaryDisplays.push(customBinaryDisplay);
-    }
-
-    public addBinaryDisplays(
-        displays: BinaryDisplay[] | BinaryDisplay,
-        regions: number[][],
-    ): void {
-        for (let i = 0; i < regions.length; i++) {
-            let display = Array.isArray(displays) ? displays[i] : displays;
-            this.addBinaryDisplay(display, regions[i]);
         }
     }
 
