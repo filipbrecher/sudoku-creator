@@ -23,7 +23,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "extraRegion" | "clone" | "killer" | "killerRepeat" | "renban" | "offset";
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
-    "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "littleKiller" | "starProduct" |
+    "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "sandwich" | "littleKiller" | "starProduct" |
     "rossini" | "xPositionValue" | "nextToSmallest" | "nextToBiggest" | "outside" |
     "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |
     "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" |

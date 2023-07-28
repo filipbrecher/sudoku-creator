@@ -633,6 +633,11 @@ class Display {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
+        sandwich: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+            },
+        },
         littleKiller: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let dir = 0;

@@ -107,6 +107,14 @@ class Solve {
                 return LineRule.evenOddSum.solve(binaries, fullBinary, hint, solveType, true);
             },
         },
+        sandwich: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return LineRule.sandwich.solve(binaries, fullBinary, hint, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return LineRule.sandwich.solve(binaries, fullBinary, hint, solveType, true);
+            },
+        },
         rossini: {
             solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                 return LineRule.rossini.solve(binaries, fullBinary, hint, solveType, false);

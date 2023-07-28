@@ -404,7 +404,7 @@ class LineRule {
         },
     }
 
-    // the hint is the sum of all the numbers in front of the first number of the opposite parity (to the first number)
+    // the hint is the sum of all numbers in front of the first number of the opposite parity (to the first number)
     public static evenOddSum = {
         getHint(binaries: number[]): number {
             let sum = 0;
@@ -474,6 +474,153 @@ class LineRule {
                     return null;
                 case (Rule.SOLVE_ALL):
                     return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hint!, digitsRepeat);
+                default:
+                    return null;
+            }
+        },
+    }
+
+    // the hint is the sum of all numbers between the lowest and highest number (in fullBinary) - if there are multiple pairs of those,
+    // then the hint is one of the sums. There must always be at least one lowest and highest number in the region
+    public static sandwich = {
+        getHint(binaries: number[], fullBinary: number, determinate: boolean): number[] {
+            if (binaries.length === 1) {
+                throw "Can't use sandwich rule on regions with region length of 1";
+            }
+            let smallest = BinaryUtils.getFirstBit(fullBinary);
+            let biggest = BinaryUtils.getLastBit(fullBinary);
+            let values = [];
+            for (let i = 0; i < binaries.length; i++) {
+                values.push(BinaryUtils.getFirstBitShift(binaries[i]) + 1);
+            }
+            let possibleSums: number[] = [];
+            for (let i = 0; i < binaries.length - 1; i++) {
+                for (let j = 0; j < 2; j++) {
+                    let first = j === 0 ? smallest : biggest;
+                    let last = j === 0 ? biggest : smallest;
+                    if (binaries[i] !== first) {
+                        continue;
+                    }
+                    let sum = 0;
+                    for (let k = i + 1; k < binaries.length; k++) {
+                        if (binaries[k] === last) {
+                            possibleSums.push(sum);
+                        }
+                        sum += values[k];
+                    }
+                }
+            }
+            if (determinate) {
+                if (possibleSums.length === 0) {
+                    throw "Didn't find the smallest and/or biggest number in the region in sandwich rule.";
+                }
+                return [ArrayUtils.getRandomElement(possibleSums)];
+            } else {
+                return possibleSums;
+            }
+        },
+
+        solveHint(binaries: number[], fullBinary: number, hint: number[]): number[] {
+            let possibleHints = LineRule.sandwich.getHint(binaries, fullBinary, false);
+            let newHints = [];
+            for (let i = 0; i < hint.length; i++) {
+                if (possibleHints.indexOf(hint[i]) !== -1) {
+                    newHints.push(hint[i]);
+                }
+            }
+            return newHints;
+        },
+
+        solveBruteforce(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] {
+            let copy = ArrayUtils.deepcopy(binaries);
+
+            let extraBitCount = Rule.clue.getExtraBitCount(copy, fullBinary, digitsRepeat);
+
+            if (extraBitCount === -1) {
+                return [0]
+            } else if (extraBitCount === 0) {
+                let hint = LineRule.sandwich.solveHint(copy, fullBinary, [hintValue]);
+                if (hint.length === 0) {
+                    return [0];
+                } else {
+                    return copy;
+                }
+            } else {
+                let choice = BinaryUtils.getBinaryIdWithLeastValues(copy);
+                let before = copy[choice];
+                let bitCount = BinaryUtils.countBits32(copy[choice]);
+                for (let i = 0; bitCount > 0; i++) {
+                    if ((copy[choice] & 1 << i) !== 0) {
+                        copy[choice] = 1 << i;
+
+                        let solution = LineRule.sandwich.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
+                        if (solution[0] !== 0) {
+                            return solution;
+                        }
+
+                        copy[choice] = before;
+                        bitCount -= 1;
+                    }
+                }
+            }
+
+            return [0];
+        },
+
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0]
+            let possible: number[] | null = parameters[1];
+            if (possible === null || possible.length === 0) {
+                possible = ArrayUtils.createArray1d(binaries.length, 0);
+            } else {
+                let solution = LineRule.sandwich.solveBruteforce(binaries, fullBinary, hintValue, digitsRepeat);
+                if (solution[0] === 0) {
+                    binaries[0] = 0;
+                    return;
+                } else {
+                    for (let i = 0; i < solution.length; i++) {
+                        possible[i] |= solution[i];
+                    }
+                }
+            }
+            let toCheck = ArrayUtils.deepcopy(binaries);
+            for (let i = 0; i < toCheck.length; i++) {
+                while (toCheck[i] !== 0) {
+                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                    toCheck[i] &= ~nextBit;
+                    if ((possible[i] & nextBit) === 0) {
+                        let copy = ArrayUtils.deepcopy(binaries);
+                        copy[i] = nextBit;
+                        let solution = LineRule.sandwich.solveBruteforce(copy, fullBinary, hintValue, digitsRepeat);
+                        if (solution[0] === 0) {
+                            binaries[i] &= ~nextBit;
+                        } else {
+                            for (let j = 0; j < solution.length; j++) {
+                                possible[j] |= solution[j];
+                            }
+                        }
+                    }
+                }
+                if (binaries[i] === 0) {
+                    binaries[0] = 0;
+                    return;
+                }
+            }
+        },
+
+        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+            let _this = LineRule.sandwich;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return _this.getHint(binaries, fullBinary, true);
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return _this.solveHint(binaries, fullBinary, hint!);
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat, null]);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat, ArrayUtils.createArray1d(binaries.length, 0)]);
                 default:
                     return null;
             }

@@ -365,6 +365,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfThree", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xSum", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOddSum", "region", 3, 3, true, 1000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "sandwich", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "littleKiller", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "starProduct", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "rossini", "region", 3, 3);
@@ -539,6 +540,7 @@ class Main {
         creator.printInBatches(1, true);
 
         // this.testing();
+
 
 
         let now = new Date().getTime();

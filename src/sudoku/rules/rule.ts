@@ -103,7 +103,7 @@ class Rule {
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
-        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "littleKiller", "starProduct",
+        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct",
         "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -116,7 +116,7 @@ class Rule {
         {en: "skyscraperFirstHidden", cz: "první skryté mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
         {en: "outsideSum", cz: "vnější součty"}, {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"},
         {en: "outsideSumOfThree", cz: "vnější trojsoučty"}, {en: "xSum", cz: "X sumy"}, {en: "evenOddSum", cz: "vnější sudé/liché součty"},
-        {en: "littleKiller", cz: "zabijáček"}, {en: "starProduct", cz: "hvězdné součiny"},
+        {en: "sandwich", cz: "sendvič"}, {en: "littleKiller", cz: "zabijáček"}, {en: "starProduct", cz: "hvězdné součiny"},
         {en: "rossini", cz: "rossini"}, {en: "xPositionValue", cz: "číslo na pozici X"},
         {en: "nextToSmallest", cz: "vedle nejmenšího"}, {en: "nextToBiggest", cz: "vedle největšího"},
         {en: "outside", cz: "outside"},

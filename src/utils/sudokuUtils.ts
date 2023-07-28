@@ -526,6 +526,7 @@ class SudokuUtils {
                     diagonalHintPos
                 );
                 break;
+            case "sandwich":
             case "nextToSmallest":
             case "nextToBiggest":
                 flattenedDirs = RegionUtils.flattenDirs(orthogonals, RegionUtils.RIGHT | RegionUtils.DOWN, false);
@@ -534,11 +535,17 @@ class SudokuUtils {
                 hintPos = hintPos === null ? null : RegionUtils.getHintPosForDirectionalRegions(regions);
 
                 solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
+                if (rule === "sandwich") {
+                    display = Display.line.sandwich.display;
+                } else {
+                    display = Display.line.nextToSmallBig.display;
+                }
+
                 sudoku.addClues(
                     regions.length,
                     solve,
                     flags,
-                    Display.line.nextToSmallBig.display,
+                    display,
                     hasHintPos,
                     true,
                     regions,
