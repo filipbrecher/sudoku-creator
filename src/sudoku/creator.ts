@@ -744,7 +744,7 @@ class Creator {
                     ];
                     let rules: [BasicRuleType, number][] = [
                         ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
-                        ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3],
+                        ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3], ["evenOddSum", 3],
                         ["littleKiller", 3], ["starProduct", 3], ["rossini", 3],
                         ["xPositionValue", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
                         ["firstSeenEven", 1], ["secondSeenEven", 1], ["firstSeenOdd", 1], ["secondSeenOdd", 1],
@@ -795,7 +795,7 @@ class Creator {
                         noRulesName: "normální",
                         incompatibleRules: [
                             ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree",
-                                "xSum", "littleKiller", "starProduct", "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
+                                "xSum", "evenOddSum", "littleKiller", "starProduct", "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
                                 "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",

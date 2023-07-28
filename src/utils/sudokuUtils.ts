@@ -332,12 +332,13 @@ class SudokuUtils {
                 );
                 break;
             case "xSum":
-                solve = digitsRepeatInNormalRegions ? Solve.line.xSum.solveDigitsRepeat : Solve.line.xSum.solve;
+            case "evenOddSum":
+                solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
                 sudoku.addClues(
                     regions.length,
                     solve,
                     flags,
-                    Display.line.xSum.display,
+                    Display.line.outsideSum.display,
                     hasHintPos,
                     false,
                     regions,
@@ -346,9 +347,9 @@ class SudokuUtils {
                 );
                 sudoku.addClues(
                     diagonalRegions.length,
-                    Solve.line.xSum.solveDigitsRepeat,
+                    Solve.line[rule].solveDigitsRepeat,
                     flags,
-                    Display.line.xSum.display,
+                    Display.line.outsideSum.display,
                     hasHintPos,
                     false,
                     diagonalRegions,

@@ -73,7 +73,7 @@ class Rule {
 
     // "groupSum" only when digits do not repeat
     public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
-        "skyscraperFirstHidden", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "starProduct",
+        "skyscraperFirstHidden", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "starProduct",
         "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
@@ -103,7 +103,7 @@ class Rule {
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
-        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "littleKiller", "starProduct",
+        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "littleKiller", "starProduct",
         "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -113,10 +113,10 @@ class Rule {
     
     private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
         {en: "skyscraper", cz: "mrakodrapy"}, {en: "skyscraperVisible", cz: "viditelné mrakodrapy"},
-        {en: "skyscraperFirstHidden", cz: "první skryté mrakodrapy"},
-        {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"}, {en: "outsideSum", cz: "vnější součty"},
-        {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"}, {en: "outsideSumOfThree", cz: "vnější trojsoučty"},
-        {en: "xSum", cz: "X sumy"}, {en: "littleKiller", cz: "zabijáček"}, {en: "starProduct", cz: "hvězdné součiny"},
+        {en: "skyscraperFirstHidden", cz: "první skryté mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
+        {en: "outsideSum", cz: "vnější součty"}, {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"},
+        {en: "outsideSumOfThree", cz: "vnější trojsoučty"}, {en: "xSum", cz: "X sumy"}, {en: "evenOddSum", cz: "vnější sudé/liché součty"},
+        {en: "littleKiller", cz: "zabijáček"}, {en: "starProduct", cz: "hvězdné součiny"},
         {en: "rossini", cz: "rossini"}, {en: "xPositionValue", cz: "číslo na pozici X"},
         {en: "nextToSmallest", cz: "vedle nejmenšího"}, {en: "nextToBiggest", cz: "vedle největšího"},
         {en: "outside", cz: "outside"},

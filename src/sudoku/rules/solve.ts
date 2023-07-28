@@ -99,6 +99,14 @@ class Solve {
                 return LineRule.xSum.solve(binaries, fullBinary, hint, solveType, true);
             },
         },
+        evenOddSum: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return LineRule.evenOddSum.solve(binaries, fullBinary, hint, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return LineRule.evenOddSum.solve(binaries, fullBinary, hint, solveType, true);
+            },
+        },
         rossini: {
             solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                 return LineRule.rossini.solve(binaries, hint, solveType, false);
