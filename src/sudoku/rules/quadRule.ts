@@ -3,13 +3,13 @@ class QuadRule {
     
     
     
-    // common is for fullOrHalf
-    private static solveAllCommon(solveBinaries: QuadSolveBinaries, binaries: number[], hint: number[]): number[] {
+    // rule must have a solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {}; function
+    private static solveAllCommon(rule: any, binaries: number[], hint: number[], parameters: any[]): number[] {
         let newBinaries = [0, 0, 0, 0];
         let newHint: number[] = [];
         for (let i = 0; i < hint.length; i++) {
             let copy = ArrayUtils.deepcopy(binaries);
-            solveBinaries(copy, hint[i]);
+            rule.solveBinaries(copy, hint[i], parameters);
             if (copy[0] !== 0) {
                 newHint.push(hint[i]);
                 for (let j = 0; j < 4; j++) {
@@ -17,7 +17,6 @@ class QuadRule {
                 }
             }
         }
-
         for (let i = 0; i < 4; i++) {
             binaries[i] &= newBinaries[i];
         }
@@ -73,8 +72,7 @@ class QuadRule {
             return [];
         },
 
-        solveBinaries(binaries: number[], hintValue: number): void {
-            let hintBefor = hintValue;
+        solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {
             let once = 0;
             let twice = 0;
             let thrice = 0;
@@ -231,10 +229,10 @@ class QuadRule {
                 case (Rule.SOLVE_HINT):
                     return _this.solveHint(binaries, hint!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0]);
+                    _this.solveBinaries(binaries, hint![0], []);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return QuadRule.solveAllCommon(_this.solveBinaries, binaries, hint!);
+                    return QuadRule.solveAllCommon(_this, binaries, hint!, []);
                 default:
                     return null;
             }
@@ -294,7 +292,7 @@ class QuadRule {
             }
         },
 
-        solveBinaries(binaries: number[], hintValue: number): void {
+        solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {
             if (hintValue === 1) {
                 let oddCount = 0;
                 let evenCount = 0;
@@ -395,10 +393,10 @@ class QuadRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0]);
+                    _this.solveBinaries(binaries, hint![0], []);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return QuadRule.solveAllCommon(_this.solveBinaries, binaries, hint!);
+                    return QuadRule.solveAllCommon(_this, binaries, hint!, []);
                 default:
                     return null;
             }
@@ -433,9 +431,11 @@ class QuadRule {
             return true;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+        solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
+            let fullBinary: number = parameters[1];
             if (hintValue === 0) {
-                Rule.clue.solveBruteforceCommon(binaries, fullBinary, hintValue, digitsRepeat, QuadRule.clockface.getHint, QuadRule.clockface.assessHintLimit);
+                Rule.clue.solveBruteforceCommon(QuadRule.clockface, binaries, fullBinary, hintValue, digitsRepeat);
             } else {
                 let newBinaries = [0, 0, 0, 0];
                 for (let i = 0; i < 4; i++) {
@@ -476,25 +476,6 @@ class QuadRule {
             }
         },
 
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = [0, 0, 0, 0];
-            let newHint: number[] = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                QuadRule.clockface.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                if (copy[0] !== 0) {
-                    newHint.push(hint[i]);
-                    for (let j = 0; j < 4; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < 4; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = QuadRule.clockface;
             switch (solveType) {
@@ -509,10 +490,10 @@ class QuadRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, hint![0], [digitsRepeat, fullBinary]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return QuadRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat, fullBinary]);
                 default:
                     return null;
             }

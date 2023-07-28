@@ -226,10 +226,14 @@ class Creator {
             }
             let normalRegions = SudokuUtils.addNormalRegions(sudoku, from, fullBinary, size, size, regionType, subHeight, subWidth, size, flags);
 
+            let setAllTaskToFullBinary = true; // no rules are in Rule.HAVE_NO_TASK_IN_BINARIES;
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
                     let nextRule = rules[i];
                     let noTaskBins = noTaskInBinaries ? Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(nextRule) !== -1 : false;
+                    if (noTaskBins) {
+                        setAllTaskToFullBinary = false;
+                    }
                     if (Rule.INSIDE_RULES.indexOf(nextRule) !== -1) {
                         let rule: any = nextRule;
                         sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskBins, flags);
@@ -254,6 +258,10 @@ class Creator {
                     sudoku.name += Rule.getCzechName(rules[i]);
                 }
             }
+            if (noTaskInBinaries && setAllTaskToFullBinary) {
+                sudoku.updateBoardPreset("task", area, 0);
+            }
+
             if (sudoku.name === "") {
                 sudoku.name = null;
             }

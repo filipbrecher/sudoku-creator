@@ -243,74 +243,6 @@ class RegionRule {
             return true!;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-            if (possible === null) {
-                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-            } else {
-                // check if the hint has any solution
-                let solution = Rule.clue.solveBruteforceCommon(
-                    binaries, fullBinary, hintValue, digitsRepeat, RegionRule.killer.getHint, RegionRule.killer.assessHintLimit
-                );
-                if (solution[0] === 0) {
-                    binaries[0] = 0;
-                    return;
-                } else {
-                    for (let i = 0; i < solution.length; i++) {
-                        possible[i] |= solution[i];
-                    }
-                }
-            }
-
-            let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-            for (let i = 0; i < toCheck.length; i++) {
-                while (toCheck[i] !== 0) {
-                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                    toCheck[i] &= ~nextBit;
-                    if ((possible[i] & nextBit) === 0) {
-                        let copy = ArrayUtils.deepcopy(binaries);
-                        copy[i] = nextBit;
-                        let solution = Rule.clue.solveBruteforceCommon(
-                            copy, fullBinary, hintValue, digitsRepeat, RegionRule.killer.getHint, RegionRule.killer.assessHintLimit
-                        );
-                        if (solution[0] === 0) { // unsuccessful
-                            binaries[i] &= ~nextBit;
-                        } else { // successful
-                            for (let j = 0; j < solution.length; j++) {
-                                possible[j] |= solution[j];
-                            }
-                        }
-                    }
-                }
-                if (binaries[i] === 0) {
-                    binaries[0] = 0;
-                    return;
-                }
-            }
-        },
-
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-
-                // get all possible binaries for a hint;
-                RegionRule.killer.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            // update binaries
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = RegionRule.killer;
             switch (solveType) {
@@ -325,10 +257,10 @@ class RegionRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hint!, digitsRepeat);
                 default:
                     return null;
             }
@@ -363,72 +295,6 @@ class RegionRule {
             return true!;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-            if (possible === null) {
-                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-            } else {
-                // check if the hint has any solution
-                let solution = Rule.clue.solveBruteforceCommon(
-                    binaries, fullBinary, hintValue, digitsRepeat, RegionRule.starProduct.getHint, RegionRule.starProduct.assessHintLimit
-                );
-                if (solution[0] === 0) {
-                    binaries[0] = 0;
-                    return;
-                } else {
-                    for (let i = 0; i < solution.length; i++) {
-                        possible[i] |= solution[i];
-                    }
-                }
-            }
-
-            let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-            for (let i = 0; i < toCheck.length; i++) {
-                while (toCheck[i] !== 0) {
-                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                    toCheck[i] &= ~nextBit;
-                    if ((possible[i] & nextBit) === 0) {
-                        let copy = ArrayUtils.deepcopy(binaries);
-                        copy[i] = nextBit;
-                        let solution = Rule.clue.solveBruteforceCommon(
-                            copy, fullBinary, hintValue, digitsRepeat, RegionRule.starProduct.getHint, RegionRule.starProduct.assessHintLimit
-                        );
-                        if (solution[0] === 0) { // unsuccessful
-                            binaries[i] &= ~nextBit;
-                        } else { // successful
-                            for (let j = 0; j < solution.length; j++) {
-                                possible[j] |= solution[j];
-                            }
-                        }
-                    }
-                }
-                if (binaries[i] === 0) {
-                    binaries[0] = 0;
-                    return;
-                }
-            }
-        },
-
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-
-                RegionRule.starProduct.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                if (copy[0] !== 0) {
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] = newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = RegionRule.starProduct;
             let actualBins = [];
@@ -450,14 +316,14 @@ class RegionRule {
                     updatedHint = [newHint];
                     break;
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(actualBins, fullBinary, hint![0], digitsRepeat);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, actualBins, fullBinary, hint![0], digitsRepeat, null);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
                     updatedHint = null;
                     break;
                 case (Rule.SOLVE_ALL):
-                    updatedHint = _this.solveAll(actualBins, fullBinary, hint!, digitsRepeat);
+                    updatedHint = Rule.clue.solveAllWithBruteforceCommon(_this, actualBins, fullBinary, hint!, digitsRepeat);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }

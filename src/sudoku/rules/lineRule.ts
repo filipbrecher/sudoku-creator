@@ -66,74 +66,6 @@ class LineRule {
             return true!;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-            if (possible === null) {
-                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-            } else {
-                // check if the hint has any solution
-                let solution = Rule.clue.solveBruteforceCommon(
-                    binaries, fullBinary, hintValue, digitsRepeat, LineRule.skyscraper.getHint, LineRule.skyscraper.assessHintLimit
-                );
-                if (solution[0] === 0) {
-                    binaries[0] = 0;
-                    return;
-                } else {
-                    for (let i = 0; i < solution.length; i++) {
-                        possible[i] |= solution[i];
-                    }
-                }
-            }
-
-            let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-            for (let i = 0; i < toCheck.length; i++) {
-                while (toCheck[i] !== 0) {
-                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                    toCheck[i] &= ~nextBit;
-                    if ((possible[i] & nextBit) === 0) {
-                        let copy = ArrayUtils.deepcopy(binaries);
-                        copy[i] = nextBit;
-                        let solution = Rule.clue.solveBruteforceCommon(
-                            copy, fullBinary, hintValue, digitsRepeat, LineRule.skyscraper.getHint, LineRule.skyscraper.assessHintLimit
-                        );
-                        if (solution[0] === 0) { // unsuccessful
-                            binaries[i] &= ~nextBit;
-                        } else { // successful
-                            for (let j = 0; j < solution.length; j++) {
-                                possible[j] |= solution[j];
-                            }
-                        }
-                    }
-                }
-                if (binaries[i] === 0) {
-                    binaries[0] = 0;
-                    return;
-                }
-            }
-        },
-
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-
-                // get all possible binaries for a hint;
-                LineRule.skyscraper.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            // update binaries
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.skyscraper;
             switch (solveType) {
@@ -148,10 +80,10 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hint!, digitsRepeat);
                 default:
                     return null;
             }
@@ -197,7 +129,8 @@ class LineRule {
             return commonHint;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
             let mask = (1 << hintValue) - 1;
             let visibleBit = 1 << (hintValue - 1);
             for (let i = 0; i < binaries.length; i++) {
@@ -219,26 +152,6 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-
-                LineRule.skyscraperVisible.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.skyscraperVisible;
             switch (solveType) {
@@ -248,10 +161,10 @@ class LineRule {
                 case (Rule.SOLVE_HINT):
                     return _this.solveHint(binaries, hint!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -302,61 +215,6 @@ class LineRule {
             return (possibleHintBits & hintBit) !== 0;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-            if (hintValue === 0) {
-                LineRule.thermometer.solve(binaries);
-                for (let i = 0; i < binaries.length; i++) {
-                    if (binaries[i] === 0) {
-                        binaries[0] = 0;
-                        break;
-                    }
-                }
-                return;
-            }
-            if (possible === null) {
-                possible = ArrayUtils.createArray1d(binaries.length, 0);
-            } else {
-                // check if the hint has any solution
-                let solution = Rule.clue.solveBruteforceCommon(
-                    binaries, fullBinary, hintValue, digitsRepeat, LineRule.skyscraperFirstHidden.getHint, LineRule.skyscraperFirstHidden.assessHintLimit
-                );
-                if (solution[0] === 0) {
-                    binaries[0] = 0;
-                    return;
-                } else {
-                    for (let i = 0; i < solution.length; i++) {
-                        possible[i] |= solution[i];
-                    }
-                }
-            }
-
-            let toCheck = ArrayUtils.deepcopy(binaries);
-            for (let i = 0; i < toCheck.length; i++) {
-                while (toCheck[i] !== 0) {
-                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                    toCheck[i] &= ~nextBit;
-                    if ((possible[i] & nextBit) === 0) {
-                        let copy = ArrayUtils.deepcopy(binaries);
-                        copy[i] = nextBit;
-                        let solution = Rule.clue.solveBruteforceCommon(
-                            copy, fullBinary, hintValue, digitsRepeat, LineRule.skyscraperFirstHidden.getHint, LineRule.skyscraperFirstHidden.assessHintLimit
-                        );
-                        if (solution[0] === 0) {
-                            binaries[i] &= ~nextBit;
-                        } else {
-                            for (let j = 0; j < solution.length; j++) {
-                                possible[j] |= solution[j];
-                            }
-                        }
-                    }
-                }
-                if (binaries[i] === 0) {
-                    binaries[0] = 0;
-                    return;
-                }
-            }
-        },
-
         solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
             let newHint = [];
@@ -364,7 +222,18 @@ class LineRule {
             for (let i = 0; i < hint.length; i++) {
                 let copy = ArrayUtils.deepcopy(binaries);
 
-                LineRule.skyscraperFirstHidden.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                if (hint[i] === 0) {
+                    LineRule.thermometer.solve(copy);
+                    for (let i = 0; i < copy.length; i++) {
+                        if (copy[i] === 0) {
+                            copy[0] = 0;
+                            break;
+                        }
+                    }
+                } else {
+                    Rule.clue.solveBinariesWithBruteforceCommon(LineRule.skyscraperFirstHidden, copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                }
+
                 if (copy[0] !== 0) {
                     newHint.push(hint[i])
                     for (let j = 0; j < copy.length; j++) {
@@ -392,7 +261,7 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
                     return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
@@ -447,41 +316,6 @@ class LineRule {
             return true;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-            possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-
-            let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
-            for (let i = 0; i < toCheck.length; i++) {
-                while (toCheck[i] !== 0) {
-                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                    toCheck[i] &= ~nextBit;
-                    // console.log("toCheck", toCheck[i], nextBit);
-                    if ((possible[i] & nextBit) === 0) {
-                        let copy = ArrayUtils.deepcopy(binaries);
-                        copy[i] = nextBit;
-                        // console.log("trying", copy);
-                        let solution = Rule.clue.solveBruteforceCommon(
-                            copy, fullBinary, hintValue, digitsRepeat, LineRule.xSkyscraperVisible.getHint, LineRule.xSkyscraperVisible.assessHintLimit
-                        );
-
-                        if (solution[0] === 0) { // unsuccessful
-                            binaries[i] &= ~nextBit;
-                        } else { // successful
-                            // console.log("-adding before", possible);
-                            for (let j = 0; j < solution.length; j++) {
-                                possible[j] |= solution[j];
-                            }
-                            // console.log("       after", possible);
-                        }
-                    }
-                }
-                if (binaries[i] === 0) {
-                    binaries[0] = 0;
-                    return;
-                }
-            }
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.xSkyscraperVisible;
             switch (solveType) {
@@ -496,7 +330,7 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
                     return null;
@@ -546,71 +380,6 @@ class LineRule {
             return true!;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-            if (possible === null) {
-                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-            } else {
-                // check if the hint has any solution
-                let solution = Rule.clue.solveBruteforceCommon(
-                    binaries, fullBinary, hintValue, digitsRepeat, LineRule.xSum.getHint, LineRule.xSum.assessHintLimit
-                );
-                if (solution[0] === 0) {
-                    binaries[0] = 0;
-                    return;
-                } else {
-                    for (let i = 0; i < solution.length; i++) {
-                        possible[i] |= solution[i];
-                    }
-                }
-            }
-
-            let toCheck = ArrayUtils.deepcopy(binaries);
-            for (let i = 0; i < toCheck.length; i++) {
-                while (toCheck[i] !== 0) {
-                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                    toCheck[i] &= ~nextBit;
-                    if ((possible[i] & nextBit) === 0) {
-                        let copy = ArrayUtils.deepcopy(binaries);
-                        copy[i] = nextBit;
-                        let solution = Rule.clue.solveBruteforceCommon(
-                            copy, fullBinary, hintValue, digitsRepeat, LineRule.xSum.getHint, LineRule.xSum.assessHintLimit
-                        );
-                        if (solution[0] === 0) {
-                            binaries[i] &= ~nextBit;
-                        } else {
-                            for (let j = 0; j < solution.length; j++) {
-                                possible[j] |= solution[j];
-                            }
-                        }
-                    }
-                }
-                if (binaries[i] === 0) {
-                    binaries[0] = 0;
-                    return;
-                }
-            }
-        },
-
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.xSum.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                if (copy[0] !== 0) {
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.xSum;
             switch (solveType) {
@@ -625,10 +394,10 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hint!, digitsRepeat);
                 default:
                     return null;
             }
@@ -687,72 +456,6 @@ class LineRule {
             return hintValue >= minHint && hintValue <= maxHint;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null = null): void {
-            if (possible === null) {
-                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
-            } else {
-                // check if the hint has any solution
-                let solution = Rule.clue.solveBruteforceCommon(
-                    binaries, fullBinary, hintValue, digitsRepeat, LineRule.evenOddSum.getHint, LineRule.evenOddSum.assessHintLimit
-                );
-                if (solution[0] === 0) {
-                    binaries[0] = 0;
-                    return;
-                } else {
-                    for (let i = 0; i < solution.length; i++) {
-                        possible[i] |= solution[i];
-                    }
-                }
-            }
-
-            let toCheck = ArrayUtils.deepcopy(binaries);
-            for (let i = 0; i < toCheck.length; i++) {
-                while (toCheck[i] !== 0) {
-                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
-                    toCheck[i] &= ~nextBit;
-                    if ((possible[i] & nextBit) === 0) {
-                        let copy = ArrayUtils.deepcopy(binaries);
-                        copy[i] = nextBit;
-                        let solution = Rule.clue.solveBruteforceCommon(
-                            copy, fullBinary, hintValue, digitsRepeat, LineRule.evenOddSum.getHint, LineRule.evenOddSum.assessHintLimit
-                        );
-                        if (solution[0] === 0) {
-                            binaries[i] &= ~nextBit;
-                        } else {
-                            for (let j = 0; j < solution.length; j++) {
-                                possible[j] |= solution[j];
-                            }
-                        }
-                    }
-                }
-                if (binaries[i] === 0) {
-                    binaries[0] = 0;
-                    return;
-                }
-            }
-
-        },
-
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.evenOddSum.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                if (copy[0] !== 0) {
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.evenOddSum;
             switch (solveType) {
@@ -767,10 +470,10 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hint!, digitsRepeat);
                 default:
                     return null;
             }
@@ -793,7 +496,8 @@ class LineRule {
             return 0;
         },
 
-        solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
             if (hintValue === 0) {
                 let newBinaries = [0, 0, 0];
                 let middle = binaries[1];
@@ -853,29 +557,7 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): number[] {
-            if (hint.length === 3) {
-                return hint;
-            }
-            let newBinaries = [0, 0, 0];
-            let newHint: number[] = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.rossini.solveBinaries(binaries, hint[i], digitsRepeat);
-                if (copy[0] !== 0) {
-                    newHint.push(hint[i]);
-                    for (let j = 0; j < 3; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < 3; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.rossini;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -889,11 +571,14 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-
-                    return _this.solveAll(binaries, hint!, digitsRepeat);
+                    if (hint!.length === 3) {
+                        return hint;
+                    } else {
+                        return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat]);
+                    }
                 default:
                     return null;
             }
@@ -910,7 +595,8 @@ class LineRule {
             return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
             let hintBit = 1 << (hintValue - 1);
             if ( !digitsRepeat && hintValue !== 1) {
                 binaries[0] &= ~hintBit;
@@ -938,25 +624,6 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.xPositionValue.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.xPositionValue;
             switch (solveType) {
@@ -971,10 +638,10 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1174,7 +841,9 @@ class LineRule {
             }
         },
 
-        solveBinaries(binaries: number[], middleBit: number, hintValue: number, digitsRepeat: boolean): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
+            let middleBit: number = parameters[1];
             let binaryValues = [];
             let hintValueCopy = hintValue;
             while (hintValueCopy !== 0) {
@@ -1188,25 +857,6 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], middleBit: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.nextToSmallBig.solveBinaries(copy, middleBit, hint[i], digitsRepeat);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean, isSmall: boolean): number[] | null {
             let _this = LineRule.nextToSmallBig;
             let middleBit = isSmall ? BinaryUtils.getFirstBit(fullBinary) : BinaryUtils.getLastBit(fullBinary);
@@ -1217,10 +867,10 @@ class LineRule {
                 case (Rule.SOLVE_HINT):
                     return _this.solveHint(binaries, middleBit, hint!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, middleBit, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat, middleBit]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, middleBit, hint!, digitsRepeat);
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat, middleBit]);
                 default:
                     return null;
             }
@@ -1245,11 +895,11 @@ class LineRule {
                     if (hint.length === 2) {
                         return hint[0] * 100 + hint[1];
                     }
-                    let ommited = Math.floor(Math.random() * 3);
+                    let omitted = Math.floor(Math.random() * 3);
                     let multiplier = 1;
                     let hintValue = 0;
                     for (let i = 0; i < 3; i++) {
-                        if (i !== ommited) {
+                        if (i !== omitted) {
                             hintValue += hint[i] * multiplier;
                             multiplier *= 100;
                         }
@@ -1288,7 +938,9 @@ class LineRule {
             return possibleHints;
         },
 
-        solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
+            // TODO investigate whether this could be solved more if digitsRepeat === false;
             let first = Math.floor(hintValue / 10000);
             let second = Math.floor((hintValue % 10000) / 100);
             let third = hintValue % 100;
@@ -1369,26 +1021,7 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.outside.solveBinaries(copy, hint[i], digitsRepeat);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.outside;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1397,10 +1030,10 @@ class LineRule {
                 case (Rule.SOLVE_HINT):
                     return _this.solveHint(binaries, hint!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, hint!, digitsRepeat);
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1413,7 +1046,7 @@ class LineRule {
     // know which number from a hint is even/odd etc.
     // - for this reason you can't have repeating numbers in types!!! - AND type 0,  is incompatible with the other types
     public static firstSeenVariant = {
-        getHint(binaries: number[], positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]): number[] {
+        getHint(binaries: number[], positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[], determinate: boolean): number[] {
             if (types[0] === 0) {
                 let hint = [];
                 let position = positions[0];
@@ -1433,7 +1066,7 @@ class LineRule {
                 if (hint.length === 0) {
                     binaries[0] = 0;
                 }
-                return hint;
+                return determinate ? [ArrayUtils.getRandomElement(hint)] : hint;
             } else {
                 let values = [];
                 for (let i = 0; i < positions.length; i++) {
@@ -1496,7 +1129,7 @@ class LineRule {
                 }
                 return newHints;
             } else {
-                let newHint = LineRule.firstSeenVariant.getHint(binaries, positions, types);
+                let newHint = LineRule.firstSeenVariant.getHint(binaries, positions, types, false);
                 if (newHint.length === 0 || hint!.indexOf(newHint[0]) === -1) {
                     binaries[0] = 0;
                     return [];
@@ -1515,7 +1148,10 @@ class LineRule {
             return bits;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0]
+            let positions: (1 | 2)[] = parameters[1];
+            let types: (0 | 1 | 2 | 3 | 4)[] = parameters[2];
             let _this = LineRule.firstSeenVariant;
             let hintBits = _this.getHintBitsFromHintValue(hintValue);
             for (let i = 0; i < hintBits.length; i++) {
@@ -1597,25 +1233,6 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean, positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.firstSeenVariant.solveBinaries(copy, fullBinary, hint[i], digitsRepeat, positions, types);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(
             binaries: number[], fullBinary: number, hint: number[] | null, solveType: number,
             digitsRepeat: boolean, positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]
@@ -1623,15 +1240,15 @@ class LineRule {
             let _this = LineRule.firstSeenVariant;
             switch (solveType) {
                 case (Rule.GET_HINT):
-                    return _this.getHint(binaries, positions, types);
+                    return _this.getHint(binaries, positions, types, true);
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     return _this.solveHint(binaries, hint!, positions, types);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat, positions, types);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat, positions, types]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat, positions, types);
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat, positions, types]);
                 default:
                     return null;
             }
@@ -1843,7 +1460,8 @@ class LineRule {
             return count;
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, countEven: boolean): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let countEven: boolean = parameters[0];
             if (binaries.length < hintValue) {
                 binaries[0] = 0;
                 return;
@@ -1887,25 +1505,6 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], fullBinary: number, hint: number[], countEven: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.countTheParityOnes.solveBinaries(copy, fullBinary, hint[i], countEven);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, countEven: boolean): number[] | null {
             let _this = LineRule.countTheParityOnes;
             switch (solveType) {
@@ -1920,10 +1519,10 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], countEven);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [countEven]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, countEven);
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [countEven]);
                 default:
                     return null;
             }
@@ -1940,7 +1539,8 @@ class LineRule {
             return BinaryUtils.countBits32(common);
         },
 
-        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
             if (digitsRepeat) {
                 if (hintValue > binaries.length) {
                     binaries[0] = 0;
@@ -2005,25 +1605,6 @@ class LineRule {
             }
         },
 
-        solveAll(binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] {
-            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
-                let copy = ArrayUtils.deepcopy(binaries);
-                LineRule.countDifferentOnes.solveBinaries(copy, fullBinary, hint[i], digitsRepeat);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
-                    for (let j = 0; j < copy.length; j++) {
-                        newBinaries[j] |= copy[j];
-                    }
-                }
-            }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= newBinaries[i];
-            }
-            return newHint;
-        },
-
         solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = LineRule.countDifferentOnes;
             switch (solveType) {
@@ -2038,10 +1619,10 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, fullBinary, hint![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -2064,7 +1645,7 @@ class LineRule {
 
         solveBinaries(firstNumber: number, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): void {
             if (hintValue === 1) {
-                LineRule.countDifferentOnes.solveBinaries(binaries, fullBinary, firstNumber, digitsRepeat);
+                LineRule.countDifferentOnes.solveBinaries(binaries, fullBinary, firstNumber, [digitsRepeat]);
                 return;
             }
             if ( !digitsRepeat) {

@@ -54,15 +54,3 @@ type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: number
 // for renderer
 type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean) => void;
 
-
-// Rule
-type GetHintFunction = (binaries: number[]) => number;
-type AssessHintLimitFunction = (binaries: number[], hintValue: number) => boolean;
-type PairSolveBinaries = (binaries: number[], hintValue: number, digitsRepeat: boolean) => void;
-// type PairRule = {
-//     getHint(binaries: number[], determinate: boolean): number,
-//     solveHint(binaries: number[], hintValues: number[]): number[],
-//     solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean): void,
-// };
-
-type QuadSolveBinaries = (binaries: number[], hintValue: number) => void;

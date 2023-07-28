@@ -212,9 +212,8 @@ class Rule {
 
     // with hint, returning null means that no hint values changed
     public static clue = {
-        // TODO - try to make common solve and solveAll if possible
+        // BRUTEFORCE
 
-        // skyscraper, xSkyscraperVisible, killer
         getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
             let extraBitCount = BinaryUtils.countExtraBits32(binaries);
             if ( !digitsRepeat) {
@@ -228,11 +227,8 @@ class Rule {
             return extraBitCount;
         },
 
-        // skyscraper, xSkyscraperVisible, killer
-        solveBruteforceCommon(
-            binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean,
-            getHintFunction: GetHintFunction, assessHintLimitFunction: AssessHintLimitFunction
-        ): number[] {
+        // rule MUST have .getHint(binaries: number[]): number {}; and .assessHintLimit(binaries: number[], hintValue: number): boolean {}; functions
+        solveBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 
             let extraBitCount = Rule.clue.getExtraBitCount(copy, fullBinary, digitsRepeat);
@@ -240,13 +236,13 @@ class Rule {
             if (extraBitCount === -1) {
                 return [0]
             } else if (extraBitCount === 0) {
-                if (getHintFunction(copy) === hintValue) {
+                if (rule.getHint(copy) === hintValue) {
                     return copy;
                 } else {
                     return [0];
                 }
             } else {
-                if ( !assessHintLimitFunction(copy, hintValue)) {
+                if ( !rule.assessHintLimit(copy, hintValue)) {
                     return [0];
                 }
 
@@ -257,7 +253,7 @@ class Rule {
                     if ((copy[choice] & 1 << i) !== 0) {
                         copy[choice] = 1 << i;
 
-                        let solution = Rule.clue.solveBruteforceCommon(copy, fullBinary, hintValue, digitsRepeat, getHintFunction, assessHintLimitFunction);
+                        let solution = Rule.clue.solveBruteforceCommon(rule, copy, fullBinary, hintValue, digitsRepeat);
                         if (solution[0] !== 0) {
                             return solution;
                         }
@@ -269,6 +265,93 @@ class Rule {
             }
 
             return [0];
+        },
+
+        solveBinariesWithBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null): void {
+            if (possible === null || possible.length === 0) {
+                possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
+            } else {
+                // check if the hint has any solution
+                let solution = Rule.clue.solveBruteforceCommon(rule, binaries, fullBinary, hintValue, digitsRepeat);
+                if (solution[0] === 0) {
+                    binaries[0] = 0;
+                    return;
+                } else {
+                    for (let i = 0; i < solution.length; i++) {
+                        possible[i] |= solution[i];
+                    }
+                }
+            }
+
+            let toCheck = ArrayUtils.deepcopy(binaries); // we remove bits to make sure we went through all of them
+            for (let i = 0; i < toCheck.length; i++) {
+                while (toCheck[i] !== 0) {
+                    let nextBit = BinaryUtils.getFirstBit(toCheck[i]);
+                    toCheck[i] &= ~nextBit;
+                    if ((possible[i] & nextBit) === 0) {
+                        let copy = ArrayUtils.deepcopy(binaries);
+                        copy[i] = nextBit;
+                        let solution = Rule.clue.solveBruteforceCommon(rule, copy, fullBinary, hintValue, digitsRepeat);
+                        if (solution[0] === 0) { // unsuccessful
+                            binaries[i] &= ~nextBit;
+                        } else { // successful
+                            for (let j = 0; j < solution.length; j++) {
+                                possible[j] |= solution[j];
+                            }
+                        }
+                    }
+                }
+                if (binaries[i] === 0) {
+                    binaries[0] = 0;
+                    return;
+                }
+            }
+        },
+
+        solveAllWithBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] | null {
+            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+            let newHint = [];
+            let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+            for (let i = 0; i < hint.length; i++) {
+                let copy = ArrayUtils.deepcopy(binaries);
+
+                // get all possible binaries for a hint;
+                Rule.clue.solveBinariesWithBruteforceCommon(rule, copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
+                if (copy[0] !== 0) { // if the hint is possible
+                    newHint.push(hint[i])
+                    for (let j = 0; j < copy.length; j++) {
+                        newBinaries[j] |= copy[j];
+                    }
+                }
+            }
+            // update binaries
+            for (let i = 0; i < binaries.length; i++) {
+                binaries[i] &= newBinaries[i];
+            }
+            return newHint;
+        },
+
+        // NO BRUTEFORCE
+
+        // rule MUST have .solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {}; function
+        solveAllCommon(rule: any, binaries: number[], fullBinary: number, hint: number[], parameters: any[]): number[] | null {
+            let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
+            let newHint = [];
+            for (let i = 0; i < hint.length; i++) {
+                let copy = ArrayUtils.deepcopy(binaries);
+
+                rule.solveBinaries(copy, fullBinary, hint[i], parameters);
+                if (copy[0] !== 0) { // if the hint is possible
+                    newHint.push(hint[i])
+                    for (let j = 0; j < copy.length; j++) {
+                        newBinaries[j] |= copy[j];
+                    }
+                }
+            }
+            for (let i = 0; i < binaries.length; i++) {
+                binaries[i] &= newBinaries[i];
+            }
+            return newHint;
         },
     }
 }

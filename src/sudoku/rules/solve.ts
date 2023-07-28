@@ -109,10 +109,10 @@ class Solve {
         },
         rossini: {
             solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return LineRule.rossini.solve(binaries, hint, solveType, false);
+                return LineRule.rossini.solve(binaries, fullBinary, hint, solveType, false);
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return LineRule.rossini.solve(binaries, hint, solveType, true);
+                return LineRule.rossini.solve(binaries, fullBinary, hint, solveType, true);
             },
         },
         xPositionValue: {
@@ -141,10 +141,10 @@ class Solve {
         },
         outside: {
             solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return LineRule.outside.solve(binaries, hint, solveType, false);
+                return LineRule.outside.solve(binaries, fullBinary, hint, solveType, false);
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return LineRule.outside.solve(binaries, hint, solveType, true);
+                return LineRule.outside.solve(binaries, fullBinary, hint, solveType, true);
             },
         },
         firstSeenEven: {
