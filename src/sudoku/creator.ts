@@ -1867,6 +1867,7 @@ class Creator {
                 if (size === 4) {
                     let sudoku = new Sudoku(6, 4);
                     sudoku.name = "halved squares";
+                    sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: 3, x: 3}});
 
                     let area = RegionUtils.getRectangle(0, sudoku.width, 6, 4);
 
@@ -1928,6 +1929,7 @@ class Creator {
                 } else {
                     let sudoku = new Sudoku(9, 6);
                     sudoku.name = "halved squares";
+                    sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: 5, x: 5}});
 
                     let area = RegionUtils.getRectangle(0, sudoku.width, 9, 6);
 

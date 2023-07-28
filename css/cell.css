@@ -5,6 +5,9 @@ td div.cell {
     --cell-height: 50px; --cell-width: 50px;
     display: block; height: var(--cell-height); width: var(--cell-width);
 }
+td div.cell.hide {
+    display: none; height: 0; width: 0;
+}
 td div.cell > div { position: absolute; height: inherit; width: inherit; }
 
 /* TEXT */

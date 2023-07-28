@@ -11,9 +11,11 @@ class Square {
     public readonly height: number;
     public readonly width: number;
 
+    public readonly doRender: boolean;
+
     private border: {width: number, style: string, color: string}[] = [];
 
-    constructor(frame: Frame, td: HTMLElement, masterDiv: HTMLDivElement, y: number, x: number, binary: number | null, fullBinary: number | null) {
+    constructor(frame: Frame, td: HTMLElement, masterDiv: HTMLDivElement, y: number, x: number, binary: number | null, fullBinary: number | null, doRender: boolean) {
         this.frame = frame;
         this.td = td;
         this.masterDiv = masterDiv;
@@ -26,6 +28,12 @@ class Square {
         this.height = frame.cellHeight;
         this.width = frame.cellWidth;
 
+        this.doRender = doRender;
+
+        if ( !this.doRender) {
+            masterDiv.classList.add("hide");
+            return;
+        }
         for (let i = 0; i < 4; i++) {
             this.border.push({
                 width: Style.default.border.width,
@@ -53,7 +61,11 @@ class Square {
         width: number | typeof Style.PREVIOUS,
         style: string | typeof Style.PREVIOUS,
         color: string | typeof Style.PREVIOUS,
-        doBothSides: boolean = true): void {
+        doBothSides: boolean = true
+    ): void {
+        if ( !this.doRender) {
+            return;
+        }
         if (width !== Style.PREVIOUS && this.border[dir].width < width) {
             this.setBorderWidth(dir, width);
             this.border[dir].width = width;
@@ -78,10 +90,14 @@ class Square {
     }
 
     public setBackgroundColor(color: string): void {
-        this.td.style.setProperty("background-color", color);
+        if (this.doRender) {
+            this.td.style.setProperty("background-color", color);
+        }
     }
 
     public addContent(div: HTMLDivElement): void {
-        this.masterDiv.appendChild(div);
+        if (this.doRender) {
+            this.masterDiv.appendChild(div);
+        }
     }
 }
