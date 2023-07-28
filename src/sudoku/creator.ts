@@ -758,7 +758,7 @@ class Creator {
                         ["sum", 3], ["difference", 3], ["sumOrDifference", 3], ["sumThenDifference", 3], ["plusMinusLine", 3],
                         ["product", 3], ["quotient", 3], ["square", 1], ["prime", 1], ["squarePrime", 1], ["makodoku6", 1],
                         ["quadruple", 3], ["quadro", 1], ["fullOrHalf", 3], ["groupSum", 2], ["clockface", 3],
-                        ["diagonal", 3], ["palindrome", 3], ["sequence", 3], ["consecutiveLine", 3],
+                        ["diagonal", 3], ["palindrome", 3], ["arithmeticSequence", 3], ["geometricSequence", 3], ["consecutiveLine", 3],
                         ["thermometer", 3], ["thermometerUnoriented", 3], ["upAndDown", 3],
                         ["skyscraperArrow", 3], ["sumArrow", 3], ["countTheEvenOnes", 3], ["countTheOddOnes", 3], ["countDifferentOnes", 3],
                         ["japaneseArrowDiagonal", 3], ["japaneseArrowAllDirs", 1], ["detection", 3],
@@ -794,7 +794,7 @@ class Creator {
                         ruleWeights: [],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "skyscraperVisible", "xSkyscraperVisible", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree",
+                            ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree",
                                 "xSum", "littleKiller", "starProduct", "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -807,7 +807,7 @@ class Creator {
                                 "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // similar rendering - orthogonal and quad + outskirt
 
                             ["diagonal", "antiking", "antiknight"], // sudoku has hardly any solutions when together
-                            ["skyscraper", "skyscraperVisible", "skyscraperArrow"], // similar rules
+                            ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "skyscraperArrow"], // similar rules
                             ["evenOrOdd", "evenAndOdd", "even", "odd"], // similar rules
                             ["consecutive", "consecutiveLine"], // similar rules
                             ["greaterThanOrEqual", "thermometer", "thermometerUnoriented", "upAndDown"], // similar rules
@@ -819,7 +819,7 @@ class Creator {
                             ["quadruple", "killer", "killerRepeat"], // quadruple collide with killer hints
 
 
-                            ["sequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+                            ["arithmeticSequence", "geometricSequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
                                 "consecutiveLine", "countNeighbors", "japaneseArrowDiagonal", "japaneseArrowAllDirs"], // have similar line width
                             ["palindrome", "thermometer", "thermometerUnoriented", "upAndDown", "countNeighbors", "plusMinusLine"], // have similar line width
 

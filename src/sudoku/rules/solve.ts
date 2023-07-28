@@ -249,9 +249,20 @@ class Solve {
                 LineRule.palindrome.solve(binaries);
             },
         },
-        sequence: {
+        arithmeticSequence: {
             solve(flags: number, binaries: number[], fullBinary: number): void {
-                LineRule.sequence.solve(binaries);
+                LineRule.arithmeticSequence.solve(binaries, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.arithmeticSequence.solve(binaries, true);
+            },
+        },
+        geometricSequence: {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.geometricSequence.solve(binaries, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.geometricSequence.solve(binaries, true);
             },
         },
         thermometer: {

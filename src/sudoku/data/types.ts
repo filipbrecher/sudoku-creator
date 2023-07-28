@@ -16,7 +16,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
     "XV" | "XVIXV" | "sum" | "difference" | "sumOrDifference" | "sumThenDifference" | "plusMinusLine" | "product" | "quotient" |
     "square" | "prime" | "squarePrime" | "makodoku5" | "makodoku6" | "makodoku9" |
     "quadruple" | "quadro" | "fullOrHalf" | "groupSum" | "clockface" |
-    "diagonal" | "palindrome" | "sequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "upAndDown" |
+    "diagonal" | "palindrome" | "arithmeticSequence" | "geometricSequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "upAndDown" |
     "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
     "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "countNeighbors" |
     "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" |

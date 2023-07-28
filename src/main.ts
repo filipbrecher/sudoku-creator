@@ -39,11 +39,11 @@ class Main {
                 creator.nextSudoku = Creator.get.basic(6, 6, "renban", "region", 2, 3, true);
                 creator.nextSudoku = Creator.get.basic(6, 6, "killer", "region", 2, 3, true);
                 creator.nextSudoku = Creator.get.basic(6, 6, "palindrome", "region", 2, 3, true);
-                creator.nextSudoku = Creator.get.basic(6, 6, "sequence", "region", 2, 3, true);
+                creator.nextSudoku = Creator.get.basic(6, 6, "arithmeticSequence", "region", 2, 3, true);
                 creator.nextSudoku = Creator.get.basic(6, 6, "sumArrow", "region", 2, 3, true);
                 creator.nextSudoku = Creator.get.basic(6, 6, ["palindrome", "sumArrow"], "region", 2, 3, true);
-                creator.nextSudoku = Creator.get.basic(6, 6, ["palindrome", "sequence"], "region", 2, 3, true);
-                creator.nextSudoku = Creator.get.basic(6, 6, ["renban", "sequence"], "region", 2, 3, true);
+                creator.nextSudoku = Creator.get.basic(6, 6, ["palindrome", "arithmeticSequence"], "region", 2, 3, true);
+                creator.nextSudoku = Creator.get.basic(6, 6, ["renban", "arithmeticSequence"], "region", 2, 3, true);
                 creator.nextSudoku = Creator.get.basic(6, 6, ["renban", "palindrome"], "region", 2, 3, true);
                 creator.nextSudoku = Creator.get.basic(6, 6, ["renban", "sumArrow"], "region", 2, 3, true);
                 creator.setLastDimensions(12, 200, null);
@@ -90,10 +90,10 @@ class Main {
 
                 // // (evenOrOdd, fortress), (antiking, antiknight), (nonconsecutive, consecutive)
                 // // (greaterThanConsecutive, greaterThanOrEqual),  (sum, difference), (product, quotient), (quadro, fullOrHalf)
-                // // (palindrome, thermometer), (sequence, consecutiveLine), (sumArrow, renban)
+                // // (palindrome, thermometer), (arithmeticSequence, consecutiveLine), (sumArrow, renban)
                 // let two: [BasicRuleType, BasicRuleType][] = [["evenOrOdd", "fortress"], ["antiking", "antiknight"], ["nonconsecutive", "consecutive"],
                 //     ["greaterThanConsecutive", "greaterThanOrEqual"], ["sum", "difference"], ["product", "quotient"], ["quadro", "fullOrHalf"],
-                //     ["palindrome", "thermometer"], ["sequence", "consecutiveLine"], ["sumArrow", "renban"]];
+                //     ["palindrome", "thermometer"], ["arithmeticSequence", "consecutiveLine"], ["sumArrow", "renban"]];
                 // for (let i = 0; i < two.length; i++) {
                 //     let noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(two[i][0]) !== -1;
                 //     for (let j = 0; j < 6; j++) {
@@ -297,7 +297,7 @@ class Main {
         let then = new Date().getTime();
         for (let i = 0; i < 1000; i++) {
             deep = ArrayUtils.deepcopy(arrs[i]);
-            LineRule.sequence.solve(deep);
+            LineRule.arithmeticSequence.solve(deep, false);
         }
         let now = new Date().getTime();
         console.log("bef", arrs[999]);
@@ -446,7 +446,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 6, "groupSum", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "clockface", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "palindrome", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "sequence", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "arithmeticSequence", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "geometricSequence", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "consecutiveLine", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "thermometer", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "thermometerUnoriented", "region", 3, 3, true);

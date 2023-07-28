@@ -7,7 +7,8 @@ class SudokuUtils {
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
-        "starProduct", "palindrome", "sequence", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer"
+        "starProduct", "palindrome", "arithmeticSequence", "geometricSequence",
+        "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer"
     ];
 
     // BASIC SUDOKU
@@ -991,11 +992,20 @@ class SudokuUtils {
                     return copy;
                 }
                 break;
-            case "sequence":
+            case "arithmeticSequence":
+            case "geometricSequence":
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 min = Math.min(3, area.length);
-                max = Math.ceil(Math.sqrt(area.length) * 2/3);
-                count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
+                if (rule === "arithmeticSequence") {
+                    max = Math.ceil(Math.sqrt(area.length) * 2/3);
+                    count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2.5);
+                } else {
+                    max = Math.floor(Math.log2(area.length**0.5)) + 1;
+                    count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2.5);
+                }
+                if (min > max) {
+                    max = min;
+                }
 
                 sudoku.updateBuilderTries(5, 2, 10);
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
@@ -1005,8 +1015,10 @@ class SudokuUtils {
                     sudoku = copy.deepcopy();
                     regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                     if (regions.length > 0) {
-                        sudoku.addSameCluesDiffRegions(
-                            Solve.line.sequence.solve,
+                        SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                            sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                            Solve.line[rule].solve,
+                            Solve.line[rule].solveDigitsRepeat,
                             flags,
                             Display.line.sequence.display,
                             true,
@@ -1018,7 +1030,7 @@ class SudokuUtils {
                     triesLeft--;
                 }
                 if ( !sudoku.hasTask) {
-                    console.log("  sequence line creation was unsuccessful");
+                    console.log(`  ${rule} line creation was unsuccessful`);
                     return copy;
                 }
                 break;
