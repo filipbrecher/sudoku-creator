@@ -333,10 +333,12 @@ class Main {
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.variations.shifted(9);
-        // creator.nextSudoku = Creator.get.variations.parquet(4);
-        // creator.nextSudoku = Creator.get.variations.parquet(6);
-        // creator.nextSudoku = Creator.get.variations.parquet(9);
-        // creator.nextSudoku = Creator.get.variations.parquetOther66();
+        // creator.nextSudoku = Creator.get.variations.parquet(4, true);
+        // creator.nextSudoku = Creator.get.variations.parquet(6, true);
+        // creator.nextSudoku = Creator.get.variations.parquet(9, true);
+        // creator.nextSudoku = Creator.get.variations.parquetOther66(true);
+        // creator.nextSudoku = Creator.get.variations.halvedSquares(4);
+        // creator.nextSudoku = Creator.get.variations.halvedSquares(6);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
