@@ -133,6 +133,11 @@ div.shape.arrow-thick {
 
 div.shape.line {
     --length: 50px; --opacity: 1;
-    height: var(--length); width: 0; background-color: transparent; opacity: var(--opacity);
-    border: 1px solid black; border-radius: 1px;
+    height: var(--length); opacity: var(--opacity);
+}
+div.shape.line.rounded {
+    width: 0; background-color: transparent; border: 1px solid black; border-radius: 1px;
+}
+div.shape.line.angular {
+    width: 1px; background-color: black; border: none;
 }

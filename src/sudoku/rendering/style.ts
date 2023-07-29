@@ -108,6 +108,10 @@ class Style {
     }
 
     public static line = {
+        type: {
+            rounded: "rounded",
+            angular: "angular", // has ONLY solid style
+        },
         width: {
             normal: 1/50,
             stronger: 3/50,
@@ -184,6 +188,7 @@ class Style {
             bColor: Style.color.black,
         },
         line: {
+            type: Style.line.type.rounded,
             width: Style.line.width.normal,
             color: Style.color.black,
             style: Style.line.style.solid,

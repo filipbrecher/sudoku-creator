@@ -1880,7 +1880,7 @@ class Creator {
                     let rows = [
                         [0, 1, 2, 3, 16, 18],
                         [4, 5, 6, 7, 17, 19],
-                        [8, 9, 10, 11, 16, 18],
+                        [8, 9, 10, 11, 20, 22],
                         [12, 13, 14, 15, 21, 23],
                     ];
                     let cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);

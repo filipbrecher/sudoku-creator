@@ -339,8 +339,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.halvedSquares(4, false);
         // creator.nextSudoku = Creator.get.variations.halvedSquares(6, false);
         // creator.nextSudoku = Creator.get.variations.halvedSquares(8, true);
-        creator.nextSudoku = Creator.get.variations.splitSquares(4);
-        creator.setLastDimensions(1, 200, 200);
+        // creator.nextSudoku = Creator.get.variations.splitSquares(4);
         // creator.nextSudoku = Creator.get.variations.splitSquares(6);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);

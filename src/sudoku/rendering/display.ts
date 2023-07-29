@@ -216,16 +216,16 @@ class Display {
             displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, 1.06, 1.06, -0.51, -0.51,
-                        Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
+                    let div = CellContent.getLine(square, 1.02, 1.02, -0.5, -0.5,
+                        Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
                     square.addContent(div);
                 }
             },
             displayBottomLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, -1.06, 1.06, 0.51, -0.51,
-                        Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
+                    let div = CellContent.getLine(square, -1.02, 1.02, 0.5, -0.5,
+                        Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
                     square.addContent(div);
                 }
             },
@@ -257,7 +257,7 @@ class Display {
             displayDiagonals(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, -0.7, 0.7, 0.35, -0.35, Style.line.width.normal);
+                    let div = CellContent.getLine(square, -0.7, 0.7, 0.35, -0.35, Style.line.type.angular, Style.line.width.normal);
                     square.addContent(div);
                 }
             },
@@ -267,14 +267,14 @@ class Display {
             displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, 0, 1, 0, -0.5, Style.line.width.normal);
+                    let div = CellContent.getLine(square, 0, 1, 0, -0.49, Style.line.type.angular, Style.line.width.normal);
                     square.addContent(div);
                 }
             },
             displayVerticalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, 1, 0, -0.5, 0, Style.line.width.normal);
+                    let div = CellContent.getLine(square, 1, 0, -0.49, 0, Style.line.type.angular, Style.line.width.normal);
                     square.addContent(div);
                 }
             },
@@ -315,11 +315,12 @@ class Display {
                 let lengthRight = 2;
                 let moveDown = -0.5;
                 let moveRight = -0.5;
+                let type = Style.line.type.rounded;
                 let width = Style.line.width.normal;
                 let color = Style.color.darkgray;
                 let style = Style.line.style.dashed;
                 let opacity = 0.5;
-                let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, width, color, style, opacity);
+                let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, type, width, color, style, opacity);
                 square.addContent(div);
             },
         },
@@ -510,7 +511,7 @@ class Display {
                     lDown *= 1 / 1.414;
                     lRight *= 1 / 1.414;
                 }
-                let div = CellContent.getLine(lastSquare, lDown, lRight, 0, 0, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
+                let div = CellContent.getLine(lastSquare, lDown, lRight, 0, 0, null, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
                 lastSquare.addContent(div);
             }
 
@@ -553,7 +554,7 @@ class Display {
                     mRight *= lRight < 0 ? -1 : 1;
                 }
 
-                let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
+                let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, null, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
                 square.addContent(div);
             }},
     }
@@ -896,7 +897,7 @@ class Display {
                 let moveRight = -lengthRight / 2;
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, null, Style.color.darkgray, Style.line.style.dashed);
+                    let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, null, null, Style.color.darkgray, Style.line.style.dashed);
                     square.addContent(div);
                 }
             },
@@ -915,7 +916,7 @@ class Display {
                     if (region[i + 1][1] === region[i][1]) {
                         lRight = 0;
                     }
-                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, lineWidth, Style.color.black, Style.line.style.solid, 0.2);
+                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, null, lineWidth, Style.color.black, Style.line.style.solid, 0.2);
                     square.addContent(div);
                 }
             },
@@ -945,7 +946,7 @@ class Display {
                     if (region[i + 1][1] === region[i][1]) {
                         lRight = 0;
                     }
-                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, Style.line.width.normal, Style.color.black, Style.line.style.solid, 0.6);
+                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, null, Style.line.width.normal, Style.color.black, Style.line.style.solid, 0.6);
                     square.addContent(div);
                 }
             },
@@ -991,7 +992,7 @@ class Display {
                         mRight += (lRight === 0 ? 0 : lToCircumference) * rightSign;
                     }
 
-                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
+                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, null, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
                     square.addContent(div);
                 }
             },
@@ -1022,7 +1023,7 @@ class Display {
                     let mDown = -1 * downSign * lineWidth * 0.75;
                     let mRight = -1 * rightSign * lineWidth * 0.75;
 
-                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
+                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, null, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
                     square.addContent(div);
                 }
             },
@@ -1429,7 +1430,7 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let div = CellContent.getLine(square, 0, 0.7, 0, -0.35,
-                    Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
+                    null, Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
                 square.addContent(div);
             },
             displayPlus(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -1438,7 +1439,7 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let div = CellContent.getLine(square, 0.7, 0, -0.35, 0,
-                    Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
+                    null, Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
                 square.addContent(div);
             },
         },

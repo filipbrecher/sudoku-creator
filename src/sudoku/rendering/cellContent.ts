@@ -354,11 +354,15 @@ class CellContent {
         lengthRight: number, // in wrapperWidth units
         moveDown: number, // in wrapperHeight units // by default the line starts at the center of the div
         moveRight: number, // in wrapperWidth units
+        type: string | null = null,
         width: number | null = null,
         color: string | null = null,
         style: string | null = null,
         opacity: number | null = null,
     ): HTMLDivElement {
+        if (type === null) {
+            type = Style.default.line.type;
+        }
         if (width === null) {
             width = Style.default.line.width;
         }
@@ -375,13 +379,20 @@ class CellContent {
         let div = document.createElement("div");
         div.classList.add("shape");
         div.classList.add("line");
+        div.classList.add(type);
 
         let actualWidth = width * Math.min(wrapperHeight, wrapperWidth);
-        div.style.setProperty("border", `${GraphicUtils.getPxSize(actualWidth)} ${style} ${color}`);
-        div.style.setProperty("border-radius", GraphicUtils.getPxSize(actualWidth));
-        if (style === Style.line.style.solid) {
+        if (type === "rounded") {
+            div.style.setProperty("border", `${GraphicUtils.getPxSize(actualWidth)} ${style} ${color}`);
+            div.style.setProperty("border-radius", GraphicUtils.getPxSize(actualWidth));
+            if (style === Style.line.style.solid) {
+                div.style.setProperty("background-color", color);
+            }
+        } else { // type === "angular" - has no style
+            div.style.setProperty("width", GraphicUtils.getPxSize(actualWidth));
             div.style.setProperty("background-color", color);
         }
+
         div.style.setProperty("--opacity", `${opacity}`);
 
         let length = Math.sqrt((lengthDown * wrapperHeight)**2 + (lengthRight * wrapperWidth)**2);
@@ -403,6 +414,7 @@ class CellContent {
         lengthRight: number, // in wrapperWidth units
         moveDown: number, // in wrapperHeight units // by default the line starts at the center of the div
         moveRight: number, // in wrapperWidth units
+        type: string | null = null,
         width: number | null = null,
         color: string | null = null,
         style: string | null = null,
@@ -412,7 +424,7 @@ class CellContent {
         shapeWrapper.classList.add("shape-wrapper");
         shapeWrapper.style.setProperty("z-index", "10");
 
-        let div = CellContent.getLineDiv(square.height, square.width, lengthDown, lengthRight, moveDown, moveRight, width, color, style, opacity);
+        let div = CellContent.getLineDiv(square.height, square.width, lengthDown, lengthRight, moveDown, moveRight, type, width, color, style, opacity);
 
         shapeWrapper.appendChild(div);
         return shapeWrapper
