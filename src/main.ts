@@ -319,7 +319,7 @@ class Main {
         let then = new Date().getTime();
 
         // return;
-        // this.create.turnaj.fourConnected(2, 1);
+        // this.create.turnaj.fourConnected(2, 10);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -336,8 +336,12 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.parquet(6, true);
         // creator.nextSudoku = Creator.get.variations.parquet(9, true);
         // creator.nextSudoku = Creator.get.variations.parquetOther66(true);
-        // creator.nextSudoku = Creator.get.variations.halvedSquares(4, true);
-        // creator.nextSudoku = Creator.get.variations.halvedSquares(6, true);
+        // creator.nextSudoku = Creator.get.variations.halvedSquares(4, false);
+        // creator.nextSudoku = Creator.get.variations.halvedSquares(6, false);
+        // creator.nextSudoku = Creator.get.variations.halvedSquares(8, true);
+        creator.nextSudoku = Creator.get.variations.splitSquares(4);
+        creator.setLastDimensions(1, 200, 200);
+        // creator.nextSudoku = Creator.get.variations.splitSquares(6);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
@@ -537,7 +541,7 @@ class Main {
         // creator.nextSudoku = Creator.get.consecutive.line99region33();
 
         // creator.printOnce(true, true);
-        creator.printInBatches(1, true);
+        creator.printInBatches(1, true, true);
 
         // this.testing();
 

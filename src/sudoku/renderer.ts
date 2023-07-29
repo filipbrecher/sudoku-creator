@@ -55,6 +55,11 @@ class Renderer {
     public static render(state: State, height: number | null = null, width: number | null = null, renderName: boolean = false, nameSize: number | null = null): void {
         let sudokuHeight = state.sudoku.height;
         let sudokuWidth = state.sudoku.width;
+        let renderScope = state.sudoku.renderScope;
+        if (renderScope !== null) {
+            sudokuHeight = renderScope.to.y - renderScope.from.y + 1;
+            sudokuWidth = renderScope.to.x - renderScope.from.x + 1;
+        }
 
         if (width === null && height === null) {
             height = sudokuHeight * Style.DEFAULT_CELL_SIZE;

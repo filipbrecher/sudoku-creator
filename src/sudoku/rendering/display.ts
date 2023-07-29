@@ -117,6 +117,80 @@ class Display {
                 let displaySquare = square.frame.squares[square.y - 6][square.x];
                 Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
             },
+            displayBottomRight7Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 7][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
+            },
+            displayBottomRight8Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 8][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
+            },
+        },
+
+        splitSquares: {
+            displayByDir(square: Square, displaySquare: Square, isNotSameInTask: boolean, notRenderOne: boolean, direction: number): void {
+                if (square.binary === null || notRenderOne) {
+                    return;
+                }
+                let binaryCount = BinaryUtils.countBits32(square.binary);
+                if (binaryCount > 1 && square.binary === square.fullBinary) {
+                    return;
+                }
+                let text: (number | string)[] | (number | string);
+                let color: string;
+                let textShadow: boolean;
+                if (binaryCount <= 1) {
+                    text = binaryCount === 0 ? "☒" : (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                    color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
+                    textShadow = isNotSameInTask;
+                } else {
+                    text = BinaryUtils.binary32ToNumbers(square.binary);
+                    color = Style.color.darkgray;
+                    textShadow = true;
+                }
+                let div = CellContent.getOutskirtText(square, direction, text, color,
+                    Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 0.5, 1.5);
+                displaySquare.addContent(div);
+            },
+
+            displayInTop(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.halvedSquares.displayByDir(square, square, isNotSameInTask, notRenderOne, Style.TOP);
+            },
+            displayInLeft(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                Display.binary.halvedSquares.displayByDir(square, square, isNotSameInTask, notRenderOne, Style.LEFT);
+            },
+            displayBottom3Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 3][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
+            },
+            displayBottom4Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 4][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
+            },
+            displayBottom5Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 5][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
+            },
+            displayBottom6Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 6][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
+            },
+            displayRight2Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 2][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
+            },
+            displayRight3Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 3][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
+            },
+            displayRight4Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 4][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
+            },
+            displayRight5Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 5][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
+            },
         },
     }
 
@@ -184,6 +258,23 @@ class Display {
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
                     let div = CellContent.getLine(square, -0.7, 0.7, 0.35, -0.35, Style.line.width.normal);
+                    square.addContent(div);
+                }
+            },
+        },
+
+        splitSquares: {
+            displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let div = CellContent.getLine(square, 0, 1, 0, -0.5, Style.line.width.normal);
+                    square.addContent(div);
+                }
+            },
+            displayVerticalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    let div = CellContent.getLine(square, 1, 0, -0.5, 0, Style.line.width.normal);
                     square.addContent(div);
                 }
             },
