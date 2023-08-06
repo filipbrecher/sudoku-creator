@@ -19,6 +19,19 @@ class ArrayUtils {
         return array;
     }
 
+    public static createArray1dFromSections(sections: [number, number][]): number[] {
+        let array = [];
+        for (let i = 0; i < sections.length; i++) {
+            let start = sections[i][0];
+            let end = sections[i][1];
+            let increment = start < end ? 1 : -1;
+            for (let j = start; j !== end + increment; j += increment) {
+                array.push(j);
+            }
+        }
+        return array;
+    }
+
     public static createArray2d(height: number, width: number, value: (number | string | boolean)): (number[][] | string[][] | boolean[][]) {
         let array: any = [];
         for (let y = 0; y < height; y++) {

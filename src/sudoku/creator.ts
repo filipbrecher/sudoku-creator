@@ -1084,8 +1084,8 @@ class Creator {
                                     true,
                                     stretchedRegions
                                 )
-                                sudoku.addCustomDisplays(Display.custom.stretched.displayOctagonSquareOutline, [onlyRegions[0], onlyRegions[3], onlyRegions[4]]);
-                                sudoku.addCustomDisplays(Display.custom.stretched.displaySquareOutline, [onlyRegions[1], onlyRegions[2], onlyRegions[5]]);
+                                sudoku.addCustomDisplays(Display.custom.variations.stretched.displayOctagonSquareOutline, [onlyRegions[0], onlyRegions[3], onlyRegions[4]]);
+                                sudoku.addCustomDisplays(Display.custom.variations.stretched.displaySquareOutline, [onlyRegions[1], onlyRegions[2], onlyRegions[5]]);
                                 break;
                             case "stretchedDiagonal":
                                 let rowStarts = RegionUtils.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, RegionUtils.DOWN_RIGHT);
@@ -1116,8 +1116,8 @@ class Creator {
                                     rows.concat(columns, diagonalRegs),
                                 )
                                 sudoku.updateBoardPreset("fullBinary", area, 63);
-                                sudoku.addCustomDisplays(Display.custom.stretched.displayOctagonSquareOutline, [diagonalRegs[0], diagonalRegs[3], diagonalRegs[4]]);
-                                sudoku.addCustomDisplays(Display.custom.stretched.displaySquareOutline, [diagonalRegs[1], diagonalRegs[2], diagonalRegs[5]]);
+                                sudoku.addCustomDisplays(Display.custom.variations.stretched.displayOctagonSquareOutline, [diagonalRegs[0], diagonalRegs[3], diagonalRegs[4]]);
+                                sudoku.addCustomDisplays(Display.custom.variations.stretched.displaySquareOutline, [diagonalRegs[1], diagonalRegs[2], diagonalRegs[5]]);
                                 break;
                             case "skyscraper":
                             case "skyscraperVisible":
@@ -1531,8 +1531,8 @@ class Creator {
 
                         topLeftDiagonal = [10, 25];
                         bottomLeftDiagonal = [7, 28];
-                        sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-                        sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
                         // add binary displays
                         big = [0, 4, 7, 9, 19, 21, 24, 28];
@@ -1614,13 +1614,13 @@ class Creator {
                         normal = [3, 4, 16, 17, 22, 23, 24, 25, 30, 31, 43, 44, 51, 52, 64, 65, 70, 71];
                         let rightBorder = [0, 8, 6, 14, 32, 40, 38, 46, 48, 56, 54, 62];
                         sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
-                        sudoku.addCustomDisplay(Display.custom.parquet.displayRightBorderNormal, rightBorder);
+                        sudoku.addCustomDisplay(Display.custom.variations.parquet.displayRightBorderNormal, rightBorder);
 
 
                         topLeftDiagonal = [13, 34, 61];
                         bottomLeftDiagonal = [10, 37, 58];
-                        sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-                        sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
                         // add binary displays
                         let bottom = [0, 7, 32, 39, 48, 55];
@@ -1732,8 +1732,8 @@ class Creator {
 
                         topLeftDiagonal = [18, 29, 62, 73, 70, 81, 114, 125];
                         bottomLeftDiagonal = [13, 26, 21, 34, 65, 78, 109, 122, 117, 130];
-                        sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-                        sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
                         // add binary displays
                         big = [
@@ -1850,12 +1850,12 @@ class Creator {
                     [104, 116, 129, 141],
                 ];
                 sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
-                sudoku.addCustomDisplays(Display.custom.parquet.displayLightningStrike, normalS);
+                sudoku.addCustomDisplays(Display.custom.variations.parquet.displayLightningStrike, normalS);
 
                 let topLeftDiagonal = [13, 28, 67, 82, 109, 124];
                 let bottomLeftDiagonal = [22, 31, 64, 73, 118, 127];
-                sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-                sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+                sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
                 // add binary displays
                 let bigDown = [2, 9, 27, 32, 51, 56, 74, 81, 98, 105, 123, 128];
@@ -1932,7 +1932,7 @@ class Creator {
                         sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
                         sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
                         diagonals = [0, 2, 5, 7, 8, 10, 13, 15];
-                        sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
+                        sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
                         sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
@@ -1995,7 +1995,7 @@ class Creator {
                         sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
                         sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
                         diagonals = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24, 26, 28, 31, 33, 35];
-                        sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
+                        sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
                         sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
@@ -2067,7 +2067,7 @@ class Creator {
                         sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
                         diagonals = [0, 2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 25, 27, 29, 31,
                             32, 34, 36, 38, 41, 43, 45, 47, 48, 50, 52, 54, 57, 59, 61, 63];
-                        sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
+                        sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
 
                         let normalDisplay = [1, 3, 5, 7, 8, 10, 12, 14, 17, 19, 21, 23, 24, 26, 28, 30,
                             33, 35, 37, 39, 40, 42, 44, 46, 49, 51, 53, 55, 56, 58, 60, 62];
@@ -2140,8 +2140,8 @@ class Creator {
                         sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
                         horizontalLines = [0, 2, 8, 10];
                         verticalLines = [5, 7, 13, 15];
-                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
-                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
+                        sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
+                        sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
                         sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
@@ -2197,8 +2197,8 @@ class Creator {
                         sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
                         horizontalLines = [0, 2, 4, 12, 14, 16, 24, 26, 28];
                         verticalLines = [7, 9, 11, 19, 21, 23, 31, 33, 35];
-                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
-                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
+                        sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
+                        sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
                         sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
@@ -2310,8 +2310,8 @@ class Creator {
                         rightAbove.push(i + size**2);
                     }
                 }
-                sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
-                sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
+                sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
+                sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
 
                 sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
                 sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
@@ -2529,6 +2529,142 @@ class Creator {
                     console.log("    japanese arrow sudoku creation was unsuccessful");
                 }
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
+                return sudoku;
+            },
+        },
+
+        figural: {
+            beer10x10(): Sudoku {
+                let sudoku = new Sudoku(10, 9);
+                sudoku.name = "figurální";
+
+                let regions = [
+                    [4, 5, 11, 12, 13, 14, 20, 21, 22, 23],
+                    [6, 7, 8, 15, 16, 17, 24, 25, 26, 35],
+                    [27, 28, 29, 36, 38, 45, 47, 54, 63, 64],
+                    [30, 31, 32, 33, 34, 40, 42, 49, 51, 60],
+                    [44, 53, 62, 69, 71, 78, 80, 87, 88, 89],
+                    [56, 58, 65, 67, 74, 76, 83, 84, 85, 86],
+                ];
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    Solver.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                    regions,
+                    false
+                )
+                sudoku.addCustomDisplay(Display.custom.figural.beer.displayRightBorder, [21]);
+
+                let odd = [39, 48, 57, 66, 75];
+                for (let i = 0; i < odd.length; i++) {
+                    sudoku.addClue(
+                        Solve.single.odd.solve,
+                        null,
+                        Display.single.odd.display,
+                        true,
+                        true,
+                        [odd[i]],
+                        true,
+                        null,
+                        [1]
+                    );
+                }
+                let even = [43, 52, 61, 70, 79];
+                for (let i = 0; i < even.length; i++) {
+                    sudoku.addClue(
+                        Solve.single.even.solve,
+                        null,
+                        Display.single.even.display,
+                        true,
+                        true,
+                        [even[i]],
+                        true,
+                        null,
+                        [2]
+                    );
+                }
+
+                let moreRegs = [
+                    [39, 48, 57, 66, 75],
+                    [41, 50, 59, 68, 77],
+                    [43, 52, 61, 70, 79],
+                ];
+                let area: number[] = [];
+                for (let i = 0; i < regions.length; i++) {
+                    for (let j = 0; j < regions[i].length; j++) {
+                        area.push(regions[i][j]);
+                    }
+                }
+                for (let i = 0; i < moreRegs.length; i++) {
+                    for (let j = 0; j < moreRegs[i].length; j++) {
+                        area.push(moreRegs[i][j]);
+                    }
+                }
+                let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    Solver.flags.NORMAL_TRIPLE,
+                    Display.none,
+                    true,
+                    true,
+                    gridlines,
+                    false
+                )
+
+                sudoku.addCustomDisplay(Display.border.displayArea, area);
+                sudoku.updateBoardPreset("fullBinary", area, (1 << 10) - 1);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            mario16x12(): Sudoku {
+                let sudoku = new Sudoku(16, 12);
+                sudoku.name = "1-10 diagonální mario";
+
+                let area = ArrayUtils.createArray1dFromSections(
+                    [[3, 7], [14, 22], [26, 32], [37, 46], [49, 59], [62, 70], [75, 80], [86, 93],
+                    [97, 106], [108, 155], [158, 160], [163, 165], [169, 171], [176, 178], [181, 184], [188, 191]]
+                );
+                let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    Solver.flags.BASIC_STRATEGY,
+                    Display.none,
+                    true,
+                    true,
+                    gridlines
+                );
+
+                let regions: number[][] = [
+                    [3, 4, 5, 6, 7, 14, 15, 16, 17, 18], [19, 20, 21, 22], [26, 27, 28, 37, 38, 39, 49, 50, 51, 52],
+                    [29, 30, 40, 41, 42, 53, 54, 55], [31, 43], [32, 44, 45, 46, 57, 58, 59],
+                    [56, 67, 68, 69, 70], [62], [63, 64, 65, 66, 75, 76, 77, 78, 79, 80],
+                    [86, 87, 97, 98, 99, 108, 109, 110, 111, 122], [88], [89, 90, 101, 102], [91],
+                    [92, 93, 104, 105, 106, 116, 117, 118, 119, 129], [100, 103, 112, 113, 114, 115, 125, 126, 137, 138],
+                    [120, 121, 132, 133, 134, 144, 145], [123, 135, 136, 146, 147, 148, 149, 158, 159, 160], [124], [127],
+                    [128, 139, 140, 150, 151, 152, 153, 163, 164, 165], [130, 131, 141, 142, 143, 154, 155],
+                    [169, 170, 171, 181, 182, 183, 184], [176, 177, 178, 188, 189, 190, 191]
+                ];
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    Solver.flags.BASIC_STRATEGY,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                    regions
+                );
+
+                let forcedBinaries = [31, 43, 62, 88, 91, 124, 127];
+                sudoku.updateBoardPreset("task", forcedBinaries, 1);
+
+                sudoku.addCustomDisplay(Display.border.displayArea, area);
+                sudoku.addCustomDisplays(Display.region.normal.display, regions);
+                sudoku.addCustomDisplays(Display.line.diagonal.display, gridlines);
+
+                sudoku.updateBoardPreset("fullBinary", area, 1023);
+                Builder.build(sudoku);
                 return sudoku;
             },
         },

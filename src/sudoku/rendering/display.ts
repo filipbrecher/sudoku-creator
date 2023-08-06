@@ -199,87 +199,100 @@ class Display {
     }
 
     public static custom = {
-        stretched: {
-            displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, null, null, null, null, 0.9);
-                    square.addContent(div);
-                }
-            },
-            displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, null, null, null, null, 0.9);
-                    square.addContent(div);
-                }
-            },
-        },
-
-        parquet: {
-            displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, 1.02, 1.02, -0.5, -0.5,
-                        Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
-                    square.addContent(div);
-                }
-            },
-            displayBottomLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, -1.02, 1.02, 0.5, -0.5,
-                        Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
-                    square.addContent(div);
-                }
-            },
-            displayRightBorderNormal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    square.setBorder(Style.RIGHT, Style.border.width.normal, null, null);
-                }
-            },
-            displayLightningStrike(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                let startsRight =  region[1][1] > region[2][1];
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    if (i < 2) {
-                        square.setBorder(startsRight ? Style.RIGHT : Style.LEFT, Style.border.width.normal, null, null);
-                    } else {
-                        square.setBorder(startsRight ? Style.LEFT : Style.RIGHT, Style.border.width.normal, null, null);
+        variations: {
+            stretched: {
+                displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+                        square.addContent(div);
                     }
-                    if (i === 1) {
-                        square.setBorder(Style.BOTTOM, Style.border.width.normal, null, null);
-                    } else if (i === 2) {
-                        square.setBorder(Style.TOP, Style.border.width.normal, null, null);
+                },
+                displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+                        square.addContent(div);
+                    }
+                },
+            },
+
+            parquet: {
+                displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getLine(square, 1.02, 1.02, -0.5, -0.5,
+                            Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
+                        square.addContent(div);
+                    }
+                },
+                displayBottomLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getLine(square, -1.02, 1.02, 0.5, -0.5,
+                            Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
+                        square.addContent(div);
+                    }
+                },
+                displayRightBorderNormal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        square.setBorder(Style.RIGHT, Style.border.width.normal, null, null);
+                    }
+                },
+                displayLightningStrike(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    let startsRight =  region[1][1] > region[2][1];
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        if (i < 2) {
+                            square.setBorder(startsRight ? Style.RIGHT : Style.LEFT, Style.border.width.normal, null, null);
+                        } else {
+                            square.setBorder(startsRight ? Style.LEFT : Style.RIGHT, Style.border.width.normal, null, null);
+                        }
+                        if (i === 1) {
+                            square.setBorder(Style.BOTTOM, Style.border.width.normal, null, null);
+                        } else if (i === 2) {
+                            square.setBorder(Style.TOP, Style.border.width.normal, null, null);
+                        }
                     }
                 }
-            }
-        },
+            },
 
-        halvedSquares: {
-            displayDiagonals(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, -0.7, 0.7, 0.35, -0.35, Style.line.type.angular, Style.line.width.normal);
-                    square.addContent(div);
-                }
+            halvedSquares: {
+                displayDiagonals(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getLine(square, -0.7, 0.7, 0.35, -0.35, Style.line.type.angular, Style.line.width.normal);
+                        square.addContent(div);
+                    }
+                },
+            },
+
+            splitSquares: {
+                displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getLine(square, 0, 1, 0, -0.49, Style.line.type.angular, Style.line.width.normal);
+                        square.addContent(div);
+                    }
+                },
+                displayVerticalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getLine(square, 1, 0, -0.49, 0, Style.line.type.angular, Style.line.width.normal);
+                        square.addContent(div);
+                    }
+                },
             },
         },
 
-        splitSquares: {
-            displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, 0, 1, 0, -0.49, Style.line.type.angular, Style.line.width.normal);
-                    square.addContent(div);
-                }
-            },
-            displayVerticalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, 1, 0, -0.49, 0, Style.line.type.angular, Style.line.width.normal);
-                    square.addContent(div);
+        figural: {
+            beer: {
+                displayRightBorder(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        square.setBorder(Style.RIGHT, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                    }
                 }
             },
         },

@@ -484,6 +484,9 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "offset", "region", 3, 3, true, 2000);
 
 
+        // creator.nextSudoku = Creator.get.figural.beer10x10();
+        // creator.nextSudoku = Creator.get.figural.mario16x12();
+
         // creator.nextSudoku = Creator.get.testing._44region22();
 
         // creator.nextSudoku = Creator.get.samurai._66666region23_32();

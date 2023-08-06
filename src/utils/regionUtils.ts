@@ -161,9 +161,9 @@ class RegionUtils {
     }
 
 
-    // GRIDLINES - orthogonal
+    // GRIDLINES - orthogonal and diagonal
 
-    private static getRowsForArea(ids: number[], masterWidth: number, direction: number = RegionUtils.RIGHT): number[][] {
+    private static getRowsForAreaByDirection(ids: number[], masterWidth: number, direction: number = RegionUtils.RIGHT): number[][] {
         if (ids.length === 0 || (direction & (RegionUtils.RIGHT | RegionUtils.LEFT)) === 0) {
             return [];
         }
@@ -190,7 +190,7 @@ class RegionUtils {
         return rows;
     }
 
-    private static getColumnsForArea(ids: number[], masterWidth: number, direction: number = RegionUtils.DOWN): number[][] {
+    private static getColumnsForAreaByDirection(ids: number[], masterWidth: number, direction: number = RegionUtils.DOWN): number[][] {
         if (ids.length === 0 || (direction & (RegionUtils.UP | RegionUtils.DOWN)) === 0) {
             return [];
         }
@@ -213,9 +213,48 @@ class RegionUtils {
         return columns;
     }
 
-    // return indexes for each gridline in specified directions
+    private static getDiagonalGridlinesForAreaByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
+        if (ids.length === 0 || (direction & RegionUtils.ALL_DIRS_DIAGONAL) === 0) {
+            return [];
+        }
+        let isTopLeft = (direction & (RegionUtils.DOWN_RIGHT | RegionUtils.UP_LEFT)) !== 0;
+        let diagonalGridlines: number[][] = [];
+        let usedIdCount = 0;
+        let diagonalId = 0;
+        let startId = isTopLeft ? masterWidth - 1 : 0;
+        let spacing = isTopLeft ? masterWidth + 1 : masterWidth - 1;
+        while (usedIdCount < ids.length) {
+            let gridline: number[] = [];
+
+            let gridlineLength = isTopLeft ? (masterWidth - startId % masterWidth) : (startId % masterWidth + 1);
+            for (let i = 0; i < gridlineLength; i++) {
+                let nextId = startId + i * spacing;
+                if (ArrayUtils.indexOfNumberSorted(ids, nextId) !== -1) {
+                    gridline.push(nextId);
+                    usedIdCount++;
+                }
+            }
+
+            if (gridline.length !== 0) {
+                if ((direction & (RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) !== 0) {
+                    gridline.reverse();
+                }
+                diagonalGridlines.push(gridline);
+            }
+
+            diagonalId++;
+            if (diagonalId < masterWidth) {
+                startId += isTopLeft ? -1 : 1;
+            } else {
+                startId += masterWidth;
+            }
+        }
+        return diagonalGridlines;
+    }
+
+    // return indexes for each gridline in specified directions - can be diagonal
     public static getGridlinesForArea(ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN): number[][] {
-        if ((directions & ~(RegionUtils.ALL_DIRS_4)) !== 0) {
+        if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
             throw "InvalidGridlineDirections: " + directions;
         }
         if (ids.length === 0) {
@@ -228,15 +267,23 @@ class RegionUtils {
             switch (direction) {
                 case RegionUtils.UP:
                 case RegionUtils.DOWN:
-                    gridlines = gridlines.concat(RegionUtils.getColumnsForArea(ids, masterWidth, direction));
+                    gridlines = gridlines.concat(RegionUtils.getColumnsForAreaByDirection(ids, masterWidth, direction));
                     break;
                 case RegionUtils.RIGHT:
                 case RegionUtils.LEFT:
-                    gridlines = gridlines.concat(RegionUtils.getRowsForArea(ids, masterWidth, direction));
+                    gridlines = gridlines.concat(RegionUtils.getRowsForAreaByDirection(ids, masterWidth, direction));
+                    break;
+                case RegionUtils.DOWN_RIGHT:
+                case RegionUtils.DOWN_LEFT:
+                case RegionUtils.UP_LEFT:
+                case RegionUtils.UP_RIGHT:
+                    gridlines = gridlines.concat(RegionUtils.getDiagonalGridlinesForAreaByDirection(ids, masterWidth, direction));
             }
         }
         return gridlines;
     }
+
+    // REGIONS
 
     // input: sortedIds
     public static getRegionsForRectangle(ids: number[], subHeight: number, subWidth: number): number[][] {
@@ -262,6 +309,7 @@ class RegionUtils {
     public static getRegionSudokuRegionsForRectangle(ids: number[], masterWidth: number, subHeight: number, subWidth: number): number[][] {
         return RegionUtils.getRegionsForRectangle(ids, subHeight, subWidth).concat(RegionUtils.getGridlinesForArea(ids, masterWidth));
     }
+
 
     // LINES - orthogonal and diagonal
 
@@ -1668,8 +1716,8 @@ class RegionUtils {
             throw "Invalid directions for Star product regions: " + directions;
         }
 
-        let allRows = RegionUtils.getRowsForArea(ids, masterWidth, RegionUtils.RIGHT);
-        let allCols = RegionUtils.getColumnsForArea(ids, masterWidth, RegionUtils.DOWN);
+        let allRows = RegionUtils.getRowsForAreaByDirection(ids, masterWidth, RegionUtils.RIGHT);
+        let allCols = RegionUtils.getColumnsForAreaByDirection(ids, masterWidth, RegionUtils.DOWN);
         if (allRows.length < rowCount || allCols.length < colCount) {
             throw `Not enough rows or columns for the desired row or column count in star product region generation.
             rows.length ${allRows.length}, rowCount ${rowCount}, columns.length ${allCols.length}, columnCount ${colCount}`;
