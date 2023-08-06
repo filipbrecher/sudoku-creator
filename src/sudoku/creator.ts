@@ -206,7 +206,7 @@ class Creator {
                 if (binarySize > 31) {
                     throw "Can't create basic sudoku of binarySize bigger than 31.";
                 } else if (binarySize < 1) {
-                    throw "Can't create basic sudou of binarySize smaller than 1.";
+                    throw "Can't create basic sudoku of binarySize smaller than 1.";
                 }
                 fullBinary = (1 << binarySize) - 1;
                 digitsRepeat = binarySize < size;
@@ -1465,298 +1465,305 @@ class Creator {
             },
 
             parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
-                if (size === 4) {
-                    let sudoku = new Sudoku(6, 6);
-                    sudoku.name = "parkety";
+                let sudoku: Sudoku;
+                let area: number[];
+                let rows: number[][];
+                let columns: number[][];
+                let regions: number[][];
+                let topLeftCorners: number[]; let normal: number[]; let big: number[];
+                let topLeftDiagonal: number[]; let bottomLeftDiagonal: number[];
+                switch (size) {
+                    case 4:
+                        sudoku = new Sudoku(6, 6);
 
-                    let area = [
-                        0, 2, 3, 4,
-                        7, 9,
-                        12, 17,
-                        18, 19, 21, 23,
-                        24, 28,
-                        32, 33
-                    ];
+                        area = [
+                            0, 2, 3, 4,
+                            7, 9,
+                            12, 17,
+                            18, 19, 21, 23,
+                            24, 28,
+                            32, 33
+                        ];
 
-                    let rows = [
-                        [0, 2, 3, 4],
-                        [0, 7, 9, 4],
-                        [12, 7, 9, 17],
-                        [18, 19, 21, 23],
-                        [24, 19, 21, 28],
-                        [24, 32, 33, 28],
-                    ];
+                        rows = [
+                            [0, 2, 3, 4],
+                            [0, 7, 9, 4],
+                            [12, 7, 9, 17],
+                            [18, 19, 21, 23],
+                            [24, 19, 21, 28],
+                            [24, 32, 33, 28],
+                        ];
 
-                    let columns = [
-                        [0, 12, 18, 24],
-                        [0, 7, 19, 24],
-                        [2, 7, 19, 32],
-                        [3, 9, 21, 33],
-                        [4, 9, 21, 28],
-                        [4, 17, 23, 28],
-                    ];
+                        columns = [
+                            [0, 12, 18, 24],
+                            [0, 7, 19, 24],
+                            [2, 7, 19, 32],
+                            [3, 9, 21, 33],
+                            [4, 9, 21, 28],
+                            [4, 17, 23, 28],
+                        ];
 
-                    let regions = [
-                        [0, 2, 7, 12],
-                        [3, 4, 9, 17],
-                        [18, 19, 24, 32],
-                        [21, 23, 28, 33],
-                    ];
+                        regions = [
+                            [0, 2, 7, 12],
+                            [3, 4, 9, 17],
+                            [18, 19, 24, 32],
+                            [21, 23, 28, 33],
+                        ];
 
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        Solver.flags.NORMAL_DOUBLE,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(columns, regions)
-                    );
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            Solver.flags.NORMAL_DOUBLE,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(columns, regions)
+                        );
 
-                    let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 2, 2, 3, 3);
-                    let regs3x3: number[][] = [];
-                    for (let i = 0; i < topLeftCorners.length; i++) {
-                        regs3x3.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 3));
-                    }
-                    sudoku.addCustomDisplays(Display.region.normal.display, regs3x3);
+                        topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 2, 2, 3, 3);
+                        let regs3x3: number[][] = [];
+                        for (let i = 0; i < topLeftCorners.length; i++) {
+                            regs3x3.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 3));
+                        }
+                        sudoku.addCustomDisplays(Display.region.normal.display, regs3x3);
 
-                    let normal = [2, 3, 12, 17, 18, 23, 32, 33];
-                    sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
+                        normal = [2, 3, 12, 17, 18, 23, 32, 33];
+                        sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
 
-                    let topLeftDiagonal = [10, 25];
-                    let bottomLeftDiagonal = [7, 28];
-                    sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-                    sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+                        topLeftDiagonal = [10, 25];
+                        bottomLeftDiagonal = [7, 28];
+                        sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
-                    // add binary displays
-                    let big = [0, 4, 7, 9, 19, 21, 24, 28];
-                    sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, big);
+                        // add binary displays
+                        big = [0, 4, 7, 9, 19, 21, 24, 28];
+                        sudoku.addBinaryDisplay(Display.binary.default.display, normal);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, big);
 
-                    if ( !hintsInBig) {
-                        sudoku.updateBoardPreset("task", big, 0);
-                    }
+                        if ( !hintsInBig) {
+                            sudoku.updateBoardPreset("task", big, 0);
+                        }
 
-                    sudoku.updateBoardPreset("fullBinary", area, 15);
-                    sudoku.updateGivens("binaries", null, 3);
-                    sudoku.updateBuilderTries(100, 2, 200);
-                    sudoku.updateSolverFlags(Solver.flags.BRUTEFORCE);
-                    Builder.build(sudoku);
-                    return sudoku;
-                } else if (size === 6) {
-                    let sudoku = new Sudoku(9, 8);
-                    sudoku.name = "parkety";
+                        sudoku.updateBoardPreset("fullBinary", area, 15);
+                        sudoku.updateGivens("binaries", null, 3);
+                        sudoku.updateBuilderTries(100, 2, 200);
+                        sudoku.updateSolverFlags(Solver.flags.BRUTEFORCE);
+                        break;
+                    case 6:
+                        sudoku = new Sudoku(9, 8);
 
-                    let area = [
-                        0, 1, 3, 4, 5, 7,
-                        10, 12,
-                        16, 17, 22, 23,
-                        24, 25, 26, 28, 30, 31,
-                        32, 33, 37, 39,
-                        43, 44,
-                        48, 49, 51, 52, 53, 55,
-                        58, 60,
-                        64, 65, 70, 71
-                    ];
+                        area = [
+                            0, 1, 3, 4, 5, 7,
+                            10, 12,
+                            16, 17, 22, 23,
+                            24, 25, 26, 28, 30, 31,
+                            32, 33, 37, 39,
+                            43, 44,
+                            48, 49, 51, 52, 53, 55,
+                            58, 60,
+                            64, 65, 70, 71
+                        ];
 
-                    let rows = [
-                        [0, 1, 3, 4, 5, 7],
-                        [0, 1, 10, 12, 5, 7],
-                        [16, 17, 10, 12, 22, 23],
-                        [24, 25, 26, 28, 30, 31],
-                        [32, 33, 26, 28, 37, 39],
-                        [32, 33, 43, 44, 37, 39],
-                        [48, 49, 51, 52, 53, 55],
-                        [48, 49, 58, 60, 53, 55],
-                        [64, 65, 58, 60, 70, 71],
-                    ];
+                        rows = [
+                            [0, 1, 3, 4, 5, 7],
+                            [0, 1, 10, 12, 5, 7],
+                            [16, 17, 10, 12, 22, 23],
+                            [24, 25, 26, 28, 30, 31],
+                            [32, 33, 26, 28, 37, 39],
+                            [32, 33, 43, 44, 37, 39],
+                            [48, 49, 51, 52, 53, 55],
+                            [48, 49, 58, 60, 53, 55],
+                            [64, 65, 58, 60, 70, 71],
+                        ];
 
-                    let columns = [
-                        [0, 16, 24, 32, 48, 64],
-                        [1, 17, 25, 33, 49, 65],
-                        [1, 10, 26, 33, 49, 58],
-                        [3, 10, 26, 43, 51, 58],
-                        [4, 12, 28, 44, 52, 60],
-                        [5, 12, 28, 37, 53, 60],
-                        [5, 22, 30, 37, 53, 70],
-                        [7, 23, 31, 39, 55, 71],
-                    ];
+                        columns = [
+                            [0, 16, 24, 32, 48, 64],
+                            [1, 17, 25, 33, 49, 65],
+                            [1, 10, 26, 33, 49, 58],
+                            [3, 10, 26, 43, 51, 58],
+                            [4, 12, 28, 44, 52, 60],
+                            [5, 12, 28, 37, 53, 60],
+                            [5, 22, 30, 37, 53, 70],
+                            [7, 23, 31, 39, 55, 71],
+                        ];
 
-                    let regions = [
-                        [0, 1, 3, 10, 16, 17],
-                        [4, 5, 7, 12, 22, 23],
-                        [24, 25, 26, 32, 33, 43],
-                        [28, 30, 31, 37, 39, 44],
-                        [48, 49, 51, 58, 64, 65],
-                        [52, 53, 55, 60, 70, 71],
-                    ]
+                        regions = [
+                            [0, 1, 3, 10, 16, 17],
+                            [4, 5, 7, 12, 22, 23],
+                            [24, 25, 26, 32, 33, 43],
+                            [28, 30, 31, 37, 39, 44],
+                            [48, 49, 51, 58, 64, 65],
+                            [52, 53, 55, 60, 70, 71],
+                        ]
 
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        Solver.flags.NORMAL_TRIPLE,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(columns, regions)
-                    );
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            Solver.flags.NORMAL_TRIPLE,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(columns, regions)
+                        );
 
-                    let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 3, 4);
-                    let regs3x4: number[][] = [];
-                    for (let i = 0; i < topLeftCorners.length; i++) {
-                        regs3x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 4));
-                    }
-                    sudoku.addCustomDisplays(Display.region.normal.display, regs3x4);
+                        topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 3, 4);
+                        let regs3x4: number[][] = [];
+                        for (let i = 0; i < topLeftCorners.length; i++) {
+                            regs3x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 4));
+                        }
+                        sudoku.addCustomDisplays(Display.region.normal.display, regs3x4);
 
-                    let normal = [3, 4, 16, 17, 22, 23, 24, 25, 30, 31, 43, 44, 51, 52, 64, 65, 70, 71];
-                    let rightBorder = [0, 8, 6, 14, 32, 40, 38, 46, 48, 56, 54, 62];
-                    sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
-                    sudoku.addCustomDisplay(Display.custom.parquet.displayRightBorderNormal, rightBorder);
+                        normal = [3, 4, 16, 17, 22, 23, 24, 25, 30, 31, 43, 44, 51, 52, 64, 65, 70, 71];
+                        let rightBorder = [0, 8, 6, 14, 32, 40, 38, 46, 48, 56, 54, 62];
+                        sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
+                        sudoku.addCustomDisplay(Display.custom.parquet.displayRightBorderNormal, rightBorder);
 
 
-                    let topLeftDiagonal = [13, 34, 61];
-                    let bottomLeftDiagonal = [10, 37, 58];
-                    sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-                    sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+                        topLeftDiagonal = [13, 34, 61];
+                        bottomLeftDiagonal = [10, 37, 58];
+                        sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
-                    // add binary displays
-                    let bottom = [0, 7, 32, 39, 48, 55];
-                    let bottomRight = [1, 5, 10, 12, 26, 28, 33, 37, 49, 53, 58, 60];
-                    sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bottom);
-                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, bottomRight);
+                        // add binary displays
+                        let bottom = [0, 7, 32, 39, 48, 55];
+                        let bottomRight = [1, 5, 10, 12, 26, 28, 33, 37, 49, 53, 58, 60];
+                        sudoku.addBinaryDisplay(Display.binary.default.display, normal);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bottom);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, bottomRight);
 
-                    if ( !hintsInBig) {
-                        sudoku.updateBoardPreset("task", bottom.concat(bottomRight), 0);
-                    }
+                        if ( !hintsInBig) {
+                            sudoku.updateBoardPreset("task", bottom.concat(bottomRight), 0);
+                        }
 
-                    sudoku.updateBoardPreset("fullBinary", area, 63);
-                    // sudoku.updateGivens("binaries", null, 6);
-                    sudoku.updateBuilderTries(100, 2, 200);
-                    sudoku.updateSolverFlags(Solver.flags.BRUTEFORCE);
-                    Builder.build(sudoku);
-                    return sudoku;
-                } else {
-                    let sudoku = new Sudoku(12, 12);
-                    sudoku.name = "parkety";
+                        sudoku.updateBoardPreset("fullBinary", area, 63);
+                        // sudoku.updateGivens("binaries", null, 6);
+                        sudoku.updateBuilderTries(100, 2, 200);
+                        sudoku.updateSolverFlags(Solver.flags.BRUTEFORCE);
+                        break;
+                    case 9:
+                        sudoku = new Sudoku(12, 12);
 
-                    let area = [
-                        0, 2, 3, 4, 5, 6, 8, 10, 11,
-                        13, 15, 16, 17, 21, 23,
-                        24, 26, 28, 31, 32, 34,
-                        36, 37, 42, 43, 44, 45,
-                        48, 49, 50, 52, 54, 55, 56, 57, 58,
-                        60, 61, 65, 67, 68, 69,
-                        72, 75, 76, 78, 80, 83,
-                        86, 87, 88, 89, 94, 95,
-                        96, 98, 99, 100, 101, 102, 104, 106, 107,
-                        109, 111, 112, 113, 117, 119,
-                        120, 122, 124, 127, 128, 130,
-                        132, 133, 138, 139, 140, 141,
-                    ];
+                        area = [
+                            0, 2, 3, 4, 5, 6, 8, 10, 11,
+                            13, 15, 16, 17, 21, 23,
+                            24, 26, 28, 31, 32, 34,
+                            36, 37, 42, 43, 44, 45,
+                            48, 49, 50, 52, 54, 55, 56, 57, 58,
+                            60, 61, 65, 67, 68, 69,
+                            72, 75, 76, 78, 80, 83,
+                            86, 87, 88, 89, 94, 95,
+                            96, 98, 99, 100, 101, 102, 104, 106, 107,
+                            109, 111, 112, 113, 117, 119,
+                            120, 122, 124, 127, 128, 130,
+                            132, 133, 138, 139, 140, 141,
+                        ];
 
-                    let rows = [
-                        [0, 2, 3, 4, 5, 6, 8, 10, 11],
-                        [0, 13, 15, 16, 17, 6, 8, 21, 23],
-                        [24, 13, 26, 28, 17, 31, 32, 21, 34],
-                        [36, 37, 26, 28, 42, 43, 44, 45, 34],
-                        [48, 49, 50, 52, 54, 55, 56, 57, 58],
-                        [60, 61, 50, 52, 65, 67, 68, 69, 58],
-                        [72, 61, 75, 76, 65, 78, 80, 69, 83],
-                        [72, 86, 87, 88, 89, 78, 80, 94, 95],
-                        [96, 98, 99, 100, 101, 102, 104, 106, 107],
-                        [96, 109, 111, 112, 113, 102, 104, 117, 119],
-                        [120, 109, 122, 124, 113, 127, 128, 117, 130],
-                        [132, 133, 122, 124, 138, 139, 140, 141, 130],
-                    ];
+                        rows = [
+                            [0, 2, 3, 4, 5, 6, 8, 10, 11],
+                            [0, 13, 15, 16, 17, 6, 8, 21, 23],
+                            [24, 13, 26, 28, 17, 31, 32, 21, 34],
+                            [36, 37, 26, 28, 42, 43, 44, 45, 34],
+                            [48, 49, 50, 52, 54, 55, 56, 57, 58],
+                            [60, 61, 50, 52, 65, 67, 68, 69, 58],
+                            [72, 61, 75, 76, 65, 78, 80, 69, 83],
+                            [72, 86, 87, 88, 89, 78, 80, 94, 95],
+                            [96, 98, 99, 100, 101, 102, 104, 106, 107],
+                            [96, 109, 111, 112, 113, 102, 104, 117, 119],
+                            [120, 109, 122, 124, 113, 127, 128, 117, 130],
+                            [132, 133, 122, 124, 138, 139, 140, 141, 130],
+                        ];
 
-                    let columns = [
-                        [0, 24, 36, 48, 60, 72, 96, 120, 132],
-                        [0, 13, 37, 49, 61, 72, 96, 109, 133],
-                        [2, 13, 26, 50, 61, 86, 98, 109, 122],
-                        [3, 15, 26, 50, 75, 87, 99, 111, 122],
-                        [4, 16, 28, 52, 76, 88, 100, 112, 124],
-                        [5, 17, 28, 52, 65, 89, 101, 113, 124],
-                        [6, 17, 42, 54, 65, 78, 102, 113, 138],
-                        [6, 31, 43, 55, 67, 78, 102, 127, 139],
-                        [8, 32, 44, 56, 68, 80, 104, 128, 140],
-                        [8, 21, 45, 57, 69, 80, 104, 117, 141],
-                        [10, 21, 34, 58, 69, 94, 106, 117, 130],
-                        [11, 23, 34, 58, 83, 95, 107, 119, 130],
-                    ];
+                        columns = [
+                            [0, 24, 36, 48, 60, 72, 96, 120, 132],
+                            [0, 13, 37, 49, 61, 72, 96, 109, 133],
+                            [2, 13, 26, 50, 61, 86, 98, 109, 122],
+                            [3, 15, 26, 50, 75, 87, 99, 111, 122],
+                            [4, 16, 28, 52, 76, 88, 100, 112, 124],
+                            [5, 17, 28, 52, 65, 89, 101, 113, 124],
+                            [6, 17, 42, 54, 65, 78, 102, 113, 138],
+                            [6, 31, 43, 55, 67, 78, 102, 127, 139],
+                            [8, 32, 44, 56, 68, 80, 104, 128, 140],
+                            [8, 21, 45, 57, 69, 80, 104, 117, 141],
+                            [10, 21, 34, 58, 69, 94, 106, 117, 130],
+                            [11, 23, 34, 58, 83, 95, 107, 119, 130],
+                        ];
 
-                    let regions = [
-                        [0, 2, 3, 15, 24, 13, 36, 37, 26],
-                        [4, 5, 6, 16, 17, 31, 28, 42, 43],
-                        [8, 10, 11, 23, 32, 21, 44, 45, 34],
-                        [48, 49, 50, 60, 61, 75, 72, 86, 87],
-                        [52, 54, 55, 67, 76, 65, 88, 89, 78],
-                        [56, 57, 58, 68, 69, 83, 80, 94, 95],
-                        [96, 98, 99, 111, 120, 109, 132, 133, 122],
-                        [100, 101, 102, 112, 113, 127, 124, 138, 139],
-                        [104, 106, 107, 119, 128, 117, 140, 141, 130],
-                    ];
+                        regions = [
+                            [0, 2, 3, 15, 24, 13, 36, 37, 26],
+                            [4, 5, 6, 16, 17, 31, 28, 42, 43],
+                            [8, 10, 11, 23, 32, 21, 44, 45, 34],
+                            [48, 49, 50, 60, 61, 75, 72, 86, 87],
+                            [52, 54, 55, 67, 76, 65, 88, 89, 78],
+                            [56, 57, 58, 68, 69, 83, 80, 94, 95],
+                            [96, 98, 99, 111, 120, 109, 132, 133, 122],
+                            [100, 101, 102, 112, 113, 127, 124, 138, 139],
+                            [104, 106, 107, 119, 128, 117, 140, 141, 130],
+                        ];
 
-                    let bigGridlines = [
-                        [0, 13, 26, 28, 17, 6, 8, 21, 34],
-                        [72, 61, 50, 52, 65, 78, 80, 69, 58],
-                        [96, 109, 122, 124, 113, 102, 104, 117, 130],
-                        [0, 13, 26, 50, 61, 72, 96, 109, 122],
-                        [6, 17, 28, 52, 65, 78, 102, 113, 124],
-                        [8, 21, 34, 58, 69, 80, 104, 117, 130]
-                    ];
+                        let bigGridlines = [
+                            [0, 13, 26, 28, 17, 6, 8, 21, 34],
+                            [72, 61, 50, 52, 65, 78, 80, 69, 58],
+                            [96, 109, 122, 124, 113, 102, 104, 117, 130],
+                            [0, 13, 26, 50, 61, 72, 96, 109, 122],
+                            [6, 17, 28, 52, 65, 78, 102, 113, 124],
+                            [8, 21, 34, 58, 69, 80, 104, 117, 130]
+                        ];
 
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        Solver.flags.NORMAL_TRIPLE,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(columns, regions, bigGridlines)
-                    );
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            Solver.flags.NORMAL_TRIPLE,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(columns, regions, bigGridlines)
+                        );
 
-                    let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 3, 4, 4);
-                    let regs4x4: number[][] = [];
-                    for (let i = 0; i < topLeftCorners.length; i++) {
-                        regs4x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
-                    }
-                    sudoku.addCustomDisplays(Display.region.normal.display, regs4x4);
+                        topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 3, 4, 4);
+                        let regs4x4: number[][] = [];
+                        for (let i = 0; i < topLeftCorners.length; i++) {
+                            regs4x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
+                        }
+                        sudoku.addCustomDisplays(Display.region.normal.display, regs4x4);
 
-                    let normal = [
-                        2, 3, 4, 5, 10, 11, 15, 16, 23, 24, 31, 32, 36, 37, 42, 43, 44, 45,
-                        48, 49, 54, 55, 56, 57, 60, 67, 68, 75, 76, 83, 86, 87, 88, 89, 94, 95,
-                        98, 99, 100, 101, 106, 107, 111, 112, 119, 120, 127, 128, 132, 133, 138, 139, 140, 141
-                    ];
-                    sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
+                        normal = [
+                            2, 3, 4, 5, 10, 11, 15, 16, 23, 24, 31, 32, 36, 37, 42, 43, 44, 45,
+                            48, 49, 54, 55, 56, 57, 60, 67, 68, 75, 76, 83, 86, 87, 88, 89, 94, 95,
+                            98, 99, 100, 101, 106, 107, 111, 112, 119, 120, 127, 128, 132, 133, 138, 139, 140, 141
+                        ];
+                        sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
 
-                    let topLeftDiagonal = [18, 29, 62, 73, 70, 81, 114, 125];
-                    let bottomLeftDiagonal = [13, 26, 21, 34, 65, 78, 109, 122, 117, 130];
-                    sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-                    sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+                        topLeftDiagonal = [18, 29, 62, 73, 70, 81, 114, 125];
+                        bottomLeftDiagonal = [13, 26, 21, 34, 65, 78, 109, 122, 117, 130];
+                        sudoku.addCustomDisplay(Display.custom.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+                        sudoku.addCustomDisplay(Display.custom.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
-                    // add binary displays
-                    let big = [
-                        0, 13, 26, 28, 17, 6, 8, 21, 34,
-                        72, 61, 50, 52, 65, 78, 80, 69, 58,
-                        96, 109, 122, 124, 113, 102, 104, 117, 130
-                    ];
-                    sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                    sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, big);
+                        // add binary displays
+                        big = [
+                            0, 13, 26, 28, 17, 6, 8, 21, 34,
+                            72, 61, 50, 52, 65, 78, 80, 69, 58,
+                            96, 109, 122, 124, 113, 102, 104, 117, 130
+                        ];
+                        sudoku.addBinaryDisplay(Display.binary.default.display, normal);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, big);
 
-                    // custom task bins
-                    // let haveTask = [10, 23, 32, 45, 54, 67, 76, 89, 120, 133, 98, 111,];
-                    // haveTask = [2, 15, 24, 37, 54, 67, 76, 89, 106, 119, 128, 141];
-                    // sudoku.updateBoardPreset("task", area, 0);
-                    // sudoku.updateBoardPreset("task", haveTask, 1);
+                        // custom task bins
+                        // let haveTask = [10, 23, 32, 45, 54, 67, 76, 89, 120, 133, 98, 111,];
+                        // haveTask = [2, 15, 24, 37, 54, 67, 76, 89, 106, 119, 128, 141];
+                        // sudoku.updateBoardPreset("task", area, 0);
+                        // sudoku.updateBoardPreset("task", haveTask, 1);
 
-                    if ( !hintsInBig) {
-                        sudoku.updateBoardPreset("task", big, 0);
-                    }
+                        if ( !hintsInBig) {
+                            sudoku.updateBoardPreset("task", big, 0);
+                        }
 
-                    sudoku.updateBoardPreset("fullBinary", area, 511);
-                    // sudoku.updateGivens("binaries", null, 9);
-                    sudoku.updateBuilderTries(1000, 20, 20000);
-                    Builder.build(sudoku);
-                    return sudoku;
+                        sudoku.updateBoardPreset("fullBinary", area, 511);
+                        // sudoku.updateGivens("binaries", null, 9);
+                        sudoku.updateBuilderTries(1000, 20, 20000);
+                        break;
+                    default:
+                        throw "Invalid parquet size: " + size;
                 }
+                sudoku.name = "parkety";
+                Builder.build(sudoku);
+                return sudoku;
             },
 
             parquetOther66(hintsInBig: boolean = false): Sudoku {
@@ -1870,349 +1877,457 @@ class Creator {
             },
 
             halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): Sudoku {
-                if (size === 4) {
-                    let sudoku = new Sudoku(6, 4);
-                    sudoku.name = "halved squares";
-                    sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: 3, x: 3}});
+                let height = size * 1.5;
+                let width = size;
+                let sudoku = new Sudoku(height, width);
+                sudoku.name = "halved squares";
+                sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}});
+                let area: number[];
+                let rows: number[][];
+                let cols: number[][];
+                let regions: number[][];
+                let pairs: [number, number][];
+                let visibleArea: number[]; let visibleRegs: number[][]; let diagonals: number[];
+                switch (size) {
+                    case 4:
+                        area = RegionUtils.getRectangle(0, sudoku.width, 6, 4);
 
-                    let area = RegionUtils.getRectangle(0, sudoku.width, 6, 4);
+                        rows = [
+                            [0, 1, 2, 3, 16, 18],
+                            [4, 5, 6, 7, 17, 19],
+                            [8, 9, 10, 11, 20, 22],
+                            [12, 13, 14, 15, 21, 23],
+                        ];
+                        cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
+                        regions = [
+                            [0, 1, 4, 5, 16, 17],
+                            [2, 3, 6, 7, 18, 19],
+                            [8, 9, 12, 13, 20, 21],
+                            [10, 11, 14, 15, 22, 23]
+                        ];
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(cols, regions)
+                        );
 
-                    let rows = [
-                        [0, 1, 2, 3, 16, 18],
-                        [4, 5, 6, 7, 17, 19],
-                        [8, 9, 10, 11, 20, 22],
-                        [12, 13, 14, 15, 21, 23],
-                    ];
-                    let cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
-                    let regions = [
-                        [0, 1, 4, 5, 16, 17],
-                        [2, 3, 6, 7, 18, 19],
-                        [8, 9, 12, 13, 20, 21],
-                        [10, 11, 14, 15, 22, 23]
-                    ];
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(cols, regions)
-                    );
+                        pairs = [[0, 16], [2, 18], [5, 17], [7, 19], [8, 20], [10, 22], [13, 21], [15, 23]]; // first is smaller
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.pair.greaterThanOrEqual.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            pairs,
+                            true,
+                            null,
+                            [-1]
+                        );
 
-                    let pairs = [[0, 16], [2, 18], [5, 17], [7, 19], [8, 20], [10, 22], [13, 21], [15, 23]]; // first is smaller
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.pair.greaterThanOrEqual.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        pairs,
-                        true,
-                        null,
-                        [-1]
-                    );
+                        visibleArea = RegionUtils.getRectangle(0, sudoku.width, 4, 4);
+                        visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 2);
+                        sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
+                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        diagonals = [0, 2, 5, 7, 8, 10, 13, 15];
+                        sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
 
-                    let visibleArea = RegionUtils.getRectangle(0, sudoku.width, 4, 4);
-                    let visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 2);
-                    sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                    sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
-                    let diagonals = [0, 2, 5, 7, 8, 10, 13, 15];
-                    sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
+                        sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight2Above, [21, 23]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight3Above, [17, 19, 20, 22]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [16, 18]);
 
-                    sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight2Above, [21, 23]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight3Above, [17, 19, 20, 22]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [16, 18]);
+                        if ( !hintsInHalved) {
+                            let halved = diagonals.concat(ArrayUtils.createArray1dIncremented(8, 16, 1));
+                            sudoku.updateBoardPreset("task", halved, 0);
+                        }
+                        break;
+                    case 6:
+                        area = RegionUtils.getRectangle(0, sudoku.width, 9, 6);
 
-                    if ( !hintsInHalved) {
-                        let halved = diagonals.concat(ArrayUtils.createArray1dIncremented(8, 16, 1));
-                        sudoku.updateBoardPreset("task", halved, 0);
-                    }
-                    sudoku.updateBoardPreset("fullBinary", area, 63);
-                    Builder.build(sudoku);
-                    return sudoku;
-                } else if (size === 6) {
-                    let sudoku = new Sudoku(9, 6);
-                    sudoku.name = "halved squares";
-                    sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: 5, x: 5}});
+                        rows = [
+                            [0, 1, 2, 3, 4, 5, 36, 38, 40],
+                            [6, 7, 8, 9, 10, 11, 37, 39, 41],
+                            [12, 13, 14, 15, 16, 17, 42, 44, 46],
+                            [18, 19, 20, 21, 22, 23, 43, 45, 47],
+                            [24, 25, 26, 27, 28, 29, 48, 50, 52],
+                            [30, 31, 32, 33, 34, 35, 49, 51, 53],
+                        ];
+                        cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
+                        regions = [
+                            [0, 1, 2, 6, 7, 8, 36, 37, 38],
+                            [3, 4, 5, 9, 10, 11, 39, 40, 41],
+                            [12, 13, 14, 18, 19, 20, 42, 43, 44],
+                            [15, 16, 17, 21, 22, 23, 45, 46, 47],
+                            [24, 25, 26, 30, 31, 32, 48, 49, 50],
+                            [27, 28, 29, 33, 34, 35, 51, 52, 53],
+                        ];
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(cols, regions)
+                        );
 
-                    let area = RegionUtils.getRectangle(0, sudoku.width, 9, 6);
+                        pairs = [
+                            [0, 36], [2, 38], [4, 40], [7, 37], [9, 39], [11, 41], [12, 42], [14, 44], [16, 46],
+                            [19, 43], [21, 45], [23, 47], [24, 48], [26, 50], [28, 52], [31, 49], [33, 51], [35, 53],
+                        ]; // first is smaller
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.pair.greaterThanOrEqual.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            pairs,
+                            true,
+                            null,
+                            [-1]
+                        );
 
-                    let rows = [
-                        [0, 1, 2, 3, 4, 5, 36, 38, 40],
-                        [6, 7, 8, 9, 10, 11, 37, 39, 41],
-                        [12, 13, 14, 15, 16, 17, 42, 44, 46],
-                        [18, 19, 20, 21, 22, 23, 43, 45, 47],
-                        [24, 25, 26, 27, 28, 29, 48, 50, 52],
-                        [30, 31, 32, 33, 34, 35, 49, 51, 53],
-                    ];
-                    let cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
-                    let regions = [
-                        [0, 1, 2, 6, 7, 8, 36, 37, 38],
-                        [3, 4, 5, 9, 10, 11, 39, 40, 41],
-                        [12, 13, 14, 18, 19, 20, 42, 43, 44],
-                        [15, 16, 17, 21, 22, 23, 45, 46, 47],
-                        [24, 25, 26, 30, 31, 32, 48, 49, 50],
-                        [27, 28, 29, 33, 34, 35, 51, 52, 53],
-                    ];
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(cols, regions)
-                    );
+                        visibleArea = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+                        visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 3);
+                        sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
+                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        diagonals = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24, 26, 28, 31, 33, 35];
+                        sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
 
-                    let pairs = [
-                        [0, 36], [2, 38], [4, 40], [7, 37], [9, 39], [11, 41], [12, 42], [14, 44], [16, 46],
-                        [19, 43], [21, 45], [23, 47], [24, 48], [26, 50], [28, 52], [31, 49], [33, 51], [35, 53],
-                    ]; // first is smaller
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.pair.greaterThanOrEqual.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        pairs,
-                        true,
-                        null,
-                        [-1]
-                    );
+                        sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight3Above, [49, 51, 53]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [43, 45, 47, 48, 50, 52]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight5Above, [37, 39, 41, 42, 44, 46]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight6Above, [36, 38, 40]);
 
-                    let visibleArea = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-                    let visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 3);
-                    sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                    sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
-                    let diagonals = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24, 26, 28, 31, 33, 35];
-                    sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
+                        if ( !hintsInHalved) {
+                            let halved = diagonals.concat(ArrayUtils.createArray1dIncremented(18, 36, 1));
+                            sudoku.updateBoardPreset("task", halved, 0);
+                            sudoku.updateBuilderTries(1000, 1, 1000);
+                        }
+                        break;
+                    case 8:
+                        area = RegionUtils.getRectangle(0, sudoku.width, 12, 8);
 
-                    sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight3Above, [49, 51, 53]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [43, 45, 47, 48, 50, 52]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight5Above, [37, 39, 41, 42, 44, 46]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight6Above, [36, 38, 40]);
+                        rows = [
+                            [0, 1, 2, 3, 4, 5, 6, 7, 64, 66, 68, 70],
+                            [8, 9, 10, 11, 12, 13, 14, 15, 65, 67, 69, 71],
+                            [16, 17, 18, 19, 20, 21, 22, 23, 72, 74, 76, 78],
+                            [24, 25, 26, 27, 28, 29, 30, 31, 73, 75, 77, 79],
+                            [32, 33, 34, 35, 36, 37, 38, 39, 80, 82, 84, 86],
+                            [40, 41, 42, 43, 44, 45, 46, 47, 81, 83, 85, 87],
+                            [48, 49, 50, 51, 52, 53, 54, 55, 88, 90, 92, 94],
+                            [56, 57, 58, 59, 60, 61, 62, 63, 89, 91, 93, 95],
+                        ];
+                        cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
+                        regions = [
+                            [0, 1, 2, 3, 8, 9, 10, 11, 64, 65, 66, 67],
+                            [4, 5, 6, 7, 12, 13, 14, 15, 68, 69, 70, 71],
+                            [16, 17, 18, 19, 24, 25, 26, 27, 72, 73, 74, 75],
+                            [20, 21, 22, 23, 28, 29, 30, 31, 76, 77, 78, 79],
+                            [32, 33, 34, 35, 40, 41, 42, 43, 80, 81, 82, 83],
+                            [36, 37, 38, 39, 44, 45, 46, 47, 84, 85, 86, 87],
+                            [48, 49, 50, 51, 56, 57, 58, 59, 88, 89, 90, 91],
+                            [52, 53, 54, 55, 60, 61, 62, 63, 92, 93, 94, 95],
+                        ];
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(cols, regions)
+                        );
 
-                    if ( !hintsInHalved) {
-                        let halved = diagonals.concat(ArrayUtils.createArray1dIncremented(18, 36, 1));
-                        sudoku.updateBoardPreset("task", halved, 0);
-                        sudoku.updateBuilderTries(1000, 1, 1000);
-                    }
-                    sudoku.updateBoardPreset("fullBinary", area, 511);
-                    Builder.build(sudoku);
-                    return sudoku;
-                } else {
-                    let sudoku = new Sudoku(12, 8);
-                    sudoku.name = "halved squares";
-                    sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: 7, x: 7}});
+                        pairs = [
+                            [0, 64], [2, 66], [4, 68], [6, 70], [9, 65], [11, 67], [13, 69], [15, 71],
+                            [16, 72], [18, 74], [20, 76], [22, 78], [25, 73], [27, 75], [29, 77], [31, 79],
+                            [32, 80], [34, 82], [36, 84], [38, 86], [41, 81], [43, 83], [45, 85], [47, 87],
+                            [48, 88], [50, 90], [52, 92], [54, 94], [57, 89], [59, 91], [61, 93], [63, 95],
+                        ]; // first is smaller
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.pair.greaterThanOrEqual.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            pairs,
+                            true,
+                            null,
+                            [-1]
+                        );
 
-                    let area = RegionUtils.getRectangle(0, sudoku.width, 12, 8);
+                        visibleArea = RegionUtils.getRectangle(0, sudoku.width, 8, 8);
+                        visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 4);
+                        sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
+                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        diagonals = [0, 2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 25, 27, 29, 31,
+                            32, 34, 36, 38, 41, 43, 45, 47, 48, 50, 52, 54, 57, 59, 61, 63];
+                        sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
 
-                    let rows = [
-                        [0, 1, 2, 3, 4, 5, 6, 7, 64, 66, 68, 70],
-                        [8, 9, 10, 11, 12, 13, 14, 15, 65, 67, 69, 71],
-                        [16, 17, 18, 19, 20, 21, 22, 23, 72, 74, 76, 78],
-                        [24, 25, 26, 27, 28, 29, 30, 31, 73, 75, 77, 79],
-                        [32, 33, 34, 35, 36, 37, 38, 39, 80, 82, 84, 86],
-                        [40, 41, 42, 43, 44, 45, 46, 47, 81, 83, 85, 87],
-                        [48, 49, 50, 51, 52, 53, 54, 55, 88, 90, 92, 94],
-                        [56, 57, 58, 59, 60, 61, 62, 63, 89, 91, 93, 95],
-                    ];
-                    let cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
-                    let regions = [
-                        [0, 1, 2, 3, 8, 9, 10, 11, 64, 65, 66, 67],
-                        [4, 5, 6, 7, 12, 13, 14, 15, 68, 69, 70, 71],
-                        [16, 17, 18, 19, 24, 25, 26, 27, 72, 73, 74, 75],
-                        [20, 21, 22, 23, 28, 29, 30, 31, 76, 77, 78, 79],
-                        [32, 33, 34, 35, 40, 41, 42, 43, 80, 81, 82, 83],
-                        [36, 37, 38, 39, 44, 45, 46, 47, 84, 85, 86, 87],
-                        [48, 49, 50, 51, 56, 57, 58, 59, 88, 89, 90, 91],
-                        [52, 53, 54, 55, 60, 61, 62, 63, 92, 93, 94, 95],
-                    ];
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(cols, regions)
-                    );
+                        let normalDisplay = [1, 3, 5, 7, 8, 10, 12, 14, 17, 19, 21, 23, 24, 26, 28, 30,
+                            33, 35, 37, 39, 40, 42, 44, 46, 49, 51, 53, 55, 56, 58, 60, 62];
+                        sudoku.addBinaryDisplay(Display.binary.default.display, normalDisplay);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [89, 91, 93, 95]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight5Above, [81, 83, 85, 87, 88, 90, 92, 94]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight6Above, [73, 75, 77, 79, 80, 82, 84, 86]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight7Above, [65, 67, 69, 71, 72, 74, 76, 78]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight8Above, [64, 66, 68, 70]);
 
-                    let pairs = [
-                        [0, 64], [2, 66], [4, 68], [6, 70], [9, 65], [11, 67], [13, 69], [15, 71],
-                        [16, 72], [18, 74], [20, 76], [22, 78], [25, 73], [27, 75], [29, 77], [31, 79],
-                        [32, 80], [34, 82], [36, 84], [38, 86], [41, 81], [43, 83], [45, 85], [47, 87],
-                        [48, 88], [50, 90], [52, 92], [54, 94], [57, 89], [59, 91], [61, 93], [63, 95],
-                    ]; // first is smaller
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.pair.greaterThanOrEqual.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        pairs,
-                        true,
-                        null,
-                        [-1]
-                    );
-
-                    let visibleArea = RegionUtils.getRectangle(0, sudoku.width, 8, 8);
-                    let visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 4);
-                    sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                    sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
-                    let diagonals = [0, 2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 25, 27, 29, 31,
-                        32, 34, 36, 38, 41, 43, 45, 47, 48, 50, 52, 54, 57, 59, 61, 63];
-                    sudoku.addCustomDisplay(Display.custom.halvedSquares.displayDiagonals, diagonals);
-
-                    let normalDisplay = [1, 3, 5, 7, 8, 10, 12, 14, 17, 19, 21, 23, 24, 26, 28, 30,
-                        33, 35, 37, 39, 40, 42, 44, 46, 49, 51, 53, 55, 56, 58, 60, 62];
-                    sudoku.addBinaryDisplay(Display.binary.default.display, normalDisplay);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [89, 91, 93, 95]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight5Above, [81, 83, 85, 87, 88, 90, 92, 94]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight6Above, [73, 75, 77, 79, 80, 82, 84, 86]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight7Above, [65, 67, 69, 71, 72, 74, 76, 78]);
-                    sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight8Above, [64, 66, 68, 70]);
-
-                    if ( !hintsInHalved) {
-                        throw "8x8 size is not possible without any hints in halved cells.";
-                    }
-                    sudoku.updateBoardPreset("fullBinary", area, 4095);
-                    Builder.build(sudoku);
-                    return sudoku;
+                        if ( !hintsInHalved) {
+                            throw "8x8 size is not possible without any hints in halved cells.";
+                        }
+                        break;
+                    default:
+                        throw "Invalid halvedSquares size: " + size;
                 }
+                sudoku.updateBoardPreset("fullBinary", area, (1 << height) - 1);
+                Builder.build(sudoku);
+                return sudoku;
             },
 
             splitSquares(size: 4 | 6): Sudoku {
-                if (size === 4) {
-                    let sudoku = new Sudoku(6, 4);
-                    sudoku.name = "split squares";
-                    sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: 3, x: 3}});
+                let height = size * 1.5;
+                let width = size;
+                let sudoku = new Sudoku(height, width);
+                sudoku.name = "split squares";
+                sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}});
+                let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
+                let rows: number[][]; let cols: number[][]; let regions: number[][];
+                let visibleArea: number[]; let visibleRegs: number[][];
+                let horizontalLines: number[]; let verticalLines: number[];
+                switch (size) {
+                    case 4:
+                        rows = [
+                            [0, 1, 2, 3],
+                            [16, 1, 18, 3],
+                            [4, 5, 6, 7, 17, 19],
+                            [8, 9, 10, 11],
+                            [20, 9, 22, 11],
+                            [12, 13, 14, 15, 21, 23],
+                        ];
+                        cols = [
+                            [0, 4, 8, 12, 16, 20],
+                            [1, 5, 9, 13],
+                            [1, 17, 9, 21],
+                            [2, 6, 10, 14, 18, 22],
+                            [3, 7, 11, 15],
+                            [3, 19, 11, 23],
+                        ];
+                        regions = [
+                            [0, 1, 4, 5, 16, 17],
+                            [2, 3, 6, 7, 18, 19],
+                            [8, 9, 12, 13, 20, 21],
+                            [10, 11, 14, 15, 22, 23],
+                        ];
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(cols, regions)
+                        );
 
-                    let area = RegionUtils.getRectangle(0, sudoku.width, 6, 4);
+                        visibleArea = RegionUtils.getRectangle(0, sudoku.width, 4, 4);
+                        visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 2);
+                        sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
+                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        horizontalLines = [0, 2, 8, 10];
+                        verticalLines = [5, 7, 13, 15];
+                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
+                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
 
-                    let rows = [
-                        [0, 1, 2, 3],
-                        [16, 1, 18, 3],
-                        [4, 5, 6, 7, 17, 19],
-                        [8, 9, 10, 11],
-                        [20, 9, 22, 11],
-                        [12, 13, 14, 15, 21, 23],
-                    ];
-                    let cols = [
-                        [0, 4, 8, 12, 16, 20],
-                        [1, 5, 9, 13],
-                        [1, 17, 9, 21],
-                        [2, 6, 10, 14, 18, 22],
-                        [3, 7, 11, 15],
-                        [3, 19, 11, 23],
-                    ];
-                    let regions = [
-                        [0, 1, 4, 5, 16, 17],
-                        [2, 3, 6, 7, 18, 19],
-                        [8, 9, 12, 13, 20, 21],
-                        [10, 11, 14, 15, 22, 23],
-                    ];
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(cols, regions)
-                    );
+                        sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom3Above, [20, 22]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, [16, 18]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight2Above, [21, 23]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight3Above, [17, 19]);
+                        break;
+                    case 6:
+                        rows = [
+                            [0, 1, 2, 3, 4, 5],
+                            [36, 1, 38, 3, 40, 5],
+                            [6, 7, 8, 9, 10, 11, 37, 39, 41],
+                            [12, 13, 14, 15, 16, 17],
+                            [42, 13, 44, 15, 46, 17],
+                            [18, 19, 20, 21, 22, 23, 43, 45, 47],
+                            [24, 25, 26, 27, 28, 29],
+                            [48, 25, 50, 27, 52, 29],
+                            [30, 31, 32, 33, 34, 35, 49, 51, 53],
+                        ];
+                        cols = [
+                            [0, 6, 12, 18, 24, 30, 36, 42, 48],
+                            [1, 7, 13, 19, 25, 31],
+                            [1, 37, 13, 43, 25, 49],
+                            [2, 8, 14, 20, 26, 32, 38, 44, 50],
+                            [3, 9, 15, 21, 27, 33],
+                            [3, 39, 15, 45, 27, 51],
+                            [4, 10, 16, 22, 28, 34, 40, 46, 52],
+                            [5, 11, 17, 23, 29, 35],
+                            [5, 41, 17, 47, 29, 53],
+                        ];
+                        regions = [
+                            [0, 1, 2, 6, 7, 8, 36, 37, 38],
+                            [3, 4, 5, 9, 10, 11, 39, 40, 41],
+                            [12, 13, 14, 18, 19, 20, 42, 43, 44],
+                            [15, 16, 17, 21, 22, 23, 45, 46, 47],
+                            [24, 25, 26, 30, 31, 32, 48, 49, 50],
+                            [27, 28, 29, 33, 34, 35, 51, 52, 53],
+                        ];
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            null,
+                            Display.none,
+                            true,
+                            true,
+                            rows.concat(cols, regions)
+                        );
 
-                    let visibleArea = RegionUtils.getRectangle(0, sudoku.width, 4, 4);
-                    let visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 2);
-                    sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                    sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
-                    let horizontalLines = [0, 2, 8, 10];
-                    let verticalLines = [5, 7, 13, 15];
-                    sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
-                    sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
+                        visibleArea = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+                        visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 3);
+                        sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
+                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        horizontalLines = [0, 2, 4, 12, 14, 16, 24, 26, 28];
+                        verticalLines = [7, 9, 11, 19, 21, 23, 31, 33, 35];
+                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
+                        sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
 
-                    sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom3Above, [20, 22]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, [16, 18]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight2Above, [21, 23]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight3Above, [17, 19]);
-
-                    sudoku.updateBoardPreset("fullBinary", area, 63);
-                    Builder.build(sudoku);
-                    return sudoku;
-                } else {
-                    let sudoku = new Sudoku(9, 6);
-                    sudoku.name = "split squares";
-                    sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: 5, x: 5}});
-
-                    let area = RegionUtils.getRectangle(0, sudoku.width, 9, 6);
-
-                    let rows = [
-                        [0, 1, 2, 3, 4, 5],
-                        [36, 1, 38, 3, 40, 5],
-                        [6, 7, 8, 9, 10, 11, 37, 39, 41],
-                        [12, 13, 14, 15, 16, 17],
-                        [42, 13, 44, 15, 46, 17],
-                        [18, 19, 20, 21, 22, 23, 43, 45, 47],
-                        [24, 25, 26, 27, 28, 29],
-                        [48, 25, 50, 27, 52, 29],
-                        [30, 31, 32, 33, 34, 35, 49, 51, 53],
-                    ];
-                    let cols = [
-                        [0, 6, 12, 18, 24, 30, 36, 42, 48],
-                        [1, 7, 13, 19, 25, 31],
-                        [1, 37, 13, 43, 25, 49],
-                        [2, 8, 14, 20, 26, 32, 38, 44, 50],
-                        [3, 9, 15, 21, 27, 33],
-                        [3, 39, 15, 45, 27, 51],
-                        [4, 10, 16, 22, 28, 34, 40, 46, 52],
-                        [5, 11, 17, 23, 29, 35],
-                        [5, 41, 17, 47, 29, 53],
-                    ];
-                    let regions = [
-                        [0, 1, 2, 6, 7, 8, 36, 37, 38],
-                        [3, 4, 5, 9, 10, 11, 39, 40, 41],
-                        [12, 13, 14, 18, 19, 20, 42, 43, 44],
-                        [15, 16, 17, 21, 22, 23, 45, 46, 47],
-                        [24, 25, 26, 30, 31, 32, 48, 49, 50],
-                        [27, 28, 29, 33, 34, 35, 51, 52, 53],
-                    ];
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.normal.solve,
-                        null,
-                        Display.none,
-                        true,
-                        true,
-                        rows.concat(cols, regions)
-                    );
-
-                    let visibleArea = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-                    let visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 3);
-                    sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                    sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
-                    let horizontalLines = [0, 2, 4, 12, 14, 16, 24, 26, 28];
-                    let verticalLines = [7, 9, 11, 19, 21, 23, 31, 33, 35];
-                    sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
-                    sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
-
-                    sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, [48, 50, 52]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom5Above, [42, 44, 46]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom6Above, [36, 38, 40]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight3Above, [49, 51, 53]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight4Above, [43, 45, 47]);
-                    sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight5Above, [37, 39, 41]);
-
-                    sudoku.updateBoardPreset("fullBinary", area, 511);
-                    Builder.build(sudoku);
-                    return sudoku;
+                        sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, [48, 50, 52]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom5Above, [42, 44, 46]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom6Above, [36, 38, 40]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight3Above, [49, 51, 53]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight4Above, [43, 45, 47]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight5Above, [37, 39, 41]);
+                        break;
+                    default:
+                        throw "Invalid splitSquares size: " + size;
                 }
+                sudoku.updateBoardPreset("fullBinary", area, (1 << height) - 1);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            splitSquaresEverywhere(size: 4 | 6): Sudoku {
+                let height = size * 2;
+                let width = size;
+                let subHeight = 2;
+                let subWidth = size === 4 ? 2 : 3;
+
+                let sudoku = new Sudoku(height, width);
+                sudoku.name = "split squares";
+                sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}});
+
+                // add clues
+                let area = RegionUtils.getRectangle(0, size, height, width);
+                let visibleArea = RegionUtils.getRectangle(0, sudoku.width, size, size);
+
+                let rows: number[][] = [];
+                for (let i = 0; i < size * 2; i++) {
+                    let rowId = Math.floor(i / 2);
+                    let isOddRow = rowId % 2 === 0;
+                    let isTopRow = i % 2 === 0;
+                    let row: number[] = [];
+                    for (let j = 0; j < size; j++) {
+                        let cellId = rowId * size + j;
+                        let isOddCol = j % 2 === 0;
+                        let isHorizontallySplit = (isOddRow && isOddCol) || ( !isOddRow && !isOddCol);
+                        if (isHorizontallySplit) {
+                            row.push(cellId + (isTopRow ? 0 : size**2));
+                        } else {
+                            row.push(cellId);
+                            row.push(cellId + size**2);
+                        }
+                    }
+                    rows.push(row);
+                }
+
+                let cols: number[][] = [];
+                for (let i = 0; i < size * 2; i++) {
+                    let colId = Math.floor(i / 2);
+                    let isOddCol = colId % 2 === 0;
+                    let isLeftCol = i % 2 === 0;
+                    let col: number[] = [];
+                    for (let j = 0; j < size; j++) {
+                        let cellId = j * size + colId;
+                        let isOddRow = j % 2 === 0;
+                        let isVerticallySplit = (isOddRow && !isOddCol) || ( !isOddRow && isOddCol);
+                        if (isVerticallySplit) {
+                            col.push(cellId + (isLeftCol ? 0 : size**2));
+                        } else {
+                            col.push(cellId);
+                            col.push(cellId + size**2);
+                        }
+                    }
+                    cols.push(col);
+                }
+
+                let regions = RegionUtils.getRegionsForRectangle(visibleArea, subHeight, subWidth);
+                for (let i = 0; i < regions.length; i++) {
+                    let region = regions[i];
+                    let regLength = region.length;
+                    for (let j = 0; j < regLength; j++) {
+                        region.push(region[j] + size**2);
+                    }
+                }
+
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    null,
+                    Display.none,
+                    true,
+                    true,
+                    rows.concat(cols, regions)
+                );
+
+                // add custom displays and binary displays
+                let visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, subHeight, subWidth);
+                sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
+                sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+
+                let horizontalLines = [];
+                let verticalLines = [];
+                let bottomAbove = [];
+                let rightAbove = [];
+                for (let i = 0; i < size**2; i++) {
+                    let isOddRow = (Math.floor(i / size)) % 2 === 0;
+                    let isOddCol = (i % size) % 2 === 0;
+                    if ((isOddRow && isOddCol) || ( !isOddRow && !isOddCol)) {
+                        horizontalLines.push(i);
+                        bottomAbove.push(i + size**2);
+                    } else {
+                        verticalLines.push(i);
+                        rightAbove.push(i + size**2);
+                    }
+                }
+                sudoku.addCustomDisplay(Display.custom.splitSquares.displayHorizontalLine, horizontalLines);
+                sudoku.addCustomDisplay(Display.custom.splitSquares.displayVerticalLine, verticalLines);
+
+                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
+                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
+                switch (size) {
+                    case 4:
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, bottomAbove);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight4Above, rightAbove);
+                        break;
+                    case 6:
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom6Above, bottomAbove);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight6Above, rightAbove);
+                        break;
+                }
+                sudoku.updateBoardPreset("fullBinary", area, (1 << height) - 1);
+                Builder.build(sudoku);
+                return sudoku;
             },
 
             disjointGroups(size: 4 | 6 | 8 | 9): Sudoku {

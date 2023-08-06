@@ -191,6 +191,10 @@ class Display {
                 let displaySquare = square.frame.squares[square.y - 5][square.x];
                 Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
             },
+            displayRight6Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let displaySquare = square.frame.squares[square.y - 6][square.x];
+                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
+            },
         },
     }
 

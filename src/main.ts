@@ -248,7 +248,7 @@ class Main {
                 creator.printInBatches(2, true, true);
             },
 
-            fourConnected(copyCount: number, sudokuCount: number): void {
+            fourConnected(copyCount: number, sudokuCount: number, printSolution: boolean = true): void {
                 let creator = new Creator();
 
                 let left = sudokuCount;
@@ -262,7 +262,7 @@ class Main {
                 }
                 creator.setLastDimensions(sudokuCount, 415, 415);
 
-                creator.printInBatches(copyCount, true, true, 13);
+                creator.printInBatches(copyCount, printSolution, true, 13);
             },
         },
     }
@@ -319,7 +319,7 @@ class Main {
         let then = new Date().getTime();
 
         // return;
-        // this.create.turnaj.fourConnected(2, 10);
+        // this.create.turnaj.fourConnected(1, 1, false);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -341,6 +341,8 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.halvedSquares(8, true);
         // creator.nextSudoku = Creator.get.variations.splitSquares(4);
         // creator.nextSudoku = Creator.get.variations.splitSquares(6);
+        // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(4);
+        // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(6);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
