@@ -72,15 +72,21 @@ class CellContent {
         textShadow: boolean | null = null,
         shadowColor: string | null = null,
         textMultiplier: number | null = null,
+        doCenterMultiText: boolean | null = null,
     ): HTMLDivElement {
         if (rotation === null) {
             rotation = 0;
         }
         if (textMultiplier === null) {
-            textMultiplier = 1;
+            textMultiplier = 1.2;
+        }
+        if (doCenterMultiText === null) {
+            doCenterMultiText = false;
         }
         let sizeMultiplier = 0.85;
         let gridSize = Math.ceil(Math.sqrt(texts.length));
+        let gridHeight = Math.ceil(texts.length / gridSize);
+        let gridWidth = gridSize;
         let gridCellHeight = wrapperHeight / gridSize * sizeMultiplier;
         let gridCellWidth = wrapperWidth / gridSize * sizeMultiplier;
 
@@ -89,10 +95,16 @@ class CellContent {
         div.style.setProperty("height", `${100 * sizeMultiplier}%`);
         div.style.setProperty("width", `${100 * sizeMultiplier}%`);
 
-        let gridTemplateColumn = (GraphicUtils.getPxSize(gridCellWidth) + " ").toString().repeat(gridSize);
-        let gridTemplateRow = (GraphicUtils.getPxSize(gridCellHeight) + " ").toString().repeat(gridSize);
-        div.style.setProperty("--grid-template-columns", gridTemplateColumn);
+        let gridTemplateRow: string; let gridTemplateColumn: string;
+        if (doCenterMultiText) {
+            gridTemplateRow = `auto `.repeat(gridHeight);
+            gridTemplateColumn = `auto `.repeat(gridWidth);
+        } else {
+            gridTemplateRow = `${gridCellHeight}px `.repeat(gridSize);
+            gridTemplateColumn = `${gridCellWidth}px `.repeat(gridSize);
+        }
         div.style.setProperty("--grid-template-rows", gridTemplateRow);
+        div.style.setProperty("--grid-template-columns", gridTemplateColumn);
 
         for (let i = 0; i < texts.length; i++) {
             let text = texts[i];
@@ -132,10 +144,11 @@ class CellContent {
         textShadow: boolean | null = null,
         shadowColor: string | null = null,
         textMultiplier: number | null = null,
+        doCenterMultiText: boolean | null = null,
     ): HTMLDivElement {
         let div: HTMLDivElement;
         if (Array.isArray(text)) {
-            div = CellContent.getMultiTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
+            div = CellContent.getMultiTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, doCenterMultiText);
         } else {
             div = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
         }
@@ -206,6 +219,7 @@ class CellContent {
         textShadow: boolean | null = null,
         shadowColor: string | null = null,
         textMultiplier: number | null = null,
+        doCenterMultiText: boolean | null = null,
     ): HTMLDivElement {
         let textWrapper = document.createElement("div");
         textWrapper.classList.add("text-wrapper");
@@ -213,7 +227,7 @@ class CellContent {
             textWrapper.style.setProperty("z-index", "25");
         }
 
-        let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier);
+        let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, doCenterMultiText);
 
         textWrapper.appendChild(div);
         return textWrapper;

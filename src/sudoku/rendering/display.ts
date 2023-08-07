@@ -811,60 +811,6 @@ class Display {
                 if (hintValues.length > 1) {
                     div = CellContent.getText(square, "?", null, null, rotation);
                 } else {
-                    let areBelowTen = true;
-                    for (let i = 0; i < region.length; i++) {
-                        let square = frame.squares[region[i][0]][region[i][1]];
-                        if ((square.fullBinary! & ~((1 << 9) - 1)) !== 0) {
-                            areBelowTen = false;
-                            break;
-                        }
-                    }
-                    let first = Math.floor(hintValues[0] / 10000);
-                    let second = Math.floor((hintValues[0] % 10000) / 100);
-                    let third = hintValues[0] % 100;
-                    let hint = [third];
-                    if (first !== 0) {
-                        hint.push(first);
-                    }
-                    if (second !== 0) {
-                        hint.push(second);
-                    }
-                    ArrayUtils.sortNumbers(hint);
-                    if (hint.length === 1 || areBelowTen || hint.length === 2) {
-                        let text = "";
-                        for (let i = 0; i < hint.length; i++) {
-                            if ( !areBelowTen && i === 1) {
-                                text += " ";
-                            }
-                            text += hint[i];
-                        }
-                        let textMultiplier = 1;
-                        if (hint.length === 3) {
-                            textMultiplier = 2;
-                        } else if ( !areBelowTen) {
-                            textMultiplier = 1.6;
-                        }
-                        div = CellContent.getText(square, text, null, null, rotation, null, null, textMultiplier);
-                    } else {
-                        div = CellContent.getText(square, hint, Style.color.black, null, rotation);
-                    }
-                }
-                square.addContent(div);
-            },
-        },
-        firstSeenVariant: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
-                let square = frame.squares[y][x];
-                // let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                // let rotation = GraphicUtils.getRotationForTextDir(dir);
-                let div: HTMLDivElement;
-                if (hintValues.length > 1) {
-                    div = CellContent.getText(square, "?");
-                } else {
                     let hint = [];
                     let hintValue = hintValues[0];
                     while (hintValue !== 0) {
@@ -879,27 +825,26 @@ class Display {
                             break;
                         }
                     }
-
-                    if (hint.length === 1 || areBelowTen || hint.length === 2) {
-                        let text = "";
-                        for (let i = 0; i < hint.length; i++) {
-                            if ( !areBelowTen && i === 1) {
-                                text += " ";
-                            }
-                            text += hint[i];
-                        }
-                        let textMultiplier = 1;
-                        if (hint.length === 3) {
+                    let text = hint.length === 1 ? hint[0] : hint;
+                    let textMultiplier = 1;
+                    if (hint.length > 1) {
+                        if (areBelowTen) {
                             textMultiplier = 2;
-                        } else if ( !areBelowTen) {
-                            textMultiplier = 1.6;
+                        } else {
+                            textMultiplier = 1.4;
                         }
-                        div = CellContent.getText(square, text, null, null, null, null, null, textMultiplier);
-                    } else {
-                        div = CellContent.getText(square, hint, Style.color.black);
                     }
+
+                    ArrayUtils.sortNumbers(hint);
+                    div = CellContent.getText(square, text, null, null, rotation,
+                    null, null, textMultiplier, true);
                 }
                 square.addContent(div);
+            },
+        },
+        firstSeenVariant: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.line.outside.display(frame, region, hintValues, hintPos);
             },
         },
 

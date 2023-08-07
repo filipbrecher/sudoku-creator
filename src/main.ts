@@ -506,7 +506,7 @@ class Main {
         // this.create.turnaj.forSimon();
         // this.create.turnaj.variants(2);
         // this.create.turnaj.japaneseArrows(2);
-        this.create.turnaj.turnaj1.filipThemedSprint(1);
+        // this.create.turnaj.turnaj1.filipThemedSprint(1);
         // this.create.turnaj.turnaj1.variantRound(1);
 
         // return;
@@ -533,6 +533,7 @@ class Main {
 
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(16, 16, null, "region", 4, 4);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "irregular");
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "scattered");
         // creator.nextSudoku = Creator.get.basic(6, 5, null, "region", 2, 3);
