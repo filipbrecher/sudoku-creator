@@ -37,6 +37,7 @@ type FourConnectDataType = {
     ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,
     rules: BasicRuleType[], ruleWeights: number[], noRulesName: string, incompatibleRules: BasicRuleType[][],
     glues: string[], glueTranslations: string[], glueWeights: number[], checkForConnectionGlues: string[], glue: string,
+    removePriorities: {sudokuBinary: number, insideRule: number, outsideRule: number, glueBinary: number},
     sizeIncrease: number[],
     areas: number[][],
     glueOrthogonals: [number, number][],

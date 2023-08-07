@@ -513,6 +513,8 @@ class Main {
         let creator = new Creator();
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
+        // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
+
         // creator.nextSudoku = Creator.get.variations.shifted(9);
         // creator.nextSudoku = Creator.get.variations.parquet(4, true);
         // creator.nextSudoku = Creator.get.variations.parquet(6, true);

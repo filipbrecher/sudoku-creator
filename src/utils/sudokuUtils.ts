@@ -20,12 +20,16 @@ class SudokuUtils {
         height: number,
         width: number,
         flags: number | null = null,
+        binRemovePties: number | null = null,
     ): number[][] {
         if (flags === null) {
             flags = Solver.flags.NORMAL_TRIPLE;
         }
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
+        if (binRemovePties !== null) {
+            sudoku.updateRemovePriority(area, binRemovePties);
+        }
         sudoku.addCustomDisplay(Display.border.displayArea, area);
         let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
         sudoku.addSameCluesDiffRegions(
@@ -49,11 +53,12 @@ class SudokuUtils {
         subHeight: number,
         subWidth: number,
         flags: number | null = null,
+        binRemovePties: number | null = null,
     ): number[][] {
         if (flags === null) {
             flags = Solver.flags.NORMAL_TRIPLE;
         }
-        let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags);
+        let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags, binRemovePties);
 
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
@@ -80,19 +85,20 @@ class SudokuUtils {
         subWidth: number | null = null,
         irregularRegionSize: number | null = null,
         flags: number | null = null,
+        binRemovePties: number | null = null,
     ): number[][] {
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
 
         let normalRegions = [];
         switch (regionType) {
             case "none":
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags, binRemovePties);
                 break;
             case "region":
                 if (subHeight === null || subWidth === null) {
                     throw "SubHeight and SubWidth must not be null when creating a region sudoku.";
                 }
-                normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth, flags);
+                normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth, flags, binRemovePties);
                 break;
             case "irregular":
                 if (height === width) {
@@ -101,7 +107,7 @@ class SudokuUtils {
                 if (irregularRegionSize === null) {
                     throw "IrregularRegionSize must not be null when creating an irregular region sudoku.";
                 }
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags, binRemovePties);
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, irregularRegionSize, irregularRegionSize, irregularRegionSize);
                 regCreator.createNewRegionSizes();
@@ -127,7 +133,7 @@ class SudokuUtils {
                 if (irregularRegionSize === null) {
                     throw "IrregularRegionSize must not be null when creating an irregular region sudoku.";
                 }
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, flags, binRemovePties);
 
                 let scatteredRegions = SudokuUtils.buildSudokuWithScatteredRegion(sudoku, area, irregularRegionSize, irregularRegionSize, irregularRegionSize, flags);
                 if ( !sudoku.hasSolution) {

@@ -279,6 +279,16 @@ class Creator {
         },
 
         normal: {
+            _99region33removePrioritiesTest(): Sudoku {
+                let sudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+                let removePriorities = ArrayUtils.createArray1dIncremented(area.length, 0, 1);
+                sudoku.updateRemovePriority(area, removePriorities);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
             _99region33BruteforceTest(): Sudoku {
                 let sudoku = new Sudoku(9, 9);
 
@@ -872,6 +882,7 @@ class Creator {
                         glue: "",
                         checkForConnectionGlues: ["greaterThanOrEqual", "romanIntersection",
                             "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient"], // basically isForced === false && hintPos === null
+                        removePriorities: {sudokuBinary: 1, insideRule: 2, outsideRule: 2, glueBinary: 1},
                         sizeIncrease: [],
                         areas: [],
                         glueOrthogonals: [],
@@ -1036,7 +1047,8 @@ class Creator {
                         } else {
                             regionType = oneSudoku.regionType;
                         }
-                        let normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6, regionType, subHeight, subWidth);
+                        let normalRegions = SudokuUtils.addNormalRegions(sudoku, [oneSudoku.y, oneSudoku.x], 63, 6, 6,
+                            regionType, subHeight, subWidth, null, null, data.removePriorities.sudokuBinary);
                         data.normalRegions[i] = normalRegions;
                         if ((regionType === "irregular" || regionType === "scattered") && !sudoku.hasSolution) {
                             return [sudoku, false];
@@ -1048,12 +1060,14 @@ class Creator {
                             if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                                 let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
                                 let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
-                                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, false, dirs, noTaskInBinaries);
+                                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, nextRule,
+                                    false, false, dirs, noTaskInBinaries, null, data.removePriorities.outsideRule);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
-                                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule, false, noTaskInBinaries);
+                                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule,
+                                    false, noTaskInBinaries, null, data.removePriorities.insideRule);
                             }
                             if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
                                 return [sudoku, false];
@@ -1094,14 +1108,16 @@ class Creator {
                     let triesLeft = 20;
                     let solve: ClueSolve;
                     let copy = sudoku.deepcopy();
+                    let area: number[];
                     while ( !isConnected && triesLeft > 0) {
                         sudoku = copy.deepcopy();
                         switch (data.glue) {
                             case "stretched":
-                                let stretchedArea = RegionUtils.getRectangleStretched([sudokus[0].y + 1, sudokus[0].x + 1], sudoku.width, 6, 6, 2, 2);
-                                sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
-                                let onlyRegions = RegionUtils.getRegionsForRectangle(stretchedArea, 2, 3);
-                                let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
+                                area = RegionUtils.getRectangleStretched([sudokus[0].y + 1, sudokus[0].x + 1], sudoku.width, 6, 6, 2, 2);
+                                sudoku.updateBoardPreset("fullBinary", area, 63);
+                                sudoku.updateRemovePriority(area, data.removePriorities.glueBinary);
+                                let onlyRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
+                                let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(area, sudoku.width, 2, 3);
                                 sudoku.addSameCluesDiffRegions(
                                     Solve.region.normal.solve,
                                     Solver.flags.BASIC_STRATEGY,
@@ -1126,7 +1142,7 @@ class Creator {
                                     let start = columnStarts[i];
                                     columns.push(RegionUtils.getStraightLineByDirection(start, sudoku.width, 6, RegionUtils.DOWN_RIGHT));
                                 }
-                                let area: number[] = [];
+                                area = [];
                                 for (let i = 0; i < rows.length; i++) {
                                     for (let j = 0; j < rows.length; j++) {
                                         area.push(rows[i][j]);
@@ -1384,6 +1400,12 @@ class Creator {
                             default:
                                 throw "Invalid glue type: " + data.glue;
                         }
+
+                        let glueArea: number[] = [];
+                        for (let i = 0; i < glueOrthogonals.length; i++) {
+                            glueArea.push((glueOrthogonals[i][0] + glueOrthogonals[i][0]) / 2);
+                        }
+                        sudoku.updateRemovePriority(glueArea, data.removePriorities.glueBinary);
 
                         console.log("4 - TRY BUILD");
                         Builder.build(sudoku);
