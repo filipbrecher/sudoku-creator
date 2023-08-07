@@ -26,7 +26,7 @@ class Clue {
         hasHint: boolean = false,
         hintPos: (number | null) = null, // if the hint is saved as binary on the board
         defaultObjectHint: number[] | null = null, // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
-        removePriority: number | null = null, // 1 by default, -1 means it will be removed last
+        removePriority: number | null = null, // 2 by default, -1 means it will be removed last
     ) {
         this._solve = solve;
         if (flags !== null) {
@@ -39,7 +39,7 @@ class Clue {
         this.isDefault = isDefault;
         this.isForced = isForced;
         if (removePriority === null) {
-            removePriority = 1;
+            removePriority = 2;
         } else if (removePriority < -1) {
             throw "Can't set a removePriority of binaries to a value smaller than -1";
         }

@@ -24,7 +24,7 @@ class Sudoku {
             solution: (number | null)[], // null - unknown value(whatever value), otherwise default binary (should never equal to 0)
             task: (number | null)[], // null - unknown, 0 - must not be present, 1 - must be present
         }
-        // priority of each cell binary to get deleted in task, -1(or any negative number) means no priority is set (it will be removed last) - 0 by default
+        // priority of each cell binary to get deleted in task, -1(or any negative number) means no priority is set (it will be removed last) - 1 by default
         // 0 means it will be removed first, continuing to Infinity are the numbers that get removed last
         removePriority: number[],
     };
@@ -71,7 +71,7 @@ class Sudoku {
                 solution: ArrayUtils.createArray1d(cellCount, null),
                 task: ArrayUtils.createArray1d(cellCount, null),
             },
-            removePriority: ArrayUtils.createArray1d(cellCount, 0),
+            removePriority: ArrayUtils.createArray1d(cellCount, 1),
         };
 
         this.solution = new State(this, ArrayUtils.deepcopy(this.board.fullBinary), []);

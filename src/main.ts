@@ -2,6 +2,19 @@ class Main {
 
     public static create = {
         turnaj: {
+            getNameWithPoints(name: string | null, point: number): string {
+                let cz: string;
+                switch (point) {
+                    case 1: cz = "bod"; break;
+                    case 2: case 3: case 4: cz = "body"; break;
+                    default: cz = "bodů";
+                }
+                if (name === null) {
+                    name = "normální";
+                }
+                return `${name} - ${point} ${cz}`;
+            },
+
             small66(copyCount: number): void {
                 let creator = new Creator();
 
@@ -264,6 +277,173 @@ class Main {
 
                 creator.printInBatches(copyCount, printSolution, true, 13);
             },
+
+            turnaj1: {
+                // 12 minut ??
+                filipThemedSprint(copyCount: number): void {
+                    let creator = new Creator();
+
+                    let taskDefaults: number[][] = [
+                        [
+                            1, 0, 0, 0, 0, 1,
+                            1, 0, 0, 0, 0, 1,
+                            0, 0, 1, 1, 0, 0,
+                            0, 0, 1, 1, 0, 0,
+                            1, 0, 0, 0, 0, 1,
+                            1, 0, 0, 0, 0, 1,
+                        ],
+                        [
+                            0, 1, 0, 0, 1, 0,
+                            1, 0, 0, 0, 0, 1,
+                            0, 0, 1, 0, 0, 0,
+                            0, 0, 0, 1, 0, 0,
+                            1, 0, 0, 0, 0, 1,
+                            0, 1, 0, 0, 1, 0,
+                        ],
+                        [
+                            0, 1, 1, 0, 0, 0,
+                            0, 0, 0, 0, 0, 1,
+                            0, 0, 0, 0, 0, 1,
+                            1, 0, 0, 0, 0, 0,
+                            1, 0, 0, 0, 0, 0,
+                            0, 0, 0, 1, 1, 0,
+                        ],
+                        [
+                            1, 0, 1, 0, 1, 0, 1, 0,
+                            0, 1, 0, 1, 0, 1, 0, 1,
+                            0, 0, 0, 0, 0, 0, 0, 0,
+                            1, 0, 1, 0, 1, 0, 1, 0,
+                            0, 1, 0, 1, 0, 1, 0, 1,
+                            0, 0, 0, 0, 0, 0, 0, 0,
+                            1, 0, 1, 0, 1, 0, 1, 0,
+                            0, 1, 0, 1, 0, 1, 0, 1,
+                        ],
+                        [
+                            1, 0, 0, 0, 0, 0, 0, 1,
+                            0, 1, 1, 0, 0, 1, 1, 0,
+                            0, 1, 0, 1, 1, 0, 1, 0,
+                            0, 0, 1, 0, 0, 1, 0, 0,
+                            0, 0, 1, 0, 0, 1, 0, 0,
+                            0, 1, 0, 1, 1, 0, 1, 0,
+                            0, 1, 1, 0, 0, 1, 1, 0,
+                            1, 0, 0, 0, 0, 0, 0, 1,
+                        ],
+                        [
+                            1, 1, 0, 1, 0, 1, 0, 0, 1,
+                            1, 0, 0, 0, 0, 1, 0, 0, 0,
+                            1, 1, 0, 1, 0, 1, 0, 0, 1,
+                            1, 0, 0, 1, 0, 1, 1, 0, 1,
+                            0, 0, 0, 0, 0, 0, 0, 0, 0,
+                            0, 1, 0, 1, 1, 0, 0, 1, 0,
+                            1, 0, 0, 1, 0, 1, 0, 0, 1,
+                            0, 1, 0, 1, 1, 0, 0, 1, 0,
+                            1, 0, 0, 1, 0, 0, 0, 0, 1,
+                        ],
+                    ];
+                    let params: [number, number, number, number, boolean, boolean][] = [ // [size, fullBinary, subHeight, subWidth, isDiagonal, taskRequire]
+                        [6, 63, 2, 3, false, false],
+                        [6, 63, 2, 3, false, false],
+                        [6, 63, 2, 3, true, false],
+                        [8, 255, 2, 4, false, true],
+                        [8, 255, 2, 4, false, true],
+                        [9, 511, 3, 3, false, true],
+                    ];
+                    let points: number[] = [
+                        2, 3, 5, 12, 12, 18
+                    ]
+                    let heights: number[] = [
+                        200, 200, 200, 300, 300, 300
+                    ];
+                    for (let i = 0; i < taskDefaults.length; i++) {
+                        let sudoku = Creator.get.normal.withSetTaskBinaries(...params[i], taskDefaults[i]);
+                        sudoku.name = Main.create.turnaj.getNameWithPoints(sudoku.name, points[i]);
+                        creator.nextSudoku = sudoku;
+                        creator.setLastDimensions(1, heights[i], null);
+                    }
+
+                    let lines: number[][][] = [
+                        [
+                            [0, 9], [9, 18], [0, 10], [9, 10], [9, 19], [18, 19],
+                            [3, 4], [3, 12], [4, 13], [12, 13], [12, 21], [12, 22],
+                            [6, 7], [6, 15], [15, 16], [15, 24], [24, 25],
+                            [28, 29], [28, 37], [37, 46], [46, 47],
+                            [31, 40], [32, 41], [40, 41], [40, 49], [41, 50],
+                            [34, 35], [43, 44], [52, 53], [34, 43], [43, 52],
+                            [57, 58], [57, 66], [58, 67], [66, 67], [66, 75], [66, 76],
+                        ],
+                    ];
+                    for (let i = 0; i < lines.length; i++) {
+                        let sudoku = Creator.get.nonconsecutive.byLines99region33(lines[i]);
+                        sudoku.name += " - 23 bodů";
+                        creator.nextSudoku = sudoku;
+                    }
+                    creator.setLastDimensions(lines.length, 300, null);
+
+                    creator.printInBatches(copyCount, true);
+                },
+
+                // 35/40 minut ??
+                variantRound(copyCount: number): void {
+                    let creator = new Creator();
+
+                    let sudokus: Sudoku[] = [];
+                    let heights: number[] = [];
+                    let points: number[] = [];
+
+                    sudokus.push(Creator.get.variations.disjointGroups(6));
+                    heights.push(200);
+                    points.push(6);
+                    sudokus.push(Creator.get.variations.halvedSquares(4));
+                    heights.push(200);
+                    points.push(4);
+                    sudokus.push(Creator.get.variations.splitSquares(4));
+                    heights.push(200);
+                    points.push(5);
+                    sudokus.push(Creator.get.variations.halvedSquares(6));
+                    heights.push(300);
+                    points.push(10);
+                    sudokus.push(Creator.get.variations.splitSquares(6));
+                    heights.push(300);
+                    points.push(12);
+                    sudokus.push(Creator.get.variations.nonconsecutiveSpiral(9));
+                    heights.push(300);
+                    points.push(23);
+                    sudokus.push(Creator.get.variations.parquet(9, false))
+                    heights.push(290);
+                    points.push(18);
+                    sudokus.push(Creator.get.variations.suguru(5, 5, 1, 5, 1000));
+                    heights.push(290);
+                    points.push(3);
+                    sudokus.push(Creator.get.variations.suguru(10, 10, 2, 6, 1000));
+                    heights.push(280);
+                    points.push(11);
+                    sudokus.push(Creator.get.variations.japaneseArrows(4, 4, 2000, 1, 3));
+                    heights.push(300);
+                    points.push(3);
+                    sudokus.push(Creator.get.variations.japaneseArrows(6, 6, 2000, 1, 3));
+                    heights.push(300);
+                    points.push(9);
+                    sudokus.push(Creator.get.variations.shifted(9));
+                    heights.push(300);
+                    points.push(15);
+                    sudokus.push(Creator.get.figural.beer10x10());
+                    heights.push(280);
+                    points.push(20);
+                    sudokus.push(Creator.get.figural.mario16x12());
+                    heights.push(900);
+                    points.push(42);
+
+                    for (let i = 0; i < sudokus.length; i++) {
+                        let sudoku = sudokus[i];
+                        sudoku.name = Main.create.turnaj.getNameWithPoints(sudoku.name, points[i]);
+                        creator.nextSudoku = sudokus[i];
+                        creator.setLastDimensions(1, heights[i], null);
+
+                    }
+
+                    creator.printInBatches(copyCount, true);
+                },
+            },
         },
     }
 
@@ -326,6 +506,8 @@ class Main {
         // this.create.turnaj.forSimon();
         // this.create.turnaj.variants(2);
         // this.create.turnaj.japaneseArrows(2);
+        this.create.turnaj.turnaj1.filipThemedSprint(1);
+        // this.create.turnaj.turnaj1.variantRound(1);
 
         // return;
         let creator = new Creator();
@@ -348,7 +530,6 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
         // creator.nextSudoku = Creator.get.variations.suguru(15, 20, 4, 6, 500);
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
-
 
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "region", 3, 3);

@@ -314,6 +314,32 @@ class Creator {
                 Builder.build(sudoku);
                 return sudoku;
             },
+
+            withSetTaskBinaries(size: number, fullBinary: number, subHeight: number, subWidth: number, isDiagonal: boolean, taskRequire: boolean, taskDefaults: (number | null)[],): Sudoku {
+                if (taskDefaults.length !== size**2) {
+                    throw "taskDefaults length must be size**2 to generate normal.withSetTaskBinaries";
+                }
+                let sudoku = new Sudoku(size, size);
+                if (isDiagonal) {
+                    sudoku.name = "diagonální";
+                }
+
+                SudokuUtils.addRegionSudoku(sudoku, fullBinary, 0, size, size, subHeight, subWidth);
+                let area = RegionUtils.getRectangle(0, sudoku.width, size, size);
+                if (isDiagonal) {
+                    SudokuUtils.addBasicInsideRule(sudoku, area, size, size, [], "diagonal", false, false);
+                }
+
+                sudoku.updateBoardPreset("task", area, taskDefaults);
+                if (taskRequire) {
+                    sudoku.updateSolverFlags(Solver.flags.NORMAL_TRIPLE | Solver.flags.TASK_REQUIRE);
+                } else {
+                    sudoku.updateSolverFlags(Solver.flags.NORMAL_TRIPLE);
+                }
+                sudoku.updateBuilderTries(10000, 1, 10000);
+                Builder.build(sudoku);
+                return sudoku;
+            },
         },
 
         samurai: {
@@ -2422,6 +2448,7 @@ class Creator {
 
             suguru(height: number, width: number, minSize: number, maxSize: number, tries: number): Sudoku {
                 let sudoku = new Sudoku(height, width);
+                sudoku.name = "suguru";
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
@@ -2601,6 +2628,7 @@ class Creator {
                     for (let j = 0; j < moreRegs[i].length; j++) {
                         area.push(moreRegs[i][j]);
                     }
+                    sudoku.updateRemovePriority(moreRegs[i], 0);
                 }
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                 sudoku.addSameCluesDiffRegions(
@@ -3256,6 +3284,37 @@ class Creator {
         },
 
         nonconsecutive: {
+            byLines99region33(lines: number[][]): Sudoku {
+                let sudoku = new Sudoku(9, 9);
+                sudoku.name = "nesousledné na čáře";
+
+                let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, false, true,
+                    Solve.pair.consecutive.solve,
+                    Solve.pair.consecutive.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.displayLineNormal,
+                    true,
+                    true,
+                    lines
+                )
+
+                let linesArea: number[] = [];
+                for (let i = 0; i < lines.length; i++) {
+                    for (let j = 0; j < lines[i].length; j++) {
+                        linesArea.push(lines[i][j]);
+                    }
+                }
+                sudoku.updateBoardPreset("task", linesArea, 0);
+
+                sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY | Solver.flags.TASK_REQUIRE);
+                sudoku.updateBuilderTries(10000, 1, 10000);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
             rows99region33(): Sudoku {
                 let sudoku = new Sudoku(9, 9);
                 sudoku.name = "nesousledné řádky";
