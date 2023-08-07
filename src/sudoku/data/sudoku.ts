@@ -19,11 +19,14 @@ class Sudoku {
     public solverFlags: number = Solver.flags.RULE_FLAGS;
 
     public board: {
-        fullBinary: (number | null)[], // binary value of each square, null means there is no cell
+        fullBinary: (number | null)[], // binary value of each cell, null means there is no cell
         defaults: {
             solution: (number | null)[], // null - unknown value(whatever value), otherwise default binary (should never equal to 0)
             task: (number | null)[], // null - unknown, 0 - must not be present, 1 - must be present
         }
+        // priority of each cell binary to get deleted in task, -1(or any negative number) means no priority is set (it will be removed last) - 0 by default
+        // 0 means it will be removed first, continuing to Infinity are the numbers that get removed last
+        removePriority: number[],
     };
 
     public givens: { // how many of what must be in the final task -- board.defaults.task === 1 AND isForced === true DO NOT count
@@ -31,11 +34,7 @@ class Sudoku {
             min: number | null,
             max: number | null,
         },
-        cluesWithHints: {
-            min: number | null,
-            max: number | null,
-        },
-        cluesWithoutHints: {
+        clues: {
             min: number | null,
             max: number | null,
         },
@@ -44,11 +43,7 @@ class Sudoku {
             min: null,
             max: null,
         },
-        cluesWithHints: {
-            min: null,
-            max: null,
-        },
-        cluesWithoutHints: {
+        clues: {
             min: null,
             max: null,
         }
@@ -76,6 +71,7 @@ class Sudoku {
                 solution: ArrayUtils.createArray1d(cellCount, null),
                 task: ArrayUtils.createArray1d(cellCount, null),
             },
+            removePriority: ArrayUtils.createArray1d(cellCount, 0),
         };
 
         this.solution = new State(this, ArrayUtils.deepcopy(this.board.fullBinary), []);
@@ -138,10 +134,8 @@ class Sudoku {
                 array = this.board.fullBinary;
                 break;
             case "solution":
-                array = this.board.defaults.solution;
-                break;
             case "task":
-                array = this.board.defaults.task;
+                array = this.board.defaults[type];
                 break;
             default:
                 throw "Invalid board preset type: " + type;
@@ -158,23 +152,26 @@ class Sudoku {
         }
     }
 
-    public updateGivens(type: "binaries" | "cluesWithHints" | "cluesWithoutHints", min: number | null, max: number | null): void {
-        switch (type) {
-            case "binaries":
-                this.givens.binaries.min = min;
-                this.givens.binaries.max = max;
-                break;
-            case "cluesWithHints":
-                this.givens.cluesWithHints.min = min;
-                this.givens.cluesWithHints.max = max;
-                break;
-            case "cluesWithoutHints":
-                this.givens.cluesWithoutHints.min = min;
-                this.givens.cluesWithoutHints.max = max;
-                break;
-            default:
-                throw "Invalid givens type: " + type;
+    public updateRemovePriority(indexes: number[], priority: number[] | number): void {
+        let isArray = Array.isArray(priority);
+        for (let i = 0; i < indexes.length; i++) {
+            let newPriority: any;
+            if (isArray) {
+                // @ts-ignore
+                newPriority = priority[i];
+            } else {
+                newPriority = priority;
+            }
+            if (newPriority < -1) {
+                throw "Can't set a removePriority of binaries to a value smaller than -1";
+            }
+            this.board.removePriority[indexes[i]] = newPriority;
         }
+    }
+
+    public updateGivens(type: "binaries" | "clues", min: number | null, max: number | null): void {
+        this.givens[type].min = min;
+        this.givens[type].max = max;
     }
 
     public updateBuilderTries(solutionTries: number | null, taskTriesPerSolution: number | null, taskTries: number | null): void {
@@ -198,9 +195,10 @@ class Sudoku {
         region: number[],
         hasHint: boolean = false,
         hintPos: (number | null) = null,
-        defaultObjectHint: number[] | null = null
+        defaultObjectHint: number[] | null = null,
+        removePriority: number | null = null,
     ): void {
-        let clue = new Clue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
+        let clue = new Clue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint, removePriority);
         this.clues.push(clue);
     }
 
@@ -213,10 +211,11 @@ class Sudoku {
         regions: number[][],
         hasHint: boolean = false,
         hintPos: (number | null) = null,
-        defaultObjectHint: number[] | null = null
+        defaultObjectHint: number[] | null = null,
+        removePriority: number | null = null,
     ): void {
         for (let i = 0; i < regions.length; i++) {
-            this.addClue(solve, flags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint);
+            this.addClue(solve, flags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint, removePriority);
         }
     }
 
@@ -230,7 +229,8 @@ class Sudoku {
         regions: number[][] | number[],
         haveHint: boolean[] | boolean = false,
         hintPoss: (number | null)[] | (number | null) = null,
-        defaultObjectHints: (number[] | null)[] | (number[] | null) = null
+        defaultObjectHints: (number[] | null)[] | (number[] | null) = null,
+        removePriorities: (number | null)[] | (number | null) = null,
     ): void {
         for (let i = 0; i < count; i++) {
 
@@ -243,6 +243,7 @@ class Sudoku {
             let region: number[] = ArrayUtils.isArrayToDepth(regions, 2) ? regions[i] : regions;
             let hasHint = Array.isArray(haveHint) ? haveHint[i] : haveHint;
             let hintPos = Array.isArray(hintPoss) ? hintPoss[i] : hintPoss;
+            let removePriority = Array.isArray(removePriorities) ? removePriorities[i] : removePriorities;
 
             let defaultObjectHint: number[] | null;
             if (defaultObjectHints === null) {
@@ -257,7 +258,7 @@ class Sudoku {
                 defaultObjectHint = defaultObjectHints[i];
             }
 
-            this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint);
+            this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint, removePriority);
         }
     }
 
@@ -288,10 +289,10 @@ class Sudoku {
         sudoku.updateBoardPreset("fullBinary", area, this.board.fullBinary);
         sudoku.updateBoardPreset("solution", area, this.board.defaults.solution);
         sudoku.updateBoardPreset("task", area, this.board.defaults.task);
+        sudoku.updateRemovePriority(area, this.board.removePriority)
 
         sudoku.updateGivens("binaries", this.givens.binaries.min, this.givens.binaries.max);
-        sudoku.updateGivens("cluesWithHints", this.givens.cluesWithHints.min, this.givens.cluesWithHints.max);
-        sudoku.updateGivens("cluesWithoutHints", this.givens.cluesWithoutHints.min, this.givens.cluesWithoutHints.max);
+        sudoku.updateGivens("clues", this.givens.clues.min, this.givens.clues.max);
 
         sudoku.updateSolverFlags(this.solverFlags);
         sudoku.updateBuilderTries(this.builderTries.solution, this.builderTries.taskPerSolution, this.builderTries.task);

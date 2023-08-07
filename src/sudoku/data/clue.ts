@@ -8,6 +8,7 @@ class Clue {
 
     public readonly isDefault: boolean;
     public readonly isForced: boolean;
+    public readonly removePriority: number;
 
     public readonly region: number[]; // indexes of board cells
 
@@ -24,7 +25,8 @@ class Clue {
         region: number[], // positions of the binaries
         hasHint: boolean = false,
         hintPos: (number | null) = null, // if the hint is saved as binary on the board
-        defaultObjectHint: number[] | null = null // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
+        defaultObjectHint: number[] | null = null, // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
+        removePriority: number | null = null, // 1 by default, -1 means it will be removed last
     ) {
         this._solve = solve;
         if (flags !== null) {
@@ -36,6 +38,12 @@ class Clue {
 
         this.isDefault = isDefault;
         this.isForced = isForced;
+        if (removePriority === null) {
+            removePriority = 1;
+        } else if (removePriority < -1) {
+            throw "Can't set a removePriority of binaries to a value smaller than -1";
+        }
+        this.removePriority = removePriority;
 
         this.region = region;
 
@@ -172,6 +180,7 @@ class Clue {
             this.hasHint,
             this.hintPos,
             (this.isDefault && this.hasHint && this.hintPos === null) ? ArrayUtils.deepcopy(this.hintValues) : null,
+            this.removePriority,
         );
         if (this.hasHint && this.hintPos === null) { // if this has a hint whose values are saved in this object
             clue.setObjectHint(ArrayUtils.deepcopy(this.hintValues));

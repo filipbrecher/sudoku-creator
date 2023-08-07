@@ -175,9 +175,7 @@ class Rule {
     }
 
 
-
     public static getSolveType(binaries: number[], hint: number[] | null): number {
-        // todo - only works with N binaries with the possible values of 1-N
         let binariesAreKnown = true;
         for (let i = 0; i < binaries.length; i++) {
             let bitCount = BinaryUtils.countBits32(binaries[i])

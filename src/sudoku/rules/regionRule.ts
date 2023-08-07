@@ -60,7 +60,6 @@ class RegionRule {
         },
 
         solveNakedDouble(binaries: number[]): void {
-
             let once = new Set<number>();
             let twice = new Set<number>();
             let multiple = false;
@@ -157,6 +156,7 @@ class RegionRule {
         },
 
         solve(flags: number, binaries: number[], fullBinary: number): void {
+            // todo - hidden solves only work with N binaries with the possible values of 1-N
             let _this = RegionRule.normal;
 
             let binarySize = BinaryUtils.countBits32(fullBinary);

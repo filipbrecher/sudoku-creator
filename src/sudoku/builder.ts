@@ -84,7 +84,7 @@ class Builder {
 
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
             let optionals = [];
-            for (let i = 0; i < sudoku.width * sudoku.height; i++) {
+            for (let i = 0; i < sudoku.height * sudoku.width; i++) {
                 if (sudoku.task.board[i] !== null && sudoku.board.defaults.task[i] === null) {
                     optionals.push(i);
                 }
@@ -92,68 +92,206 @@ class Builder {
             return optionals;
         },
 
-        getOptionalClues(sudoku: Sudoku): [number[] ,number[]] { // [withHintIndex[], withoutHintIndex[]]
-            let withH = [];
-            let withoutH = [];
+        getOptionalClues(sudoku: Sudoku): Clue[] { // clue[]
+            let optClues = [];
             for (let i = 0; i < sudoku.task.clues.length; i++) {
                 let clue = sudoku.task.clues[i];
                 if ( !clue.isForced) {
-                    if ( clue.hasHint) {
-                        withH.push(i);
-                    } else {
-                        withoutH.push(i);
-                    }
+                    optClues.push(clue);
                 }
             }
-            return [withH, withoutH];
+            return optClues;
         },
 
         checkForInitialGivensValidity(
-            binMin: number | null, optBins: number[],
-            withHMin: number | null, optCluesWithH: number[],
-            withoutHMin: number | null, optCluesWithoutH: number[]
+            binMin: number | null, binMax: number | null, binCount: number,
+            cluesMin: number | null, cluesMax: number | null, clueCount: number,
         ): void {
             // initial removability validity check
             if (
-                (binMin !== null && optBins.length < binMin) ||
-                (withHMin !== null && optCluesWithH.length < withHMin) ||
-                (withoutHMin !== null && optCluesWithoutH.length < withoutHMin)
+                (binMin !== null && binCount < binMin) ||
+                (cluesMin !== null && clueCount < cluesMin)
             ) {
                 throw "InvalidGivensError: Can not give less optional binaries/clues than the specified minimal count in givens.";
             }
+            if (
+                (binMin !== null && binMax !== null && binMin > binMax) ||
+                (cluesMin !== null && cluesMax !== null && cluesMin > cluesMax)
+            ) {
+                throw "InvalidGivensError: Can not generate sudoku task with smaller max than min for binaries/clues";
+            }
         },
 
-        checkForFinalGivensValidity(
-            binMax: number | null, binCount: number,
-            withHMax: number | null, withHCount: number,
-            withoutHMax: number | null, withoutHCount: number
-        ): boolean {
+        checkForInitialValidity(sudoku: Sudoku): boolean {
+            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
+            if (solutionCount === 0) {
+                Builder.task.logZeroSolutionsOccasion(sudoku, true);
+                throw "UnexpectedOutcomeError: 0 solutions when checking initial sudoku validity.";
+            } else if (solutionCount === 2) {
+                return false;
+            }
+            return true;
+        },
+
+        getPriorities(sudoku: Sudoku): number[] {
+            let values: number[] = [];
+
+            for (let i = 0; i < sudoku.height * sudoku.width; i++) {
+                if (sudoku.task.board[i] !== null && sudoku.board.defaults.task[i] === null) {
+                    let value = sudoku.board.removePriority[i];
+                    values.push(value);
+                }
+            }
+            let clues = sudoku.task.clues;
+            for (let i = 0; i < clues.length; i++) {
+                let value = clues[i].removePriority;
+                values.push(value);
+            }
+            ArrayUtils.sortNumbers(values, true);
+
+            let priorityValues: number[] = [];
+            let hasDefaultValue = false;
+            let lastValue = NaN;
+            for (let i = 0; i < values.length; i++) {
+                if (values[i] < 0) {
+                    hasDefaultValue = true;
+                } else {
+                    if (lastValue !== values[i]) {
+                        priorityValues.push(values[i]);
+                        lastValue = values[i];
+                    }
+                }
+            }
+            if (hasDefaultValue) {
+                priorityValues.push(-1);
+            }
+            return priorityValues;
+        },
+
+        // return [binsToRemove, cluesToRemove]
+        getToRemoveByPriority(sudoku: Sudoku, optBinaries: number[], optClues: Clue[], priority: number): [number[], Clue[]] {
+            let priorityIsDefault = priority < 0;
+
+            let binsToRemove: number[] = [];
+            let boardPriorities = sudoku.board.removePriority;
+            for (let i = 0; i < optBinaries.length; i++) {
+                let index = optBinaries[i];
+                if (priorityIsDefault) {
+                    if (boardPriorities[index] < 0) {
+                        binsToRemove.push(index);
+                    }
+                } else {
+                    if (boardPriorities[index] === priority) {
+                        binsToRemove.push(index);
+                    }
+                }
+            }
+
+            let cluesToRemove: Clue[] = [];
+            for (let i = 0; i < optClues.length; i++) {
+                let clue = optClues[i];
+                if (priorityIsDefault) {
+                    if (clue.removePriority < 0) {
+                        cluesToRemove.push(clue);
+                    }
+                } else {
+                    if (clue.removePriority === priority) {
+                        cluesToRemove.push(clue);
+                    }
+                }
+            }
+
+            ArrayUtils.shuffle(binsToRemove);
+            ArrayUtils.shuffle(cluesToRemove);
+            return [binsToRemove, cluesToRemove];
+        },
+
+        // return [binsToRemove, cluesToRemove][]
+        getToRemoveByPriorities(sudoku: Sudoku, optBinaries: number[], optClues: Clue[], priorityValues: number[]): [number[], Clue[]][] {
+            let toRemove: [number[], Clue[]][] = [];
+            for (let i = 0; i < priorityValues.length; i++) {
+                toRemove.push(Builder.task.getToRemoveByPriority(sudoku, optBinaries, optClues, priorityValues[i]));
+            }
+            return toRemove;
+        },
+
+        getTypeToRemove(
+            binMin: number | null, binMax: number | null, binCount: number, binToRemoveCount: number,
+            cluesMin: number | null, cluesMax: number | null, clueCount: number, cluesToRemoveCount: number,
+            priorities: number[], toRemoveByPriorities: [number[], Clue[]][], toRemoveIndexes: [0 | 1, 0 | 1],
+        ): -1 | 0 | 1 {
+            if (binToRemoveCount !== 0 && binMax !== null && binMax < binCount) {
+                return 0;
+            } else if (cluesToRemoveCount !== 0 && cluesMax !== null && cluesMax < clueCount) {
+                return 1;
+            }
+            let canRemoveBins = binToRemoveCount !== 0 && (binMin === null || binCount > binMin);
+            let canRemoveClues = cluesToRemoveCount !== 0 && (cluesMin === null || clueCount > cluesMin);
+            if (canRemoveBins && !canRemoveClues) {
+                return 0;
+            } else if ( !canRemoveBins && canRemoveClues) {
+                return 1;
+            } else if (canRemoveBins && canRemoveClues) {
+                let binPriorityIndex = toRemoveIndexes[0];
+                let cluePriorityIndex = toRemoveIndexes[1];
+                while (toRemoveByPriorities[binPriorityIndex][0].length !== 0 && toRemoveByPriorities[cluePriorityIndex][1].length !== 0) {
+                    let binCount = toRemoveByPriorities[binPriorityIndex][0].length;
+                    let clueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
+                    if (binCount === 0) {
+                        binPriorityIndex++;
+                    }
+                    if (clueCount === 0) {
+                        cluePriorityIndex++;
+                    }
+                }
+                let binPriority = priorities[binPriorityIndex];
+                let cluePriority = priorities[cluePriorityIndex];
+                if (cluePriority < 0 || (binPriority >= 0 && binPriority <= cluePriority)) {
+                    return 0;
+                } else {
+                    return 1;
+                }
+            }
+            return -1;
+        },
+
+        checkForFinalGivensValidity(binMax: number | null, binCount: number, cluesMax: number | null, clueCount: number,): boolean {
             if (
                 (binMax !== null && binCount > binMax) ||
-                (withHMax !== null && withHCount > withHMax) ||
-                (withoutHMax !== null && withoutHCount > withoutHMax)
+                (cluesMax !== null && clueCount > cluesMax)
             ) {
                 return false;
             }
             return true!;
         },
 
-        checkIfFitsMin(givenLeft: number[], min: number | null, count: number): boolean {
-            if (givenLeft.length > 0 && min !== null && count <= min) {
+        checkIfFitsMin(givenLeftCount: number, min: number | null, count: number): boolean {
+            if (givenLeftCount > 0 && min !== null && count <= min) {
                 return false;
             }
             return true!;
         },
 
-        correctIndexes(withH: number[], withoutH: number[], removed: number): void {
-            for (let i = 0; i < withH.length; i++) {
-                if (withH[i] > removed) {
-                    withH[i] -= 1;
-                }
+        logZeroSolutionsOccasion(sudoku: Sudoku, isInitial: boolean): void {
+            console.log(isInitial ? "IS INITIAL" : "DURING");
+            Renderer.render(sudoku.solutionWithTaskClues);
+            Renderer.render(sudoku.task);
+            console.log('CLUES', sudoku.task.clues.length);
+            console.log(sudoku.task.clues);
+            console.log(sudoku.board.fullBinary, sudoku.board.defaults.task);
+        },
+
+        logState(sudoku: Sudoku, isBefore: boolean): void {
+            console.log(isBefore ? "BEFORE" : "AFTER");
+            for (let i = 0; i < sudoku.task.board.length; i++) {
+                console.log(sudoku.task.board[i]);
             }
-            for (let i = 0; i < withoutH.length; i++) {
-                if (withoutH[i] > removed) {
-                    withoutH[i] -= 1;
+            for (let i = 0; i < sudoku.task.clues.length; i++) {
+                let clue = sudoku.task.clues[i];
+                if (clue.hasHint) {
+                    console.log("  ---value:", clue.getHintValues(sudoku.task.board));
+                    console.log("     region", clue.region);
+                    console.log("");
                 }
             }
         },
@@ -166,120 +304,90 @@ class Builder {
             Builder.task.setBoard(sudoku);
 
             // can be removed (are not forced or board.defaults.task === null)
-            let optionalBinaries = Builder.task.getOptionalBinaries(sudoku);
-            let [optionalCluesWithH, optionalCluesWithoutH] = Builder.task.getOptionalClues(sudoku);
-            ArrayUtils.shuffle(optionalBinaries);
-            ArrayUtils.shuffle(optionalCluesWithH);
-            ArrayUtils.shuffle(optionalCluesWithoutH);
+            let optBinaries = Builder.task.getOptionalBinaries(sudoku);
+            let optClues = Builder.task.getOptionalClues(sudoku);
 
             // ...Count is the count of optional binaries/clues currently present in sudoku.task
             let binMin = sudoku.givens.binaries.min;
             let binMax = sudoku.givens.binaries.max;
-            let binCount = optionalBinaries.length;
-            let withHMin = sudoku.givens.cluesWithHints.min;
-            let withHMax = sudoku.givens.cluesWithHints.max;
-            let withHCount = optionalCluesWithH.length;
-            let withoutHMin = sudoku.givens.cluesWithoutHints.min;
-            let withoutHMax = sudoku.givens.cluesWithoutHints.max;
-            let withoutHCount = optionalCluesWithoutH.length;
+            let binCount = optBinaries.length;
+            let binToRemoveCount = optBinaries.length;
+            let cluesMin = sudoku.givens.clues.min;
+            let cluesMax = sudoku.givens.clues.max;
+            let clueCount = optClues.length;
+            let cluesToRemoveCount = optClues.length;
+            Builder.task.checkForInitialGivensValidity(binMin, binMax, binCount, cluesMin, cluesMax, clueCount);
 
-            Builder.task.checkForInitialGivensValidity(binMin, optionalBinaries, withHMin, optionalCluesWithH, withoutHMin, optionalCluesWithoutH);
-
-            // initial sudoku validity check
-            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
-            if (solutionCount === 0) {
-                Renderer.render(sudoku.solutionWithTaskClues);
-                Renderer.render(sudoku.task);
-                console.log('CLUES', sudoku.task.clues.length);
-                console.log(sudoku.task.clues);
-                console.log(sudoku.board.fullBinary, sudoku.board.defaults.task);
-                throw "UnexpectedOutcomeError: 0 solutions when checking initial sudoku validity.";
-            } else if (solutionCount === 2) {
+            let isInitiallyValid = Builder.task.checkForInitialValidity(sudoku);
+            if ( !isInitiallyValid) {
                 return false;
             }
 
-            let removedType: 0 | 1 | 2; // 0 - binary, 1 - clueWithH, 2 - clueWithoutH
+            let priorities = Builder.task.getPriorities(sudoku);
+            let toRemoveByPriorities = Builder.task.getToRemoveByPriorities(sudoku, optBinaries, optClues, priorities);
+            let toRemoveIndexes: [(0 | 1), (0 | 1)] = [0, 0];
+
             let removeId: number;
             let removedBin: number; // binary
             let removedClue: Clue;
             while (true) {
-                // check min
-                if ( !Builder.task.checkIfFitsMin(optionalBinaries, binMin, binCount)) { optionalBinaries = []; }
-                if ( !Builder.task.checkIfFitsMin(optionalCluesWithH, withHMin, withHCount)) { optionalCluesWithH = []; }
-                if ( !Builder.task.checkIfFitsMin(optionalCluesWithoutH, withoutHMin, withoutHCount)) { optionalCluesWithoutH = []; }
+                // Builder.task.logState(sudoku, true);
 
-                // check if there is anything to remove left
-                let optionalsCount = optionalBinaries.length + optionalCluesWithH.length + optionalCluesWithoutH.length
-                if ( optionalsCount === 0) {
+                // get type to remove
+                let typeToRemove = Builder.task.getTypeToRemove(binMin, binMax, binCount, binToRemoveCount, cluesMin, cluesMax, clueCount, cluesToRemoveCount, priorities, toRemoveByPriorities, toRemoveIndexes);
+                if (typeToRemove === -1) {
                     break;
                 }
-
-                // console.log("BEFORE");
-                // for (let i = 0; i < 7; i++) {
-                //     console.log(sudoku.task.board[i * 7], sudoku.task.board[i * 7 + 1], sudoku.task.board[i * 7 + 2], sudoku.task.board[i * 7 + 3], sudoku.task.board[i * 7 + 4], sudoku.task.board[i * 7 + 5], sudoku.task.board[i * 7 + 6]);
-                // }
-                // for (let i = 0; i < sudoku.task.clues.length; i++) {
-                //     let clue = sudoku.task.clues[i];
-                //     if (clue.hasHint) {
-                //         console.log("  ---value:", clue.getHintValues(sudoku.task.board));
-                //         console.log("     region", clue.region);
-                //         console.log("");
-                //     }
-                // }
+                while (toRemoveByPriorities[toRemoveIndexes[typeToRemove]][typeToRemove].length === 0) {
+                    toRemoveIndexes[typeToRemove]++;
+                    if (toRemoveIndexes[typeToRemove] === toRemoveByPriorities.length) {
+                        throw "Out of range when selecting the next binary/clue to remove";
+                    }
+                }
+                let toRemoveByPriority: any[] = toRemoveByPriorities[toRemoveIndexes[typeToRemove]][typeToRemove];
 
                 // select what to remove and remove it
-                if (Math.random() < optionalBinaries.length / (optionalsCount)) {
-                    removedType = 0;
-                    removeId = optionalBinaries.pop()!;
-                    removedBin = sudoku.task.board[removeId]!;
-                    sudoku.task.board[removeId] = sudoku.task.fullBinary[removeId];
-                } else {
-                    if (Math.random() < optionalCluesWithH.length / (optionalsCount - optionalBinaries.length)) {
-                        removedType = 1;
-                        removeId = optionalCluesWithH.pop()!;
-                    } else {
-                        removedType = 2;
-                        removeId = optionalCluesWithoutH.pop()!;
-                    }
-                    removedClue = sudoku.task.clues[removeId];
-                    sudoku.task.clues.splice(removeId, 1);
-                    Builder.task.correctIndexes(optionalCluesWithH, optionalCluesWithoutH, removeId);
+                switch (typeToRemove) {
+                    case 0:
+                        removeId = toRemoveByPriority.pop();
+                        removedBin = sudoku.task.board[removeId]!;
+                        sudoku.task.board[removeId] = sudoku.task.fullBinary[removeId];
+                        binToRemoveCount--;
+                        break;
+                    case 1:
+                        removedClue = toRemoveByPriority.pop();
+                        removeId = -1;
+                        for (let i = 0; i < sudoku.task.clues.length; i++) {
+                            if (sudoku.task.clues[i] === removedClue) {
+                                removeId = i;
+                            }
+                        }
+                        if (removeId === -1) {
+                            throw "Unable to find clue to remove in sudoku.task.clues";
+                        }
+                        sudoku.task.clues.splice(removeId, 1);
+                        cluesToRemoveCount--;
+                        break;
                 }
 
                 let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
                 // Renderer.render(sudoku.task);
+                // Builder.task.logState(sudoku, false);
 
-                // console.log("AFTER", solutionCount);
-                // for (let i = 0; i < 7; i++) {
-                //     console.log(sudoku.task.board[i * 7], sudoku.task.board[i * 7 + 1], sudoku.task.board[i * 7 + 2], sudoku.task.board[i * 7 + 3], sudoku.task.board[i * 7 + 4], sudoku.task.board[i * 7 + 5], sudoku.task.board[i * 7 + 6]);
-                // }
-                // for (let i = 0; i < sudoku.task.clues.length; i++) {
-                //     let clue = sudoku.task.clues[i];
-                //     if (clue.hasHint) {
-                //         console.log("  ---value:", clue.getHintValues(sudoku.task.board));
-                //         console.log("     region", clue.region);
-                //         console.log("");
-                //     }
-                // }
 
                 if (solutionCount === 0) {
-                    Renderer.render(sudoku.solutionWithTaskClues);
-                    Renderer.render(sudoku.task);
-                    console.log('CLUES', sudoku.task.clues.length);
-                    console.log(sudoku.task.clues);
+                    Builder.task.logZeroSolutionsOccasion(sudoku, false);
                     throw "UnexpectedOutcomeError: 0 solutions when removing clues and binaries in task.";
                 } else if (solutionCount === 2) {
                     // restore
-                    if (removedType === 0) {
-                        sudoku.task.board[removeId] = removedBin!;
-                    } else {
-                        sudoku.task.clues.push(removedClue!);
+                    switch (typeToRemove) {
+                        case 0: sudoku.task.board[removeId] = removedBin!; break;
+                        case 1: sudoku.task.clues.push(removedClue!); break;
                     }
                 } else {
-                    switch (removedType) {
+                    switch (typeToRemove) {
                         case 0: binCount -= 1; break;
-                        case 1: withHCount -= 1; break;
-                        case 2: withoutHCount -= 1; break;
+                        case 1: clueCount -= 1; break;
                     }
                 }
             }
@@ -291,7 +399,7 @@ class Builder {
             }
 
             // check if enough binaries and clues have been removed
-            let isValid = Builder.task.checkForFinalGivensValidity(binMax, binCount, withHMax, withHCount, withoutHMax, withoutHCount);
+            let isValid = Builder.task.checkForFinalGivensValidity(binMax, binCount, cluesMax, clueCount);
             if (isValid) {
                 sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
                 sudoku.solutionWithTaskClues.board = ArrayUtils.deepcopy(sudoku.solution.board);

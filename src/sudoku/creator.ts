@@ -273,7 +273,7 @@ class Creator {
 
             sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
             sudoku.updateGivens("binaries", null, maxTaskBinaries);
-            sudoku.updateGivens("cluesWithHints", minClues, null);
+            sudoku.updateGivens("clues", minClues, null);
             Builder.build(sudoku);
             return sudoku;
         },

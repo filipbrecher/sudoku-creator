@@ -112,7 +112,7 @@ class SudokuUtils {
                     flags,
                     Display.region.normal.display,
                     true,
-                    true
+                    true,
                 );
                 if ( !sudoku.hasSolution) {
                     console.log("  irregular region creation was unsuccessful");
@@ -155,6 +155,7 @@ class SudokuUtils {
         directions: number | null = null,
         noTaskInBinaries: boolean | null = null,
         flags: number | null = null,
+        removePriority: number | null = null,
     ): Sudoku {
         if (hasHintPos === null) {
             hasHintPos = false;
@@ -164,6 +165,9 @@ class SudokuUtils {
         }
         if (noTaskInBinaries === null) {
             noTaskInBinaries = false;
+        }
+        if (removePriority === null) {
+            removePriority = 2;
         }
         let orthogonals = directions & RegionUtils.ALL_DIRS_4;
         let diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
@@ -207,7 +211,9 @@ class SudokuUtils {
                     hasHintPos ? true : isForced,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
                 sudoku.addClues(
                     diagonalRegions.length,
@@ -218,7 +224,9 @@ class SudokuUtils {
                     hasHintPos ? true : isForced,
                     diagonalRegions,
                     true,
-                    diagonalHintPos
+                    diagonalHintPos,
+                    null,
+                    removePriority
                 );
                 break;
             case "outsideSum":
@@ -280,7 +288,9 @@ class SudokuUtils {
                     false,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
                 sudoku.addClues(
                     diagonalRegions.length,
@@ -291,7 +301,9 @@ class SudokuUtils {
                     false,
                     diagonalRegions,
                     true,
-                    diagonalHintPos
+                    diagonalHintPos,
+                    null,
+                    removePriority
                 );
                 break;
             case "outsideSumOfTwo":
@@ -312,7 +324,9 @@ class SudokuUtils {
                     false,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
                 outsideRegs = [];
                 for (let i = 0; i < diagonalRegions.length; i++) {
@@ -328,7 +342,9 @@ class SudokuUtils {
                     false,
                     diagonalRegions,
                     true,
-                    diagonalHintPos
+                    diagonalHintPos,
+                    null,
+                    removePriority
                 );
                 break;
             case "xSum":
@@ -343,7 +359,9 @@ class SudokuUtils {
                     false,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
                 sudoku.addClues(
                     diagonalRegions.length,
@@ -354,7 +372,9 @@ class SudokuUtils {
                     false,
                     diagonalRegions,
                     true,
-                    diagonalHintPos
+                    diagonalHintPos,
+                    null,
+                    removePriority
                 );
                 break;
             case "littleKiller":
@@ -378,7 +398,10 @@ class SudokuUtils {
                     false,
                     true,
                     regions,
-                    true
+                    true,
+                    null,
+                    null,
+                    removePriority
                 );
                 let singleRegions: number[][] = [];
                 let singleRegionHintPos: number[] = [];
@@ -397,7 +420,8 @@ class SudokuUtils {
                     singleRegions,
                     true,
                     singleRegionHintPos,
-                    null
+                    null,
+                    removePriority
                 );
                 sudoku.updateBoardPreset("fullBinary", singleRegionHintPos, ~0);
                 sudoku.updateBoardPreset("task", singleRegionHintPos, 1);
@@ -433,7 +457,10 @@ class SudokuUtils {
                         false,
                         true,
                         starRegions,
-                        true
+                        true,
+                        null,
+                        null,
+                        removePriority
                     );
                     sudoku.addCustomDisplay(
                         Display.region.starProduct.displayStars,
@@ -482,7 +509,9 @@ class SudokuUtils {
                     true,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
                 outsideRegs = [];
                 for (let i = 0; i < diagonalRegions.length; i++) {
@@ -498,7 +527,9 @@ class SudokuUtils {
                     true,
                     diagonalRegions,
                     true,
-                    diagonalHintPos
+                    diagonalHintPos,
+                    null,
+                    removePriority
                 );
                 break;
             case "xPositionValue":
@@ -512,7 +543,9 @@ class SudokuUtils {
                     false,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
                 sudoku.addClues(
                     diagonalRegions.length,
@@ -523,7 +556,9 @@ class SudokuUtils {
                     false,
                     diagonalRegions,
                     true,
-                    diagonalHintPos
+                    diagonalHintPos,
+                    null,
+                    removePriority
                 );
                 break;
             case "sandwich":
@@ -550,7 +585,9 @@ class SudokuUtils {
                     true,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
                 // DOESN'T WORK WITH DIAGONAL REGIONS
                 diagonalRegions = [];
@@ -572,7 +609,9 @@ class SudokuUtils {
                     false,
                     regions,
                     true,
-                    hintPos
+                    hintPos,
+                    null,
+                    removePriority
                 );
 
                 outsideRegs = [];
@@ -589,7 +628,9 @@ class SudokuUtils {
                     false,
                     diagonalRegions,
                     true,
-                    diagonalHintPos
+                    diagonalHintPos,
+                    null,
+                    removePriority
                 );
                 break;
             case "firstSeenEven":
@@ -618,7 +659,10 @@ class SudokuUtils {
                     false,
                     isForced,
                     regions,
-                    true
+                    true,
+                    null,
+                    null,
+                    removePriority
                 );
                 // DOESN'T WORK WITH DIAGONAL REGIONS
                 diagonalRegions = [];
@@ -648,7 +692,11 @@ class SudokuUtils {
         digitsRepeatInNormalRegions: boolean,
         noTaskInBinaries: boolean,
         flags: number | null = null,
+        removePriority: number | null = null,
     ): Sudoku {
+        if (removePriority === null) {
+            removePriority = 2;
+        }
         let copy: Sudoku;
         let regions: number[][] = [];
         let solve: ClueSolve;
@@ -690,7 +738,8 @@ class SudokuUtils {
                         [area[i]],
                         true,
                         null,
-                        null
+                        null,
+                        removePriority
                     );
                 }
                 break;
@@ -755,7 +804,10 @@ class SudokuUtils {
                     false,
                     false,
                     regions,
-                    true
+                    true,
+                    null,
+                    null,
+                    removePriority
                 );
                 break;
             case "kropki":
@@ -805,7 +857,10 @@ class SudokuUtils {
                     false,
                     false,
                     regions,
-                    true
+                    true,
+                    null,
+                    null,
+                    removePriority
                 );
                 break;
             case "plusMinusLine":
@@ -894,7 +949,10 @@ class SudokuUtils {
                     false,
                     false,
                     regions,
-                    true
+                    true,
+                    null,
+                    null,
+                    removePriority
                 );
                 break;
             case "quadro":
@@ -931,7 +989,10 @@ class SudokuUtils {
                     false,
                     false,
                     regions,
-                    true
+                    true,
+                    null,
+                    null,
+                    removePriority
                 );
                 break;
             case "clockface":
@@ -1825,7 +1886,8 @@ class SudokuUtils {
         regions: number[][],
         haveHint: boolean[] | boolean = false,
         hintPoss: (number | null)[] | (number | null) = null,
-        defaultObjectHints: (number[] | null)[] | (number[] | null) = null
+        defaultObjectHints: (number[] | null)[] | (number[] | null) = null,
+        removePriorities: (number | null)[] | (number | null) = null,
     ): Sudoku {
         if (digitsRepeatInNormalRegions) {
             for (let i = 0; i < regions.length; i++) {
@@ -1851,7 +1913,8 @@ class SudokuUtils {
                 regions,
                 haveHint,
                 hintPoss,
-                defaultObjectHints
+                defaultObjectHints,
+                removePriorities
             );
         } else {
             let sortedNormalRegions = [];
@@ -1893,7 +1956,8 @@ class SudokuUtils {
                 regions,
                 haveHint,
                 hintPoss,
-                defaultObjectHints
+                defaultObjectHints,
+                removePriorities
             );
         }
         return sudoku;

@@ -358,7 +358,6 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 7, null, "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "skyscraper", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraper", "region", 3, 3);
-        // creator.nextSudoku = Creator.get.basic(16, 16, "skyscraper", "region", 4, 4);
         // creator.nextSudoku = Creator.get.basic(6, 5, "skyscraperVisible", "region", 2, 3, false, 1000, null, 8, 20);
         // creator.nextSudoku = Creator.get.basic(6, 6, "skyscraperVisible", "region", 2, 3, true, 2000);
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperVisible", "region", 3, 3, false, 1000, null, 12, 30);
