@@ -1096,7 +1096,7 @@ class Display {
             let dLength = region[1][0] - region[0][0];
             let rLength = region[1][1] - region[0][1];
             let div = CellContent.getLine(square, dLength, rLength, 0, 0,
-                Style.line.type.rounded, Style.line.width.normal, Style.color.black, Style.line.style.solid, 0.4);
+                Style.line.type.angular, Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.4);
             square.addContent(div);
         },
         displayNumber(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

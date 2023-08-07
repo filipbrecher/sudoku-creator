@@ -172,13 +172,16 @@ class Creator {
             subHeight: number | null = null,
             subWidth: number | null = null,
             noTaskInBinaries: boolean | null = null,
+            outsideCluesAreForced: boolean | null = null,
             solutionTries: number | null = null,
-            flags: number | null = null,
             maxTaskBinaries: number | null = null,
-            minClues: number | null = null,
+            flags: number | null = null,
         ): Sudoku {
             if (noTaskInBinaries === null) {
                 noTaskInBinaries = false;
+            }
+            if (outsideCluesAreForced === null) {
+                outsideCluesAreForced = true;
             }
             if (solutionTries === null) {
                 solutionTries = 200;
@@ -244,7 +247,7 @@ class Creator {
                         sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskBins, flags);
                     } else if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                         let rule: any = nextRule;
-                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskBins, flags);
+                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskBins, outsideCluesAreForced, flags);
                         if (noTaskInBinaries && nextRule !== "starProduct") {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
@@ -273,7 +276,6 @@ class Creator {
 
             sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
             sudoku.updateGivens("binaries", null, maxTaskBinaries);
-            sudoku.updateGivens("clues", minClues, null);
             Builder.build(sudoku);
             return sudoku;
         },
@@ -1061,7 +1063,7 @@ class Creator {
                                 let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
                                 let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
                                 sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, nextRule,
-                                    false, false, dirs, noTaskInBinaries, null, data.removePriorities.outsideRule);
+                                    false, false, dirs, noTaskInBinaries, false, null, data.removePriorities.outsideRule);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
@@ -1928,7 +1930,7 @@ class Creator {
                 let height = size * 1.5;
                 let width = size;
                 let sudoku = new Sudoku(height, width);
-                sudoku.name = "halved squares";
+                sudoku.name = "půlené čtverce";
                 sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}});
                 let area: number[];
                 let rows: number[][];
@@ -2143,7 +2145,7 @@ class Creator {
                 let height = size * 1.5;
                 let width = size;
                 let sudoku = new Sudoku(height, width);
-                sudoku.name = "split squares";
+                sudoku.name = "rozštěpené čtverce";
                 sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}});
                 let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
                 let rows: number[][]; let cols: number[][]; let regions: number[][];
@@ -2273,7 +2275,7 @@ class Creator {
                 let subWidth = size === 4 ? 2 : 3;
 
                 let sudoku = new Sudoku(height, width);
-                sudoku.name = "split squares";
+                sudoku.name = "rozštěpené čtverce";
                 sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}});
 
                 // add clues
@@ -2585,7 +2587,7 @@ class Creator {
         figural: {
             beer10x10(): Sudoku {
                 let sudoku = new Sudoku(10, 9);
-                sudoku.name = "figurální";
+                sudoku.name = "pivo";
 
                 let regions = [
                     [4, 5, 11, 12, 13, 14, 20, 21, 22, 23],
@@ -3331,7 +3333,7 @@ class Creator {
                 }
                 sudoku.updateBoardPreset("task", linesArea, 0);
 
-                sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY | Solver.flags.TASK_REQUIRE);
+                sudoku.updateSolverFlags(Solver.flags.NORMAL_DOUBLE | Solver.flags.TASK_REQUIRE);
                 sudoku.updateBuilderTries(10000, 1, 10000);
                 Builder.build(sudoku);
                 return sudoku;

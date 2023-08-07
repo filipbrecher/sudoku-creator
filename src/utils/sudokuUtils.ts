@@ -160,6 +160,7 @@ class SudokuUtils {
         hasHintPos: boolean | null = null,
         directions: number | null = null,
         noTaskInBinaries: boolean | null = null,
+        areForced: boolean | null = null,
         flags: number | null = null,
         removePriority: number | null = null,
     ): Sudoku {
@@ -171,6 +172,9 @@ class SudokuUtils {
         }
         if (noTaskInBinaries === null) {
             noTaskInBinaries = false;
+        }
+        if (areForced === null) {
+            areForced = true;
         }
         if (removePriority === null) {
             removePriority = 2;
@@ -193,7 +197,7 @@ class SudokuUtils {
         let outsideRegs: number[][];
         let solve: ClueSolve;
         let display: ClueDisplay | null;
-        let isForced: boolean;
+        areForced = hasHintPos ? true : areForced;
         let triesLeft: number; let copy: Sudoku;
         let verticalDirs: number; let horizontalDirs: number; let flattenedDirs: number;
         switch (rule) {
@@ -201,11 +205,10 @@ class SudokuUtils {
             case "skyscraperVisible":
             case "skyscraperFirstHidden":
             case "xSkyscraperVisible":
-                if (rule === "skyscraper" || rule === "skyscraperVisible") {
-                    isForced = false;
-                } else { // rule === "skyscraperFirstHidden" || rule === "xSkyscraperVisible"
-                    isForced = true!;
-                }
+                let skyscraperIsDefault = rule !== "xSkyscraperVisible" && hasHintPos;
+                hintPos = rule === "xSkyscraperVisible" ? null : hintPos;
+                diagonalHintPos = rule === "xSkyscraperVisible" ? null : diagonalHintPos;
+
                 solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
                 display = Display.line[rule].display;
                 sudoku.addClues(
@@ -213,8 +216,8 @@ class SudokuUtils {
                     solve,
                     flags,
                     display,
-                    hasHintPos,
-                    hasHintPos ? true : isForced,
+                    skyscraperIsDefault,
+                    areForced,
                     regions,
                     true,
                     hintPos,
@@ -226,8 +229,8 @@ class SudokuUtils {
                     Solve.line[rule].solveDigitsRepeat,
                     flags,
                     display,
-                    hasHintPos,
-                    hasHintPos ? true : isForced,
+                    skyscraperIsDefault,
+                    areForced,
                     diagonalRegions,
                     true,
                     diagonalHintPos,
@@ -290,11 +293,11 @@ class SudokuUtils {
                     digitsRepeatInNormalRegions ? Solve.line.outsideSum.solveDigitsRepeat : Solve.line.outsideSum.solve,
                     flags,
                     Display.line.outsideSum.display,
-                    hasHintPos,
                     false,
+                    areForced,
                     regions,
                     true,
-                    hintPos,
+                    null,
                     null,
                     removePriority
                 );
@@ -303,11 +306,11 @@ class SudokuUtils {
                     Solve.line.outsideSum.solveDigitsRepeat,
                     flags,
                     Display.line.outsideSum.display,
-                    hasHintPos,
                     false,
+                    areForced,
                     diagonalRegions,
                     true,
-                    diagonalHintPos,
+                    null,
                     null,
                     removePriority
                 );
@@ -327,7 +330,7 @@ class SudokuUtils {
                     flags,
                     Display.line.outsideSum.display,
                     hasHintPos,
-                    false,
+                    areForced,
                     regions,
                     true,
                     hintPos,
@@ -345,7 +348,7 @@ class SudokuUtils {
                     flags,
                     Display.line.outsideSum.display,
                     hasHintPos,
-                    false,
+                    areForced,
                     diagonalRegions,
                     true,
                     diagonalHintPos,
@@ -361,11 +364,11 @@ class SudokuUtils {
                     solve,
                     flags,
                     Display.line.outsideSum.display,
-                    hasHintPos,
                     false,
+                    areForced,
                     regions,
                     true,
-                    hintPos,
+                    null,
                     null,
                     removePriority
                 );
@@ -374,11 +377,11 @@ class SudokuUtils {
                     Solve.line[rule].solveDigitsRepeat,
                     flags,
                     Display.line.outsideSum.display,
-                    hasHintPos,
                     false,
+                    areForced,
                     diagonalRegions,
                     true,
-                    diagonalHintPos,
+                    null,
                     null,
                     removePriority
                 );
@@ -402,7 +405,7 @@ class SudokuUtils {
                     flags,
                     Display.line.littleKiller.display,
                     false,
-                    true,
+                    areForced,
                     regions,
                     true,
                     null,
@@ -422,7 +425,7 @@ class SudokuUtils {
                     flags,
                     Display.line.littleKiller.display,
                     true,
-                    true,
+                    areForced,
                     singleRegions,
                     true,
                     singleRegionHintPos,
@@ -546,7 +549,7 @@ class SudokuUtils {
                     flags,
                     Display.line.xPositionValue.display,
                     hasHintPos,
-                    false,
+                    areForced,
                     regions,
                     true,
                     hintPos,
@@ -559,7 +562,7 @@ class SudokuUtils {
                     flags,
                     Display.line.xPositionValue.display,
                     hasHintPos,
-                    false,
+                    areForced,
                     diagonalRegions,
                     true,
                     diagonalHintPos,
@@ -587,11 +590,11 @@ class SudokuUtils {
                     solve,
                     flags,
                     display,
-                    hasHintPos,
-                    true,
+                    false,
+                    areForced,
                     regions,
                     true,
-                    hintPos,
+                    null,
                     null,
                     removePriority
                 );
@@ -611,11 +614,11 @@ class SudokuUtils {
                     solve,
                     flags,
                     Display.line.outside.display,
-                    hasHintPos,
                     false,
+                    areForced,
                     regions,
                     true,
-                    hintPos,
+                    null,
                     null,
                     removePriority
                 );
@@ -630,11 +633,11 @@ class SudokuUtils {
                     Solve.line.outside.solveDigitsRepeat,
                     flags,
                     Display.line.outside.display,
-                    hasHintPos,
                     false,
+                    areForced,
                     diagonalRegions,
                     true,
-                    diagonalHintPos,
+                    null,
                     null,
                     removePriority
                 );
@@ -655,7 +658,6 @@ class SudokuUtils {
                 if (hasHintPos) {
                     throw `AddBasicOutsideRuleError: ${rule} can't have a hintPos`;
                 }
-                isForced = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(rule) === -1;
                 solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
                 sudoku.addClues(
                     regions.length,
@@ -663,7 +665,7 @@ class SudokuUtils {
                     flags,
                     Display.line.firstSeenVariant.display,
                     false,
-                    isForced,
+                    areForced,
                     regions,
                     true,
                     null,
