@@ -17,7 +17,7 @@ class Main {
                     name = "normální";
                 }
                 let positionString = position === null ? "" : position.toString() + ") ";
-                return `${position}${name} - ${point} ${cz}`;
+                return `${positionString}${name} - ${point} ${cz}`;
             },
 
             small66(copyCount: number): void {
@@ -44,7 +44,7 @@ class Main {
                         left--;
                     }
                 }
-                creator.setLastDimensions(2, 415, 415);
+                creator.setLastDimensions(2, 415, null);
 
                 creator.printInBatches(copyCount, true);
             },
@@ -278,13 +278,13 @@ class Main {
                         left--;
                     }
                 }
-                creator.setLastDimensions(sudokuCount, 415, 415);
+                creator.setLastDimensions(sudokuCount, 415, null);
 
                 creator.printInBatches(copyCount, printSolution, true, 13);
             },
 
             turnaj1: {
-                // 60 minut
+                // 60 minutes
                 roundOne(copyCount: number): void {
                     let creator = new Creator();
                     let sudoku: Sudoku;
@@ -314,12 +314,12 @@ class Main {
                     points.push(9);
                     sudokus.push(Creator.get.basic(6, 6, "killer", "region", 2, 3));
                     points.push(7);
-                    sudokus.push(Creator.get.basic(6, 6, "firstSeenEvenOrFirstOdd", "region", 2, 3, true, false));
-                    points.push(8);
-                    sudokus.push(Creator.get.basic(6, 6, "firstSeenEvenSecondOdd", "region", 2, 3, true, false));
-                    points.push(8);
-                    sudokus.push(Creator.get.basic(6, 6, "secondSeenEvenFirstOdd", "region", 2, 3, true, false));
-                    points.push(8);
+                    sudokus.push(Creator.get.basic(6, 6, "skyscraperFirstHidden", "region", 2, 3, true, false));
+                    points.push(10);
+                    sudokus.push(Creator.get.basic(6, 6, "secondSeenEvenSecondOdd", "region", 2, 3, true, false));
+                    points.push(7);
+                    sudokus.push(Creator.get.basic(6, 6, "starProduct", "region", 2, 3, true));
+                    points.push(7);
                     sudokus.push(Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Solver.flags.NORMAL_TRIPLE | Solver. flags.TASK_REQUIRE));
                     points.push(13);
                     sudokus.push(Creator.get.basic(9, 9, "clone", "region", 3, 3, true, null, null, null, Solver.flags.BASIC_STRATEGY));
@@ -343,7 +343,7 @@ class Main {
                     creator.printInBatches(copyCount, true);
                 },
 
-                // 12 minut
+                // 12 minutes
                 filipThemedSprint(copyCount: number): void {
                     let creator = new Creator();
 
@@ -446,7 +446,7 @@ class Main {
                     creator.printInBatches(copyCount, true);
                 },
 
-                // 42 minut
+                // 42 minutes
                 variantRound(copyCount: number): void {
                     let creator = new Creator();
 
@@ -454,15 +454,9 @@ class Main {
                     let heights: number[] = [];
                     let points: number[] = [];
 
-                    sudokus.push(Creator.get.variations.disjointGroups(6));
-                    heights.push(200);
-                    points.push(6);
-                    sudokus.push(Creator.get.variations.halvedSquares(4));
-                    heights.push(200);
-                    points.push(4);
-                    sudokus.push(Creator.get.variations.splitSquares(4));
-                    heights.push(200);
-                    points.push(5);
+                    sudokus.push(Creator.get.skyscraper.double(5));
+                    heights.push(220);
+                    points.push(12);
                     sudokus.push(Creator.get.variations.halvedSquares(6));
                     heights.push(300);
                     points.push(10);
@@ -483,16 +477,16 @@ class Main {
                     points.push(11);
                     sudokus.push(Creator.get.variations.japaneseArrows(4, 4, 2000, 1, 3));
                     heights.push(300);
-                    points.push(3);
+                    points.push(4);
                     sudokus.push(Creator.get.variations.japaneseArrows(6, 6, 2000, 1, 3));
                     heights.push(300);
-                    points.push(9);
+                    points.push(10);
                     sudokus.push(Creator.get.variations.shifted(9));
                     heights.push(300);
                     points.push(15);
                     sudokus.push(Creator.get.figural.beer10x10());
                     heights.push(280);
-                    points.push(20);
+                    points.push(21);
                     sudokus.push(Creator.get.figural.mario16x12());
                     heights.push(900);
                     points.push(42);
@@ -508,6 +502,7 @@ class Main {
                     creator.printInBatches(copyCount, true);
                 },
 
+                // 30 minutes
                 roundFour(copyCount: number): void {
                     let creator = new Creator();
 
@@ -519,12 +514,12 @@ class Main {
                     while (left > 0) {
                         let sudoku = Creator.get.fourConnected.random6666();
                         if (sudoku !== null) {
-                            sudoku.name = `${2 - left + 2}. ${sudoku.name}`;
+                            sudoku.name = `${2 - left + 2}) ${sudoku.name}`;
                             creator.nextSudoku = sudoku;
                             left--;
                         }
                     }
-                    creator.setLastDimensions(2, 415, 415);
+                    creator.setLastDimensions(2, 415, null);
 
                     creator.printInBatches(copyCount, true, true);
                 },
@@ -605,7 +600,6 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // todo when four connected height !== width prints it squished - fix this
         // return;
         // this.create.turnaj.fourConnected(1, 1, false);
         // this.create.turnaj.small66(2);

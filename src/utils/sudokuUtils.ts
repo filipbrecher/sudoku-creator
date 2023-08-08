@@ -437,10 +437,10 @@ class SudokuUtils {
                 regions = regions.concat(singleRegions);
                 break;
             case "starProduct":
-                let rowMin = Math.min(height, Math.floor(height / 3));
-                let rowMax = Math.min(height, Math.floor(height * 2 / 3));
-                let colMin = Math.min(width, Math.floor(width / 3));
-                let colMax = Math.min(width, Math.floor(width * 2 / 3));
+                let rowMin = Math.min(height, Math.floor(height / 2));
+                let rowMax = Math.min(height, Math.floor(height * 3 / 4));
+                let colMin = Math.min(width, Math.floor(width / 2));
+                let colMax = Math.min(width, Math.floor(width * 3 / 4));
                 let rowCount = Math.floor(Math.random() * (rowMax - rowMin + 1)) + rowMin;
                 let columnCount = Math.floor(Math.random() * (colMax - colMin + 1)) + colMin;
                 let minStarCount = 2;
