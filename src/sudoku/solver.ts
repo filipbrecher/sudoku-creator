@@ -54,10 +54,17 @@ class Solver {
                     state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
                 }
             }
+            let boardBefore = ArrayUtils.deepcopy(state.board);
             for (let i = 0; i < state.clues.length; i++) {
                 let clue = state.clues[i];
                 if (clue._solve !== Solve.region.normal.solve) {
-                    clue.solve(state.board, state.fullBinary, solverFlags);
+                    let boardCopy = ArrayUtils.deepcopy(boardBefore);
+                    clue.solve(boardCopy, state.fullBinary, solverFlags);
+                    for (let j = 0; j < boardCopy.length; j++) {
+                        if (boardCopy[j] !== null) {
+                            state.board[j]! &= boardCopy[j];
+                        }
+                    }
                 }
             }
             for (let i = 0; i < state.clues.length; i++) {
