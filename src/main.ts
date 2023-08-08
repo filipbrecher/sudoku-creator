@@ -1,6 +1,142 @@
 class Main {
 
     public static create = {
+        testRule(rule: BasicRuleType, noTaskInBinaries: boolean, maxSolutionTries: number): void {
+            console.log("TEST RULE: " + rule, ", noTaskInBinareis: " + noTaskInBinaries, ", maxSolutionTries: " + maxSolutionTries);
+            let failed = false;
+            let sudoku: Sudoku;
+
+            // sizes 1 - 9
+            let params: [number, NormalRegionType, (number | null), (number | null)][] = [
+                [1, "none", null, null], [2, "none", null, null], [3, "none", null, null], [4, "region", 2, 2],
+                [5, "none", null, null], [6, "region", 2, 3], [7, "none", null, null], [8, "region", 2, 4],
+                [9, "region", 3, 3]
+            ];
+            for (let i = 0; i < 9; i++) {
+                sudoku = Creator.get.basic(params[i][0], params[i][0], rule, params[i][1], params[i][2], params[i][3], noTaskInBinaries, true, maxSolutionTries);
+                failed = sudoku.hasTask ? failed : true;
+                console.log(`${sudoku.hasTask ? "success" : "FAIL"} - normal ${params[i][0]}x${params[i][0]}`);
+            }
+
+            // test with irregular and scattered 6x6
+            sudoku = Creator.get.basic(6, 6, rule, "irregular", null, null, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - irregular 6x6 was `);
+            sudoku = Creator.get.basic(6, 6, rule, "scattered", null, null, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - scattered 6x6`);
+            sudoku = Creator.get.basic(9, 9, rule, "irregular", null, null, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - irregular 9x9`);
+            sudoku = Creator.get.basic(9, 9, rule, "scattered", null, null, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - scattered 9x9`);
+
+            // starting from bigger value with some values skipped
+            sudoku = Creator.get.basic(6, [2, 3, 4, 9, 10, 11], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 [2-4,9-11]`);
+            sudoku = Creator.get.basic(9, [2, 3, 4, 9, 10, 11, 15, 16, 17], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 [2-4,9-11,15-17]`);
+
+            // more even numbers
+            sudoku = Creator.get.basic(6, [2, 4, 6, 8, 10, 12], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 [2,4,6,8,10,12] - nula lichých`);
+            sudoku = Creator.get.basic(6, [2, 4, 6, 8, 10, 11], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 [2,4,6,8,10,11] - jedna lichá`);
+            sudoku = Creator.get.basic(6, [2, 4, 6, 8, 9, 11], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 [2,4,6,8,9,11] - dvě liché`);
+            sudoku = Creator.get.basic(9, [2, 4, 6, 8, 10, 12, 14, 16, 18], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 [2,4,6,8,10,12,14,16,18] - nula lichých`);
+            sudoku = Creator.get.basic(9, [2, 4, 6, 8, 10, 12, 14, 16, 17], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 [2,4,6,8,10,12,14,16,17] - jedna lichá`);
+            sudoku = Creator.get.basic(9, [2, 4, 6, 8, 10, 12, 14, 15, 17], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region v [2,4,6,8,10,12,14,15,17] - dvě liché`);
+
+            // more odd numbers
+            sudoku = Creator.get.basic(6, [3, 5, 7, 9, 11, 13], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 [3,5,7,9,11,13] - nula sudých`);
+            sudoku = Creator.get.basic(6, [3, 5, 7, 9, 11, 12], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 [3,5,7,9,11,12] - jedna sudá`);
+            sudoku = Creator.get.basic(6, [3, 5, 7, 9, 10, 12], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 [3,5,7,9,10,12] - dvě sudé`);
+            sudoku = Creator.get.basic(9, [3, 5, 7, 9, 11, 13, 15, 17, 19], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 [3,5,7,9,11,13,15,17,19] - nula sudých`);
+            sudoku = Creator.get.basic(9, [3, 5, 7, 9, 11, 13, 15, 17, 18], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 [3,5,7,9,11,13,15,17,18] - jedna sudá`);
+            sudoku = Creator.get.basic(9, [3, 5, 7, 9, 11, 13, 15, 16, 18], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 [3,5,7,9,11,13,15,16,18] - dvě sudé`);
+
+            // smaller and bigger binary
+            sudoku = Creator.get.basic(6, 1, rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 binary 1`);
+            sudoku = Creator.get.basic(6, 2, rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 binary 2`);
+            sudoku = Creator.get.basic(6, 5, rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 binary 5`);
+            sudoku = Creator.get.basic(6, 7, rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 binary 7`);
+            sudoku = Creator.get.basic(6, 10, rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 binary 10`);
+
+            sudoku = Creator.get.basic(9, 1, rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary 1`);
+            sudoku = Creator.get.basic(9, 2, rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary 2`);
+            sudoku = Creator.get.basic(9, 7, rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary 7`);
+            sudoku = Creator.get.basic(9, 8, rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary 8`);
+            sudoku = Creator.get.basic(9, 10, rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary 10`);
+            sudoku = Creator.get.basic(9, 15, rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary 15`);
+
+            // with 1 << 30 (1 << 31 is not accounted for)
+            sudoku = Creator.get.basic(6, [25, 26, 27, 28, 29, 30], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 binary [25-30]`);
+            sudoku = Creator.get.basic(9, [22, 23, 24, 25, 26, 27, 28, 29, 30], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary [22-30]`);
+            sudoku = Creator.get.basic(6, [26, 27, 28, 29, 30, 31], rule, "region", 2, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 6x6 binary [26-31]`);
+            sudoku = Creator.get.basic(9, [23, 24, 25, 26, 27, 28, 29, 30, 31], rule, "region", 3, 3, noTaskInBinaries, true, maxSolutionTries);
+            failed = sudoku.hasTask ? failed : true;
+            console.log(`${sudoku.hasTask ? "success" : "FAIL"} - region 9x9 binary [23-31]`);
+
+            if (failed) {
+                console.log("SOMEWHERE failed");
+            } else {
+                console.log("EVERYTHING seems OK");
+            }
+        },
+
         turnaj: {
             getNameWithPoints(position: number | null, name: string | null, point: number | string): string {
                 let cz: string;
@@ -601,6 +737,8 @@ class Main {
         let then = new Date().getTime();
 
         // return;
+        this.create.testRule("skyscraperFirstHidden", false, 1000);
+
         // this.create.turnaj.fourConnected(1, 1, false);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);

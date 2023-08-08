@@ -261,7 +261,17 @@ class LineRule {
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
+                    if (hint![0] === 0) {
+                        LineRule.thermometer.solve(binaries);
+                        for (let i = 0; i < binaries.length; i++) {
+                            if (binaries[i] === 0) {
+                                binaries[0] = 0;
+                                break;
+                            }
+                        }
+                    } else {
+                        Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
+                    }
                     return null;
                 case (Rule.SOLVE_ALL):
                     return _this.solveAll(binaries, fullBinary, hint!, digitsRepeat);
