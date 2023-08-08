@@ -274,11 +274,12 @@ class Builder {
 
         logZeroSolutionsOccasion(sudoku: Sudoku, isInitial: boolean): void {
             console.log(isInitial ? "IS INITIAL" : "DURING");
-            Renderer.render(sudoku.solutionWithTaskClues);
-            Renderer.render(sudoku.task);
             console.log('CLUES', sudoku.task.clues.length);
             console.log(sudoku.task.clues);
             console.log(sudoku.board.fullBinary, sudoku.board.defaults.task);
+            Renderer.render(sudoku.solution, null, null,true);
+            // Renderer.render(sudoku.solutionWithTaskClues, null, null,true);
+            // Renderer.render(sudoku.task, null, null,true);
         },
 
         logState(sudoku: Sudoku, isBefore: boolean): void {
