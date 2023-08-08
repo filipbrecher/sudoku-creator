@@ -234,19 +234,23 @@ class Builder {
             } else if (canRemoveBins && canRemoveClues) {
                 let binPriorityIndex = toRemoveIndexes[0];
                 let cluePriorityIndex = toRemoveIndexes[1];
-                while (toRemoveByPriorities[binPriorityIndex][0].length !== 0 && toRemoveByPriorities[cluePriorityIndex][1].length !== 0) {
-                    let binCount = toRemoveByPriorities[binPriorityIndex][0].length;
-                    let clueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
+                let binCount = toRemoveByPriorities[binPriorityIndex][0].length;
+                let clueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
+                while (binCount !== 0 && clueCount !== 0) {
                     if (binCount === 0) {
                         binPriorityIndex++;
+                        binCount = toRemoveByPriorities[binPriorityIndex][0].length;
                     }
                     if (clueCount === 0) {
                         cluePriorityIndex++;
+                        clueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
                     }
                 }
                 let binPriority = priorities[binPriorityIndex];
                 let cluePriority = priorities[cluePriorityIndex];
-                if (cluePriority < 0 || (binPriority >= 0 && binPriority <= cluePriority)) {
+                if (binPriority === cluePriority || (binPriority < 0 && cluePriority < 0)) {
+                    return Math.random() < binCount / (binCount + clueCount) ? 0 : 1;
+                } else if (cluePriority < 0 || (binPriority >= 0 && binPriority < cluePriority)) {
                     return 0;
                 } else {
                     return 1;

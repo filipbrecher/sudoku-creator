@@ -1077,7 +1077,7 @@ class SudokuUtils {
                 }
 
                 sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 20);
                 sudoku.hasTask = false;
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasTask && triesLeft > 0) {

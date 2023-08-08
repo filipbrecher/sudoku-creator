@@ -5,7 +5,7 @@ class Main {
             console.log("TEST RULE: " + rule, ", noTaskInBinareis: " + noTaskInBinaries, ", maxSolutionTries: " + maxSolutionTries);
 
             let failed = false;
-            let errors = false;
+            let error = false;
 
             let parameters: {size: number, binarySize: number[] | number, regionType: NormalRegionType, subHeight: (number | null), subWidth: (number | null)}[] = [
                 // sizes 1-9
@@ -72,6 +72,7 @@ class Main {
                 let parameter = parameters[i];
                 let bS = parameter.binarySize;
                 let binarySize = GraphicUtils.getNumberListSortedShort(Array.isArray(bS) ? bS : [bS]);
+                binarySize = Array.isArray(bS) ? `(${binarySize})` : binarySize;
                 let name = `${parameter.size}x${parameter.size} ${parameter.regionType} binary: ${binarySize}`;
                 try {
                     let sudoku = Creator.get.basic(parameter.size, parameter.binarySize, rule, parameter.regionType, parameter.subHeight, parameter.subWidth,
@@ -82,17 +83,19 @@ class Main {
                     }
                     console.log(`${sudoku.hasTask ? "success" : "FAIL"} - ${name}`);
                 } catch (exception) {
-                    errors = true;
+                    error = true;
                     console.log(`ERROR - ${exception} - ${name}`);
                 }
 
             }
 
-            if (errors) {
+            if (error ) {
                 console.log("SOMEWHERE ERROR");
-            } else if (failed) {
-                console.log("SOMEWHERE failed");
-            } else {
+            }
+            if (failed) {
+                console.log("SOMEWHERE FAILED");
+            }
+            if ( !error && !failed) {
                 console.log("EVERYTHING seems OK");
             }
         },
@@ -433,14 +436,14 @@ class Main {
                         let sudoku = sudokus[i];
                         sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
                         creator.nextSudoku = sudokus[i];
-
                     }
+                    creator.setLastDimensions(6, 290, 290);
 
                     creator.printInBatches(copyCount, true);
                 },
 
-                // 12 minutes
-                filipThemedSprint(copyCount: number): void {
+                // 15 minutes
+                sprint(copyCount: number): void {
                     let creator = new Creator();
 
                     let taskDefaults: number[][] = [
@@ -603,14 +606,14 @@ class Main {
                     let creator = new Creator();
 
                     let sudoku = Creator.get.mashup.clump19x19();
-                    sudoku.name = Main.create.turnaj.getNameWithPoints(1, sudoku.name, "");
+                    sudoku.name = Main.create.turnaj.getNameWithPoints(1, sudoku.name, "45+15");
                     creator.nextSudoku = sudoku;
 
                     let left = 2;
                     while (left > 0) {
                         let sudoku = Creator.get.fourConnected.random6666();
                         if (sudoku !== null) {
-                            sudoku.name = `${2 - left + 2}) ${sudoku.name}`;
+                            sudoku.name = `${2 - left + 2}) ${sudoku.name} - 10+10+10+10+5 bodů`;
                             creator.nextSudoku = sudoku;
                             left--;
                         }
@@ -631,13 +634,12 @@ class Main {
                         sudoku.name = `${i + 1}) 6x6`;
                         creator.nextSudoku = sudoku;
                     }
-                    creator.setLastDimensions(sudokuCount, 300, null);
                     for (let i = 0; i < sudokuCount; i++) {
                         sudoku = Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Solver.flags.BASIC_STRATEGY);
                         sudoku.name = `${i + 1}) 9x9`;
                         creator.nextSudoku = sudoku;
                     }
-                    creator.setLastDimensions(sudokuCount, 450, null);
+                    creator.setLastDimensions(sudokuCount * 2, 450, null);
 
                     creator.printInBatches(2, true);
                 },
@@ -697,7 +699,9 @@ class Main {
         let then = new Date().getTime();
 
         // return;
-        this.create.testRule("firstSeenEven", false, 1000);
+        // TODO check if all rules work with the sudokus they should work with
+        // TODO fix skyscraper and other rules that don't work with 1 << 30, but should work with it
+        // this.create.testRule("firstSeenEven", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, false);
         // this.create.turnaj.small66(2);
@@ -707,7 +711,7 @@ class Main {
         // this.create.turnaj.variants(2);
         // this.create.turnaj.japaneseArrows(2);
         // this.create.turnaj.turnaj1.roundOne(4);
-        // this.create.turnaj.turnaj1.filipThemedSprint(4);
+        // this.create.turnaj.turnaj1.sprint(4);
         // this.create.turnaj.turnaj1.variantRound(4);
         // this.create.turnaj.turnaj1.roundFour(4);
         // this.create.turnaj.turnaj1.roundFive(4);
