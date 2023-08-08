@@ -39,7 +39,7 @@ class Creator {
         }
         if (sudokuHeight < 6 && sudokuWidth < 6) {
             height = 150;
-        } else if (sudokuHeight < 8 && sudokuWidth < 8) {
+        } else if (sudokuHeight < 9 && sudokuWidth < 9) {
             height = 200;
         } else if (sudokuHeight < 12 && sudokuWidth < 12) {
             height = 300;
@@ -160,6 +160,51 @@ class Creator {
                 sudoku.updateSolverFlags(Solver.flags.CHILD_STRATEGY);
 
                 Builder.build(sudoku);
+                return sudoku;
+            },
+
+            idBackground(size: number, width: number | null = null, subHeight: number | null = null, subWidth: number | null = null): Sudoku {
+                if (width === null) {
+                    width = size;
+                }
+                if (size < 1 || width < 1) {
+                    throw "Can not generate sudoku of size/width smaller than 1 for testing.idBackground";
+                }
+                size = Math.floor(size);
+                let sudoku = new Sudoku(size, width);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, size, width);
+
+                sudoku.addBinaryDisplay(Display.binary.testing.displayIdText, area);
+                sudoku.addCustomDisplay(Display.border.displayArea, area);
+                if (subHeight !== null && subWidth !== null) {
+                    let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
+                    sudoku.addCustomDisplays(Display.region.normal.display, regions);
+                }
+
+                sudoku.hasTask = true;
+                return sudoku;
+            },
+
+            onlyOutline(size: number, width: number | null = null, subHeight: number | null = null, subWidth: number | null = null): Sudoku {
+                if (width === null) {
+                    width = size;
+                }
+                if (size < 1 || width < 1) {
+                    throw "Can not generate sudoku of size/width smaller than 1 for testing.idBackground";
+                }
+                size = Math.floor(size);
+                let sudoku = new Sudoku(size, width);
+
+                let area = RegionUtils.getRectangle(0, sudoku.width, size, width);
+
+                sudoku.addCustomDisplay(Display.border.displayArea, area);
+                if (subHeight !== null && subWidth !== null) {
+                    let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
+                    sudoku.addCustomDisplays(Display.region.normal.display, regions);
+                }
+
+                sudoku.hasTask = true;
                 return sudoku;
             },
         },
@@ -778,6 +823,86 @@ class Creator {
 
                 sudoku.updateSolverFlags(Solver.flags.BASIC_STRATEGY);
                 sudoku.updateBuilderTries(2000, null, null);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            clump19x19(): Sudoku {
+                let sudoku = new Sudoku(19, 19);
+                sudoku.name = "↖antiknight ↗nesousledné ↘diagonální ↙renban ・ spojené nerovnostmi a klony";
+
+                let areas = {
+                    first: RegionUtils.getRectangle([0, 0], sudoku.width, 9, 9),
+                    second: RegionUtils.getRectangle([3, 10], sudoku.width, 6, 6),
+                    third: RegionUtils.getRectangle([10, 10], sudoku.width, 9, 9),
+                    fourth: RegionUtils.getRectangle([10, 3], sudoku.width, 6, 6),
+                }
+
+                let normalRegions = {
+                    first: SudokuUtils.addRegionSudoku(sudoku, 511, [0, 0], 9, 9, 3, 3, Solver.flags.NORMAL_TRIPLE, 0),
+                    second: SudokuUtils.addRegionSudoku(sudoku, 63, [3, 10], 6, 6, 2, 3, Solver.flags.NORMAL_TRIPLE, 1),
+                    third: SudokuUtils.addRegionSudoku(sudoku, 511, [10, 10], 9, 9, 3, 3, Solver.flags.NORMAL_TRIPLE, 0),
+                    fourth: SudokuUtils.addRegionSudoku(sudoku, 63, [10, 3], 6, 6, 2, 3, Solver.flags.NORMAL_TRIPLE, 1),
+                }
+
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.fourth, 6, 6, normalRegions.fourth, "renban", false, true);
+
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.first, 9, 9, normalRegions.first, "antiknight", false, false);
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.second, 6, 6, normalRegions.second, "nonconsecutive", false, false);
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.third, 9, 9, normalRegions.third, "diagonal", false, true);
+
+                let pairs = [
+                    [65, 67], [103, 105], [122, 124], [160, 162],
+                    [198, 200], [236, 238], [255, 257], [293, 295],
+                    [155, 193], [157, 195], [158, 196], [160, 198],
+                    [162, 200], [164, 202], [165, 203], [167, 205]
+                ];
+                for (let i = 0; i < pairs.length; i++) {
+                    sudoku.updateBoardPreset("task", pairs[i], 0);
+                }
+                sudoku.addSameCluesDiffRegions(
+                    Solve.pair.greaterThanOrEqual.solve,
+                    null,
+                    Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
+                    true,
+                    true,
+                    pairs,
+                    true,
+                    null,
+                    [-1, 1]
+                );
+
+                let clone = [21, 22, 68, 69, 70, 89, 117, 135, 136, 269, 270, 288, 289, 147, 148, 240, 241, 242, 261, 216, 234, 235, 300, 301, 319, 320];
+                sudoku.updateBoardPreset("task", clone, 0);
+                sudoku.addClue(
+                    Solve.region.clone.solve,
+                    null,
+                    Display.region.clone.display,
+                    true,
+                    true,
+                    clone
+                )
+
+                let left = 234;
+                let toPlace = 45;
+                let i = -1;
+                let starCells: number[] = [];
+                while (toPlace > 0) {
+                    i++;
+                    if (sudoku.board.fullBinary[i] === null) {
+                        continue;
+                    }
+                    if (Math.random() < toPlace / left) {
+                        toPlace--;
+                        starCells.push(i);
+                    }
+                    left--;
+                }
+                sudoku.updateBoardPreset("task", starCells, 0);
+                sudoku.addCustomDisplay(Display.custom.mashup.clump.displayTopRightStars, starCells);
+
+                sudoku.updateBoardPreset("task", areas.second, 0);
+                sudoku.updateBuilderTries(1000, 1, 1);
                 Builder.build(sudoku);
                 return sudoku;
             },

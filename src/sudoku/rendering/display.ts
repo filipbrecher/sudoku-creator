@@ -31,6 +31,14 @@ class Display {
             },
         },
 
+        testing: {
+            displayIdText(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+                let text = square.y * square.frame.sudokuWidth + square.x;
+                let div = CellContent.getText(square, text, null, null, null, null, null, text > 99 ? 1.5 : 1);
+                square.addContent(div);
+            },
+        },
+
         parquet: {
             displayByDir(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, direction: number): void {
                 if (square.binary === null || notRenderOne) {
@@ -309,6 +317,17 @@ class Display {
                 let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null,
                     null, null, 0.4, 1.5);
                 square.addContent(div);
+            },
+
+            clump: {
+                displayTopRightStars(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                    for (let i = 0; i < region.length; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        let div = CellContent.getOutskirtShape(square, Style.TOP_RIGHT, Style.shape.star,
+                            Style.color.black, Style.color.black, null, null, 0.4);
+                        square.addContent(div);
+                    }
+                },
             },
         },
 

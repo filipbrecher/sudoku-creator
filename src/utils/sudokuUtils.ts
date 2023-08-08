@@ -721,28 +721,20 @@ class SudokuUtils {
                 let isForced: boolean;
                 if (rule === "evenOrOdd") {
                     solve = Solve.single.evenOdd.solve;
-                    display = Display.single.evenOrOdd.display;
-                    isForced = true;
                 } else if (rule === "evenAndOdd") {
                     solve = Solve.single.evenOdd.solve;
-                    display = Display.single.evenAndOdd.display;
-                    isForced = false;
                 } else if (rule === "even") {
                     solve = Solve.single.even.solve;
-                    display = Display.single.even.display;
-                    isForced = false;
                 } else {
                     solve = Solve.single.odd.solve;
-                    display = Display.single.odd.display;
-                    isForced = false;
                 }
                 for (let i = 0; i < area.length; i++) {
                     sudoku.addClue(
                         solve,
                         flags,
-                        display,
+                        Display.single[rule].display,
                         false,
-                        isForced,
+                        rule === "evenOrOdd",
                         [area[i]],
                         true,
                         null,

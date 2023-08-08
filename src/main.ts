@@ -2,17 +2,22 @@ class Main {
 
     public static create = {
         turnaj: {
-            getNameWithPoints(name: string | null, point: number): string {
+            getNameWithPoints(position: number | null, name: string | null, point: number | string): string {
                 let cz: string;
-                switch (point) {
-                    case 1: cz = "bod"; break;
-                    case 2: case 3: case 4: cz = "body"; break;
-                    default: cz = "bodů";
+                if (typeof point === "number") {
+                    switch (point) {
+                        case 1: cz = "bod"; break;
+                        case 2: case 3: case 4: cz = "body"; break;
+                        default: cz = "bodů";
+                    }
+                } else {
+                    cz = "bodů";
                 }
                 if (name === null) {
                     name = "normální";
                 }
-                return `${name} - ${point} ${cz}`;
+                let positionString = position === null ? "" : position.toString() + ") ";
+                return `${position}${name} - ${point} ${cz}`;
             },
 
             small66(copyCount: number): void {
@@ -279,6 +284,65 @@ class Main {
             },
 
             turnaj1: {
+                // 60 minut
+                roundOne(copyCount: number): void {
+                    let creator = new Creator();
+                    let sudoku: Sudoku;
+
+                    let sudokus: Sudoku[] = [];
+                    let points: number[] = [];
+
+                    sudokus.push(Creator.get.basic(6, 6, null, "region", 2, 3));
+                    points.push(3);
+                    sudoku = Creator.get.basic(6, 6, null, "irregular", 2, 3);
+                    sudoku.name = "nepravidelné";
+                    sudokus.push(sudoku);
+                    points.push(5);
+                    sudoku = Creator.get.basic(6, 6, null, "scattered", 2, 3);
+                    sudoku.name = "roztroušené";
+                    sudokus.push(sudoku);
+                    points.push(6);
+                    sudokus.push(Creator.get.basic(6, 6, "thermometerUnoriented", "region", 2, 3, true));
+                    points.push(9);
+                    sudokus.push(Creator.get.basic(6, 6, ["offset", "quadruple"], "region", 2, 3, true, null, 1000));
+                    points.push(10);
+                    sudokus.push(Creator.get.basic(6, 6, "detection", "region", 2, 3));
+                    points.push(3);
+                    sudokus.push(Creator.get.basic(6, [1, 2, 3, 6, 7, 8], "romanIntersection", "region", 2, 3, true));
+                    points.push(6);
+                    sudokus.push(Creator.get.basic(6, 6, "clockface", "region", 2, 3, null, null, 1000, 1));
+                    points.push(9);
+                    sudokus.push(Creator.get.basic(6, 6, "killer", "region", 2, 3));
+                    points.push(7);
+                    sudokus.push(Creator.get.basic(6, 6, "firstSeenEvenOrFirstOdd", "region", 2, 3, true, false));
+                    points.push(8);
+                    sudokus.push(Creator.get.basic(6, 6, "firstSeenEvenSecondOdd", "region", 2, 3, true, false));
+                    points.push(8);
+                    sudokus.push(Creator.get.basic(6, 6, "secondSeenEvenFirstOdd", "region", 2, 3, true, false));
+                    points.push(8);
+                    sudokus.push(Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Solver.flags.NORMAL_TRIPLE | Solver. flags.TASK_REQUIRE));
+                    points.push(13);
+                    sudokus.push(Creator.get.basic(9, 9, "clone", "region", 3, 3, true, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    points.push(31);
+                    sudokus.push(Creator.get.basic(9, 9, "geometricSequence", "irregular", 3, 3, true, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    points.push(31);
+                    sudokus.push(Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, false, true, null, null, Solver.flags.BASIC_STRATEGY));
+                    points.push(31);
+                    sudokus.push(Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, false, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    points.push(31);
+                    sudokus.push(Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, false, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    points.push(31);
+
+                    for (let i = 0; i < sudokus.length; i++) {
+                        let sudoku = sudokus[i];
+                        sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
+                        creator.nextSudoku = sudokus[i];
+
+                    }
+
+                    creator.printInBatches(copyCount, true);
+                },
+
                 // 12 minut
                 filipThemedSprint(copyCount: number): void {
                     let creator = new Creator();
@@ -356,7 +420,7 @@ class Main {
                     ];
                     for (let i = 0; i < taskDefaults.length; i++) {
                         let sudoku = Creator.get.normal.withSetTaskBinaries(...params[i], taskDefaults[i]);
-                        sudoku.name = Main.create.turnaj.getNameWithPoints(sudoku.name, points[i]);
+                        sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
                         creator.nextSudoku = sudoku;
                         creator.setLastDimensions(1, heights[i], null);
                     }
@@ -374,7 +438,7 @@ class Main {
                     ];
                     for (let i = 0; i < lines.length; i++) {
                         let sudoku = Creator.get.nonconsecutive.byLines99region33(lines[i]);
-                        sudoku.name += " - 23 bodů";
+                        sudoku.name = "7) " + sudoku.name + " - 23 bodů";
                         creator.nextSudoku = sudoku;
                     }
                     creator.setLastDimensions(lines.length, 300, null);
@@ -435,13 +499,56 @@ class Main {
 
                     for (let i = 0; i < sudokus.length; i++) {
                         let sudoku = sudokus[i];
-                        sudoku.name = Main.create.turnaj.getNameWithPoints(sudoku.name, points[i]);
+                        sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
                         creator.nextSudoku = sudokus[i];
                         creator.setLastDimensions(1, heights[i], null);
 
                     }
 
                     creator.printInBatches(copyCount, true);
+                },
+
+                roundFour(copyCount: number): void {
+                    let creator = new Creator();
+
+                    let sudoku = Creator.get.mashup.clump19x19();
+                    sudoku.name = Main.create.turnaj.getNameWithPoints(1, sudoku.name, "");
+                    creator.nextSudoku = sudoku;
+
+                    let left = 2;
+                    while (left > 0) {
+                        let sudoku = Creator.get.fourConnected.random6666();
+                        if (sudoku !== null) {
+                            sudoku.name = `${2 - left + 2}. ${sudoku.name}`;
+                            creator.nextSudoku = sudoku;
+                            left--;
+                        }
+                    }
+                    creator.setLastDimensions(2, 415, 415);
+
+                    creator.printInBatches(copyCount, true, true);
+                },
+
+                // racing against each other with 2 minute timers with 2 seconds bronstein leeway
+                roundFive(peopleCount: number): void {
+                    let sudokuCount = (peopleCount * (peopleCount - 1)) / 2;
+                    let sudoku: Sudoku;
+
+                    let creator = new Creator();
+                    for (let i = 0; i < sudokuCount; i++) {
+                        sudoku = Creator.get.basic(6, 6, null, "region", 2, 3, null, null, null, null, Solver.flags.BASIC_STRATEGY);
+                        sudoku.name = `${i + 1}) 6x6`;
+                        creator.nextSudoku = sudoku;
+                    }
+                    creator.setLastDimensions(sudokuCount, 300, null);
+                    for (let i = 0; i < sudokuCount; i++) {
+                        sudoku = Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Solver.flags.BASIC_STRATEGY);
+                        sudoku.name = `${i + 1}) 9x9`;
+                        creator.nextSudoku = sudoku;
+                    }
+                    creator.setLastDimensions(sudokuCount, 450, null);
+
+                    creator.printInBatches(2, true);
                 },
             },
         },
@@ -498,6 +605,7 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
+        // todo when four connected height !== width prints it squished - fix this
         // return;
         // this.create.turnaj.fourConnected(1, 1, false);
         // this.create.turnaj.small66(2);
@@ -506,11 +614,15 @@ class Main {
         // this.create.turnaj.forSimon();
         // this.create.turnaj.variants(2);
         // this.create.turnaj.japaneseArrows(2);
-        // this.create.turnaj.turnaj1.filipThemedSprint(1);
-        // this.create.turnaj.turnaj1.variantRound(1);
+        // this.create.turnaj.turnaj1.roundOne(4);
+        // this.create.turnaj.turnaj1.filipThemedSprint(4);
+        // this.create.turnaj.turnaj1.variantRound(4);
+        // this.create.turnaj.turnaj1.roundFour(4);
+        // this.create.turnaj.turnaj1.roundFive(4);
 
         // return;
         let creator = new Creator();
+
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
@@ -728,7 +840,7 @@ class Main {
         // creator.nextSudoku = Creator.get.consecutive.line99region33();
 
         // creator.printOnce(true, true);
-        creator.printInBatches(1, true, true);
+        creator.printInBatches(1, false, true);
 
         // this.testing();
 
