@@ -411,7 +411,7 @@ class Main {
                     points.push(6);
                     sudokus.push(Creator.get.basic(6, 6, "clockface", "region", 2, 3, null, null, 1000, 1));
                     points.push(9);
-                    sudokus.push(Creator.get.basic(6, 6, "killer", "region", 2, 3));
+                    sudokus.push(Creator.get.basic(6, 6, "killer", "region", 2, 3, true));
                     points.push(7);
                     sudokus.push(Creator.get.basic(6, 6, "skyscraperFirstHidden", "region", 2, 3, true, false));
                     points.push(10);
@@ -519,6 +519,9 @@ class Main {
                     ];
                     for (let i = 0; i < taskDefaults.length; i++) {
                         let sudoku = Creator.get.normal.withSetTaskBinaries(...params[i], taskDefaults[i]);
+                        if (i === 5) {
+                            sudoku.name = "FILIP";
+                        }
                         sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
                         creator.nextSudoku = sudoku;
                         creator.setLastDimensions(1, heights[i], null);
@@ -537,6 +540,7 @@ class Main {
                     ];
                     for (let i = 0; i < lines.length; i++) {
                         let sudoku = Creator.get.nonconsecutive.byLines99region33(lines[i]);
+                        sudoku.name = "BRECHER - " + sudoku.name;
                         sudoku.name = "7) " + sudoku.name + " - 23 bodů";
                         creator.nextSudoku = sudoku;
                     }
@@ -553,7 +557,7 @@ class Main {
                     let heights: number[] = [];
                     let points: number[] = [];
 
-                    sudokus.push(Creator.get.skyscraper.double(5));
+                    sudokus.push(Creator.get.skyscraper.double(5, 1));
                     heights.push(220);
                     points.push(12);
                     sudokus.push(Creator.get.variations.halvedSquares(6));
@@ -738,7 +742,11 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
-        // creator.nextSudoku = Creator.get.variations.suguru(15, 20, 4, 6, 500);
+        // creator.nextSudoku = Creator.get.variations.suguru(15, 15, 3, 5, 500);
+        // creator.nextSudoku = Creator.get.variations.suguru(20, 20, 3, 6, 500);
+        // creator.nextSudoku = Creator.get.variations.suguru(25, 25, 6, 8, 100, true);
+        // creator.nextSudoku = Creator.get.variations.suguru(30, 30, 6, 8, 100, true);
+        // creator.nextSudoku = Creator.get.variations.suguru(50, 50, 6, 8, 100, true);
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
 
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);

@@ -2595,7 +2595,7 @@ class Creator {
                 return sudoku;
             },
 
-            suguru(height: number, width: number, minSize: number, maxSize: number, tries: number): Sudoku {
+            suguru(height: number, width: number, minSize: number, maxSize: number, tries: number, doBlob: boolean = false): Sudoku {
                 let sudoku = new Sudoku(height, width);
                 sudoku.name = "suguru";
 
@@ -2608,6 +2608,13 @@ class Creator {
                 regionCreator.maxOneTime = 1;
                 regionCreator.maxTime = 10;
                 regionCreator.maxTries = 10;
+                if (height * width > 1000) {
+                    regionCreator.maxOneTime = 5;
+                    regionCreator.maxTime = 50;
+                }
+                if (doBlob) {
+                    regionCreator.mode = "blob";
+                }
 
                 sudoku.updateBuilderTries(40, 1, 40);
                 let triesLeft = tries;
