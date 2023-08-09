@@ -89,6 +89,7 @@ class Main {
 
             }
 
+            console.log("TESTED RULE: " + rule, ", noTaskInBinareis: " + noTaskInBinaries, ", maxSolutionTries: " + maxSolutionTries);
             if (error ) {
                 console.log("SOMEWHERE ERROR");
             }
@@ -703,9 +704,10 @@ class Main {
         let then = new Date().getTime();
 
         // return;
-        // TODO check if all rules work with the sudokus they should work with
-        // TODO fix skyscraper and other rules that don't work with 1 << 30, but should work with it
-        // this.create.testRule("firstSeenEven", false, 1000);
+        // TODO countDifferentOnes 0 intial solution error 9x9 region binary 8 - (5)-447584-> on arrow
+        //              and  9x9 region binary: (2, 3, 4)
+        // TODO offset 0 initial solution error 6x6 binary 1,3 + 9x9 binary 1+3 + 9x9 binary 2,4 + 9x9 binary 2-4
+        // this.create.testRule("offset", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, false);
         // this.create.turnaj.small66(2);
@@ -723,6 +725,7 @@ class Main {
         // return;
         let creator = new Creator();
 
+        // creator.nextSudoku = Creator.get.basic(3, 3, "nextToBiggest", "none", 3, 3);
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
@@ -944,7 +947,7 @@ class Main {
         // creator.nextSudoku = Creator.get.consecutive.line99region33();
 
         // creator.printOnce(true, true);
-        creator.printInBatches(1, false, true);
+        creator.printInBatches(1, true, true);
 
         // this.testing();
 

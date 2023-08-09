@@ -902,8 +902,12 @@ class LineRule {
                 }
             }
             if ((isAtStart && isAtEnd) || ( !canBeAtStart && !canBeAtEnd)) {
-                binaries[0] = 0;
-                return;
+                if (binaries.length === 3 && isAtStart && isAtEnd) {
+                    binaries[1] = nextToEdge;
+                } else {
+                    binaries[0] = 0;
+                    return;
+                }
             } else if (isAtStart || (canBeAtStart && !canBeAtEnd)) {
                 if ( !digitsRepeat) {
                     binaries[lastId] &= ~both;

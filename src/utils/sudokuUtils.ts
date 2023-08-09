@@ -2,8 +2,8 @@ class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-        "skyscraperArrow", "sumArrow",
-        "fortress", "differencePyramid", "extraRegion", "clone", "renban", "offset"
+        "skyscraperArrow", "sumArrow", "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
+        "extraRegion", "clone", "renban", "offset"
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -321,7 +321,9 @@ class SudokuUtils {
                 solve = digitsRepeatInNormalRegions ? Solve.line.outsideSum.solveDigitsRepeat : Solve.line.outsideSum.solve;
                 outsideRegs = [];
                 for (let i = 0; i < regions.length; i++) {
-                    outsideRegs.push(regions[i].slice(0, regionLength));
+                    if (regions[i].length >= regionLength) {
+                        outsideRegs.push(regions[i].slice(0, regionLength));
+                    }
                 }
                 regions = outsideRegs;
                 sudoku.addClues(
@@ -503,6 +505,10 @@ class SudokuUtils {
                 diagonalHintPos = [];
                 break;
             case "rossini":
+                if (height < 3 || width < 3) {
+                    regions = [];
+                    break;
+                }
                 solve = digitsRepeatInNormalRegions ? Solve.line.rossini.solveDigitsRepeat : Solve.line.rossini.solve;
                 outsideRegs = [];
                 for (let i = 0; i < regions.length; i++) {
@@ -1075,6 +1081,9 @@ class SudokuUtils {
                 if (min > max) {
                     max = min;
                 }
+                if (area.length * 2 / 3 < count * min) {
+                    count = Math.floor((area.length * 2 / 3) / min);
+                }
 
                 sudoku.updateBuilderTries(5, 2, 10);
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 20);
@@ -1553,6 +1562,7 @@ class SudokuUtils {
             case "renban":
                 min = Math.min(3, area.length);
                 max = Math.ceil(area.length**(0.4));
+                min = Math.min(min, max);
                 count = area.length < 30 ? 1 : Math.floor(area.length**0.25);
 
                 sudoku.updateBuilderTries(5, 2, 10);

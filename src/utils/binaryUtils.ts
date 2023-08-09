@@ -181,12 +181,12 @@ class BinaryUtils {
     }
 
     public static getLastBit(binary: number): number {
-        binary |= binary >> 1;
-        binary |= binary >> 2;
-        binary |= binary >> 4;
-        binary |= binary >> 8;
-        binary |= binary >> 16;
-        return ((binary + 1) >> 1) | (binary & (1 << 31));
+        binary |= binary >>> 1;
+        binary |= binary >>> 2;
+        binary |= binary >>> 4;
+        binary |= binary >>> 8;
+        binary |= binary >>> 16;
+        return ((binary + 1) >>> 1) | (binary & (1 << 31));
     }
 
     public static getEvenMask(): number {

@@ -379,6 +379,7 @@ class RegionRule {
     // hint - tells at which position is the first number in the next row
     public static offset = {
         solve(binaries: number[]): void {
+            return;
             let grey = binaries[0];
             let hint = binaries[1];
             let newGrey = 0;

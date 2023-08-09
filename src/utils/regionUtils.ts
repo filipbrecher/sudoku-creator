@@ -754,6 +754,8 @@ class RegionUtils {
     ): [number[], number[]] | null {
         if (size > maxHeight * maxWidth) {
             throw "Can't get a clone pair of a size bigger than maxHeight * maxWidth";
+        } else if (ids.length < size * 2) {
+            throw "Can't get a clone pair for a region that isn't big enough for the clones to fit in.";
         }
         let triesLeft = ids.length * size;
         while (triesLeft > 0) {
@@ -824,6 +826,9 @@ class RegionUtils {
         maxHeight: number, maxWidth: number, minSize: number, maxSize: number, count: number
     ): [number[], number[]][] {
         let pairs: [number[], number[]][] = [];
+        if (minSize * count * 2 > ids.length) {
+            throw "Can't get a clone pairs for a region that isn't big enough for the clone pairs to fit in.";
+        }
         let freeIds = ids;
         let forbiddenClones = [];
         let countLeft = count;
@@ -1180,6 +1185,9 @@ class RegionUtils {
         if (length < 2) {
             throw "Invalid line length: Must be 2 or more. Given length: " + length;
         }
+        if (ids.length < length) {
+            throw "Invalid line length: " + length + ", can't be longer than the left area size: " + ids.length;
+        }
         let turns = [];
         for (let i = 0; i < 4; i++) {
             if ((turnability & (1 << i)) !== 0) {
@@ -1244,10 +1252,19 @@ class RegionUtils {
         if ((turnability & 15) === 0) {
             throw "Invalid turnability: " + turnability;
         }
+        if (ids.length < minLength * count) {
+            throw "Invalid line lengths: The count and minLength make it so that the lines won't fit in the area";
+        }
         let lines: number[][] = [];
         let freeIds = ids;
         while (count > 0) {
             let length = Math.floor(Math.random() * (maxLength - minLength + 1)) + minLength;
+            if (length > freeIds.length) {
+                if (minLength * count > freeIds.length) {
+                    break;
+                }
+                continue;
+            }
             let newLine = RegionUtils.getLineForArea(freeIds, masterWidth, turnability, length);
             lines.push(newLine);
             count--;
@@ -1291,6 +1308,9 @@ class RegionUtils {
 
     // numbers should not repeat in normal regions
     public static getPalindromeLineForArea(ids: number[], masterWidth: number, normalRegions: number[][], length: number): number[] {
+        if (ids.length < length) {
+            throw "Palindrome line of length: " + length + ", can't be longer than the area it is supposed to be in: " + ids.length;
+        }
         let line: number[] = [];
         let spacings = [];
         for (let i = 0; i < 8; i++) {
@@ -1367,10 +1387,19 @@ class RegionUtils {
     }
 
     public static getPalindromeLinesForArea(ids: number[], masterWidth: number, normalRegions: number[][], minLength: number, maxLength: number, count: number): number[][] {
+        if (ids.length < minLength * count) {
+            throw "Palindrome minLength and count can't be so big that the lines can't fir in the area.";
+        }
         let lines: number[][] = [];
         let freeIds = ids;
         while (count > 0) {
             let length = Math.floor(Math.random() * (maxLength - minLength + 1)) + minLength;
+            if (length > freeIds.length) {
+                if (minLength * count > freeIds.length) {
+                    break;
+                }
+                continue;
+            }
             let newLine = RegionUtils.getPalindromeLineForArea(freeIds, masterWidth, normalRegions, length);
             lines.push(newLine);
             count--;

@@ -3448,8 +3448,8 @@ class Creator {
 
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, normalRegions, false, true,
-                    Solve.pair.consecutive.solve,
-                    Solve.pair.consecutive.solveDigitsRepeat,
+                    Solve.pair.nonconsecutive.solve,
+                    Solve.pair.nonconsecutive.solveDigitsRepeat,
                     null,
                     Display.orthogonal.displayLineNormal,
                     true,
