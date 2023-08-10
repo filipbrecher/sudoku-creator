@@ -378,8 +378,11 @@ class RegionRule {
     // region - first number is the number in a grey cell, the second number is the hint, then comes the next row
     // hint - tells at which position is the first number in the next row
     public static offset = {
-        solve(binaries: number[]): void {
-            return;
+        solve(binaries: number[], fullBinary: number): void {
+            let lowestPossible = BinaryUtils.getFirstBitShift(fullBinary) + 1;
+            if (lowestPossible > binaries.length) {
+                throw "Can't use offset rule in a region where no number can be smaller than the sudoku width.";
+            }
             let grey = binaries[0];
             let hint = binaries[1];
             let newGrey = 0;
@@ -387,11 +390,13 @@ class RegionRule {
             let lastHint = -1;
             let i = 2;
             while (hint !== 0) {
-                let nextPossible = grey & binaries[i];
-                if (nextPossible !== 0) {
-                    newGrey |= nextPossible;
-                    newHint |= 1 << (i - 2);
-                    lastHint = i;
+                if ((hint & 1) !== 0) {
+                    let nextPossible = grey & binaries[i];
+                    if (nextPossible !== 0) {
+                        newGrey |= nextPossible;
+                        newHint |= 1 << (i - 2);
+                        lastHint = i;
+                    }
                 }
                 hint >>>= 1;
                 i++;
