@@ -889,7 +889,7 @@ class Creator {
                 let starCells: number[] = [];
                 while (toPlace > 0) {
                     i++;
-                    if (sudoku.board.fullBinary[i] === null) {
+                    if (sudoku.board.fullBinaries[i] === null) {
                         continue;
                     }
                     if (Math.random() < toPlace / left) {
@@ -2500,7 +2500,7 @@ class Creator {
 
             smallestBiggestGiven(size: number, regionType: NormalRegionType, subHeight: number, subWidth: number, isBiggest: boolean): Sudoku {
                 let sudoku = new Sudoku(size * (size + 2), size);
-                sudoku.renderScope = {from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}};
+                // sudoku.renderScope = {from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}};
                 sudoku.name = isBiggest ? "největší na pozici" : "nejmenší na pozici";
                 let fullBinary = (1 << size) - 1;
 
@@ -2757,7 +2757,7 @@ class Creator {
                     let hasOnlySmallNumbers = true;
                     let tooSmall = (1 << (minNumber - 1)) - 1;
                     for (let i = 0; i < sudoku.solution.board.length; i++) {
-                        if (sudoku.solution.fullBinary[i] !== null && (sudoku.solution.board[i]! & ~tooSmall) !== 0) {
+                        if (sudoku.solution.fullBinaries[i] !== null && (sudoku.solution.board[i]! & ~tooSmall) !== 0) {
                             hasOnlySmallNumbers = false;
                         }
                     }

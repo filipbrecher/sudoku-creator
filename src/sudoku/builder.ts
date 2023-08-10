@@ -15,7 +15,7 @@ class Builder {
 
     public static solution = {
         setBoard(sudoku: Sudoku): void {
-            sudoku.solution.updateBoard(sudoku.board.fullBinary);
+            sudoku.solution.updateBoard(sudoku.board.fullBinaries);
             sudoku.solution.updateBoard(sudoku.board.defaults.solution);
         },
 
@@ -28,7 +28,7 @@ class Builder {
         },
 
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
-            sudoku.solution = new State(sudoku, ArrayUtils.deepcopy(sudoku.board.fullBinary), []);
+            sudoku.solution = new State(sudoku, ArrayUtils.deepcopy(sudoku.board.fullBinaries), []);
             Builder.solution.setBoard(sudoku);
             Builder.solution.setClues(sudoku);
 
@@ -280,7 +280,7 @@ class Builder {
             console.log(isInitial ? "IS INITIAL" : "DURING");
             console.log('CLUES', sudoku.task.clues.length);
             console.log(sudoku.task.clues);
-            console.log(sudoku.board.fullBinary, sudoku.board.defaults.task);
+            console.log(sudoku.board.fullBinaries, sudoku.board.defaults.task);
             Renderer.render(sudoku.solution, null, null,true);
             // Renderer.render(sudoku.solutionWithTaskClues, null, null,true);
             // Renderer.render(sudoku.task, null, null,true);
@@ -355,7 +355,7 @@ class Builder {
                     case 0:
                         removeId = toRemoveByPriority.pop();
                         removedBin = sudoku.task.board[removeId]!;
-                        sudoku.task.board[removeId] = sudoku.task.fullBinary[removeId];
+                        sudoku.task.board[removeId] = sudoku.task.fullBinaries[removeId];
                         binToRemoveCount--;
                         break;
                     case 1:

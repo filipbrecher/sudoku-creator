@@ -117,7 +117,7 @@ class Clue {
         this.hintValues = values;
     }
 
-    public solve(board: (number | null)[], fullBinary: (number | null)[], solverFlags: number): void {
+    public solve(board: (number | null)[], fullBinaries: (number | null)[], solverFlags: number): void {
         let flags = this.flags;
         if (solverFlags !== Solver.flags.RULE_FLAGS) {
             flags = solverFlags;
@@ -127,7 +127,7 @@ class Clue {
         let maxBinary = 0;
         for (let i = 0; i < this.region.length; i++) {
             binaries.push(board[this.region[i]]!);
-            maxBinary |= fullBinary[this.region[i]]!;
+            maxBinary |= fullBinaries[this.region[i]]!;
         }
 
         // binaries get changed within the solve function

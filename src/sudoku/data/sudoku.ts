@@ -19,7 +19,7 @@ class Sudoku {
     public solverFlags: number = Solver.flags.RULE_FLAGS;
 
     public board: {
-        fullBinary: (number | null)[], // binary value of each cell, null means there is no cell
+        fullBinaries: (number | null)[], // binary value of each cell, null means there is no cell
         defaults: {
             solution: (number | null)[], // null - unknown value(whatever value), otherwise default binary (should never equal to 0)
             task: (number | null)[], // null - unknown, 0 - must not be present, 1 - must be present
@@ -66,7 +66,7 @@ class Sudoku {
         let cellCount = this.height * this.width;
 
         this.board = {
-            fullBinary: ArrayUtils.createArray1d(cellCount, null),
+            fullBinaries: ArrayUtils.createArray1d(cellCount, null),
             defaults: {
                 solution: ArrayUtils.createArray1d(cellCount, null),
                 task: ArrayUtils.createArray1d(cellCount, null),
@@ -74,7 +74,7 @@ class Sudoku {
             removePriority: ArrayUtils.createArray1d(cellCount, 1),
         };
 
-        this.solution = new State(this, ArrayUtils.deepcopy(this.board.fullBinary), []);
+        this.solution = new State(this, ArrayUtils.deepcopy(this.board.fullBinaries), []);
         this.task = this.solution.deepcopy();
         this.solutionWithTaskClues = this.task.deepcopy();
     }
@@ -159,7 +159,7 @@ class Sudoku {
         let array;
         switch (type) {
             case "fullBinary":
-                array = this.board.fullBinary;
+                array = this.board.fullBinaries;
                 break;
             case "solution":
             case "task":
@@ -314,7 +314,7 @@ class Sudoku {
         sudoku.solutionWithTaskClues = this.solutionWithTaskClues.deepcopy();
 
         let area = ArrayUtils.createArray1dIncremented(this.height * this.width, 0, 1);
-        sudoku.updateBoardPreset("fullBinary", area, this.board.fullBinary);
+        sudoku.updateBoardPreset("fullBinary", area, this.board.fullBinaries);
         sudoku.updateBoardPreset("solution", area, this.board.defaults.solution);
         sudoku.updateBoardPreset("task", area, this.board.defaults.task);
         sudoku.updateRemovePriority(area, this.board.removePriority)

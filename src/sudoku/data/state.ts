@@ -2,13 +2,13 @@ class State {
     public sudoku: Sudoku;
 
     public board: (number | null)[]; // instance of binaries
-    public readonly fullBinary: (number | null)[]; // extent of values for each cell (empty cell values for each cell)
+    public readonly fullBinaries: (number | null)[]; // extent of values for each cell (empty cell values for each cell)
 
     public clues: Clue[] = [];
 
     constructor(sudoku: Sudoku, board: (number | null)[], clues: Clue[]) {
         this.sudoku = sudoku;
-        this.fullBinary = sudoku.board.fullBinary;
+        this.fullBinaries = sudoku.board.fullBinaries;
         this.board = board;
         this.clues = clues;
     }
@@ -16,8 +16,8 @@ class State {
     // null values are ignored
     public updateBoard(binaries: (number | null)[]): void {
         for (let i = 0; i < binaries.length; i++) {
-            if (binaries[i] !== null && this.fullBinary[i] !== null) {
-                this.board[i] = this.fullBinary[i]! & binaries[i]!;
+            if (binaries[i] !== null && this.fullBinaries[i] !== null) {
+                this.board[i] = this.fullBinaries[i]! & binaries[i]!;
             }
         }
     }
@@ -25,7 +25,7 @@ class State {
     public setEmptySquares(binaries: boolean[]): void {
         for (let i = 0; i < binaries.length; i++) {
             if (binaries[i]) {
-                this.board[i] = this.fullBinary[i];
+                this.board[i] = this.fullBinaries[i];
             }
         }
     }

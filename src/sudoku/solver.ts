@@ -17,7 +17,7 @@ class Solver {
         if ((solverFlags & Solver.flags.BABY_STRATEGY) !== 0) {
             for (let i = 0; i < state.clues.length; i++) {
                 if (state.clues[i]._solve === Solve.region.normal.solve) {
-                    state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
+                    state.clues[i].solve(state.board, state.fullBinaries, Solver.flags.NAKED_SINGLE);
                 }
             }
             let boardCopy = ArrayUtils.deepcopy(state.board);
@@ -28,10 +28,10 @@ class Solver {
                     if (clue.hasHint) {
                         hintBefore = ArrayUtils.deepcopy(clue.getHintValues(state.board));
                     }
-                    clue.solve(state.board, state.fullBinary, solverFlags);
+                    clue.solve(state.board, state.fullBinaries, solverFlags);
                     for (let j = 0; j < state.clues.length; j++) {
                         if (state.clues[j]._solve === Solve.region.normal.solve) {
-                            state.clues[j].solve(state.board, state.fullBinary, Solver.flags.HIDDEN_SINGLE);
+                            state.clues[j].solve(state.board, state.fullBinaries, Solver.flags.HIDDEN_SINGLE);
                         }
                     }
                     for (let j = 0; j < state.board.length; j++) {
@@ -51,7 +51,7 @@ class Solver {
         } else if ((solverFlags & Solver.flags.CHILD_STRATEGY) !== 0) {
             for (let i = 0; i < state.clues.length; i++) {
                 if (state.clues[i]._solve === Solve.region.normal.solve) {
-                    state.clues[i].solve(state.board, state.fullBinary, Solver.flags.NAKED_SINGLE);
+                    state.clues[i].solve(state.board, state.fullBinaries, Solver.flags.NAKED_SINGLE);
                 }
             }
             let boardBefore = ArrayUtils.deepcopy(state.board);
@@ -59,7 +59,7 @@ class Solver {
                 let clue = state.clues[i];
                 if (clue._solve !== Solve.region.normal.solve) {
                     let boardCopy = ArrayUtils.deepcopy(boardBefore);
-                    clue.solve(boardCopy, state.fullBinary, solverFlags);
+                    clue.solve(boardCopy, state.fullBinaries, solverFlags);
                     for (let j = 0; j < boardCopy.length; j++) {
                         if (boardCopy[j] !== null) {
                             state.board[j]! &= boardCopy[j];
@@ -69,17 +69,17 @@ class Solver {
             }
             for (let i = 0; i < state.clues.length; i++) {
                 if (state.clues[i]._solve === Solve.region.normal.solve) {
-                    state.clues[i].solve(state.board, state.fullBinary, Solver.flags.HIDDEN_SINGLE);
+                    state.clues[i].solve(state.board, state.fullBinaries, Solver.flags.HIDDEN_SINGLE);
                 }
             }
             for (let i = 0; i < state.board.length; i++) {
                 if (state.board[i] !== null && BinaryUtils.countBits32(state.board[i]!) > 1) {
-                    state.board[i] = state.fullBinary[i];
+                    state.board[i] = state.fullBinaries[i];
                 }
             }
         } else {
             for (let i = 0; i < state.clues.length; i++) {
-                state.clues[i].solve(state.board, state.fullBinary, solverFlags);
+                state.clues[i].solve(state.board, state.fullBinaries, solverFlags);
             }
         }
     }

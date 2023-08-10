@@ -42,7 +42,7 @@ class Frame {
                 if (renderScope !== null) {
                     doRender = y >= renderScope.from.y && y <= renderScope.to.y && x >= renderScope.from.x && x <= renderScope.to.x;
                 }
-                let square = new Square(this, column, cell, y, x, state.board[id], state.fullBinary[id], doRender);
+                let square = new Square(this, column, cell, y, x, state.board[id], state.fullBinaries[id], doRender);
 
                 row.appendChild(column);
                 squareRow.push(square);

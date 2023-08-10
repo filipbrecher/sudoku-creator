@@ -10,7 +10,7 @@ class Renderer {
         let sudoku = frame.state.sudoku;
         let binaryDisplays = sudoku.customBinaryDisplays;
         if (binaryDisplays.length === 0) {
-            let defaultDisplay = new CustomBinaryDisplay(Display.binary.default.display, ArrayUtils.createArray1dIncremented(sudoku.board.fullBinary.length, 0, 1), null);
+            let defaultDisplay = new CustomBinaryDisplay(Display.binary.default.display, ArrayUtils.createArray1dIncremented(sudoku.board.fullBinaries.length, 0, 1), null);
             binaryDisplays = [defaultDisplay];
         }
         for (let i = 0; i < binaryDisplays.length; i++) {
