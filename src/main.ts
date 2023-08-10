@@ -849,10 +849,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "square", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "prime", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "squarePrime", "region", 3, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "makodoku6", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 5, "makodoku6", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 5, "makodoku5", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "makodoku9", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "makodoku", "region", 2, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "makodoku", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "quadruple", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "quadro", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fullOrHalf", "region", 3, 3);

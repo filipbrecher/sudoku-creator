@@ -942,19 +942,9 @@ class SudokuUtils {
                     true
                 );
                 break;
-            case "makodoku5":
-            case "makodoku6":
-            case "makodoku9":
+            case "makodoku":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                if (rule === "makodoku5") {
-                    solve = digitsRepeatInNormalRegions ? Solve.pair.makodoku5.solveDigitsRepeat : Solve.pair.makodoku5.solve;
-                } else if (rule === "makodoku6") {
-                    solve = digitsRepeatInNormalRegions ? Solve.pair.makodoku6.solveDigitsRepeat : Solve.pair.makodoku6.solve;
-                } else if (rule === "makodoku9") {
-                    solve = digitsRepeatInNormalRegions ? Solve.pair.makodoku9.solveDigitsRepeat : Solve.pair.makodoku9.solve;
-                } else {
-                    throw "Makodoku error";
-                }
+                solve = digitsRepeatInNormalRegions ? Solve.pair.makodoku.solveDigitsRepeat : Solve.pair.makodoku.solve
                 sudoku.addSameCluesDiffRegions(
                     solve,
                     flags,

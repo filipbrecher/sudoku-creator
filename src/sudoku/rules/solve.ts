@@ -572,28 +572,12 @@ class Solve {
                 return PairRule.squarePrime.solve(binaries, hint, solveType, true, true, true);
             },
         },
-        makodoku5: {
+        makodoku: {
             solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return PairRule.makodoku.solve(binaries, hint, solveType, 5, false);
+                return PairRule.makodoku.solve(binaries, fullBinary, hint, solveType, false);
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return PairRule.makodoku.solve(binaries, hint, solveType, 5, true);
-            },
-        },
-        makodoku6: {
-            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return PairRule.makodoku.solve(binaries, hint, solveType, 6, false);
-            },
-            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return PairRule.makodoku.solve(binaries, hint, solveType, 6, true);
-            },
-        },
-        makodoku9: {
-            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return PairRule.makodoku.solve(binaries, hint, solveType, 9, false);
-            },
-            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
-                return PairRule.makodoku.solve(binaries, hint, solveType, 9, true);
+                return PairRule.makodoku.solve(binaries, fullBinary, hint, solveType, true);
             },
         },
     }

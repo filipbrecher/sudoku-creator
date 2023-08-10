@@ -1357,8 +1357,9 @@ class PairRule {
         },
     }
 
-    // with hint - 0 means the sum and product is more than 9, 1 means the sum is smaller than 10 and the product is bigger than 9,
-    // 2 means the product is smaller than 10
+    // with hint - maxSize is the largest number of fullBinary - 0 means the sum and product is more than maxSize,
+    // 1 means the sum is smaller than or equal to maxSize and the product is bigger than maxSize,
+    // 2 means the product is smaller than or equal to maxSize
     public static makodoku = {
         getHint(binaries: number[], maxSize: number): number {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
@@ -1428,8 +1429,9 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, maxSize: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.makodoku;
+            let maxSize = BinaryUtils.getLastBitShift(fullBinary) + 1;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, maxSize)];

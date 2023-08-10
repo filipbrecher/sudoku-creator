@@ -14,7 +14,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiv
     "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
     "kropki" | "fadedKropki" | "twoThreeKropki" | "doubleKropki" | "kropkiSquared" | "romanIntersection" |
     "XV" | "XVIXV" | "sum" | "difference" | "sumOrDifference" | "sumThenDifference" | "plusMinusLine" | "product" | "quotient" |
-    "square" | "prime" | "squarePrime" | "makodoku5" | "makodoku6" | "makodoku9" |
+    "square" | "prime" | "squarePrime" | "makodoku" |
     "quadruple" | "quadro" | "fullOrHalf" | "groupSum" | "clockface" |
     "diagonal" | "palindrome" | "arithmeticSequence" | "geometricSequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "upAndDown" |
     "skyscraperArrow" | "sumArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |

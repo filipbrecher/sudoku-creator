@@ -933,7 +933,7 @@ class Creator {
                         ["kropki", 3], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
                         ["romanIntersection", 3], ["XV", 3], ["XVIXV", 2],
                         ["sum", 3], ["difference", 3], ["sumOrDifference", 3], ["sumThenDifference", 3], ["plusMinusLine", 3],
-                        ["product", 3], ["quotient", 3], ["square", 1], ["prime", 1], ["squarePrime", 1], ["makodoku6", 1],
+                        ["product", 3], ["quotient", 3], ["square", 1], ["prime", 1], ["squarePrime", 1], ["makodoku", 1],
                         ["quadruple", 3], ["quadro", 1], ["fullOrHalf", 3], ["groupSum", 2], ["clockface", 3],
                         ["diagonal", 3], ["palindrome", 3], ["arithmeticSequence", 3], ["geometricSequence", 3], ["consecutiveLine", 3],
                         ["thermometer", 3], ["thermometerUnoriented", 3], ["upAndDown", 3],
@@ -958,7 +958,7 @@ class Creator {
                         ["XV", "XV", 3], ["XVIXV", "X+VI+XV", 2], ["sum", "součty", 4], ["difference", "rozdíly", 4],
                         ["sumOrDifference", "součty nebo rozdíly", 2], ["sumThenDifference", "součty potom rozdíly", 2],
                         ["product", "součiny", 4], ["quotient", "podíly", 4], ["square", "druhými mocninami", 1],
-                        ["prime", "prvočísly", 1], ["squarePrime", "druhými mocninami a prvočísly", 1], ["makodoku6", "makodoku6", 1],
+                        ["prime", "prvočísly", 1], ["squarePrime", "druhými mocninami a prvočísly", 1], ["makodoku", "makodoku", 1],
                     ];
 
                     let data: FourConnectDataType = {
@@ -980,7 +980,7 @@ class Creator {
                             ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                                 "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection",
                                 "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient",
-                                "square", "prime", "squarePrime", "makodoku6", "quadruple", "quadro", "fullOrHalf", "groupSum", "clockface",
+                                "square", "prime", "squarePrime", "makodoku", "quadruple", "quadro", "fullOrHalf", "groupSum", "clockface",
                                 "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // similar rendering - orthogonal and quad + outskirt
 
                             ["diagonal", "antiking", "antiknight"], // sudoku has hardly any solutions when together
@@ -1514,9 +1514,9 @@ class Creator {
                                     true
                                 );
                                 break;
-                            case "makodoku6":
+                            case "makodoku":
                                 sudoku.addSameCluesDiffRegions(
-                                    Solve.pair.makodoku6.solveDigitsRepeat,
+                                    Solve.pair.makodoku.solveDigitsRepeat,
                                     null,
                                     Display.orthogonal.makodoku.displayInOneCellGap,
                                     false,
