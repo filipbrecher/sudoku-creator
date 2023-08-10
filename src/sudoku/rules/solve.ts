@@ -45,7 +45,7 @@ class Solve {
         },
         offset: {
             solve(flags: number, binaries: number[], fullBinary: number): void {
-                RegionRule.offset.solve(binaries);
+                RegionRule.offset.solve(binaries, fullBinary);
             },
         },
     }
