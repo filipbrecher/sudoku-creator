@@ -77,6 +77,7 @@ class Rule {
         "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
+        "smallestGiven", "biggestGiven",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
         "makodoku5", "makodoku6", "makodoku9", "quadruple", "groupSum",
@@ -87,7 +88,7 @@ class Rule {
     ];
 
     public static INSIDE_RULES = [
-        "evenOrOdd", "evenAndOdd", "even", "odd",
+        "evenOrOdd", "evenAndOdd", "even", "odd", "smallestGiven", "biggestGiven",
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
@@ -127,8 +128,8 @@ class Rule {
         {en: "secondSeenEvenFirstOdd", cz: "druhé sudé a první liché"}, {en: "secondSeenEvenSecondOdd", cz: "druhé sudé a druhé liché"},
         {en: "secondSeenSameParity", cz: "druhé stejné parity"}, {en: "firstSeenOtherParity", cz: "první opačné parity"},
         {en: "secondSeenOtherParity", cz: "druhé opačné parity"},
-        {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"},
-        {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
+        {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"}, {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
+        {en: "smallestGiven", cz: "nejmenší na pozici"}, {en: "biggestGiven", cz: "největší na pozici"},
         {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
         {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"}, {en: "antielephant", cz: "antielephant"},
         {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"}, {en: "antizebra", cz: "antizebra"},

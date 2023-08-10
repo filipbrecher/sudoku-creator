@@ -85,37 +85,65 @@ class Sudoku {
 
     public addBinaryDisplay(
         binaryDisplay: BinaryDisplay,
-        region: number[]
+        region: number[],
+        parameters: any[] | null = null,
     ): void {
-        let customBinaryDisplay = new CustomBinaryDisplay(binaryDisplay, region);
+        let customBinaryDisplay = new CustomBinaryDisplay(binaryDisplay, region, parameters);
         this.customBinaryDisplays.push(customBinaryDisplay);
     }
 
     public addBinaryDisplays(
         displays: BinaryDisplay[] | BinaryDisplay,
         regions: number[][],
+        parameterss: (any[] | null)[] | (any[] | null) = null,
     ): void {
         for (let i = 0; i < regions.length; i++) {
             let display = Array.isArray(displays) ? displays[i] : displays;
-            this.addBinaryDisplay(display, regions[i]);
+            let parameters: any[] | null;
+            if (parameterss === null) {
+                parameters = null;
+            } else if (parameterss.length === 0) {
+                throw "addBinaryDisplaysError: parameterss cannot be an empty array [].";
+            } else if (ArrayUtils.isArrayToDepth(parameterss[0], 0) && parameterss[0] !== null) {
+                parameters = parameterss;
+            } else {
+                // @ts-ignore
+                parameters = parameterss[i];
+            }
+
+            this.addBinaryDisplay(display, regions[i], parameters);
         }
     }
 
     public addCustomDisplay(
         display: ClueDisplay,
-        region: number[]
+        region: number[],
+        parameters: any[] | null = null,
     ): void {
-        let customDisplay = new CustomDisplay(display, region);
+        let customDisplay = new CustomDisplay(display, region, parameters);
         this.customDisplays.push(customDisplay);
     }
 
     public addCustomDisplays(
         displays: ClueDisplay[] | ClueDisplay,
         regions: number[][],
+        parameterss: (any[] | null)[] | (any[] | null) = null,
     ): void {
         for (let i = 0; i < regions.length; i++) {
             let display = Array.isArray(displays) ? displays[i] : displays;
-            this.addCustomDisplay(display, regions[i]);
+            let parameters: any[] | null;
+            if (parameterss === null) {
+                parameters = null;
+            } else if (parameterss.length === 0) {
+                throw "addCustomDisplaysError: parameterss cannot be an empty array [].";
+            } else if (ArrayUtils.isArrayToDepth(parameterss[0], 0) && parameterss[0] !== null) {
+                parameters = parameterss;
+            } else {
+                // @ts-ignore
+                parameters = parameterss[i];
+            }
+
+            this.addCustomDisplay(display, regions[i], parameters);
         }
     }
 

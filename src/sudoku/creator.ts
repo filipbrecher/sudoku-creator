@@ -927,7 +927,8 @@ class Creator {
                         ["firstSeenEvenOrFirstOdd", 1], ["secondSeenEvenOrSecondOdd", 1],
                         ["firstSeenEvenFirstOdd", 1], ["firstSeenEvenSecondOdd", 1], ["secondSeenEvenFirstOdd", 1], ["secondSeenEvenSecondOdd", 1],
                         ["secondSeenSameParity", 1], ["firstSeenOtherParity", 1], ["secondSeenOtherParity", 1],
-                        ["evenOrOdd", 3], ["evenAndOdd", 1], ["even", 1], ["odd", 1], ["antiking", 3], ["antiknight", 3],
+                        ["evenOrOdd", 3], ["evenAndOdd", 1], ["even", 1], ["odd", 1], ["smallestGiven", 3], ["biggestGiven", 3],
+                        ["antiking", 3], ["antiknight", 3],
                         ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
                         ["kropki", 3], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
                         ["romanIntersection", 3], ["XV", 3], ["XVIXV", 2],
@@ -1712,7 +1713,7 @@ class Creator {
                         // add binary displays
                         big = [0, 4, 7, 9, 19, 21, 24, 28];
                         sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, big);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayByDir, big, [Style.BOTTOM_RIGHT]);
 
                         if ( !hintsInBig) {
                             sudoku.updateBoardPreset("task", big, 0);
@@ -1801,8 +1802,8 @@ class Creator {
                         let bottom = [0, 7, 32, 39, 48, 55];
                         let bottomRight = [1, 5, 10, 12, 26, 28, 33, 37, 49, 53, 58, 60];
                         sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bottom);
-                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, bottomRight);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayByDir, bottom, [Style.BOTTOM]);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayByDir, bottomRight, [Style.BOTTOM_RIGHT]);
 
                         if ( !hintsInBig) {
                             sudoku.updateBoardPreset("task", bottom.concat(bottomRight), 0);
@@ -1917,7 +1918,7 @@ class Creator {
                             96, 109, 122, 124, 113, 102, 104, 117, 130
                         ];
                         sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                        sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottomRight, big);
+                        sudoku.addBinaryDisplay(Display.binary.parquet.displayByDir, big, [Style.BOTTOM_RIGHT]);
 
                         // custom task bins
                         // let haveTask = [10, 23, 32, 45, 54, 67, 76, 89, 120, 133, 98, 111,];
@@ -2036,8 +2037,8 @@ class Creator {
                 let bigDown = [2, 9, 27, 32, 51, 56, 74, 81, 98, 105, 123, 128];
                 let bigRight = [16, 18, 24, 34, 60, 70, 76, 78, 112, 114, 120, 130];
                 sudoku.addBinaryDisplay(Display.binary.default.display, normal);
-                sudoku.addBinaryDisplay(Display.binary.parquet.displayInBottom, bigDown);
-                sudoku.addBinaryDisplay(Display.binary.parquet.displayInRight, bigRight);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayByDir, bigDown, [Style.BOTTOM]);
+                sudoku.addBinaryDisplay(Display.binary.parquet.displayByDir, bigRight, [Style.RIGHT]);
 
                 if ( !hintsInBig) {
                     sudoku.updateBoardPreset("task", bigDown.concat(bigRight), 0);
@@ -2110,10 +2111,10 @@ class Creator {
                         sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight2Above, [21, 23]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight3Above, [17, 19, 20, 22]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [16, 18]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, diagonals, [Style.TOP_LEFT, 0]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [21, 23], [Style.BOTTOM_RIGHT, 2]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [17, 19, 20, 22], [Style.BOTTOM_RIGHT, 3]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [16, 18], [Style.BOTTOM_RIGHT, 4]);
 
                         if ( !hintsInHalved) {
                             let halved = diagonals.concat(ArrayUtils.createArray1dIncremented(8, 16, 1));
@@ -2173,11 +2174,11 @@ class Creator {
                         sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight3Above, [49, 51, 53]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [43, 45, 47, 48, 50, 52]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight5Above, [37, 39, 41, 42, 44, 46]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight6Above, [36, 38, 40]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, diagonals, [Style.TOP_LEFT, 0]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [49, 51, 53], [Style.BOTTOM_RIGHT, 3]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [43, 45, 47, 48, 50, 52], [Style.BOTTOM_RIGHT, 4]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [37, 39, 41, 42, 44, 46], [Style.BOTTOM_RIGHT, 5]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [36, 38, 40], [Style.BOTTOM_RIGHT, 6]);
 
                         if ( !hintsInHalved) {
                             let halved = diagonals.concat(ArrayUtils.createArray1dIncremented(18, 36, 1));
@@ -2247,12 +2248,12 @@ class Creator {
                         let normalDisplay = [1, 3, 5, 7, 8, 10, 12, 14, 17, 19, 21, 23, 24, 26, 28, 30,
                             33, 35, 37, 39, 40, 42, 44, 46, 49, 51, 53, 55, 56, 58, 60, 62];
                         sudoku.addBinaryDisplay(Display.binary.default.display, normalDisplay);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayInTopLeft, diagonals);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight4Above, [89, 91, 93, 95]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight5Above, [81, 83, 85, 87, 88, 90, 92, 94]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight6Above, [73, 75, 77, 79, 80, 82, 84, 86]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight7Above, [65, 67, 69, 71, 72, 74, 76, 78]);
-                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayBottomRight8Above, [64, 66, 68, 70]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, diagonals, [Style.TOP_LEFT, 0]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [89, 91, 93, 95], [Style.BOTTOM_RIGHT, 4]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [81, 83, 85, 87, 88, 90, 92, 94], [Style.BOTTOM_RIGHT, 5]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [73, 75, 77, 79, 80, 82, 84, 86], [Style.BOTTOM_RIGHT, 6]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [65, 67, 69, 71, 72, 74, 76, 78], [Style.BOTTOM_RIGHT, 7]);
+                        sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [64, 66, 68, 70], [Style.BOTTOM_RIGHT, 8]);
 
                         if ( !hintsInHalved) {
                             throw "8x8 size is not possible without any hints in halved cells.";
@@ -2319,12 +2320,12 @@ class Creator {
                         sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom3Above, [20, 22]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, [16, 18]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight2Above, [21, 23]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight3Above, [17, 19]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, horizontalLines, [Style.TOP, 0]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, verticalLines, [Style.LEFT, 0]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [20, 22], [Style.BOTTOM, 3]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [16, 18], [Style.BOTTOM, 4]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [21, 23], [Style.RIGHT, 2]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [17, 19], [Style.RIGHT, 3]);
                         break;
                     case 6:
                         rows = [
@@ -2376,14 +2377,14 @@ class Creator {
                         sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
 
                         sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, [48, 50, 52]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom5Above, [42, 44, 46]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom6Above, [36, 38, 40]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight3Above, [49, 51, 53]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight4Above, [43, 45, 47]);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight5Above, [37, 39, 41]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, horizontalLines, [Style.TOP, 0]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, verticalLines, [Style.LEFT, 0]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [48, 50, 52], [Style.BOTTOM, 4]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [42, 44, 46], [Style.BOTTOM, 5]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [36, 38, 40], [Style.BOTTOM, 6]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [49, 51, 53], [Style.RIGHT, 3]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [43, 45, 47], [Style.RIGHT, 4]);
+                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [37, 39, 41], [Style.RIGHT, 5]);
                         break;
                     default:
                         throw "Invalid splitSquares size: " + size;
@@ -2488,19 +2489,77 @@ class Creator {
                 sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
                 sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
 
-                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInTop, horizontalLines);
-                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayInLeft, verticalLines);
-                switch (size) {
-                    case 4:
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom4Above, bottomAbove);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight4Above, rightAbove);
-                        break;
-                    case 6:
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayBottom6Above, bottomAbove);
-                        sudoku.addBinaryDisplay(Display.binary.splitSquares.displayRight6Above, rightAbove);
-                        break;
-                }
+                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, horizontalLines, [Style.TOP, 0]);
+                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, verticalLines, [Style.LEFT, 0]);
+                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, bottomAbove, [Style.BOTTOM, size]);
+                sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, rightAbove, [Style.RIGHT, size]);
                 sudoku.updateBoardPreset("fullBinary", area, (1 << height) - 1);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            smallestBiggestGiven(size: number, regionType: NormalRegionType, subHeight: number, subWidth: number, isBiggest: boolean): Sudoku {
+                let sudoku = new Sudoku(size * (size + 2), size);
+                sudoku.renderScope = {from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}};
+                sudoku.name = isBiggest ? "největší na pozici" : "nejmenší na pozici";
+                let fullBinary = (1 << size) - 1;
+
+                SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, 0, size, size);
+                SudokuUtils.addNormalRegions(sudoku, 0, fullBinary, size, size, regionType, subHeight, subWidth);
+
+                let firstArea = RegionUtils.getRectangle(0, sudoku.width, size, size);
+                sudoku.updateBoardPreset("fullBinary", firstArea, fullBinary);
+                sudoku.updateBoardPreset("task", firstArea, 0);
+                sudoku.addBinaryDisplay(Display.binary.default.display, firstArea);
+                let lastAreaStartId = size**2 * (size + 1);
+                let lastArea = RegionUtils.getRectangle(lastAreaStartId, sudoku.width, size, size);
+                sudoku.updateBoardPreset("fullBinary", lastArea, fullBinary);
+                sudoku.updateBoardPreset("task", lastArea, 1);
+                sudoku.addClue(
+                    Solve.region.clone.solve,
+                    null,
+                    null,
+                    true,
+                    false,
+                    firstArea.concat(lastArea),
+                    false,
+                    null,
+                    null,
+                    0
+                );
+
+                let solve: ClueSolve = isBiggest ? Solve.single.biggestGivenVariation.solve : Solve.single.smallestGivenVariation.solve;
+                for (let i = 0; i < size; i++) {
+                    let startId = size**2 * (i + 1);
+                    let area = RegionUtils.getRectangle(startId, sudoku.width, size, size);
+                    sudoku.updateBoardPreset("fullBinary", area, 0b111);
+                    sudoku.updateBoardPreset("solution", area, 1);
+                    for (let j = 0; j < size**2; j++) {
+                        let region = [startId + j, lastAreaStartId + j, j];
+                        let hint = i + 1;
+                        let removePriority = isBiggest ? i + 2 : size - i + 1;
+                        sudoku.addClue(
+                            solve,
+                            null,
+                            Display.single.smallestbiggestGivenVariation.display,
+                            true,
+                            false,
+                            region,
+                            true,
+                            null,
+                            [hint],
+                            removePriority
+                        );
+                    }
+                }
+
+                for (let i = 0; i < size**2; i++) {
+                    let startId = lastAreaStartId - size**2 + i;
+                    let region = ArrayUtils.createArray1dIncremented(size + 1, startId, -1 * size**2);
+                    sudoku.addCustomDisplay(Display.custom.variations.smallestbiggestGivenVariation.displaySmallestBiggest, region, [isBiggest]);
+                }
+
+                sudoku.updateBuilderTries(100, 1, 10);
                 Builder.build(sudoku);
                 return sudoku;
             },

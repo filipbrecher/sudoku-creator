@@ -8,7 +8,7 @@ type SudokuGivensType = "binaries" | "cluesWithHints" | "cluesWithoutHints";
 // Main
 type BasicRuleType = InsideRuleType | OutsideRuleType;
 
-type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" |
+type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiven" | "biggestGiven" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
     "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
@@ -51,7 +51,7 @@ type ClueSolve =
     ((flags: number, binaries: number[], maxBinary: number) => void);
 
 // Clue[clueType][rule].display and custom sudoku renders
-type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
+type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
 // for renderer
-type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean) => void;
+type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null) => void;
 

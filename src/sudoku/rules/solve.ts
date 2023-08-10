@@ -614,5 +614,25 @@ class Solve {
                 return SingleRule.evenOdd.solve(binaries, hint, solveType, false, true);
             }
         },
+        smallestGiven: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return SingleRule.smallestbiggestGiven.solve(binaries, fullBinary, hint, solveType, false);
+            }
+        },
+        biggestGiven: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return SingleRule.smallestbiggestGiven.solve(binaries, fullBinary, hint, solveType, true);
+            }
+        },
+        smallestGivenVariation: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return SingleRule.smallestbiggestGivenVariation.solve(binaries, fullBinary, hint, solveType, false);
+            }
+        },
+        biggestGivenVariation: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return SingleRule.smallestbiggestGivenVariation.solve(binaries, fullBinary, hint, solveType, true);
+            }
+        },
     }
 }

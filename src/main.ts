@@ -708,7 +708,7 @@ class Main {
         //              and  9x9 region binary: (2, 3, 4)
         // this.create.testRule("offset", false, 1000);
 
-        // this.create.turnaj.fourConnected(1, 1, false);
+        // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -741,6 +741,8 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.splitSquares(6);
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(4);
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(6);
+        // creator.nextSudoku = Creator.get.variations.smallestBiggestGiven(9, "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.variations.smallestBiggestGiven(9, "region", 3, 3, false);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
@@ -796,6 +798,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenAndOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "even", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "odd", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "biggestGiven", "region", 3, 3, false, null, 10000, 5);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "smallestGiven", "region", 3, 3, false, null, 10000, 5);
         // creator.nextSudoku = Creator.get.basic(6, 5, "antiferz", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 5, "antiking", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "antiking", "region", 2, 3);

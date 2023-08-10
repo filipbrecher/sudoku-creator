@@ -748,6 +748,25 @@ class SudokuUtils {
                         removePriority
                     );
                 }
+                regions = [area];
+                break;
+            case "smallestGiven":
+            case "biggestGiven":
+                for (let i = 0; i < area.length; i++) {
+                    sudoku.addClue(
+                        Solve.single[rule].solve,
+                        flags,
+                        Display.single.smallestbiggestGiven.display,
+                        false,
+                        false,
+                        [area[i]],
+                        true,
+                        null,
+                        null,
+                        removePriority
+                    );
+                }
+                regions = [area];
                 break;
             case "antiferz":
             case "antiking":

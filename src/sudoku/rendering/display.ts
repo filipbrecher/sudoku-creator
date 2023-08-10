@@ -1,12 +1,21 @@
 class Display {
-
+    
+    // binary displays must be of type: 
+    //      (square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null) => void;
+    
+    // clue/custom displays should be of type:
+    //      (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
+    // but this type works also for some reason (but if you want to you parameters, you must include them): 
+    //      (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
+    
+    
     public static none(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
         return;
     }
 
     public static binary = {
         default: {
-            display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+            display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
                 if (square.binary === null || notRenderOne) {
                     return;
                 }
@@ -32,7 +41,7 @@ class Display {
         },
 
         testing: {
-            displayIdText(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
+            displayIdText(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
                 let text = square.y * square.frame.sudokuWidth + square.x;
                 let div = CellContent.getText(square, text, null, null, null, null, null, text > 99 ? 1.5 : 1);
                 square.addContent(div);
@@ -40,10 +49,11 @@ class Display {
         },
 
         parquet: {
-            displayByDir(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, direction: number): void {
-                if (square.binary === null || notRenderOne) {
+            displayByDir(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
+                if (square.binary === null || notRenderOne || parameters === null || parameters.length !== 1) {
                     return;
                 }
+                let direction: number = parameters[0];
                 let binaryCount = BinaryUtils.countBits32(square.binary);
                 if (binaryCount > 1 && square.binary === square.fullBinary) {
                     return;
@@ -64,23 +74,16 @@ class Display {
                     Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 1, 1.5);
                 square.addContent(div);
             },
-
-            displayInBottomRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayInBottom(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.BOTTOM);
-            },
-            displayInRight(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.parquet.displayByDir(square, isNotSameInTask, notRenderOne, Style.RIGHT);
-            },
         },
 
         halvedSquares: {
-            displayByDir(square: Square, displaySquare: Square, isNotSameInTask: boolean, notRenderOne: boolean, direction: number): void {
-                if (square.binary === null || notRenderOne) {
+            displayByDirAndAbovePos(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any | null): void {
+                if (square.binary === null || notRenderOne || parameters === null || parameters.length !== 2) {
                     return;
                 }
+                let direction: number = parameters[0];
+                let aboveBy: number = parameters[1];
+                let displaySquare = square.frame.squares[square.y - aboveBy][square.x];
                 let binaryCount = BinaryUtils.countBits32(square.binary);
                 if (binaryCount > 1 && square.binary === square.fullBinary) {
                     return;
@@ -100,46 +103,17 @@ class Display {
                 let div = CellContent.getOutskirtText(square, direction, text, color,
                     Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 0.5, 1.5);
                 displaySquare.addContent(div);
-            },
-
-            displayInTopLeft(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.halvedSquares.displayByDir(square, square, isNotSameInTask, notRenderOne, Style.TOP_LEFT);
-            },
-            displayBottomRight2Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 2][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayBottomRight3Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 3][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayBottomRight4Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 4][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayBottomRight5Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 5][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayBottomRight6Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 6][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayBottomRight7Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 7][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
-            },
-            displayBottomRight8Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 8][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM_RIGHT);
             },
         },
 
         splitSquares: {
-            displayByDir(square: Square, displaySquare: Square, isNotSameInTask: boolean, notRenderOne: boolean, direction: number): void {
-                if (square.binary === null || notRenderOne) {
+            displayByDirAndAbovePos(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
+                if (square.binary === null || notRenderOne || parameters === null || parameters.length !== 2) {
                     return;
                 }
+                let direction: number = parameters[0];
+                let aboveBy: number = parameters[1];
+                let displaySquare = square.frame.squares[square.y - aboveBy][square.x];
                 let binaryCount = BinaryUtils.countBits32(square.binary);
                 if (binaryCount > 1 && square.binary === square.fullBinary) {
                     return;
@@ -159,49 +133,6 @@ class Display {
                 let div = CellContent.getOutskirtText(square, direction, text, color,
                     Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 0.5, 1.5);
                 displaySquare.addContent(div);
-            },
-
-            displayInTop(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.halvedSquares.displayByDir(square, square, isNotSameInTask, notRenderOne, Style.TOP);
-            },
-            displayInLeft(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                Display.binary.halvedSquares.displayByDir(square, square, isNotSameInTask, notRenderOne, Style.LEFT);
-            },
-            displayBottom3Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 3][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
-            },
-            displayBottom4Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 4][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
-            },
-            displayBottom5Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 5][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
-            },
-            displayBottom6Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 6][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.BOTTOM);
-            },
-            displayRight2Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 2][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
-            },
-            displayRight3Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 3][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
-            },
-            displayRight4Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 4][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
-            },
-            displayRight5Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 5][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
-            },
-            displayRight6Above(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-                let displaySquare = square.frame.squares[square.y - 6][square.x];
-                Display.binary.halvedSquares.displayByDir(square, displaySquare, isNotSameInTask, notRenderOne, Style.RIGHT);
             },
         },
     }
@@ -209,14 +140,14 @@ class Display {
     public static custom = {
         variations: {
             stretched: {
-                displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, null, null, null, null, 0.9);
                         square.addContent(div);
                     }
                 },
-                displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, null, null, null, null, 0.9);
@@ -226,7 +157,7 @@ class Display {
             },
 
             parquet: {
-                displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getLine(square, 1.02, 1.02, -0.5, -0.5,
@@ -234,7 +165,7 @@ class Display {
                         square.addContent(div);
                     }
                 },
-                displayBottomLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayBottomLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getLine(square, -1.02, 1.02, 0.5, -0.5,
@@ -242,13 +173,13 @@ class Display {
                         square.addContent(div);
                     }
                 },
-                displayRightBorderNormal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayRightBorderNormal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         square.setBorder(Style.RIGHT, Style.border.width.normal, null, null);
                     }
                 },
-                displayLightningStrike(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayLightningStrike(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     let startsRight =  region[1][1] > region[2][1];
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
@@ -267,7 +198,7 @@ class Display {
             },
 
             halvedSquares: {
-                displayDiagonals(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayDiagonals(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getLine(square, -0.7, 0.7, 0.35, -0.35, Style.line.type.angular, Style.line.width.normal);
@@ -277,17 +208,40 @@ class Display {
             },
 
             splitSquares: {
-                displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getLine(square, 0, 1, 0, -0.49, Style.line.type.angular, Style.line.width.normal);
                         square.addContent(div);
                     }
                 },
-                displayVerticalLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayVerticalLine(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getLine(square, 1, 0, -0.49, 0, Style.line.type.angular, Style.line.width.normal);
+                        square.addContent(div);
+                    }
+                },
+            },
+
+            smallestbiggestGivenVariation: {
+                displaySmallestBiggest(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null): void {
+                    if (parameters === null || parameters.length !== 1) {
+                        return;
+                    }
+                    let isBiggest: boolean = parameters[0];
+                    let renderSmallestBiggest = true;
+                    for (let i = 0; i < region.length - 1; i++) {
+                        let square = frame.squares[region[i][0]][region[i][1]];
+                        if (square.binary === 1) {
+                            renderSmallestBiggest = false;
+                        }
+                    }
+                    if (renderSmallestBiggest) {
+                        let square = frame.squares[region[region.length - 1][0]][region[region.length - 1][1]];
+                        let text = isBiggest ? BinaryUtils.getLastBitShift(square.fullBinary!) + 1 : BinaryUtils.getFirstBitShift(square.fullBinary!) + 1;
+                        let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, Style.color.darkgray, null, null, null,
+                            null, null, 0.4, 1.8);
                         square.addContent(div);
                     }
                 },
@@ -296,7 +250,7 @@ class Display {
 
         figural: {
             beer: {
-                displayRightBorder(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayRightBorder(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         square.setBorder(Style.RIGHT, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
@@ -305,13 +259,13 @@ class Display {
             },
         },
 
-        displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+        displayOutskirtRegion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
         },
 
         mashup: {
             // display the size of the region in the top left corner of the first cell of that region
-            displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let text = region.length;
                 let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null,
@@ -320,7 +274,7 @@ class Display {
             },
 
             clump: {
-                displayTopRightStars(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+                displayTopRightStars(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
                         let div = CellContent.getOutskirtShape(square, Style.TOP_RIGHT, Style.shape.star,
@@ -332,7 +286,7 @@ class Display {
         },
 
         testing: {
-            displayShape(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            displayShape(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let shape = Style.shape.circle;
                 let color = Style.color.black;
@@ -345,7 +299,7 @@ class Display {
                 square.addContent(div);
             },
 
-            displayLine(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            displayLine(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let lengthDown = 1;
                 let lengthRight = 2;
@@ -455,14 +409,14 @@ class Display {
             }
         },
 
-        displayNormalBorders(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+        displayNormalBorders(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             for (let i = 0; i < region.length; i++) {
                 let square = frame.squares[region[i][0]][region[i][1]];
                 Display.border.displayNormalBorder(square);
             }
         },
 
-        displayArea(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+        displayArea(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             for (let i = 0; i < region.length; i++) {
                 let square = frame.squares[region[i][0]][region[i][1]];
                 for (let j = 0; j < 4; j++) {
@@ -477,7 +431,7 @@ class Display {
             }
         },
 
-        displaySpiral(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+        displaySpiral(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             for (let i = 0; i < region.length; i++) {
                 let square = frame.squares[region[i][0]][region[i][1]];
                 for (let j = 0; j < 4; j++) {
@@ -597,7 +551,7 @@ class Display {
 
     public static region = {
         normal: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 for (let i = 0; i < region.length; i++) {
                     let y = region[i][0];
                     let x = region[i][1];
@@ -612,7 +566,7 @@ class Display {
                 }
             },
 
-            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 for (let i = 0; i < region.length; i++) {
                     let y = region[i][0];
                     let x = region[i][1];
@@ -623,14 +577,14 @@ class Display {
         },
 
         extraRegion: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
             },
         },
 
         clone: {
             // the region is actually two regions joined together
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (region.length % 2 === 1) {
                     return;
                 }
@@ -688,17 +642,17 @@ class Display {
         },
 
         renban: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
             },
 
-            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
-                Display.region.normal.displayGreyBackground(frame, region);
+            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.region.normal.displayGreyBackground(frame, region, hintValues, hintPos);
             },
         },
 
         countNeighbors: {
-            displayCircle(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            displayCircle(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
                     return;
                 }
@@ -707,7 +661,7 @@ class Display {
                 square.addContent(div);
             },
 
-            displayCross(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            displayCross(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
                     return;
                 }
@@ -718,7 +672,7 @@ class Display {
         },
 
         offset: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
             },
         },
@@ -868,7 +822,7 @@ class Display {
         },
 
         diagonal: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (region.length < 2) {
                     return;
                 }
@@ -884,7 +838,7 @@ class Display {
             },
         },
         palindrome: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let lineWidth = Style.line.width.wide;
                 for (let i = 0; i < region.length - 1; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
@@ -902,7 +856,7 @@ class Display {
                 }
             },
 
-            displayNumbered(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            displayNumbered(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.line.palindrome.display(frame, region, hintValues, hintPos);
                 for (let i = 0; i < region.length; i++) {
                     if (i === (region.length - 1) / 2) {
@@ -916,7 +870,7 @@ class Display {
             },
         },
         sequence: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 for (let i = 0; i < region.length - 1; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
                     let lDown = region[i + 1][0] > region[i][0] ? 1.08 : -1.08;
@@ -1107,10 +1061,39 @@ class Display {
                 Display.single.evenAndOdd.display(frame, region, hintValues, hintPos);
             },
         },
+        smallestbiggestGiven: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null || hintValues.length === 0) {
+                    return;
+                }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                let text = hintValues.length === 1 ? hintValues[0] : "?";
+                let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, Style.color.darkgray, null, null, null,
+                    null, null, 0.4, 1.8);
+                square.addContent(div);
+            },
+        },
+        // first region pos is 1 or 3, 3 means do not render hint - hint gets rendered in the square of region[2] position
+        smallestbiggestGivenVariation: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintPos !== null || hintValues === null || hintValues.length === 0) {
+                    return;
+                }
+                let printIndicatorSquare = frame.squares[region[0][0]][region[0][1]];
+                if (printIndicatorSquare.binary !== 1) {
+                    return;
+                }
+                let square = frame.squares[region[2][0]][region[2][1]];
+                let text = hintValues.length === 1 ? hintValues[0] : "?";
+                let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, Style.color.darkgray, null, null, null,
+                    null, null, 0.4, 1.8);
+                square.addContent(div);
+            },
+        },
     }
 
     public static orthogonal = {
-        displayLineNormal(frame: Frame, region: [number, number][], hintValues: number[] | null = null, hintPos: [number, number] | null = null): void {
+        displayLineNormal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             let square = frame.squares[region[0][0]][region[0][1]];
             let dLength = region[1][0] - region[0][0];
             let rLength = region[1][1] - region[0][1];
