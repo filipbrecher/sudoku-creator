@@ -236,7 +236,7 @@ class Builder {
                 let cluePriorityIndex = toRemoveIndexes[1];
                 let binCount = toRemoveByPriorities[binPriorityIndex][0].length;
                 let clueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
-                while (binCount !== 0 && clueCount !== 0) {
+                while (binCount === 0 || clueCount === 0) {
                     if (binCount === 0) {
                         binPriorityIndex++;
                         binCount = toRemoveByPriorities[binPriorityIndex][0].length;
@@ -302,7 +302,6 @@ class Builder {
         },
 
         tryToCreate(sudoku: Sudoku): boolean {
-
             sudoku.task = sudoku.solution.deepcopy();
             Builder.task.setClues(sudoku); // this must be before setBoard because it solves the sudoku for hints
             sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
