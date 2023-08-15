@@ -72,7 +72,7 @@ class Rule {
     ];
 
     // "groupSum" only when digits do not repeat
-    public static HAVE_NO_TASK_IN_BINARIES: BasicRuleType[] = [
+    public static CAN_HAVE_NO_GIVENS: BasicRuleType[] = [
         "skyscraperFirstHidden", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "starProduct",
         "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -112,66 +112,74 @@ class Rule {
     ];
     public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
     
-    private static CZECH_RULE_NAMES: {en: string, cz: string}[] = [
-        {en: "skyscraper", cz: "mrakodrapy"}, {en: "skyscraperVisible", cz: "viditelné mrakodrapy"},
-        {en: "skyscraperFirstHidden", cz: "první skryté mrakodrapy"}, {en: "xSkyscraperVisible", cz: "X viditelné mrakodrapy"},
-        {en: "outsideSum", cz: "vnější součty"}, {en: "outsideSumOfTwo", cz: "vnější dvojsoučty"},
-        {en: "outsideSumOfThree", cz: "vnější trojsoučty"}, {en: "xSum", cz: "X sumy"}, {en: "evenOddSum", cz: "vnější sudé/liché součty"},
-        {en: "sandwich", cz: "sendvič"}, {en: "littleKiller", cz: "zabijáček"}, {en: "starProduct", cz: "hvězdné součiny"},
-        {en: "rossini", cz: "rossini"}, {en: "xPositionValue", cz: "číslo na pozici X"},
-        {en: "nextToSmallest", cz: "vedle nejmenšího"}, {en: "nextToBiggest", cz: "vedle největšího"},
-        {en: "outside", cz: "outside"},
-        {en: "firstSeenEven", cz: "první sudé"}, {en: "secondSeenEven", cz: "druhé sudé"},
-        {en: "firstSeenOdd", cz: "první liché"}, {en: "secondSeenOdd", cz: "druhé liché"},
-        {en: "firstSeenEvenOrFirstOdd", cz: "první liché nebo sudé"}, {en: "secondSeenEvenOrSecondOdd", cz: "druhé liché nebo sudé"},
-        {en: "firstSeenEvenFirstOdd", cz: "první sudé a první liché"}, {en: "firstSeenEvenSecondOdd", cz: "první sudé a druhé liché"},
-        {en: "secondSeenEvenFirstOdd", cz: "druhé sudé a první liché"}, {en: "secondSeenEvenSecondOdd", cz: "druhé sudé a druhé liché"},
-        {en: "secondSeenSameParity", cz: "druhé stejné parity"}, {en: "firstSeenOtherParity", cz: "první opačné parity"},
-        {en: "secondSeenOtherParity", cz: "druhé opačné parity"},
-        {en: "evenOrOdd", cz: "sudoliché"}, {en: "evenAndOdd", cz: "sudé a liché"}, {en: "even", cz: "sudé"}, {en: "odd", cz: "liché"},
-        {en: "smallestGiven", cz: "nejmenší na pozici"}, {en: "biggestGiven", cz: "největší na pozici"},
-        {en: "antiferz", cz: "antiferz"}, {en: "antiking", cz: "antiking"}, {en: "antiknight", cz: "antiknight"},
-        {en: "anticamel", cz: "anticamel"}, {en: "antignu", cz: "antignu"}, {en: "antielephant", cz: "antielephant"},
-        {en: "antikangaroo", cz: "antikangaroo"}, {en: "antigiraffe", cz: "antigiraffe"}, {en: "antizebra", cz: "antizebra"},
-        {en: "antibison", cz: "antibison"}, {en: "antiantelope", cz: "antiantelope"}, {en: "antiwizard", cz: "antiwizard"},
-        {en: "nonconsecutive", cz: "nesousledné"}, {en: "consecutive", cz: "sousledné"},
-        {en: "greaterThanConsecutive", cz: "sousledné zobáčky"}, {en: "greaterThanOrEqual", cz: "(ne)rovnosti"},
-        {en: "kropki", cz: "kropki"}, {en: "fadedKropki", cz: "vybledlé kropki"},
-        {en: "twoThreeKropki", cz: "2+3* kropki"}, {en: "doubleKropki", cz: "dvojnásobné kropki"},
-        {en: "kropkiSquared", cz: "kropki na druhou"}, {en: "romanIntersection", cz: "římské průniky"},
-        {en: "XV", cz: "XV"}, {en: "XVIXV", cz: "X+VI+XV"}, {en: "sum", cz: "součty"}, {en: "difference", cz: "rozdíly"},
-        {en: "sumOrDifference", cz: "součty nebo rozdíly"}, {en: "sumThenDifference", cz: "součty potom rozdíly"},
-        {en: "plusMinusLine", cz: "plus/mínus čáry"}, {en: "product", cz: "součiny"},
-        {en: "quotient", cz: "podíly"}, {en: "square", cz: "druhé mocniny"}, {en: "prime", cz: "prvočísla"},
-        {en: "squarePrime", cz: "druhé mocniny a prvočísla"}, {en: "makodoku", cz: "makodoku"},
-        {en: "quadruple", cz: "čtveřice"}, {en: "quadro", cz: "quadro"}, {en: "fullOrHalf", cz: "full or half"},
-        {en: "groupSum", cz: "2x2 součty"}, {en: "clockface", cz: "ciferníky"},
-        {en: "diagonal", cz: "diagonální"}, {en: "palindrome", cz: "palindromy"},
-        {en: "arithmeticSequence", cz: "aritmetické posloupnosti"}, {en: "geometricSequence", cz: "geometrické posloupnosti"},
-        {en: "consecutiveLine", cz: "sousledné na čáře"}, {en: "thermometer", cz: "teploměry"},
-        {en: "thermometerUnoriented", cz: "bezbaněčné teploměry"}, {en: "upAndDown", cz: "nahoru a dolů"},
-        {en: "skyscraperArrow", cz: "mrakodrapové šipky"}, {en: "sumArrow", cz: "součtové šipky"},
-        {en: "countTheEvenOnes", cz: "počet sudých"}, {en: "countTheOddOnes", cz: "počet lichých"},
-        {en: "countDifferentOnes", cz: "počet různých"}, {en: "japaneseArrowDiagonal", cz: "japonské šipky diagonální"},
-        {en: "japaneseArrowAllDirs", cz: "japonské šipky"}, {en: "detection", cz: "detekce"},
-        {en: "countNeighbors", cz: "počet různých sousedů"}, {en: "fortress", cz: "pevnosti"},
-        {en: "differencePyramid", cz: "rozdílová pyramida"}, {en: "sumOrDifferencePyramid", cz: "pyramida součtů nebo rozdílů"},
-        {en: "sumThenDifferencePyramid", cz: "pyramida součtů potom rozdílů"}, {en: "extraRegion", cz: "extra regiony"},
-        {en: "clone", cz: "klony"}, {en: "killer", cz: "killer"}, {en: "killerRepeat", cz: "killer repeat"},
-        {en: "renban", cz: "renban"}, {en: "offset", cz: "odsazení"},
+    private static RULE_TRANSLATIONS: {type: BasicRuleType, en: string, cz: string}[] = [
+        {type: "skyscraper", en: "skyscraper", cz: "mrakodrapy"}, {type: "skyscraperVisible", en: "visible skyscraper", cz: "viditelné mrakodrapy"},
+        {type: "skyscraperFirstHidden", en: "first hidden skyscraper", cz: "první skryté mrakodrapy"},
+        {type: "xSkyscraperVisible", en: "X visible skyscraper", cz: "X viditelné mrakodrapy"},
+        {type: "outsideSum", en: "outside sum", cz: "vnější součty"}, {type: "outsideSumOfTwo", en: "outside sum of two", cz: "vnější dvojsoučty"},
+        {type: "outsideSumOfThree", en: "outside sum of three", cz: "vnější trojsoučty"}, {type: "xSum", en: "X sum", cz: "X sumy"},
+        {type: "evenOddSum", en: "outside sum of evens/odds", cz: "vnější sudé/liché součty"},
+        {type: "sandwich", en: "sandwich", cz: "sendvič"}, {type: "littleKiller", en: "little killer", cz: "zabijáček"},
+        {type: "starProduct", en: "star producct", cz: "hvězdné součiny"}, {type: "rossini", en: "rossini", cz: "rossini"},
+        {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"},
+        {type: "nextToSmallest", en: "next to smallest", cz: "vedle nejmenšího"}, {type: "nextToBiggest", en: "next to biggest", cz: "vedle největšího"},
+        {type: "outside", en: "outside", cz: "outside"},
+        {type: "firstSeenEven", en: "first seen even", cz: "první sudé"}, {type: "secondSeenEven", en: "second seen even", cz: "druhé sudé"},
+        {type: "firstSeenOdd", en: "first seen odd", cz: "první liché"}, {type: "secondSeenOdd", en: "second seen odd", cz: "druhé liché"},
+        {type: "firstSeenEvenOrFirstOdd", en: "first seen even or odd", cz: "první liché nebo sudé"},
+        {type: "secondSeenEvenOrSecondOdd", en: "second seen even or odd", cz: "druhé liché nebo sudé"},
+        {type: "firstSeenEvenFirstOdd", en: "first seen even and first seen odd", cz: "první sudé a první liché"},
+        {type: "firstSeenEvenSecondOdd", en: "first seen even and second seen odd", cz: "první sudé a druhé liché"},
+        {type: "secondSeenEvenFirstOdd", en: "second seen even and first seen odd", cz: "druhé sudé a první liché"},
+        {type: "secondSeenEvenSecondOdd", en: "second seen even and second seen odd", cz: "druhé sudé a druhé liché"},
+        {type: "secondSeenSameParity", en: "second seen same parity", cz: "druhé stejné parity"},
+        {type: "firstSeenOtherParity", en: "first seen other parity", cz: "první opačné parity"},
+        {type: "secondSeenOtherParity", en: "second seen other parity", cz: "druhé opačné parity"},
+        {type: "evenOrOdd", en: "all even", cz: "sudoliché"}, {type: "evenAndOdd", en: "even and odd", cz: "sudé a liché"},
+        {type: "even", en: "even", cz: "sudé"}, {type: "odd", en: "odd", cz: "liché"},
+        {type: "smallestGiven", en: "smallest given", cz: "nejmenší na pozici"}, {type: "biggestGiven", en: "biggest given", cz: "největší na pozici"},
+        {type: "antiferz", en: "antiferz", cz: "antiferz"}, {type: "antiking", en: "antiking", cz: "antiking"}, {type: "antiknight", en: "antiknight", cz: "antiknight"},
+        {type: "anticamel", en: "anticamel", cz: "anticamel"}, {type: "antignu", en: "antignu", cz: "antignu"}, {type: "antielephant", en: "antielephant", cz: "antielephant"},
+        {type: "antikangaroo", en: "antikangaroo", cz: "antikangaroo"}, {type: "antigiraffe", en: "antigiraffe", cz: "antigiraffe"},
+        {type: "antizebra", en: "antizebra", cz: "antizebra"}, {type: "antibison", en: "antibison", cz: "antibison"},
+        {type: "antiantelope", en: "antiantelope", cz: "antiantelope"}, {type: "antiwizard", en: "antiwizard", cz: "antiwizard"},
+        {type: "nonconsecutive", en: "non-consecutive", cz: "nesousledné"}, {type: "consecutive", en: "consecutive", cz: "sousledné"},
+        {type: "greaterThanConsecutive", en: "greater than consecutive", cz: "sousledné zobáčky"}, {type: "greaterThanOrEqual", en: "greater than or equal", cz: "(ne)rovnosti"},
+        {type: "kropki", en: "kropki", cz: "kropki"}, {type: "fadedKropki", en: "faded kropki", cz: "vybledlé kropki"},
+        {type: "twoThreeKropki", en: "2+3* kropki", cz: "2+3* kropki"}, {type: "doubleKropki", en: "double kropki", cz: "dvojnásobné kropki"},
+        {type: "kropkiSquared", en: "kropki squared", cz: "kropki na druhou"}, {type: "romanIntersection", en: "roman intersections", cz: "římské průniky"},
+        {type: "XV", en: "XV", cz: "XV"}, {type: "XVIXV", en: "X+VI+XV", cz: "X+VI+XV"}, {type: "sum", en: "sums", cz: "součty"},
+        {type: "difference", en: "differences", cz: "rozdíly"}, {type: "sumOrDifference", en: "sums or differences", cz: "součty nebo rozdíly"},
+        {type: "sumThenDifference", en: "sums then differences", cz: "součty potom rozdíly"}, {type: "plusMinusLine", en: "plus| minus- lines", cz: "plus| mínus- čáry"},
+        {type: "product", en: "products", cz: "součiny"}, {type: "quotient", en: "quotients", cz: "podíly"},
+        {type: "square", en: "squares", cz: "druhé mocniny"}, {type: "prime", en: "primes", cz: "prvočísla"},
+        {type: "squarePrime", en: "squares and primes", cz: "druhé mocniny a prvočísla"}, {type: "makodoku", en: "makodoku", cz: "makodoku"},
+        {type: "quadruple", en: "quadruples", cz: "čtveřice"}, {type: "quadro", en: "quadro", cz: "quadro"}, {type: "fullOrHalf", en: "full or half", cz: "full or half"},
+        {type: "groupSum", en: "2x2 sums", cz: "2x2 součty"}, {type: "clockface", en: "clockfaces", cz: "ciferníky"},
+        {type: "diagonal", en: "diagonal", cz: "diagonální"}, {type: "palindrome", en: "palindromes", cz: "palindromy"},
+        {type: "arithmeticSequence", en: "arithmetic sequences", cz: "aritmetické posloupnosti"},
+        {type: "geometricSequence", en: "geometric sequences", cz: "geometrické posloupnosti"},
+        {type: "consecutiveLine", en: "consecutive lines", cz: "sousledné na čáře"}, {type: "thermometer", en: "thermometers", cz: "teploměry"},
+        {type: "thermometerUnoriented", en: "unoriented thermometers", cz: "bezbaněčné teploměry"}, {type: "upAndDown", en: "up and down", cz: "nahoru a dolů"},
+        {type: "skyscraperArrow", en: "skyscraper arrows", cz: "mrakodrapové šipky"}, {type: "sumArrow", en: "sum arrows", cz: "součtové šipky"},
+        {type: "countTheEvenOnes", en: "count the even ones", cz: "počet sudých"}, {type: "countTheOddOnes", en: "count the odd ones", cz: "počet lichých"},
+        {type: "countDifferentOnes", en: "count the different ones", cz: "počet různých"}, {type: "japaneseArrowDiagonal", en: "diagonal japanese arrows", cz: "diagonální japonské šipky"},
+        {type: "japaneseArrowAllDirs", en: "japanese arrows", cz: "japonské šipky"}, {type: "detection", en: "detection", cz: "detekce"},
+        {type: "countNeighbors", en: "count neighbors", cz: "počet různých sousedů"}, {type: "fortress", en: "fortress", cz: "pevnosti"},
+        {type: "differencePyramid", en: "difference pyramid", cz: "rozdílová pyramida"}, {type: "sumOrDifferencePyramid", en: "sum or difference pyramid", cz: "pyramida součtů nebo rozdílů"},
+        {type: "sumThenDifferencePyramid", en: "sum then difference pyramid", cz: "pyramida součtů potom rozdílů"},
+        {type: "extraRegion", en: "extra regions", cz: "extra regiony"}, {type: "clone", en: "clones", cz: "klony"},
+        {type: "killer", en: "killer", cz: "killer"}, {type: "killerRepeat", en: "killer repeat", cz: "killer repeat"},
+        {type: "renban", en: "renban", cz: "renban"}, {type: "offset", en: "offset", cz: "odsazení"},
     ];
 
-    public static getCzechName(ruleName: string): string {
-        if (Rule.BASIC_RULES.indexOf(ruleName) === -1) {
-            return ruleName;
-        } else {
-            for (let i = 0; i < Rule.CZECH_RULE_NAMES.length; i++) {
-                if (Rule.CZECH_RULE_NAMES[i].en === ruleName) {
-                    return Rule.CZECH_RULE_NAMES[i].cz;
-                }
+    public static translateRule(ruleType: BasicRuleType, language: "en" | "cz"): string {
+        for (let i = 0; i < Rule.RULE_TRANSLATIONS.length; i++) {
+            if (Rule.RULE_TRANSLATIONS[i].type === ruleType) {
+                return Rule.RULE_TRANSLATIONS[i][language];
             }
         }
-        throw "Translation doesn't exist for this basic rule: " + ruleName;
+        throw "Translation doesn't exist for this basic rule: " + ruleType;
     }
 
 

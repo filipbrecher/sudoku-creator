@@ -31,7 +31,7 @@ type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidd
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
-type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: string[], y: number, x: number};
+type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: BasicRuleType[], y: number, x: number};
 type FourConnectDataType = {
     regionTypes: string[], regionTypeWeights: number[],
     ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,

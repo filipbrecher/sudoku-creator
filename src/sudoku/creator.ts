@@ -216,14 +216,14 @@ class Creator {
             regionType: NormalRegionType,
             subHeight: number | null = null,
             subWidth: number | null = null,
-            noTaskInBinaries: boolean | null = null,
+            noGivens: boolean | null = null,
             outsideCluesAreForced: boolean | null = null,
             solutionTries: number | null = null,
-            maxTaskBinaries: number | null = null,
+            maxGivens: number | null = null,
             flags: number | null = null,
         ): Sudoku {
-            if (noTaskInBinaries === null) {
-                noTaskInBinaries = false;
+            if (noGivens === null) {
+                noGivens = false;
             }
             if (outsideCluesAreForced === null) {
                 outsideCluesAreForced = true;
@@ -279,21 +279,21 @@ class Creator {
             }
             let normalRegions = SudokuUtils.addNormalRegions(sudoku, from, fullBinary, size, size, regionType, subHeight, subWidth, size, flags);
 
-            let setAllTaskToFullBinary = true; // no rules are in Rule.HAVE_NO_TASK_IN_BINARIES;
+            let noRuleCanHaveNoGivens = true; // no rules are in Rule.CAN_HAVE_NO_GIVENS;
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
                     let nextRule = rules[i];
-                    let noTaskBins = noTaskInBinaries ? Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(nextRule) !== -1 : false;
-                    if (noTaskBins) {
-                        setAllTaskToFullBinary = false;
+                    let thisNoGivens = noGivens ? Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1 : false;
+                    if (thisNoGivens) {
+                        noRuleCanHaveNoGivens = false;
                     }
                     if (Rule.INSIDE_RULES.indexOf(nextRule) !== -1) {
                         let rule: any = nextRule;
-                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, noTaskBins, flags);
+                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, thisNoGivens, flags);
                     } else if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                         let rule: any = nextRule;
-                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, noTaskBins, outsideCluesAreForced, flags);
-                        if (noTaskInBinaries && nextRule !== "starProduct") {
+                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, thisNoGivens, outsideCluesAreForced, flags);
+                        if (noGivens && nextRule !== "starProduct") {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
                     } else {
@@ -308,10 +308,10 @@ class Creator {
                     if (i !== 0) {
                         sudoku.name += ", ";
                     }
-                    sudoku.name += Rule.getCzechName(rules[i]);
+                    sudoku.name += Rule.translateRule(rules[i], "cz");
                 }
             }
-            if (noTaskInBinaries && setAllTaskToFullBinary) {
+            if (noGivens && noRuleCanHaveNoGivens) {
                 sudoku.updateBoardPreset("task", area, 0);
             }
 
@@ -320,7 +320,7 @@ class Creator {
             }
 
             sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
-            sudoku.updateGivens("binaries", null, maxTaskBinaries);
+            sudoku.updateGivens("binaries", null, maxGivens);
             Builder.build(sudoku);
             return sudoku;
         },
@@ -372,9 +372,9 @@ class Creator {
                 return sudoku;
             },
 
-            withSetTaskBinaries(size: number, fullBinary: number, subHeight: number, subWidth: number, isDiagonal: boolean, taskRequire: boolean, taskDefaults: (number | null)[],): Sudoku {
+            withSetGivens(size: number, fullBinary: number, subHeight: number, subWidth: number, isDiagonal: boolean, taskRequire: boolean, taskDefaults: (number | null)[],): Sudoku {
                 if (taskDefaults.length !== size**2) {
-                    throw "taskDefaults length must be size**2 to generate normal.withSetTaskBinaries";
+                    throw "taskDefaults length must be size**2 to generate normal.withSetGivens";
                 }
                 let sudoku = new Sudoku(size, size);
                 if (isDiagonal) {
@@ -1063,7 +1063,7 @@ class Creator {
 
                 setRulesAndSizeIncrease(sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
                     let tooSame = true;
-                    let rulesToAdd: string[][] = [[], [], [], []];
+                    let rulesToAdd: BasicRuleType[][] = [[], [], [], []];
                     while (tooSame) {
                         data.sizeIncrease = [0, 0, 0, 0];
                         for (let i = 0; i < sudokus.length; i++) {
@@ -1129,14 +1129,15 @@ class Creator {
                     let arrows = ["↖ ", "↗ ", "↘ ", "↙ "];
                     for (let i = 0; i < sudokus.length; i++) {
                         sudokuName += arrows[i];
-                        if (sudokus[i].rules.length === 0) {
+                        let rules = sudokus[i].rules;
+                        if (rules.length === 0) {
                             sudokuName += data.noRulesName;
                         }
-                        for (let j = 0; j < sudokus[i].rules.length; j++) {
+                        for (let j = 0; j < rules.length; j++) {
                             if (j !== 0) {
                                 sudokuName += " + ";
                             }
-                            sudokuName += Rule.getCzechName(sudokus[i].rules[j]);
+                            sudokuName += Rule.translateRule(rules[j], "cz");
                         }
                         sudokuName += " ・ ";
                     }
@@ -1184,7 +1185,7 @@ class Creator {
 
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
                             let nextRule: any = oneSudoku.rules[j];
-                            let noTaskInBinaries = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(nextRule) !== -1;
+                            let noTaskInBinaries = Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1;
                             if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                                 let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
                                 let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];

@@ -213,33 +213,33 @@ class Main {
                 //     ["greaterThanConsecutive", "greaterThanOrEqual"], ["sum", "difference"], ["product", "quotient"], ["quadro", "fullOrHalf"],
                 //     ["palindrome", "thermometer"], ["arithmeticSequence", "consecutiveLine"], ["sumArrow", "renban"]];
                 // for (let i = 0; i < two.length; i++) {
-                //     let noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(two[i][0]) !== -1;
+                //     let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][0]) !== -1;
                 //     for (let j = 0; j < 6; j++) {
-                //         creator.nextSudoku = Creator.get.basic(6, 6, two[i][0], "region", 2, 3, noTaskBins, 1000);
+                //         creator.nextSudoku = Creator.get.basic(6, 6, two[i][0], "region", 2, 3, noGivens, 1000);
                 //     }
-                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(two[i][1]) !== -1;
+                //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][1]) !== -1;
                 //     for (let j = 0; j < 6; j++) {
-                //         creator.nextSudoku = Creator.get.basic(6, 6, two[i][1], "region", 2, 3, noTaskBins, 1000);
+                //         creator.nextSudoku = Creator.get.basic(6, 6, two[i][1], "region", 2, 3, noGivens, 1000);
                 //     }
-                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(two[i][0]) !== -1;
+                //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][0]) !== -1;
                 //     for (let j = 0; j < 3; j++) {
-                //         creator.nextSudoku = Creator.get.basic(9, 9, two[i][0], "region", 3, 3, noTaskBins, 20000);
+                //         creator.nextSudoku = Creator.get.basic(9, 9, two[i][0], "region", 3, 3, noGivens, 20000);
                 //     }
-                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(two[i][1]) !== -1;
+                //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][1]) !== -1;
                 //     for (let j = 0; j < 3; j++) {
-                //         creator.nextSudoku = Creator.get.basic(9, 9, two[i][1], "region", 3, 3, noTaskBins, 20000);
+                //         creator.nextSudoku = Creator.get.basic(9, 9, two[i][1], "region", 3, 3, noGivens, 20000);
                 //     }
                 // }
 
                 // // kropki, XV, killer
                 // let one: BasicRuleType[] = ["kropki", "XV", "killer"];
                 // for (let i = 2; i < 3; i++) {
-                //     let noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(one[i]) !== -1;
+                //     let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(one[i]) !== -1;
                 //     for (let j = 0; j < 12; j++) {
-                //         creator.nextSudoku = Creator.get.basic(6, 6, one[i], "region", 2, 3, noTaskBins, 1000);
+                //         creator.nextSudoku = Creator.get.basic(6, 6, one[i], "region", 2, 3, noGivens, 1000);
                 //     }
                 //     for (let j = 0; j < 6; j++) {
-                //         creator.nextSudoku = Creator.get.basic(9, 9, one[i], "region", 3, 3, noTaskBins, 2000);
+                //         creator.nextSudoku = Creator.get.basic(9, 9, one[i], "region", 3, 3, noGivens, 2000);
                 //     }
                 // }
 
@@ -284,27 +284,27 @@ class Main {
                 // for (let i = 3; i < 8; i++) {
                 // // for (let i = 0; i < twoExtra.length; i++) {
                 //     let count = i < 3 ? 6 : 3;
-                //     let noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(twoExtra[i][0]) !== -1;
+                //     let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][0]) !== -1;
                 //     if (twoExtra[i][0] === "outsideSumOfThree") {
-                //         noTaskBins = false;
+                //         noGivens = false;
                 //     }
                 //     for (let j = 0; j < count; j++) {
-                //         creator.nextSudoku = Creator.get.basic(6, 6, twoExtra[i][0], "region", 2, 3, noTaskBins, 1000);
+                //         creator.nextSudoku = Creator.get.basic(6, 6, twoExtra[i][0], "region", 2, 3, noGivens, 1000);
                 //     }
-                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(twoExtra[i][1]) !== -1;
+                //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][1]) !== -1;
                 //     if (twoExtra[i][1] === "outsideSumOfThree") {
-                //         noTaskBins = false;
+                //         noGivens = false;
                 //     }
                 //     for (let j = 0; j < count; j++) {
-                //         creator.nextSudoku = Creator.get.basic(6, 6, twoExtra[i][1], "region", 2, 3, noTaskBins, 1000);
+                //         creator.nextSudoku = Creator.get.basic(6, 6, twoExtra[i][1], "region", 2, 3, noGivens, 1000);
                 //     }
-                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(twoExtra[i][0]) !== -1;
+                //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][0]) !== -1;
                 //     for (let j = 0; j < 3; j++) {
-                //         creator.nextSudoku = Creator.get.basic(9, 9, twoExtra[i][0], "region", 3, 3, noTaskBins, 20000);
+                //         creator.nextSudoku = Creator.get.basic(9, 9, twoExtra[i][0], "region", 3, 3, noGivens, 20000);
                 //     }
-                //     noTaskBins = Rule.HAVE_NO_TASK_IN_BINARIES.indexOf(twoExtra[i][1]) !== -1;
+                //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][1]) !== -1;
                 //     for (let j = 0; j < 3; j++) {
-                //         creator.nextSudoku = Creator.get.basic(9, 9, twoExtra[i][1], "region", 3, 3, noTaskBins, 20000);
+                //         creator.nextSudoku = Creator.get.basic(9, 9, twoExtra[i][1], "region", 3, 3, noGivens, 20000);
                 //     }
                 // }
 
@@ -519,7 +519,7 @@ class Main {
                         200, 200, 200, 300, 300, 300
                     ];
                     for (let i = 0; i < taskDefaults.length; i++) {
-                        let sudoku = Creator.get.normal.withSetTaskBinaries(...params[i], taskDefaults[i]);
+                        let sudoku = Creator.get.normal.withSetGivens(...params[i], taskDefaults[i]);
                         if (i === 5) {
                             sudoku.name = "FILIP";
                         }
