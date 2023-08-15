@@ -226,13 +226,13 @@ class RegionRule {
             return sum;
         },
 
-        solveHint(binaries: number[], hint: number[]): number[] {
-            let newHint = RegionRule.killer.getHint(binaries);
-            if (hint.indexOf(newHint) === -1) {
+        solveHint(binaries: number[], hintValues: number[]): number[] {
+            let newHintValues = RegionRule.killer.getHint(binaries);
+            if (hintValues.indexOf(newHintValues) === -1) {
                 binaries[0] = 0;
                 return [];
             }
-            return [newHint];
+            return [newHintValues];
         },
 
         getHintLimit(binaries: number[]): [number, number] {
@@ -253,19 +253,19 @@ class RegionRule {
             return true!;
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = RegionRule.killer;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, hint!);
+                    return _this.solveHint(binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
-                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hint!, digitsRepeat);
+                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }
@@ -274,45 +274,45 @@ class RegionRule {
 
     // hint is the average of all the binaries
     public static mean = {
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let killer = RegionRule.killer;
-            let killerHint: number[] | null;
-            if (hint === null) {
-                killerHint = null;
+            let killerHintValues: number[] | null;
+            if (hintValues === null) {
+                killerHintValues = null;
             } else {
-                killerHint = [];
-                for (let i = 0; i < hint.length; i++) {
-                    killerHint.push(hint[i] * binaries.length);
+                killerHintValues = [];
+                for (let i = 0; i < hintValues.length; i++) {
+                    killerHintValues.push(hintValues[i] * binaries.length);
                 }
             }
-            let newHint: number[] | null = null;
+            let newHintValues: number[] | null = null;
             switch (solveType) {
                 case (Rule.GET_HINT):
-                    newHint = [killer.getHint(binaries)];
-                    if (newHint[0] % binaries.length !== 0) {
+                    newHintValues = [killer.getHint(binaries)];
+                    if (newHintValues[0] % binaries.length !== 0) {
                         binaries[0] = 0;
                         return [];
                     }
                     break;
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    newHint = killer.solveHint(binaries, killerHint!);
+                    newHintValues = killer.solveHint(binaries, killerHintValues!);
                     break;
                 case (Rule.SOLVE_BINARIES):
-                    Rule.clue.solveBinariesWithBruteforceCommon(killer, binaries, fullBinary, killerHint![0], digitsRepeat, null);
+                    Rule.clue.solveBinariesWithBruteforceCommon(killer, binaries, fullBinary, killerHintValues![0], digitsRepeat, null);
                     break;
                 case (Rule.SOLVE_ALL):
-                    newHint = Rule.clue.solveAllWithBruteforceCommon(killer, binaries, fullBinary, killerHint!, digitsRepeat);
+                    newHintValues = Rule.clue.solveAllWithBruteforceCommon(killer, binaries, fullBinary, killerHintValues!, digitsRepeat);
                     break;
                 default:
                     break;
             }
-            if (newHint === null) {
+            if (newHintValues === null) {
                 return null;
             } else {
                 let hintOut: number[] = [];
-                for (let i = 0; i < newHint.length; i++) {
-                    hintOut.push(Math.round(newHint[i] / binaries.length));
+                for (let i = 0; i < newHintValues.length; i++) {
+                    hintOut.push(Math.round(newHintValues[i] / binaries.length));
                 }
                 return hintOut;
             }
@@ -347,44 +347,44 @@ class RegionRule {
             return true!;
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = RegionRule.starProduct;
             let actualBins = [];
             for (let i = 1; i < binaries.length; i++) {
                 actualBins.push(binaries[i]);
             }
-            let updatedHint: number[] | null;
+            let updatedHintValues: number[] | null;
             switch (solveType) {
                 case (Rule.GET_HINT):
-                    updatedHint = [_this.getHint(actualBins)];
+                    updatedHintValues = [_this.getHint(actualBins)];
                     break;
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(actualBins);
-                    if (hint!.indexOf(newHint) === -1) {
+                    let newHintValues = _this.getHint(actualBins);
+                    if (hintValues!.indexOf(newHintValues) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    updatedHint = [newHint];
+                    updatedHintValues = [newHintValues];
                     break;
                 case (Rule.SOLVE_BINARIES):
-                    Rule.clue.solveBinariesWithBruteforceCommon(_this, actualBins, fullBinary, hint![0], digitsRepeat, null);
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, actualBins, fullBinary, hintValues![0], digitsRepeat, null);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
-                    updatedHint = null;
+                    updatedHintValues = null;
                     break;
                 case (Rule.SOLVE_ALL):
-                    updatedHint = Rule.clue.solveAllWithBruteforceCommon(_this, actualBins, fullBinary, hint!, digitsRepeat);
+                    updatedHintValues = Rule.clue.solveAllWithBruteforceCommon(_this, actualBins, fullBinary, hintValues!, digitsRepeat);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
                     break;
                 default:
-                    updatedHint = null;
+                    updatedHintValues = null;
                     break;
             }
-            return updatedHint;
+            return updatedHintValues;
         },
     }
 

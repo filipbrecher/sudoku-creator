@@ -3,10 +3,10 @@ class Rule {
     // CLUE WITH HINT
     public static IMPOSSIBLE = -1; // no possible solution
     public static VERIFY = 0; // is already solved
-    public static GET_HINT = 1; // binaries are all known and there are no hint restrictions
-    public static SOLVE_HINT = 2; // binaries are all known, and we have multiple hint values
-    public static SOLVE_BINARIES = 3; // we know the hint and want to solve binaries
-    public static SOLVE_ALL = 4; // we know some binaries and have multiple hint values
+    public static GET_HINT = 1; // binaries are all known and there are no hintValues restrictions
+    public static SOLVE_HINT = 2; // binaries are all known, and we have multiple hintValues
+    public static SOLVE_BINARIES = 3; // we know the hintValues and want to solve binaries
+    public static SOLVE_ALL = 4; // we know some binaries and have multiple hintValues
 
 
     // without 0, 1, 4, 9, 100, 361, 400, 441, 484, 576, 676, 784, 841, 900, 961, 1089, 1156, 1296, 1369, 1444,
@@ -184,7 +184,7 @@ class Rule {
     }
 
 
-    public static getSolveType(binaries: number[], hint: number[] | null): number {
+    public static getSolveType(binaries: number[], hintValues: number[] | null): number {
         let binariesAreKnown = true;
         for (let i = 0; i < binaries.length; i++) {
             let bitCount = BinaryUtils.countBits32(binaries[i])
@@ -193,31 +193,31 @@ class Rule {
             }
             binariesAreKnown = bitCount === 1 ? binariesAreKnown : false;
         }
-        if (hint !== null && hint.length === 0) { // no possible hint
+        if (hintValues !== null && hintValues.length === 0) { // no possible hintValues
             return Rule.IMPOSSIBLE;
         }
 
-        if (hint === null) { // if hint is null, then binaries must be known (clue is non-default with hints saved in object)
+        if (hintValues === null) { // if hintValues is null, then binaries must be known (clue is non-default with hints saved in object)
             if ( !binariesAreKnown) {
-                throw "UnreachableStateError: Binaries are not all known and hint === null, calling to solve." +
-                "By the time we call a non-default clue with a hint saved in the object, all binaries should be solved(solution found).";
+                throw "UnreachableStateError: Binaries are not all known and hintValues === null, calling to solve." +
+                "By the time we call a non-default clue with a hintValues saved in the object, all binaries should be solved(solution found).";
             }
             return Rule.GET_HINT;
         } else if (binariesAreKnown) {
-            if (hint.length > 1) { // get a hint
+            if (hintValues.length > 1) {
                 return Rule.SOLVE_HINT;
             }
         } else { // !binariesAreKnown
-            if (hint.length === 1) { // we know the hint but no binaries
+            if (hintValues.length === 1) {
                 return Rule.SOLVE_BINARIES;
-            } else { // hint.length > 1 - we know some hints and some binaries
+            } else { // hintValues.length > 1
                 return Rule.SOLVE_ALL;
             }
         }
         return Rule.VERIFY;
     }
 
-    // with hint, returning null means that no hint values changed
+    // with hint, returning null means that no hintValues changed
     public static clue = {
         // BRUTEFORCE
 
@@ -278,7 +278,7 @@ class Rule {
             if (possible === null || possible.length === 0) {
                 possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
             } else {
-                // check if the hint has any solution
+                // check if there is a solution for this hintValue
                 let solution = Rule.clue.solveBruteforceCommon(rule, binaries, fullBinary, hintValue, digitsRepeat);
                 if (solution[0] === 0) {
                     binaries[0] = 0;
@@ -315,17 +315,17 @@ class Rule {
             }
         },
 
-        solveAllWithBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hint: number[], digitsRepeat: boolean): number[] | null {
+        solveAllWithBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hintValues: number[], digitsRepeat: boolean): number[] | null {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
+            let newHintValues = [];
             let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            for (let i = 0; i < hint.length; i++) {
+            for (let i = 0; i < hintValues.length; i++) {
                 let copy = ArrayUtils.deepcopy(binaries);
 
-                // get all possible binaries for a hint;
-                Rule.clue.solveBinariesWithBruteforceCommon(rule, copy, fullBinary, hint[i], digitsRepeat, commonPossibleBinaries);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
+                // get all possible binaries for a hintValue;
+                Rule.clue.solveBinariesWithBruteforceCommon(rule, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
+                if (copy[0] !== 0) { // if the hintValue is possible
+                    newHintValues.push(hintValues[i])
                     for (let j = 0; j < copy.length; j++) {
                         newBinaries[j] |= copy[j];
                     }
@@ -335,21 +335,21 @@ class Rule {
             for (let i = 0; i < binaries.length; i++) {
                 binaries[i] &= newBinaries[i];
             }
-            return newHint;
+            return newHintValues;
         },
 
         // NO BRUTEFORCE
 
         // rule MUST have .solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {}; function
-        solveAllCommon(rule: any, binaries: number[], fullBinary: number, hint: number[], parameters: any[]): number[] | null {
+        solveAllCommon(rule: any, binaries: number[], fullBinary: number, hintValues: number[], parameters: any[]): number[] | null {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
-            for (let i = 0; i < hint.length; i++) {
+            let newHintValues = [];
+            for (let i = 0; i < hintValues.length; i++) {
                 let copy = ArrayUtils.deepcopy(binaries);
 
-                rule.solveBinaries(copy, fullBinary, hint[i], parameters);
-                if (copy[0] !== 0) { // if the hint is possible
-                    newHint.push(hint[i])
+                rule.solveBinaries(copy, fullBinary, hintValues[i], parameters);
+                if (copy[0] !== 0) { // if the hintValue is possible
+                    newHintValues.push(hintValues[i])
                     for (let j = 0; j < copy.length; j++) {
                         newBinaries[j] |= copy[j];
                     }
@@ -358,7 +358,7 @@ class Rule {
             for (let i = 0; i < binaries.length; i++) {
                 binaries[i] &= newBinaries[i];
             }
-            return newHint;
+            return newHintValues;
         },
     }
 }

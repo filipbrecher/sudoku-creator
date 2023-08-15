@@ -14,23 +14,30 @@ class Builder {
     public static doPrint: boolean = true;
 
     public static solution = {
-        setBoard(sudoku: Sudoku): void {
+        setState(sudoku: Sudoku): void {
+            let boardCopy = ArrayUtils.deepcopy(sudoku.board.fullBinaries);
+            let cluesArePresent = ArrayUtils.createArray1d(sudoku.clues.length, false);
+            let hints = ArrayUtils.createArray1d(sudoku.clues.length, null);
+            sudoku.solution = new State(sudoku, boardCopy, cluesArePresent, hints);
+
+            // set board
             sudoku.solution.updateBoard(sudoku.board.fullBinaries);
             sudoku.solution.updateBoard(sudoku.board.defaults.solution);
-        },
 
-        setClues(sudoku: Sudoku): void {
+            // set clues
             for (let i = 0; i < sudoku.clues.length; i++) {
-                if (sudoku.clues[i].isDefault) {
-                    sudoku.solution.clues.push(sudoku.clues[i].deepcopy());
+                let clue = sudoku.clues[i];
+                if (clue.isDefault) {
+                    sudoku.solution.cluesArePresent[i] = true;
+                    if (clue.hasHint) {
+                        sudoku.solution.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
+                    }
                 }
             }
         },
 
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
-            sudoku.solution = new State(sudoku, ArrayUtils.deepcopy(sudoku.board.fullBinaries), []);
-            Builder.solution.setBoard(sudoku);
-            Builder.solution.setClues(sudoku);
+            Builder.solution.setState(sudoku);
 
             // TODO make it easier to count all solutions - eg. set binaries so that it doesn't do number permutations
             // console.log("ALL solution count", Solver.countSolutionsBruteforce(sudoku.solution, true));
@@ -74,12 +81,23 @@ class Builder {
         setClues(sudoku: Sudoku): void {
             // add all non-default clues
             for (let i = 0; i < sudoku.clues.length; i++) {
-                if ( !sudoku.clues[i].isDefault) {
-                    sudoku.task.clues.push(sudoku.clues[i].deepcopy());
+                let clue = sudoku.clues[i];
+                if ( !clue.isDefault) {
+                    sudoku.task.cluesArePresent[i] = true;
+                    if (clue.hasHint) {
+                        sudoku.task.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
+                    }
                 }
             }
-            // solve ALL clues (and calculate their hint values) - non-default ones could have multiple default hintValues
+            // solve ALL clues (and calculate their hintValues) - non-default ones could have multiple default hintValues
             Solver.solveOnce(sudoku.task, sudoku.solverFlags);
+        },
+
+        setState(sudoku: Sudoku): void {
+            sudoku.task = sudoku.solution.deepcopy();
+            Builder.task.setClues(sudoku); // this must be before setBoard because it solves the sudoku for hints
+            sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
+            Builder.task.setBoard(sudoku);
         },
 
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
@@ -92,15 +110,16 @@ class Builder {
             return optionals;
         },
 
-        getOptionalClues(sudoku: Sudoku): Clue[] { // clue[]
-            let optClues = [];
-            for (let i = 0; i < sudoku.task.clues.length; i++) {
-                let clue = sudoku.task.clues[i];
-                if ( !clue.isForced) {
-                    optClues.push(clue);
+        getOptionalClues(sudoku: Sudoku): number[] { // index[]
+            let optionals = [];
+            let cluesArePresent = sudoku.task.cluesArePresent;
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                let clue = sudoku.clues[i];
+                if (cluesArePresent[i] && !clue.isForced) {
+                    optionals.push(i);
                 }
             }
-            return optClues;
+            return optionals;
         },
 
         checkForInitialGivensValidity(
@@ -142,10 +161,13 @@ class Builder {
                     values.push(value);
                 }
             }
-            let clues = sudoku.task.clues;
-            for (let i = 0; i < clues.length; i++) {
-                let value = clues[i].removePriority;
-                values.push(value);
+            let cluesArePresent = sudoku.task.cluesArePresent;
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                let clue = sudoku.clues[i];
+                if (cluesArePresent[i]) {
+                    let value = clue.removePriority;
+                    values.push(value);
+                }
             }
             ArrayUtils.sortNumbers(values, true);
 
@@ -169,7 +191,7 @@ class Builder {
         },
 
         // return [binsToRemove, cluesToRemove]
-        getToRemoveByPriority(sudoku: Sudoku, optBinaries: number[], optClues: Clue[], priority: number): [number[], Clue[]] {
+        getToRemoveByPriority(sudoku: Sudoku, optBinaries: number[], optClues: number[], priority: number): [number[], number[]] { // [bins, clues]
             let priorityIsDefault = priority < 0;
 
             let binsToRemove: number[] = [];
@@ -187,16 +209,16 @@ class Builder {
                 }
             }
 
-            let cluesToRemove: Clue[] = [];
+            let cluesToRemove: number[] = [];
             for (let i = 0; i < optClues.length; i++) {
-                let clue = optClues[i];
+                let index = optClues[i];
                 if (priorityIsDefault) {
-                    if (clue.removePriority < 0) {
-                        cluesToRemove.push(clue);
+                    if (sudoku.clues[index].removePriority < 0) {
+                        cluesToRemove.push(index);
                     }
                 } else {
-                    if (clue.removePriority === priority) {
-                        cluesToRemove.push(clue);
+                    if (sudoku.clues[index].removePriority === priority) {
+                        cluesToRemove.push(index);
                     }
                 }
             }
@@ -207,8 +229,8 @@ class Builder {
         },
 
         // return [binsToRemove, cluesToRemove][]
-        getToRemoveByPriorities(sudoku: Sudoku, optBinaries: number[], optClues: Clue[], priorityValues: number[]): [number[], Clue[]][] {
-            let toRemove: [number[], Clue[]][] = [];
+        getToRemoveByPriorities(sudoku: Sudoku, optBinaries: number[], optClues: number[], priorityValues: number[]): [number[], number[]][] { // [bins, clues][]
+            let toRemove: [number[], number[]][] = [];
             for (let i = 0; i < priorityValues.length; i++) {
                 toRemove.push(Builder.task.getToRemoveByPriority(sudoku, optBinaries, optClues, priorityValues[i]));
             }
@@ -218,7 +240,7 @@ class Builder {
         getTypeToRemove(
             binMin: number | null, binMax: number | null, binCount: number, binToRemoveCount: number,
             cluesMin: number | null, cluesMax: number | null, clueCount: number, cluesToRemoveCount: number,
-            priorities: number[], toRemoveByPriorities: [number[], Clue[]][], toRemoveIndexes: [0 | 1, 0 | 1],
+            priorities: number[], toRemoveByPriorities: [number[], number[]][], toRemoveIndexes: [0 | 1, 0 | 1],
         ): -1 | 0 | 1 {
             if (binToRemoveCount !== 0 && binMax !== null && binMax < binCount) {
                 return 0;
@@ -278,9 +300,21 @@ class Builder {
 
         logZeroSolutionsOccasion(sudoku: Sudoku, isInitial: boolean): void {
             console.log(isInitial ? "IS INITIAL" : "DURING");
-            console.log('CLUES', sudoku.task.clues.length);
-            console.log(sudoku.task.clues);
-            console.log(sudoku.board.fullBinaries, sudoku.board.defaults.task);
+            let cluesCount = 0;
+            for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
+                if (sudoku.task.cluesArePresent[i]) {
+                    cluesCount++;
+                }
+            }
+            console.log('CLUE count', cluesCount);
+            let clues: [Clue, Hint | null][] = [];
+            for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
+                if (sudoku.task.cluesArePresent[i]) {
+                    clues.push([sudoku.clues[i], sudoku.task.hints[i]]);
+                }
+            }
+            console.log('CLUES:', clues);
+            console.log("full binaries:", sudoku.board.fullBinaries, sudoku.board.defaults.task);
             Renderer.render(sudoku.solution, null, null,true);
             // Renderer.render(sudoku.solutionWithTaskClues, null, null,true);
             // Renderer.render(sudoku.task, null, null,true);
@@ -291,10 +325,14 @@ class Builder {
             for (let i = 0; i < sudoku.task.board.length; i++) {
                 console.log(sudoku.task.board[i]);
             }
-            for (let i = 0; i < sudoku.task.clues.length; i++) {
-                let clue = sudoku.task.clues[i];
-                if (clue.hasHint) {
-                    console.log("  ---value:", clue.getHintValues(sudoku.task.board));
+            for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
+                let clue = sudoku.clues[i];
+                let hint = sudoku.task.hints[i];
+                if (sudoku.task.cluesArePresent[i] && clue.hasHint) {
+                    if (hint === null) {
+                        throw "LogStateInBuilderError: clue.hasHint === true, but hint === null";
+                    }
+                    console.log("  ---value:", hint.getHintValues(sudoku.task.board, clue.hintPos));
                     console.log("     region", clue.region);
                     console.log("");
                 }
@@ -302,16 +340,14 @@ class Builder {
         },
 
         tryToCreate(sudoku: Sudoku): boolean {
-            sudoku.task = sudoku.solution.deepcopy();
-            Builder.task.setClues(sudoku); // this must be before setBoard because it solves the sudoku for hints
-            sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
-            Builder.task.setBoard(sudoku);
+            Builder.task.setState(sudoku);
 
             // can be removed (are not forced or board.defaults.task === null)
             let optBinaries = Builder.task.getOptionalBinaries(sudoku);
             let optClues = Builder.task.getOptionalClues(sudoku);
 
             // ...Count is the count of optional binaries/clues currently present in sudoku.task
+            // ...RemoveCount is the count of optional binaries/clues that are not forced and which we still have to try to remove
             let binMin = sudoku.givens.binaries.min;
             let binMax = sudoku.givens.binaries.max;
             let binCount = optBinaries.length;
@@ -333,7 +369,6 @@ class Builder {
 
             let removeId: number;
             let removedBin: number; // binary
-            let removedClue: Clue;
             while (true) {
                 // Builder.task.logState(sudoku, true);
 
@@ -359,17 +394,8 @@ class Builder {
                         binToRemoveCount--;
                         break;
                     case 1:
-                        removedClue = toRemoveByPriority.pop();
-                        removeId = -1;
-                        for (let i = 0; i < sudoku.task.clues.length; i++) {
-                            if (sudoku.task.clues[i] === removedClue) {
-                                removeId = i;
-                            }
-                        }
-                        if (removeId === -1) {
-                            throw "Unable to find clue to remove in sudoku.task.clues";
-                        }
-                        sudoku.task.clues.splice(removeId, 1);
+                        removeId = toRemoveByPriority.pop();
+                        sudoku.task.cluesArePresent[removeId] = false;
                         cluesToRemoveCount--;
                         break;
                 }
@@ -386,12 +412,12 @@ class Builder {
                     // restore
                     switch (typeToRemove) {
                         case 0: sudoku.task.board[removeId] = removedBin!; break;
-                        case 1: sudoku.task.clues.push(removedClue!); break;
+                        case 1: sudoku.task.cluesArePresent[removeId] = true; break;
                     }
                 } else {
                     switch (typeToRemove) {
                         case 0: binCount -= 1; break;
-                        case 1: clueCount -= 1; break;
+                        case 1: clueCount -= 1; sudoku.task.hints[removeId] = null; break;
                     }
                 }
             }
@@ -433,6 +459,9 @@ class Builder {
         if ( !sudoku.hasSolution) {
             throw "Can't generate only task for a sudoku with no solution.";
         }
+        if (sudoku.clues.length !== sudoku.solution.cluesArePresent.length) {
+            throw "BuilderError: Can't generate sudoku task for sudoku in which sudoku.clues.length differs from sudoku.solution.cluesArePresent.length.";
+        }
         sudoku.hasTask = false;
 
         let taskTriesPerSolution = 0;
@@ -450,7 +479,6 @@ class Builder {
     }
 
     public static build(sudoku: Sudoku): void {
-        // building
         sudoku.hasSolution = false;
         sudoku.hasTask = false;
 

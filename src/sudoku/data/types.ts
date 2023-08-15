@@ -1,11 +1,5 @@
 
-// Sudoku.updateBoardPreset
-type SudokuBoardPreset = "fullBinary" | "solution" | "task";
-
-// Sudoku.updateGivens
-type SudokuGivensType = "binaries" | "cluesWithHints" | "cluesWithoutHints";
-
-// Main
+// Rule
 type BasicRuleType = InsideRuleType | OutsideRuleType;
 
 type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiven" | "biggestGiven" |
@@ -31,6 +25,7 @@ type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidd
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
+// Creator
 type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: BasicRuleType[], y: number, x: number};
 type FourConnectDataType = {
     regionTypes: string[], regionTypeWeights: number[],
@@ -47,7 +42,7 @@ type FourConnectDataType = {
 // Clue[clueType][rule].solve
 type ClueSolve =
     // => number[] are values of possible hints. If it returns null, then nothing changed
-    ((flags: number, binaries: number[], maxBinary: number, hint: number[] | null, solveType: number) => number[] | null) |
+    ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => number[] | null) |
     ((flags: number, binaries: number[], maxBinary: number) => void);
 
 // Clue[clueType][rule].display and custom sudoku renders

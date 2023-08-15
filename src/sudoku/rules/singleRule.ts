@@ -15,7 +15,7 @@ class SingleRule {
             }
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, solveEven: boolean, solveOdd: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, solveEven: boolean, solveOdd: boolean): number[] | null {
             let _this = SingleRule.evenOdd;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -23,13 +23,13 @@ class SingleRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], solveEven, solveOdd);
+                    _this.solveBinaries(binaries, hintValues![0], solveEven, solveOdd);
                     return null;
                 case (Rule.SOLVE_ALL):
                     return null;
@@ -48,17 +48,17 @@ class SingleRule {
             return BinaryUtils.getFirstBitShift(hintBit) + 1;
         },
 
-        solveHint(binaries: number[], fullBinary: number, hint: number[], isBiggest: boolean): number[] {
+        solveHint(binaries: number[], fullBinary: number, hintValues: number[], isBiggest: boolean): number[] {
             let binary = binaries[0];
             let mask = isBiggest ? ~(binary - 1) : binary | (binary - 1);
             let possibleBitHintValues = fullBinary & mask;
-            let bitHintValues = BinaryUtils.numbersToBinary32(hint);
-            let hintValues = possibleBitHintValues & bitHintValues;
-            let newHint = BinaryUtils.binary32ToNumbers(hintValues);
-            if (newHint.length === 0) {
+            let bitHintValues = BinaryUtils.numbersToBinary32(hintValues);
+            let newBitHintValues = possibleBitHintValues & bitHintValues;
+            let newHintValues = BinaryUtils.binary32ToNumbers(newBitHintValues);
+            if (newHintValues.length === 0) {
                 binaries[0] = 0;
             }
-            return newHint;
+            return newHintValues;
         },
 
         solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
@@ -72,19 +72,19 @@ class SingleRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
             let _this = SingleRule.smallestbiggestGiven;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, fullBinary, isBiggest)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, fullBinary, hint!, isBiggest);
+                    return _this.solveHint(binaries, fullBinary, hintValues!, isBiggest);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], [isBiggest]);
+                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [isBiggest]);
+                    Rule.clue.solveAllCommon(_this, binaries, fullBinary, hintValues!, [isBiggest]);
                     return null;
                 default:
                     return null;
@@ -95,27 +95,27 @@ class SingleRule {
     // hint tells you, that the binary is smaller or equal/bigger or equal
     // first binary tells you whether to use this clue - 1 means do use it, second binary is the correct binary, third you solve
     public static smallestbiggestGivenVariation = {
-        solveHint(binaries: number[], fullBinary: number, hint: number[], isBiggest: boolean): number[] {
+        solveHint(binaries: number[], fullBinary: number, hintValues: number[], isBiggest: boolean): number[] {
             if (BinaryUtils.countBits32(binaries[1]) !== 1) { // if the solution wasn't generated yet
-                return hint;
+                return hintValues;
             }
-            if (hint.length > 1) {
-                throw "hint.length must not be greater than 1 for smallestbiggestGivenVariation rule";
+            if (hintValues.length > 1) {
+                throw "hintValues.length must not be greater than 1 for smallestbiggestGivenVariation rule";
             }
             let correctValue = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
-            if ((isBiggest && correctValue > hint[0]) || ( !isBiggest && correctValue < hint[0])) { // if the hint isn't valid
+            if ((isBiggest && correctValue > hintValues[0]) || ( !isBiggest && correctValue < hintValues[0])) { // if the hintValue isn't valid
                 binaries[0] = 0b100;
-                return hint;
+                return hintValues;
             }
             if (binaries[0] !== 1) { // if this clue should not solve the binary
-                return hint;
+                return hintValues;
             }
             let binary = binaries[1];
             let mask = isBiggest ? ~(binary - 1) : binary | (binary - 1);
             let possibleBitHintValues = fullBinary & mask;
-            let bitHintValues = BinaryUtils.numbersToBinary32(hint);
-            let hintValues = possibleBitHintValues & bitHintValues;
-            let newHint = BinaryUtils.binary32ToNumbers(hintValues);
+            let bitHintValues = BinaryUtils.numbersToBinary32(hintValues);
+            let newBitHintValues = possibleBitHintValues & bitHintValues;
+            let newHint = BinaryUtils.binary32ToNumbers(newBitHintValues);
             if (newHint.length === 0) {
                 binaries[1] = 0;
                 binaries[2] = 0;
@@ -146,19 +146,19 @@ class SingleRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
             let _this = SingleRule.smallestbiggestGivenVariation;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     throw "Can't use smallestbiggestGivenVariation with non-default clues";
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, fullBinary, hint!, isBiggest);
+                    return _this.solveHint(binaries, fullBinary, hintValues!, isBiggest);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], [isBiggest]);
+                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    Rule.clue.solveAllCommon(_this, binaries, fullBinary, hint!, [isBiggest]);
+                    Rule.clue.solveAllCommon(_this, binaries, fullBinary, hintValues!, [isBiggest]);
                     return null;
                 default:
                     return null;

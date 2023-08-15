@@ -703,12 +703,14 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // return;
-        // TODO countDifferentOnes 0 intial solution error 9x9 region binary 8 - (5)-447584-> on arrow
-        //              and  9x9 region binary: (2, 3, 4)
-        // this.create.testRule("offset", false, 1000);
+        // TODO change flags to builderFlags, solverFlags and ruleFlags
 
-        this.create.turnaj.fourConnected(1, 1, true);
+        // return;
+        // TODO countDifferentOnes 0 initial solution error 9x9 region binary 8 - (5)-447584-> on arrow
+        //              and  9x9 region binary: (2, 3, 4)
+        // this.create.testRule("sum", false, 1000);
+
+        // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -723,8 +725,6 @@ class Main {
 
         // return;
         let creator = new Creator();
-
-        // creator.nextSudoku = Creator.get.basic(9, [2, 10, 11, 12, 13, 14, 15, 16, 17], "offset", "region", 3, 3);
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();

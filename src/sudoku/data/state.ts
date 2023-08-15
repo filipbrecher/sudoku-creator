@@ -4,13 +4,15 @@ class State {
     public board: (number | null)[]; // instance of binaries
     public readonly fullBinaries: (number | null)[]; // extent of values for each cell (empty cell values for each cell)
 
-    public clues: Clue[] = [];
+    public cluesArePresent: boolean[] = [];
+    public hints: (Hint | null)[] = [];
 
-    constructor(sudoku: Sudoku, board: (number | null)[], clues: Clue[]) {
+    constructor(sudoku: Sudoku, board: (number | null)[], cluesArePresent: boolean[], hints: (Hint | null)[]) {
         this.sudoku = sudoku;
         this.fullBinaries = sudoku.board.fullBinaries;
         this.board = board;
-        this.clues = clues;
+        this.cluesArePresent = cluesArePresent;
+        this.hints = hints;
     }
 
     // null values are ignored
@@ -31,14 +33,20 @@ class State {
     }
 
     public deepcopy(): State {
-        let newClues = [];
-        for (let i = 0; i < this.clues.length; i++) {
-            newClues.push(this.clues[i].deepcopy())
+        let newHints: (Hint | null)[] = [];
+        for (let i = 0; i < this.hints.length; i++) {
+            let hint = this.hints[i];
+            if (hint === null) {
+                newHints.push(null);
+            } else {
+                newHints.push(hint.deepcopy());
+            }
         }
         return new State(
             this.sudoku,
             ArrayUtils.deepcopy(this.board),
-            newClues,
+            ArrayUtils.deepcopy(this.cluesArePresent),
+            newHints
         );
     }
 }

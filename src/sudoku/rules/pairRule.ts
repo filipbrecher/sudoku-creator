@@ -3,21 +3,21 @@ class PairRule {
     
 
     // rule must have .solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {}; function
-    private static solveAllCommon(rule: any, binaries: number[], hint: number[], parameters: any[]): number[] {
+    private static solveAllCommon(rule: any, binaries: number[], hintValues: number[], parameters: any[]): number[] {
         let newBinaries = [0, 0];
-        let newHint: number[] = [];
-        for (let i = 0; i < hint.length; i++) {
+        let newHintValues: number[] = [];
+        for (let i = 0; i < hintValues.length; i++) {
             let copy = ArrayUtils.deepcopy(binaries);
-            rule.solveBinaries(copy, hint[i], parameters);
+            rule.solveBinaries(copy, hintValues[i], parameters);
             if (copy[0] !== 0) {
-                newHint.push(hint[i]);
+                newHintValues.push(hintValues[i]);
                 newBinaries[0] |= copy[0];
                 newBinaries[1] |= copy[1];
             }
         }
         binaries[0] &= newBinaries[0];
         binaries[1] &= newBinaries[1];
-        return newHint;
+        return newHintValues;
     }
 
     // no hint - digits aren't the same - antiknight, antiking, etc.
@@ -95,7 +95,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.consecutive;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -103,13 +103,13 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hint![0], digitsRepeat);
+                    _this.solveBinaries(binaries, fullBinary, hintValues![0], digitsRepeat);
                     return null;
                 case (Rule.SOLVE_ALL):
                     return null;
@@ -144,7 +144,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.greaterThanConsecutive;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -152,16 +152,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -197,7 +197,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number): number[] | null {
             let _this = PairRule.greaterThanOrEqual;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -205,16 +205,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], []);
+                    _this.solveBinaries(binaries, hintValues![0], []);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, []);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, []);
                 default:
                     return null;
             }
@@ -224,22 +224,22 @@ class PairRule {
     // with hint - 0 means nothing, 1 means difference of one, 2 means one is two times bigger
     public static kropki = {
         getHint(binaries: number[], determinate: boolean): number {
-            let hint = 0;
+            let hintValue = 0;
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
             let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
-            hint |= (first === second + 1 || first + 1 === second) ? 1 : 0; // are consecutive
-            hint |= (first === second * 2 || first * 2 === second) ? 2 : 0; // are double
+            hintValue |= (first === second + 1 || first + 1 === second) ? 1 : 0; // are consecutive
+            hintValue |= (first === second * 2 || first * 2 === second) ? 2 : 0; // are double
             if (determinate) {
-                return BinaryUtils.getRandomBit(hint);
+                return BinaryUtils.getRandomBit(hintValue);
             }
-            return hint;
+            return hintValue;
         },
 
         solveHint(binaries: number[], hintValues: number[]): number[] {
-            let hint = PairRule.kropki.getHint(binaries, false);
-            if (hint < 3) {
-                return hintValues.indexOf(hint) === -1 ? [] : [hint];
-            } else if (hint === 3) {
+            let hintValue = PairRule.kropki.getHint(binaries, false);
+            if (hintValue < 3) {
+                return hintValues.indexOf(hintValue) === -1 ? [] : [hintValue];
+            } else if (hintValue === 3) {
                 let possible = [];
                 if (hintValues.indexOf(1) !== -1) {
                     possible.push(1);
@@ -306,19 +306,19 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.kropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, true)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, hint!);
+                    return _this.solveHint(binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -358,7 +358,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.fadedKropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -366,16 +366,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -385,33 +385,33 @@ class PairRule {
     // with hint - 0 means nothing, 1 means difference of two, 2 means one is three times bigger
     public static twoThreeKropki = {
         getHint(binaries: number[], determinate: boolean): number {
-            let hint = 0;
+            let hintValues = 0;
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
             let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
-            hint |= (first === second + 2 || first + 2 === second) ? 1 : 0; // white
-            hint |= (first === second * 3 || first * 3 === second) ? 2 : 0; // black
+            hintValues |= (first === second + 2 || first + 2 === second) ? 1 : 0; // white
+            hintValues |= (first === second * 3 || first * 3 === second) ? 2 : 0; // black
             if (determinate) {
-                return BinaryUtils.getRandomBit(hint);
+                return BinaryUtils.getRandomBit(hintValues);
             }
-            return hint;
+            return hintValues;
         },
 
         solveHint(binaries: number[], hintValues: number[]): number[] {
-            let hint = PairRule.twoThreeKropki.getHint(binaries, false);
-            if (hint < 3) {
-                return hintValues.indexOf(hint) === -1 ? [] : [hint];
-            } else if (hint === 3) {
-                let possible = [];
+            let possibleHintValues = PairRule.twoThreeKropki.getHint(binaries, false);
+            if (possibleHintValues < 3) {
+                return hintValues.indexOf(possibleHintValues) === -1 ? [] : [possibleHintValues];
+            } else if (possibleHintValues === 3) {
+                let out = [];
                 if (hintValues.indexOf(1) !== -1) {
-                    possible.push(1);
+                    out.push(1);
                 }
                 if (hintValues.indexOf(2) !== -1) {
-                    possible.push(2);
+                    out.push(2);
                 }
-                if (possible.length === 2) {
+                if (out.length === 2) {
                     return [BinaryUtils.getRandomBit(3)];
                 }
-                return possible;
+                return out;
             }
             return [];
         },
@@ -450,19 +450,19 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.twoThreeKropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, true)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, hint!);
+                    return _this.solveHint(binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -516,7 +516,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.doubleKropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -524,16 +524,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -543,37 +543,37 @@ class PairRule {
     // with hint - 0 1 2 is the same as in kropki, 4 means one is a square of the other one
     public static kropkiSquared = {
         getHint(binaries: number[], determinate: boolean): number {
-            let hint = 0;
+            let hintValues = 0;
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
             let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
-            hint |= (first === second + 1 || first + 1 === second) ? 1 : 0; // are consecutive
-            hint |= (first === second * 2 || first * 2 === second) ? 2 : 0; // are double
-            hint |= (first === second ** 2 || first ** 2 === second) ? 4 : 0; // are squares
+            hintValues |= (first === second + 1 || first + 1 === second) ? 1 : 0; // are consecutive
+            hintValues |= (first === second * 2 || first * 2 === second) ? 2 : 0; // are double
+            hintValues |= (first === second ** 2 || first ** 2 === second) ? 4 : 0; // are squares
             if (determinate) {
-                return BinaryUtils.getRandomBit(hint);
+                return BinaryUtils.getRandomBit(hintValues);
             }
-            return hint;
+            return hintValues;
         },
 
         solveHint(binaries: number[], hintValues: number[]): number[] {
-            let hint = PairRule.kropkiSquared.getHint(binaries, false);
-            if (hint < 3 || hint === 4) {
-                return hintValues.indexOf(hint) === -1 ? [] : [hint];
+            let possibleHintValues = PairRule.kropkiSquared.getHint(binaries, false);
+            if (possibleHintValues < 3 || possibleHintValues === 4) {
+                return hintValues.indexOf(possibleHintValues) === -1 ? [] : [possibleHintValues];
             } else {
-                let possible = [];
-                if ((hint & 1) !== 0 && hintValues.indexOf(1) !== -1) {
-                    possible.push(1);
+                let out = [];
+                if ((possibleHintValues & 1) !== 0 && hintValues.indexOf(1) !== -1) {
+                    out.push(1);
                 }
-                if ((hint & 2) !== 0 && hintValues.indexOf(2) !== -1) {
-                    possible.push(2);
+                if ((possibleHintValues & 2) !== 0 && hintValues.indexOf(2) !== -1) {
+                    out.push(2);
                 }
-                if ((hint & 4) !== 0 && hintValues.indexOf(4) !== -1) {
-                    possible.push(4);
+                if ((possibleHintValues & 4) !== 0 && hintValues.indexOf(4) !== -1) {
+                    out.push(4);
                 }
-                if (possible.length > 1) {
-                    return [ArrayUtils.getRandomElement(possible)];
+                if (out.length > 1) {
+                    return [ArrayUtils.getRandomElement(out)];
                 }
-                return possible;
+                return out;
             }
         },
 
@@ -636,19 +636,19 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.kropkiSquared;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, true)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, hint!);
+                    return _this.solveHint(binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -685,7 +685,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.romanIntersection;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -693,16 +693,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -770,7 +770,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean, sums: number[]): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, sums: number[]): number[] | null {
             let _this = PairRule.romanSum;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -778,16 +778,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries, sums);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat, sums]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, sums]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat, sums]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, sums]);
                 default:
                     return null;
             }
@@ -819,7 +819,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.sum;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -827,16 +827,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -870,7 +870,7 @@ class PairRule {
             binaries[0] &= (binaries[1] << hintValue) | (binaries[1] >>> hintValue);
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.difference
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -878,16 +878,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -899,22 +899,22 @@ class PairRule {
         getHint(binaries: number[], determinate: boolean): number[] {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
             let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
-            let hint = [first + second, first > second ? first - second : second - first];
+            let hintValues = [first + second, first > second ? first - second : second - first];
             if (determinate) {
-                return [ArrayUtils.getRandomElement(hint)];
+                return [ArrayUtils.getRandomElement(hintValues)];
             }
-            return hint;
+            return hintValues;
         },
 
-        solveHint(binaries: number[], hint: number[]): number[] {
-            let actualHint = PairRule.sumOrDifference.getHint(binaries, false);
-            let possibleHints = [];
-            for (let i = 0; i < hint.length; i++) {
-                if (actualHint[0] === hint[i] || actualHint[1] === hint[i]) {
-                    possibleHints.push(hint[i]);
+        solveHint(binaries: number[], hintValues: number[]): number[] {
+            let actualHintValue = PairRule.sumOrDifference.getHint(binaries, false);
+            let possibleHintValues = [];
+            for (let i = 0; i < hintValues.length; i++) {
+                if (actualHintValue[0] === hintValues[i] || actualHintValue[1] === hintValues[i]) {
+                    possibleHintValues.push(hintValues[i]);
                 }
             }
-            return possibleHints;
+            return possibleHintValues;
         },
 
         solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {
@@ -940,19 +940,19 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.sumOrDifference;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return _this.getHint(binaries, true);
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, hint!);
+                    return _this.solveHint(binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1008,7 +1008,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.sumThenDifference;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1016,16 +1016,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries, fullBinary);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat, fullBinary]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat, fullBinary]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, fullBinary]);
                 default:
                     return null;
             }
@@ -1112,7 +1112,7 @@ class PairRule {
             binaries[2] &= newBinaries[2];
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean, isPlus: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isPlus: boolean): number[] | null {
             let _this = PairRule.plusMinusLine;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1120,13 +1120,13 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries, isPlus);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveAll(binaries, hint![0], digitsRepeat, isPlus);
+                    _this.solveAll(binaries, hintValues![0], digitsRepeat, isPlus);
                     return null;
                 case (Rule.SOLVE_ALL):
                     return null;
@@ -1168,7 +1168,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.product;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1176,16 +1176,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1236,7 +1236,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.quotient;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1244,16 +1244,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1333,7 +1333,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hint: number[] | null, solveType: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.squarePrime;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1341,16 +1341,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries, doSquare, doPrime);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat, doSquare, doPrime]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, doSquare, doPrime]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat, doSquare, doPrime]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, doSquare, doPrime]);
                 default:
                     return null;
             }
@@ -1429,7 +1429,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
             let _this = PairRule.makodoku;
             let maxSize = BinaryUtils.getLastBitShift(fullBinary) + 1;
             switch (solveType) {
@@ -1438,16 +1438,16 @@ class PairRule {
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     let newHint = _this.getHint(binaries, maxSize);
-                    if (hint!.indexOf(newHint) === -1) {
+                    if (hintValues!.indexOf(newHint) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHint];
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hint![0], [digitsRepeat, maxSize]);
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, maxSize]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return PairRule.solveAllCommon(_this, binaries, hint!, [digitsRepeat, maxSize]);
+                    return PairRule.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, maxSize]);
                 default:
                     return null;
             }

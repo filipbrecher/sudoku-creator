@@ -1,7 +1,4 @@
 class Clue {
-
-    private static INFINITY: number = 1000; // how many hints is worth a hint whose hintCount is unknown( null )
-
     public _solve: ClueSolve = Solve.doNothing;
     private flags: number = Solver.flags.BASIC_STRATEGY;
     public _display: ClueDisplay = Display.none;
@@ -13,8 +10,9 @@ class Clue {
     public readonly region: number[]; // indexes of board cells
 
     public readonly hasHint: boolean;
-    private hintValues: number[] | null = null; // null means that there can be any hint ([] means no hint is possible with values in the region)
-    public readonly hintPos: number | null; // if this is set, hintValues is null and the hint is saved as binary in the board at this position
+    public readonly hintIsSavedInBoard: boolean;
+    public readonly hintPos: number | null; // if this is set, hintValues in Hint is null and is saved as binary in the board at this position instead
+    public readonly defaultHintValues: number[] | null;
 
     constructor(
         solve: ClueSolve,
@@ -24,8 +22,8 @@ class Clue {
         isForced: boolean, // task must include this clue
         region: number[], // positions of the binaries
         hasHint: boolean = false,
-        hintPos: (number | null) = null, // if the hint is saved as binary on the board
-        defaultObjectHint: number[] | null = null, // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
+        hintPos: (number | null) = null, // whether we save hintValues in Hint or on the board
+        defaultHintValues: number[] | null = null, // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
         removePriority: number | null = null, // 2 by default, -1 means it will be removed last
     ) {
         this._solve = solve;
@@ -48,76 +46,44 @@ class Clue {
         this.region = region;
 
         this.hasHint = hasHint;
+        this.hintIsSavedInBoard = hintPos !== null;
         this.hintPos = hintPos;
 
-        if (defaultObjectHint !== null && defaultObjectHint.length === 0) {
-            throw "ClueConstructorError: defaultObjectHint can not be an empty array []";
-        }
-
+        // parameter collision inspection
         if ( !this.hasHint) {
             if ( !this.isDefault) {
                 throw "ClueConstructorError: A region clue (with no hints) must be default.";
-            } else if (defaultObjectHint !== null || this.hintPos !== null) { // && this.isDefault
-                throw "ClueConstructorError: A default region clue (with no hints) can not have a hintPos or a defaultObjectHint";
+            } else if (defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
+                throw "ClueConstructorError: A default region clue (with no hints) can not have a hintPos or a defaultHintValues";
             }
         } else { // this.hasHint
             if ( !this.isDefault) {
-                if (defaultObjectHint !== null) {
-                    throw "ClueConstructorError: A non-default clue a with hint can not have a defaultObjectHint";
+                if (defaultHintValues !== null) {
+                    throw "ClueConstructorError: A non-default clue with a Hint can not have a defaultHintValues";
                 }
             } else { // this.isDefault
-                if (this.hintPos === null) { // hint is saved in this object
-                    if (defaultObjectHint === null) { // VERY IMPORTANT
-                        throw "ClueConstructorError: A default clue with a hint saved in the object must have a defaultObjectHint." +
-                        " Because then this clue would be redundant and could just be set to non-default.";
-                    }
-                    this.setObjectHint(defaultObjectHint);
-                } else { // hint is saved as binary
-                    if (defaultObjectHint !== null) {
-                        throw "ClueConstructorError: A default clue with a hint saved as binary can not have a defaultObjectHint." +
+                if (this.hintIsSavedInBoard) {
+                    if (defaultHintValues !== null) {
+                        throw "ClueConstructorError: A default clue with a hint saved as binary can not have a defaultHintValues." +
                         " To set a default value, set it in sudoku.board.fullBinary[hintPos]";
+                    }
+                } else { // hintValues are not saved in the board
+                    if (defaultHintValues === null) { // VERY IMPORTANT
+                        throw "ClueConstructorError: A default clue with a Hint saved in the object must have a defaultHintValues." +
+                        " Because then this clue would be redundant and could just be set to non-default.";
                     }
                 }
             }
         }
-    }
 
-    public getHintValues(board: (number | null)[]): number[] | null { // array of possible hint values, if null then there is an infinite amount of hint values
-        if ( !this.hasHint) {
-            throw "UnexpectedCall: can't get hintValues of a clue with no hints.";
-        }
-        if (this.hintPos === null) {
-            return this.hintValues;
+        if (defaultHintValues !== null && defaultHintValues.length === 0) {
+            throw "ClueConstructorError: defaultHintValues can not be an empty array []";
         } else {
-            return BinaryUtils.binary32ToNumbers(board[this.hintPos]!);
+            this.defaultHintValues = defaultHintValues;
         }
     }
 
-    public getHintCount(board: (number | null)[]): number { // count of possible hint values saved in this object
-        if ( !this.hasHint || this.hintPos !== null) {
-            return 0;
-        }
-        if (this.hintValues === null) {
-            return Clue.INFINITY;
-        }
-        return this.hintValues.length;
-    }
-
-    public setBoardHint(board: (number | null)[], values: number[]): void {
-        if ( !this.hasHint || this.hintPos === null) {
-            return;
-        }
-        board[this.hintPos] = BinaryUtils.numbersToBinary32(values);
-    }
-
-    public setObjectHint(values: number[] | null): void { // can't call on a clue with hints saved on the board
-        if ( !this.hasHint || this.hintPos !== null) { // redundant
-            return;
-        }
-        this.hintValues = values;
-    }
-
-    public solve(board: (number | null)[], fullBinaries: (number | null)[], solverFlags: number): void {
+    public solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], solverFlags: number): void {
         let flags = this.flags;
         if (solverFlags !== Solver.flags.RULE_FLAGS) {
             flags = solverFlags;
@@ -131,22 +97,20 @@ class Clue {
         }
 
         // binaries get changed within the solve function
-        let hintValues: number[] | null;
+        let newHintValues: number[] | null;
         if (this.hasHint) {
-            let solveType = Rule.getSolveType(binaries, this.getHintValues(board));
+            if (hint === null) {
+                throw "ClueSolveFunctionError: Clue object's hasHint === true but given hint is null.";
+            }
+            let hintValues = hint.getHintValues(board, this.hintPos);
+            let solveType = Rule.getSolveType(binaries, hintValues);
             if (solveType === Rule.IMPOSSIBLE) {
                 binaries[0] = 0;
-                hintValues = [];
+                newHintValues = [];
             } else {
-                hintValues = this._solve(flags, binaries, maxBinary, ArrayUtils.deepcopy(this.getHintValues(board)), solveType)!;
+                newHintValues = this._solve(flags, binaries, maxBinary, ArrayUtils.deepcopy(hintValues), solveType)!;
             }
-            if (hintValues !== null) {
-                if (this.hintPos === null) {
-                    this.setObjectHint(hintValues);
-                } else {
-                    this.setBoardHint(board, hintValues);
-                }
-            }
+            hint.setHintValues(board, this.hintPos, newHintValues);
         } else { // !this.hasHint
             this._solve(flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
         }
@@ -156,7 +120,7 @@ class Clue {
         }
     }
 
-    public display(frame: Frame): void {
+    public display(frame: Frame, hint: Hint | null): void {
         let region = ArrayUtils.createArrayXYFrom1d(this.region, frame.sudokuWidth);
         let hintPos: [number, number] | null;
         if (this.hintPos !== null) {
@@ -164,13 +128,20 @@ class Clue {
         } else {
             hintPos = null;
         }
-
-        this._display(frame, region, this.hintValues, hintPos, null);
+        let hintValues: number[] | null = null;
+        if (this.hasHint && !this.hintIsSavedInBoard) {
+            if (hint === null) {
+                throw "ClueDisplayFunctionError: Clue object's hasHint === true but given hint is null.";
+            } else {
+                hintValues = hint.getHintValues(frame.state.board, this.hintPos);
+            }
+        }
+        this._display(frame, region, hintValues, hintPos, null);
     }
 
 
     public deepcopy(): Clue {
-        let clue = new Clue(
+        return new Clue(
             this._solve,
             this.flags,
             this._display,
@@ -179,12 +150,8 @@ class Clue {
             this.region,
             this.hasHint,
             this.hintPos,
-            (this.isDefault && this.hasHint && this.hintPos === null) ? ArrayUtils.deepcopy(this.hintValues) : null,
+            this.defaultHintValues,
             this.removePriority,
         );
-        if (this.hasHint && this.hintPos === null) { // if this has a hint whose values are saved in this object
-            clue.setObjectHint(ArrayUtils.deepcopy(this.hintValues));
-        }
-        return clue;
     }
 }

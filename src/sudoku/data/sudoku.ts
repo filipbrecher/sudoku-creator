@@ -74,7 +74,7 @@ class Sudoku {
             removePriority: ArrayUtils.createArray1d(cellCount, 1),
         };
 
-        this.solution = new State(this, ArrayUtils.deepcopy(this.board.fullBinaries), []);
+        this.solution = new State(this, ArrayUtils.deepcopy(this.board.fullBinaries), [], []);
         this.task = this.solution.deepcopy();
         this.solutionWithTaskClues = this.task.deepcopy();
     }
@@ -223,10 +223,10 @@ class Sudoku {
         region: number[],
         hasHint: boolean = false,
         hintPos: (number | null) = null,
-        defaultObjectHint: number[] | null = null,
+        defaultHintValues: number[] | null = null,
         removePriority: number | null = null,
     ): void {
-        let clue = new Clue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint, removePriority);
+        let clue = new Clue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
         this.clues.push(clue);
     }
 
@@ -239,11 +239,11 @@ class Sudoku {
         regions: number[][],
         hasHint: boolean = false,
         hintPos: (number | null) = null,
-        defaultObjectHint: number[] | null = null,
+        defaultHintValues: number[] | null = null,
         removePriority: number | null = null,
     ): void {
         for (let i = 0; i < regions.length; i++) {
-            this.addClue(solve, flags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultObjectHint, removePriority);
+            this.addClue(solve, flags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultHintValues, removePriority);
         }
     }
 
@@ -257,7 +257,7 @@ class Sudoku {
         regions: number[][] | number[],
         haveHint: boolean[] | boolean = false,
         hintPoss: (number | null)[] | (number | null) = null,
-        defaultObjectHints: (number[] | null)[] | (number[] | null) = null,
+        defaultHintValuess: (number[] | null)[] | (number[] | null) = null,
         removePriorities: (number | null)[] | (number | null) = null,
     ): void {
         for (let i = 0; i < count; i++) {
@@ -273,20 +273,20 @@ class Sudoku {
             let hintPos = Array.isArray(hintPoss) ? hintPoss[i] : hintPoss;
             let removePriority = Array.isArray(removePriorities) ? removePriorities[i] : removePriorities;
 
-            let defaultObjectHint: number[] | null;
-            if (defaultObjectHints === null) {
-                defaultObjectHint = null;
-            } else if (defaultObjectHints.length === 0) {
-                throw "addCluesError: defaultObjectHints cannot be an empty array [].";
-            } else if (typeof defaultObjectHints[0] === "number") {
+            let defaultHintValues: number[] | null;
+            if (defaultHintValuess === null) {
+                defaultHintValues = null;
+            } else if (defaultHintValuess.length === 0) {
+                throw "addCluesError: defaultHintValuess cannot be an empty array [].";
+            } else if (typeof defaultHintValuess[0] === "number") {
                 // @ts-ignore
-                defaultObjectHint = defaultObjectHints;
+                defaultHintValues = defaultHintValuess;
             } else {
                 // @ts-ignore
-                defaultObjectHint = defaultObjectHints[i];
+                defaultHintValues = defaultHintValuess[i];
             }
 
-            this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultObjectHint, removePriority);
+            this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
         }
     }
 

@@ -123,10 +123,15 @@ class Creator {
             console.log(sudoku.task.board);
 
             console.log("--clues hints")
-            for (let i = 0; i < sudoku.task.clues.length; i++) {
-                let clue = sudoku.task.clues[i];
-                if (clue.hasHint) {
-                    console.log("  ---value:", clue.getHintValues(sudoku.task.board));
+            let cluesArePresent = sudoku.task.cluesArePresent;
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                let clue = sudoku.clues[i];
+                let hint = sudoku.task.hints[i];
+                if (cluesArePresent[i] && clue.hasHint) {
+                    if (hint === null) {
+                        throw "CreatorLogInConsoleError: Clue has hint but hint in task.hints is null.";
+                    }
+                    console.log("  ---value:", hint.getHintValues(sudoku.task.board, clue.hintPos));
                     console.log("     region", clue.region);
                     console.log("");
                 }
@@ -1214,9 +1219,10 @@ class Creator {
                         return true;
                     }
                     let isInDirection = [false, false, false, false];
-                    for (let i = 0; i < sudoku.task.clues.length; i++) {
-                        let clue = sudoku.task.clues[i];
-                        if (clue.region.length === 2) {
+                    let cluesArePresent = sudoku.task.cluesArePresent;
+                    for (let i = 0; i < cluesArePresent.length; i++) {
+                        let clue = sudoku.clues[i];
+                        if (cluesArePresent[i] && clue.region.length === 2) {
                             let index = ArrayUtils.indexOfDoubleArrayNotSorted(data.glueOrthogonals, clue.region);
                             if (index !== -1) {
                                 isInDirection[Math.floor(index / 6)] = true;
@@ -2537,7 +2543,7 @@ class Creator {
                     sudoku.updateBoardPreset("solution", area, 1);
                     for (let j = 0; j < size**2; j++) {
                         let region = [startId + j, lastAreaStartId + j, j];
-                        let hint = i + 1;
+                        let hintValue = i + 1;
                         let removePriority = isBiggest ? i + 2 : size - i + 1;
                         sudoku.addClue(
                             solve,
@@ -2548,7 +2554,7 @@ class Creator {
                             region,
                             true,
                             null,
-                            [hint],
+                            [hintValue],
                             removePriority
                         );
                     }
@@ -4107,7 +4113,6 @@ class Creator {
                 sudoku.name = "renban";
 
                 SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
-                let noRenbanCopy = sudoku.deepcopy();
 
                 let renbanRegions = [[0, 1, 6], [29, 34, 35], [4, 5, 11], [24, 30, 31]];
                 sudoku.addSameCluesDiffRegions(
@@ -4123,7 +4128,6 @@ class Creator {
                 sudoku.updateBoardPreset("task", renbanCells, 0);
                 sudoku.updateGivens("binaries", null, 4);
                 sudoku.updateBuilderTries(100, 10, 1000);
-                SudokuUtils.getTaskWithForcedClueUsage(sudoku, noRenbanCopy, 10);
                 return sudoku;
             },
         },

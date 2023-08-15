@@ -784,10 +784,10 @@ class Display {
                 if (hintValues.length > 1) {
                     div = CellContent.getText(square, "?", null, null, rotation);
                 } else {
-                    let hint = [];
+                    let numbers = [];
                     let hintValue = hintValues[0];
                     while (hintValue !== 0) {
-                        hint.push(hintValue % 100);
+                        numbers.push(hintValue % 100);
                         hintValue = Math.floor(hintValue / 100);
                     }
                     let areBelowTen = true;
@@ -798,9 +798,9 @@ class Display {
                             break;
                         }
                     }
-                    let text = hint.length === 1 ? hint[0] : hint;
+                    let text = numbers.length === 1 ? numbers[0] : numbers;
                     let textMultiplier = 1;
-                    if (hint.length > 1) {
+                    if (numbers.length > 1) {
                         if (areBelowTen) {
                             textMultiplier = 2;
                         } else {
@@ -808,7 +808,7 @@ class Display {
                         }
                     }
 
-                    ArrayUtils.sortNumbers(hint);
+                    ArrayUtils.sortNumbers(numbers);
                     div = CellContent.getText(square, text, null, null, rotation,
                     null, null, textMultiplier, true);
                 }
@@ -1078,7 +1078,7 @@ class Display {
                 square.addContent(div);
             },
         },
-        // first region pos is 1 or 3, 3 means do not render hint - hint gets rendered in the square of region[2] position
+        // first region pos is 1 or 3, 3 means do not render hintValues - hintValues get rendered in the square of region[2] position
         smallestbiggestGivenVariation: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null || hintValues.length === 0) {
@@ -1570,15 +1570,15 @@ class Display {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = Style.BOTTOM_RIGHT;
 
-                let hint = [];
+                let numbers = [];
                 let hintValue = hintValues[0];
                 while (hintValue !== 0) {
-                    hint.push(hintValue % 100);
+                    numbers.push(hintValue % 100);
                     hintValue = Math.floor(hintValue / 100);
                 }
-                ArrayUtils.sortNumbers(hint);
+                ArrayUtils.sortNumbers(numbers);
 
-                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hint, null, Style.color.transparent,
+                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : numbers, null, Style.color.transparent,
                     null, null, true, Style.color.white, 0.9, 1.4);
                 square.addContent(div);
             },

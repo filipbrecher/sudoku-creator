@@ -14,24 +14,31 @@ class Solver {
     }
 
     public static solveOnce(state: State, solverFlags: number): void {
+        let cluesArePresent = state.cluesArePresent;
+        let clues = state.sudoku.clues;
+        let hints = state.hints;
         if ((solverFlags & Solver.flags.BABY_STRATEGY) !== 0) {
-            for (let i = 0; i < state.clues.length; i++) {
-                if (state.clues[i]._solve === Solve.region.normal.solve) {
-                    state.clues[i].solve(state.board, state.fullBinaries, Solver.flags.NAKED_SINGLE);
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                if (cluesArePresent[i] && clues[i]._solve === Solve.region.normal.solve) {
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.flags.NAKED_SINGLE);
                 }
             }
             let boardCopy = ArrayUtils.deepcopy(state.board);
-            for (let i = 0; i < state.clues.length; i++) {
-                let clue = state.clues[i];
-                if (clue._solve !== Solve.region.normal.solve) {
-                    let hintBefore = null;
-                    if (clue.hasHint) {
-                        hintBefore = ArrayUtils.deepcopy(clue.getHintValues(state.board));
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                let clue = clues[i];
+                let hint = hints[i];
+                if (cluesArePresent[i] && clue._solve !== Solve.region.normal.solve) {
+                    if (clue.hasHint && hint === null) {
+                        throw "BabyStrategySolverError: Hint is null for a Clue which hasHint === true.";
                     }
-                    clue.solve(state.board, state.fullBinaries, solverFlags);
-                    for (let j = 0; j < state.clues.length; j++) {
-                        if (state.clues[j]._solve === Solve.region.normal.solve) {
-                            state.clues[j].solve(state.board, state.fullBinaries, Solver.flags.HIDDEN_SINGLE);
+                    let hintValuesBefore = null;
+                    if (clue.hasHint) {
+                        hintValuesBefore = ArrayUtils.deepcopy(hint!.getHintValues(state.board, clue.hintPos));
+                    }
+                    clue.solve(state.board, hint, state.fullBinaries, solverFlags);
+                    for (let j = 0; j < cluesArePresent.length; j++) {
+                        if (cluesArePresent[j] && clues[j]._solve === Solve.region.normal.solve) {
+                            clues[j].solve(state.board, hints[j], state.fullBinaries, Solver.flags.HIDDEN_SINGLE);
                         }
                     }
                     for (let j = 0; j < state.board.length; j++) {
@@ -39,27 +46,24 @@ class Solver {
                             state.board[j] = boardCopy[j];
                         }
                     }
-                    if (hintBefore !== null && clue.getHintValues(state.board)!.length > 1) {
-                        if (clue.hintPos === null) {
-                            clue.setObjectHint(hintBefore);
-                        } else {
-                            clue.setBoardHint(state.board, hintBefore);
-                        }
+                    if (hintValuesBefore !== null && hint!.getHintValues(state.board, clue.hintPos)!.length > 1) {
+                        hint!.setHintValues(state.board, clue.hintPos, hintValuesBefore);
                     }
                 }
             }
         } else if ((solverFlags & Solver.flags.CHILD_STRATEGY) !== 0) {
-            for (let i = 0; i < state.clues.length; i++) {
-                if (state.clues[i]._solve === Solve.region.normal.solve) {
-                    state.clues[i].solve(state.board, state.fullBinaries, Solver.flags.NAKED_SINGLE);
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                if (cluesArePresent[i] && clues[i]._solve === Solve.region.normal.solve) {
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.flags.NAKED_SINGLE);
                 }
             }
             let boardBefore = ArrayUtils.deepcopy(state.board);
-            for (let i = 0; i < state.clues.length; i++) {
-                let clue = state.clues[i];
-                if (clue._solve !== Solve.region.normal.solve) {
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                let clue = clues[i];
+                let hint = hints[i];
+                if (cluesArePresent[i] && clue._solve !== Solve.region.normal.solve) {
                     let boardCopy = ArrayUtils.deepcopy(boardBefore);
-                    clue.solve(boardCopy, state.fullBinaries, solverFlags);
+                    clue.solve(boardCopy, hint, state.fullBinaries, solverFlags);
                     for (let j = 0; j < boardCopy.length; j++) {
                         if (boardCopy[j] !== null) {
                             state.board[j]! &= boardCopy[j];
@@ -67,9 +71,9 @@ class Solver {
                     }
                 }
             }
-            for (let i = 0; i < state.clues.length; i++) {
-                if (state.clues[i]._solve === Solve.region.normal.solve) {
-                    state.clues[i].solve(state.board, state.fullBinaries, Solver.flags.HIDDEN_SINGLE);
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                if (cluesArePresent[i] && clues[i]._solve === Solve.region.normal.solve) {
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.flags.HIDDEN_SINGLE);
                 }
             }
             for (let i = 0; i < state.board.length; i++) {
@@ -78,8 +82,10 @@ class Solver {
                 }
             }
         } else {
-            for (let i = 0; i < state.clues.length; i++) {
-                state.clues[i].solve(state.board, state.fullBinaries, solverFlags);
+            for (let i = 0; i < cluesArePresent.length; i++) {
+                if (cluesArePresent[i]) {
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, solverFlags);
+                }
             }
         }
     }

@@ -46,9 +46,13 @@ class Renderer {
     }
 
     private static renderClues(frame: Frame): void {
-        let clues = frame.state.clues;
-        for (let i = 0; i < clues.length; i++) {
-            clues[i].display(frame);
+        let cluesArePresent = frame.state.cluesArePresent;
+        for (let i = 0; i < cluesArePresent.length; i++) {
+            if (cluesArePresent[i]) {
+                let clue = frame.state.sudoku.clues[i];
+                let hint = frame.state.hints[i];
+                clue.display(frame, hint);
+            }
         }
     }
 
