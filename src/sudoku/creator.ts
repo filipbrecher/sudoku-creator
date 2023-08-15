@@ -927,7 +927,7 @@ class Creator {
                         ["firstSeenEvenOrFirstOdd", 1], ["secondSeenEvenOrSecondOdd", 1],
                         ["firstSeenEvenFirstOdd", 1], ["firstSeenEvenSecondOdd", 1], ["secondSeenEvenFirstOdd", 1], ["secondSeenEvenSecondOdd", 1],
                         ["secondSeenSameParity", 1], ["firstSeenOtherParity", 1], ["secondSeenOtherParity", 1],
-                        ["evenOrOdd", 3], ["evenAndOdd", 1], ["even", 1], ["odd", 1], ["smallestGiven", 3], ["biggestGiven", 3],
+                        ["evenOrOdd", 2], ["evenAndOdd", 2], ["even", 2], ["odd", 2], ["smallestGiven", 3], ["biggestGiven", 3],
                         ["antiking", 3], ["antiknight", 3],
                         ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
                         ["kropki", 3], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
@@ -937,7 +937,7 @@ class Creator {
                         ["quadruple", 3], ["quadro", 1], ["fullOrHalf", 3], ["groupSum", 2], ["clockface", 3],
                         ["diagonal", 3], ["palindrome", 3], ["arithmeticSequence", 3], ["geometricSequence", 3], ["consecutiveLine", 3],
                         ["thermometer", 3], ["thermometerUnoriented", 3], ["upAndDown", 3],
-                        ["skyscraperArrow", 3], ["sumArrow", 3], ["countTheEvenOnes", 3], ["countTheOddOnes", 3], ["countDifferentOnes", 3],
+                        ["skyscraperArrow", 3], ["sumArrow", 3], ["meanArrow", 3], ["countTheEvenOnes", 3], ["countTheOddOnes", 3], ["countDifferentOnes", 3],
                         ["japaneseArrowDiagonal", 3], ["japaneseArrowAllDirs", 1], ["detection", 3],
                         ["countNeighbors", 3], ["fortress", 3], ["differencePyramid", 3], ["sumOrDifferencePyramid", 3], ["sumThenDifferencePyramid", 3],
                         ["extraRegion", 4], ["clone", 4], ["killer", 4], ["killerRepeat", 1], ["renban", 3], ["offset", 3],
@@ -1185,18 +1185,18 @@ class Creator {
 
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
                             let nextRule: any = oneSudoku.rules[j];
-                            let noTaskInBinaries = Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1;
+                            let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1;
                             if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
                                 let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
                                 let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
                                 sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, nextRule,
-                                    false, false, dirs, noTaskInBinaries, false, null, data.removePriorities.outsideRule);
+                                    false, false, dirs, noGivens, false, null, data.removePriorities.outsideRule);
                             } else {
                                 if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
                                 sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule,
-                                    false, noTaskInBinaries, null, data.removePriorities.insideRule);
+                                    false, noGivens, null, data.removePriorities.insideRule);
                             }
                             if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
                                 return [sudoku, false];

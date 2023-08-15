@@ -159,7 +159,7 @@ class SudokuUtils {
         digitsRepeatInNormalRegions: boolean,
         hasHintPos: boolean | null = null,
         directions: number | null = null,
-        noTaskInBinaries: boolean | null = null,
+        noGivensInClueRegions: boolean | null = null,
         areForced: boolean | null = null,
         flags: number | null = null,
         removePriority: number | null = null,
@@ -170,8 +170,8 @@ class SudokuUtils {
         if (directions === null) {
             directions = RegionUtils.ALL_DIRS_4;
         }
-        if (noTaskInBinaries === null) {
-            noTaskInBinaries = false;
+        if (noGivensInClueRegions === null) {
+            noGivensInClueRegions = false;
         }
         if (areForced === null) {
             areForced = true;
@@ -487,7 +487,7 @@ class SudokuUtils {
                         regions.push(region);
                     }
                     if (regions.length > 0) {
-                        if (noTaskInBinaries) {
+                        if (noGivensInClueRegions) {
                             for (let i = 0; i < regions.length; i++) {
                                 sudoku.updateBoardPreset("task", regions[i], 0);
                             }
@@ -685,7 +685,7 @@ class SudokuUtils {
             default:
                 throw "Invalid OutsideRuleType: " + rule;
         }
-        if (noTaskInBinaries) {
+        if (noGivensInClueRegions) {
             for (let i = 0; i < regions.length; i++) {
                 sudoku.updateBoardPreset("task", regions[i], 0);
             }
@@ -704,7 +704,7 @@ class SudokuUtils {
         normalRegions: number[][],
         rule: InsideRuleType,
         digitsRepeatInNormalRegions: boolean,
-        noTaskInBinaries: boolean,
+        noGivensInClueRegions: boolean,
         flags: number | null = null,
         removePriority: number | null = null,
     ): Sudoku {
@@ -1062,7 +1062,7 @@ class SudokuUtils {
                         );
                     }
                     if (regions.length > 0) {
-                        if (noTaskInBinaries) { // important
+                        if (noGivensInClueRegions) { // important
                             for (let i = 0; i < regions.length; i++) {
                                 sudoku.updateBoardPreset("task", regions[i], 0);
                             }
@@ -1202,6 +1202,7 @@ class SudokuUtils {
                 break;
             case "skyscraperArrow":
             case "sumArrow":
+            case "meanArrow":
                 turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
                 if (rule === "skyscraperArrow") {
                     min = Math.min(4, area.length);
@@ -1295,7 +1296,7 @@ class SudokuUtils {
                         }
                     }
                     if (regions.length > 0) {
-                        if (noTaskInBinaries) {
+                        if (noGivensInClueRegions) {
                             for (let i = 0; i < regions.length; i++) {
                                 sudoku.updateBoardPreset("task", regions[i], 0);
                             }
@@ -1452,7 +1453,7 @@ class SudokuUtils {
                     console.log("  pyramid creation was unsuccessful");
                     return copy;
                 }
-                if (noTaskInBinaries) {
+                if (noGivensInClueRegions) {
                     sudoku.updateBoardPreset("task", pyramidHints, 0);
                 }
                 break;
@@ -1534,7 +1535,7 @@ class SudokuUtils {
             case "killer":
             case "killerRepeat":
                 sudoku.updateBuilderTries(5, 2, 10);
-                if (noTaskInBinaries) {
+                if (noGivensInClueRegions) {
                     sudoku.updateBuilderTries(5, 1, 5);
                 }
                 sudoku.hasTask = false;
@@ -1542,7 +1543,7 @@ class SudokuUtils {
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
                 while ( !sudoku.hasTask && triesLeft > 0) {
                     sudoku = copy.deepcopy();
-                    if (noTaskInBinaries) {
+                    if (noGivensInClueRegions) {
                         sudoku.updateBoardPreset("task", area, 0);
                     }
                     let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, Math.min(2, area.length), Math.ceil(area.length**(0.4)));
@@ -1628,8 +1629,8 @@ class SudokuUtils {
                     console.log("  offset region creation was unsuccessful");
                     return copy;
                 }
-                if (noTaskInBinaries) {
-                    noTaskInBinaries = false;
+                if (noGivensInClueRegions) {
+                    noGivensInClueRegions = false;
                     for (let i = 0; i < regions.length; i++) {
                         sudoku.updateBoardPreset("task", [regions[i][0]], 0);
                     }
@@ -1638,7 +1639,7 @@ class SudokuUtils {
             default:
                 throw "Invalid rule type:" + rule;
         }
-        if (noTaskInBinaries) {
+        if (noGivensInClueRegions) {
             for (let i = 0; i < regions.length; i++) {
                 sudoku.updateBoardPreset("task", regions[i], 0);
             }

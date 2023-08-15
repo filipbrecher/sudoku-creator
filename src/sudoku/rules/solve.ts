@@ -312,6 +312,14 @@ class Solve {
                 return RegionRule.killer.solve(binaries, fullBinary, hint, solveType, true);
             },
         },
+        meanArrow: {
+            solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return RegionRule.mean.solve(binaries, fullBinary, hint, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
+                return RegionRule.mean.solve(binaries, fullBinary, hint, solveType, true);
+            },
+        },
         countTheEvenOnes: {
             solve(flags: number, binaries: number[], fullBinary: number, hint: number[] | null, solveType: number): number[] | null {
                 return LineRule.countTheParityOnes.solve(binaries, fullBinary, hint, solveType, true);

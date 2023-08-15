@@ -978,6 +978,11 @@ class Display {
                 Display.clue.displayArrow(frame, region, hintValues, hintPos);
             },
         },
+        meanArrow: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.clue.displayArrow(frame, region, hintValues, hintPos);
+            },
+        },
         countTheParityOnes: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayArrow(frame, region, hintValues, hintPos);

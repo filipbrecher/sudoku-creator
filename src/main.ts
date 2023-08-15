@@ -1,8 +1,8 @@
 class Main {
 
     public static create = {
-        testRule(rule: BasicRuleType, noTaskInBinaries: boolean, maxSolutionTries: number): void {
-            console.log("TEST RULE: " + rule, ", noTaskInBinareis: " + noTaskInBinaries, ", maxSolutionTries: " + maxSolutionTries);
+        testRule(rule: BasicRuleType, noGivens: boolean, maxSolutionTries: number): void {
+            console.log("TEST RULE: " + rule, ", noGivens: " + noGivens, ", maxSolutionTries: " + maxSolutionTries);
 
             let failed = false;
             let error = false;
@@ -76,7 +76,7 @@ class Main {
                 let name = `${parameter.size}x${parameter.size} ${parameter.regionType} binary: ${binarySize}`;
                 try {
                     let sudoku = Creator.get.basic(parameter.size, parameter.binarySize, rule, parameter.regionType, parameter.subHeight, parameter.subWidth,
-                        noTaskInBinaries, true, maxSolutionTries);
+                        noGivens, true, maxSolutionTries);
                     sudoku.name = name;
                     if ( !sudoku.hasTask) {
                         failed = true;
@@ -89,7 +89,7 @@ class Main {
 
             }
 
-            console.log("TESTED RULE: " + rule, ", noTaskInBinareis: " + noTaskInBinaries, ", maxSolutionTries: " + maxSolutionTries);
+            console.log("TESTED RULE: " + rule, ", noGivens: " + noGivens, ", maxSolutionTries: " + maxSolutionTries);
             if (error ) {
                 console.log("SOMEWHERE ERROR");
             }
@@ -708,7 +708,7 @@ class Main {
         //              and  9x9 region binary: (2, 3, 4)
         // this.create.testRule("offset", false, 1000);
 
-        // this.create.turnaj.fourConnected(1, 1, true);
+        this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
@@ -752,6 +752,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.suguru(30, 30, 6, 8, 100, true);
         // creator.nextSudoku = Creator.get.variations.suguru(50, 50, 6, 8, 100, true);
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
+
 
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
@@ -864,6 +865,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "thermometerUnoriented", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "upAndDown", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumArrow", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "meanArrow", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperArrow", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countTheEvenOnes", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countTheOddOnes", "region", 3, 3, true);

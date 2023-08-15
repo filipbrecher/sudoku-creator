@@ -1,7 +1,7 @@
 class RegionRule {
     // region - cells can be in any order and form an area of interconnected cells
-    
-    
+
+
     public static normal = {
         solveNakedSingle(binaries: number[], fullBinary: number): void {
             let once = 0;
@@ -216,6 +216,7 @@ class RegionRule {
         }
     }
 
+    // hint is the sum of all binaries
     public static killer = {
         getHint(binaries: number[]): number {
             let sum = 0;
@@ -223,6 +224,15 @@ class RegionRule {
                 sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
             }
             return sum;
+        },
+
+        solveHint(binaries: number[], hint: number[]): number[] {
+            let newHint = RegionRule.killer.getHint(binaries);
+            if (hint.indexOf(newHint) === -1) {
+                binaries[0] = 0;
+                return [];
+            }
+            return [newHint];
         },
 
         getHintLimit(binaries: number[]): [number, number] {
@@ -250,12 +260,7 @@ class RegionRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hint!.indexOf(newHint) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHint];
+                    return _this.solveHint(binaries, hint!);
                 case (Rule.SOLVE_BINARIES):
                     Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hint![0], digitsRepeat, null);
                     return null;
@@ -263,6 +268,53 @@ class RegionRule {
                     return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hint!, digitsRepeat);
                 default:
                     return null;
+            }
+        },
+    }
+
+    // hint is the average of all the binaries
+    public static mean = {
+        solve(binaries: number[], fullBinary: number, hint: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+            let killer = RegionRule.killer;
+            let killerHint: number[] | null;
+            if (hint === null) {
+                killerHint = null;
+            } else {
+                killerHint = [];
+                for (let i = 0; i < hint.length; i++) {
+                    killerHint.push(hint[i] * binaries.length);
+                }
+            }
+            let newHint: number[] | null = null;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    newHint = [killer.getHint(binaries)];
+                    if (newHint[0] % binaries.length !== 0) {
+                        binaries[0] = 0;
+                        return [];
+                    }
+                    break;
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    newHint = killer.solveHint(binaries, killerHint!);
+                    break;
+                case (Rule.SOLVE_BINARIES):
+                    Rule.clue.solveBinariesWithBruteforceCommon(killer, binaries, fullBinary, killerHint![0], digitsRepeat, null);
+                    break;
+                case (Rule.SOLVE_ALL):
+                    newHint = Rule.clue.solveAllWithBruteforceCommon(killer, binaries, fullBinary, killerHint!, digitsRepeat);
+                    break;
+                default:
+                    break;
+            }
+            if (newHint === null) {
+                return null;
+            } else {
+                let hintOut: number[] = [];
+                for (let i = 0; i < newHint.length; i++) {
+                    hintOut.push(Math.round(newHint[i] / binaries.length));
+                }
+                return hintOut;
             }
         },
     }
@@ -336,6 +388,7 @@ class RegionRule {
         },
     }
 
+    // numbers must not repeat in regions and if you sort them, they are consecutive
     public static renban = {
         solve(binaries: number[]): void {
             let commonBits = 0;

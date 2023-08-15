@@ -82,7 +82,7 @@ class Rule {
         "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
         "makodoku", "quadruple", "groupSum",
         "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+        "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
         "clone", "killer", "killerRepeat", "renban", "offset"
     ];
@@ -97,7 +97,7 @@ class Rule {
         "square", "prime", "squarePrime", "makodoku",
         "quadruple", "quadro", "fullOrHalf", "groupSum", "clockface",
         "diagonal", "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-        "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+        "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
         "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
         "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset"
@@ -162,6 +162,7 @@ class Rule {
         {type: "consecutiveLine", en: "consecutive lines", cz: "sousledné na čáře"}, {type: "thermometer", en: "thermometers", cz: "teploměry"},
         {type: "thermometerUnoriented", en: "unoriented thermometers", cz: "bezbaněčné teploměry"}, {type: "upAndDown", en: "up and down", cz: "nahoru a dolů"},
         {type: "skyscraperArrow", en: "skyscraper arrows", cz: "mrakodrapové šipky"}, {type: "sumArrow", en: "sum arrows", cz: "součtové šipky"},
+        {type: "meanArrow", en: "mean arrows", cz: "průměrové šipky"},
         {type: "countTheEvenOnes", en: "count the even ones", cz: "počet sudých"}, {type: "countTheOddOnes", en: "count the odd ones", cz: "počet lichých"},
         {type: "countDifferentOnes", en: "count the different ones", cz: "počet různých"}, {type: "japaneseArrowDiagonal", en: "diagonal japanese arrows", cz: "diagonální japonské šipky"},
         {type: "japaneseArrowAllDirs", en: "japanese arrows", cz: "japonské šipky"}, {type: "detection", en: "detection", cz: "detekce"},
