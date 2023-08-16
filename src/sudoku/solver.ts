@@ -94,7 +94,7 @@ class Solver {
         }
     }
 
-    public static countSolutionsBruteforce(state: State, countAll: boolean): number {
+    public static countSolutionsBruteforce(state: State, countAll: boolean, printSolutions: boolean): number {
         let copy = state.deepcopy();
         Solver.solve(copy, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
 
@@ -102,7 +102,9 @@ class Solver {
         if (thisSolutionCount === 0) {
             return 0;
         } else if (thisSolutionCount === 1) {
-            // Renderer.render(copy.deepcopy(), null, 200, false);
+            if (printSolutions) {
+                Renderer.renderStandardized(copy.deepcopy(), null, null, false);
+            }
             return 1;
         } else {
             let solutionCount = 0;
@@ -112,7 +114,7 @@ class Solver {
                 let nextBit = BinaryUtils.getFirstBit(chosenBinary);
                 chosenBinary &= ~nextBit;
                 copy.board[chosenCell] = nextBit;
-                solutionCount += Solver.countSolutionsBruteforce(copy, countAll);
+                solutionCount += Solver.countSolutionsBruteforce(copy, countAll, printSolutions);
 
                 if ( !countAll && solutionCount > 1) {
                     return 2;
@@ -132,7 +134,7 @@ class Solver {
 
     public static countSolutionsUnsolved(state: State, solverFlags: number, ruleFlags: number): number {
         if ((solverFlags & Solver.flags.BRUTEFORCE) !== 0) {
-            return Solver.countSolutionsBruteforce(state, false);
+            return Solver.countSolutionsBruteforce(state, false, false);
         } else {
             let stateCopy = state.deepcopy();
             Solver.solve(stateCopy, solverFlags, ruleFlags);

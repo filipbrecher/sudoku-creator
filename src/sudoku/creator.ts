@@ -23,37 +23,7 @@ class Creator {
     // PRINTING
 
     private static printState(state: State, height: number | null, width: number | null, printName: boolean, nameSize: number | null): void {
-        if (nameSize === null) {
-            nameSize = Style.DEFAULT_NAME_FONT_SIZE;
-        }
-        if (height !== null || width !== null) {
-            Renderer.render(state, height, width, printName, nameSize);
-            return;
-        }
-        let sudokuHeight = state.sudoku.height;
-        let sudokuWidth = state.sudoku.width;
-        let renderScope = state.sudoku.renderScope;
-        if (renderScope !== null) {
-            sudokuHeight = renderScope.to.y - renderScope.from.y + 1;
-            sudokuWidth = renderScope.to.x - renderScope.from.x + 1;
-        }
-        if (sudokuHeight < 6 && sudokuWidth < 6) {
-            height = 150;
-        } else if (sudokuHeight < 9 && sudokuWidth < 9) {
-            height = 200;
-        } else if (sudokuHeight < 12 && sudokuWidth < 12) {
-            height = 300;
-        } else if (
-            sudokuHeight * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_HEIGHT ||
-            sudokuWidth * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_WIDTH
-        ) {
-            if (sudokuHeight / sudokuWidth > 1.414) {
-                height = Renderer.MAX_PX_HEIGHT;
-            } else {
-                width = Renderer.MAX_PX_WIDTH;
-            }
-        }
-        Renderer.render(state, height, width, printName, nameSize);
+        Renderer.renderStandardized(state, height, width, printName, nameSize);
     }
 
     public printOnce(printSolution: boolean, printTask: boolean, printName: boolean = true, nameSize: number | null = null): void {

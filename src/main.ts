@@ -706,7 +706,7 @@ class Main {
         // return;
         // TODO countDifferentOnes 0 initial solution error 9x9 region binary 8 - (5)-447584-> on arrow
         //              and  9x9 region binary: (2, 3, 4)
-        // this.create.testRule("sum", false, 1000);
+        // this.create.testRule("countDifferentOnes", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);

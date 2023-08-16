@@ -1,12 +1,12 @@
 class Builder {
 
-    // TODO add a flag that counts all solutions (by bruteforce) - or should that be a solverFlag
-    // TODO add a flag that prints all solutions (by bruteforce) - or should that be a solverFlag
     public static flags = {
         NO_FLAG: 0,
         BUILD_ONLY_SOLUTION: 1,
         BUILD_ONLY_TASK: 2,
-        TASK_REQUIRE: 4, // task must not be solvable by Solver.flags.NO_FLAG
+        COUNT_ALL_SOLUTIONS: 4, // preferably set the first row (by board preset) to desired numbers to count only a portion of all solutions
+        PRINT_ALL_SOLUTIONS: 8, // does the same thing as COUNT_ALL_SOLUTIONS and also prints all solutions
+        TASK_REQUIRE: 16, // task must not be solvable by Solver.flags.NO_FLAG
     }
 
     public static defaultTries: {
@@ -47,10 +47,6 @@ class Builder {
 
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
             Builder.solution.setState(sudoku);
-
-            // TODO make it easier to count all solutions - eg. set binaries so that it doesn't do number permutations
-            // console.log("ALL solution count", Solver.countSolutionsBruteforce(sudoku.solution, true));
-            // return true;
 
             let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
             if (solutionCount === 0) {
@@ -446,9 +442,18 @@ class Builder {
         }
     }
 
+    private static buildAllSolutions(sudoku: Sudoku, printSolutions: boolean): void {
+        sudoku.hasSolution = false;
+        sudoku.hasTask = false;
+
+        Builder.solution.setState(sudoku);
+
+        console.log("ALL solutions count", Solver.countSolutionsBruteforce(sudoku.solution, true, printSolutions));
+    }
 
     private static buildOnlySolution(sudoku: Sudoku): void {
         sudoku.hasSolution = false;
+        sudoku.hasTask = false;
 
         let solutionTries = 0;
 
@@ -529,9 +534,13 @@ class Builder {
     }
 
     public static build(sudoku: Sudoku, builderFlags: number = Builder.flags.NO_FLAG): void {
-        if ((builderFlags && Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
+        if ((builderFlags & Builder.flags.PRINT_ALL_SOLUTIONS) !== 0) {
+            Builder.buildAllSolutions(sudoku, true);
+        } else if ((builderFlags & Builder.flags.COUNT_ALL_SOLUTIONS) !== 0) {
+            Builder.buildAllSolutions(sudoku, false);
+        } else if ((builderFlags & Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
             Builder.buildOnlySolution(sudoku);
-        } else if ((builderFlags && Builder.flags.BUILD_ONLY_TASK) !== 0) {
+        } else if ((builderFlags & Builder.flags.BUILD_ONLY_TASK) !== 0) {
             Builder.buildOnlyTask(sudoku);
         } else {
             Builder.buildAll(sudoku);

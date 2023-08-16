@@ -56,7 +56,10 @@ class Renderer {
         }
     }
 
-    public static render(state: State, height: number | null = null, width: number | null = null, renderName: boolean = false, nameSize: number | null = null): void {
+    public static render(state: State, height: number | null = null, width: number | null = null, renderName: boolean | null = null, nameSize: number | null = null): void {
+        if (renderName === null) {
+            renderName = false;
+        }
         let sudokuHeight = state.sudoku.height;
         let sudokuWidth = state.sudoku.width;
         let renderScope = state.sudoku.renderScope;
@@ -109,6 +112,40 @@ class Renderer {
         Renderer.renderBinaries(frame);
         Renderer.renderCustom(frame);
         Renderer.renderClues(frame);
+    }
+
+    public static renderStandardized(state: State, height: number | null = null, width: number | null = null, printName: boolean | null = null, nameSize: number | null = null): void {
+        if (nameSize === null) {
+            nameSize = Style.DEFAULT_NAME_FONT_SIZE;
+        }
+        if (height !== null || width !== null) {
+            Renderer.render(state, height, width, printName, nameSize);
+            return;
+        }
+        let sudokuHeight = state.sudoku.height;
+        let sudokuWidth = state.sudoku.width;
+        let renderScope = state.sudoku.renderScope;
+        if (renderScope !== null) {
+            sudokuHeight = renderScope.to.y - renderScope.from.y + 1;
+            sudokuWidth = renderScope.to.x - renderScope.from.x + 1;
+        }
+        if (sudokuHeight < 6 && sudokuWidth < 6) {
+            height = 150;
+        } else if (sudokuHeight < 9 && sudokuWidth < 9) {
+            height = 200;
+        } else if (sudokuHeight < 12 && sudokuWidth < 12) {
+            height = 300;
+        } else if (
+            sudokuHeight * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_HEIGHT ||
+            sudokuWidth * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_WIDTH
+        ) {
+            if (sudokuHeight / sudokuWidth > 1.414) {
+                height = Renderer.MAX_PX_HEIGHT;
+            } else {
+                width = Renderer.MAX_PX_WIDTH;
+            }
+        }
+        Renderer.render(state, height, width, printName, nameSize);
     }
 
     public static addPageBreak(): void {
