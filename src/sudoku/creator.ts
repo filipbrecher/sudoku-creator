@@ -236,7 +236,7 @@ class Creator {
                 fullBinary = (1 << binarySize) - 1;
                 digitsRepeat = binarySize < size;
                 if (size !== binarySize) {
-                    sudoku.name += `1-${binarySize} `;
+                    sudoku.name += `(1-${binarySize}) `;
                 }
             } else {
                 fullBinary = 0;

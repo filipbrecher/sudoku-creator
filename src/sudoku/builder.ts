@@ -52,20 +52,22 @@ class Builder {
             if (solutionCount === 0) {
                 return false;
             }
+
+            Solver.solve(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
             let extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
-            let chosenCell;
 
             while (extraBits > 0) {
+                let chosenCell = BinaryUtils.getBinaryIdWithLeastValues(sudoku.solution.board);
+                if (chosenCell === -1) {
+                    throw "BuilderSolutionError: chosenCell was -1.";
+                }
+                sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
+
                 Solver.solve(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
                 // if (extraBits < 100) {
                 //     Renderer.render(sudoku.solution);
                 //     console.log("extraBits", extraBits);
                 // }
-
-                chosenCell = BinaryUtils.getBinaryIdWithLeastValues(sudoku.solution.board);
-                if (chosenCell !== -1) {
-                    sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
-                }
 
                 extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
             }
