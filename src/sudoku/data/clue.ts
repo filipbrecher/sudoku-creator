@@ -1,6 +1,6 @@
 class Clue {
     public _solve: ClueSolve = Solve.doNothing;
-    private flags: number = Solver.flags.BASIC_STRATEGY;
+    private ruleFlags: number = Rule.flags.NO_FLAG;
     public _display: ClueDisplay = Display.none;
 
     public readonly isDefault: boolean;
@@ -16,7 +16,7 @@ class Clue {
 
     constructor(
         solve: ClueSolve,
-        flags: number | null,
+        ruleFlags: number | null,
         display: ClueDisplay | null,
         isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
         isForced: boolean, // task must include this clue
@@ -27,8 +27,8 @@ class Clue {
         removePriority: number | null = null, // 2 by default, -1 means it will be removed last
     ) {
         this._solve = solve;
-        if (flags !== null) {
-            this.flags = flags;
+        if (ruleFlags !== null) {
+            this.ruleFlags = ruleFlags;
         }
         if (display !== null) {
             this._display = display;
@@ -49,45 +49,42 @@ class Clue {
         this.hintIsSavedInBoard = hintPos !== null;
         this.hintPos = hintPos;
 
+        if (defaultHintValues !== null && defaultHintValues.length === 0) {
+            throw "ClueConstructorError: defaultHintValues can not be an empty array []";
+        } else {
+            this.defaultHintValues = defaultHintValues;
+        }
+
         // parameter collision inspection
         if ( !this.hasHint) {
             if ( !this.isDefault) {
                 throw "ClueConstructorError: A region clue (with no hints) must be default.";
-            } else if (defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
+            } else if (this.defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
                 throw "ClueConstructorError: A default region clue (with no hints) can not have a hintPos or a defaultHintValues";
             }
         } else { // this.hasHint
             if ( !this.isDefault) {
-                if (defaultHintValues !== null) {
+                if (this.defaultHintValues !== null) {
                     throw "ClueConstructorError: A non-default clue with a Hint can not have a defaultHintValues";
                 }
             } else { // this.isDefault
                 if (this.hintIsSavedInBoard) {
-                    if (defaultHintValues !== null) {
+                    if (this.defaultHintValues !== null) {
                         throw "ClueConstructorError: A default clue with a hint saved as binary can not have a defaultHintValues." +
                         " To set a default value, set it in sudoku.board.fullBinary[hintPos]";
                     }
                 } else { // hintValues are not saved in the board
-                    if (defaultHintValues === null) { // VERY IMPORTANT
+                    if (this.defaultHintValues === null) { // VERY IMPORTANT
                         throw "ClueConstructorError: A default clue with a Hint saved in the object must have a defaultHintValues." +
                         " Because then this clue would be redundant and could just be set to non-default.";
                     }
                 }
             }
         }
-
-        if (defaultHintValues !== null && defaultHintValues.length === 0) {
-            throw "ClueConstructorError: defaultHintValues can not be an empty array []";
-        } else {
-            this.defaultHintValues = defaultHintValues;
-        }
     }
 
-    public solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], solverFlags: number): void {
-        let flags = this.flags;
-        if (solverFlags !== Solver.flags.RULE_FLAGS) {
-            flags = solverFlags;
-        }
+    public solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], ruleFlags: number): void {
+        let flags = ruleFlags === Rule.flags.DEFAULT ? this.ruleFlags : ruleFlags;
 
         let binaries = [];
         let maxBinary = 0;
@@ -143,7 +140,7 @@ class Clue {
     public deepcopy(): Clue {
         return new Clue(
             this._solve,
-            this.flags,
+            this.ruleFlags,
             this._display,
             this.isDefault,
             this.isForced,

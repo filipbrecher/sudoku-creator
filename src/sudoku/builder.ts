@@ -1,5 +1,14 @@
 class Builder {
 
+    // TODO add a flag that counts all solutions (by bruteforce) - or should that be a solverFlag
+    // TODO add a flag that prints all solutions (by bruteforce) - or should that be a solverFlag
+    public static flags = {
+        NO_FLAG: 0,
+        BUILD_ONLY_SOLUTION: 1,
+        BUILD_ONLY_TASK: 2,
+        TASK_REQUIRE: 4, // task must not be solvable by Solver.flags.NO_FLAG
+    }
+
     public static defaultTries: {
         SOLUTION: number,
         TASK_PER_SOLUTION: number,
@@ -43,16 +52,15 @@ class Builder {
             // console.log("ALL solution count", Solver.countSolutionsBruteforce(sudoku.solution, true));
             // return true;
 
-            let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, 0);
+            let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
             if (solutionCount === 0) {
                 return false;
             }
             let extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
             let chosenCell;
 
-            let flags = (sudoku.solverFlags & (Solver.flags.NORMAL_TRIPLE)) | Solver.flags.NORMAL_DOUBLE;
             while (extraBits > 0) {
-                Solver.solve(sudoku.solution, flags);
+                Solver.solve(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
                 // if (extraBits < 100) {
                 //     Renderer.render(sudoku.solution);
                 //     console.log("extraBits", extraBits);
@@ -90,7 +98,7 @@ class Builder {
                 }
             }
             // solve ALL clues (and calculate their hintValues) - non-default ones could have multiple default hintValues
-            Solver.solveOnce(sudoku.task, sudoku.solverFlags);
+            Solver.solveOnce(sudoku.task, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
         },
 
         setState(sudoku: Sudoku): void {
@@ -142,7 +150,7 @@ class Builder {
         },
 
         checkForInitialValidity(sudoku: Sudoku): boolean {
-            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
+            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.flags.solver, sudoku.flags.rule);
             if (solutionCount === 0) {
                 Builder.task.logZeroSolutionsOccasion(sudoku, true);
                 throw "UnexpectedOutcomeError: 0 solutions when checking initial sudoku validity.";
@@ -400,7 +408,7 @@ class Builder {
                         break;
                 }
 
-                let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.solverFlags);
+                let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.flags.solver, sudoku.flags.rule);
                 // Renderer.render(sudoku.task);
                 // Builder.task.logState(sudoku, false);
 
@@ -422,8 +430,8 @@ class Builder {
                 }
             }
 
-            if ((sudoku.solverFlags & Solver.flags.TASK_REQUIRE) !== 0 && sudoku.solverFlags !== Solver.flags.BASIC_STRATEGY) {
-                if (Solver.countSolutionsUnsolved(sudoku.task, Solver.flags.BASIC_STRATEGY) !== 2) {
+            if ((sudoku.flags.builder & Builder.flags.TASK_REQUIRE) !== 0 && sudoku.flags.solver !== Solver.flags.NO_FLAG) {
+                if (Solver.countSolutionsUnsolved(sudoku.task, Solver.flags.NO_FLAG, sudoku.flags.rule) !== 2) {
                     return false;
                 }
             }
@@ -438,7 +446,8 @@ class Builder {
         }
     }
 
-    public static buildOnlySolution(sudoku: Sudoku): void {
+
+    private static buildOnlySolution(sudoku: Sudoku): void {
         sudoku.hasSolution = false;
 
         let solutionTries = 0;
@@ -455,7 +464,7 @@ class Builder {
         }
     }
 
-    public static buildOnlyTask(sudoku: Sudoku): void {
+    private static buildOnlyTask(sudoku: Sudoku): void {
         if ( !sudoku.hasSolution) {
             throw "Can't generate only task for a sudoku with no solution.";
         }
@@ -478,7 +487,7 @@ class Builder {
         }
     }
 
-    public static build(sudoku: Sudoku): void {
+    private static buildAll(sudoku: Sudoku): void {
         sudoku.hasSolution = false;
         sudoku.hasTask = false;
 
@@ -516,6 +525,16 @@ class Builder {
 
         if (this.doPrint) {
             console.log(`tries S ${solutionTries}  T ${taskTries}`);
+        }
+    }
+
+    public static build(sudoku: Sudoku, builderFlags: number = Builder.flags.NO_FLAG): void {
+        if ((builderFlags && Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
+            Builder.buildOnlySolution(sudoku);
+        } else if ((builderFlags && Builder.flags.BUILD_ONLY_TASK) !== 0) {
+            Builder.buildOnlyTask(sudoku);
+        } else {
+            Builder.buildAll(sudoku);
         }
     }
 }

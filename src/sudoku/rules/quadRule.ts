@@ -216,7 +216,7 @@ class QuadRule {
                     }
                 }
             } else { // numbers do not repeat
-                RegionRule.normal.solve(Solver.flags.NORMAL_DOUBLE, binaries, once);
+                RegionRule.normal.solve(Rule.flags.NORMAL_DOUBLE, binaries, once);
             }
         },
 
