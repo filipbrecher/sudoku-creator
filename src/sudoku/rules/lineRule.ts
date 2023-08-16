@@ -1120,7 +1120,7 @@ class LineRule {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= commonMask;
                 }
-                RegionRule.normal.solve(Solver.flags.BASIC_STRATEGY, binaries, commonMask);
+                RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, commonMask);
             } else if (hintBinary.length === 2) {
                 let counts = [0, 0];
                 let secondLastPos = [-1, -1];
@@ -1707,7 +1707,7 @@ class LineRule {
                     binaries[0] = 0;
                     return;
                 } else if (hintValue === binaries.length) {
-                    RegionRule.normal.solve(Solver.flags.BASIC_STRATEGY, binaries, fullBinary);
+                    RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, fullBinary);
                     return;
                 }
 
@@ -1734,7 +1734,7 @@ class LineRule {
                     binaries[0] = 0;
                     return;
                 } else if (BinaryUtils.countBits32(common) === hintValue) {
-                    RegionRule.normal.solve(Solver.flags.BASIC_STRATEGY, binaries, common);
+                    RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, common);
                     return;
                 }
 

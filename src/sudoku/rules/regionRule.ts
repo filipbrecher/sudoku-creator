@@ -160,11 +160,11 @@ class RegionRule {
             let _this = RegionRule.normal;
 
             let binarySize = BinaryUtils.countBits32(fullBinary);
-            if ((flags & Solver.flags.NAKED_SINGLE) !== 0) {
+            if ((flags & Rule.flags.NAKED_SINGLE) !== 0) {
                 _this.solveNakedSingle(binaries, fullBinary);
                 return;
             }
-            if ((flags & Solver.flags.HIDDEN_SINGLE) !== 0) {
+            if ((flags & Rule.flags.HIDDEN_SINGLE) !== 0) {
                 if (binarySize <= binaries.length) {
                     _this.solveHiddenSingle(binaries, fullBinary);
                 }
@@ -174,26 +174,26 @@ class RegionRule {
             _this.solveNakedSingle(binaries, fullBinary);
             if (binarySize < binaries.length) { // every value must be present at least once
                 _this.solveHiddenSingle(binaries, fullBinary);
-                if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
                     _this.solveHiddenDouble(binaries, fullBinary);
                 }
-                if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
                     _this.solveHiddenTriple(binaries, fullBinary);
                 }
             } else if (binarySize > binaries.length) { // every value must be present at most once
-                if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
                     _this.solveNakedDouble(binaries);
                 }
-                if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
                     _this.solveNakedTriple(binaries);
                 }
             } else { // normal case
                 _this.solveHiddenSingle(binaries, fullBinary);
-                if ((flags & (Solver.flags.NORMAL_DOUBLE | Solver.flags.NORMAL_TRIPLE)) !== 0) {
+                if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
                     _this.solveHiddenDouble(binaries, fullBinary);
                     _this.solveNakedDouble(binaries);
                 }
-                if ((flags & Solver.flags.NORMAL_TRIPLE) !== 0) {
+                if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
                     _this.solveHiddenTriple(binaries, fullBinary);
                     _this.solveNakedTriple(binaries);
                 }

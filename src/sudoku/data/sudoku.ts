@@ -16,7 +16,15 @@ class Sudoku {
     public task: State;
     public solutionWithTaskClues: State;
 
-    public solverFlags: number = Solver.flags.RULE_FLAGS;
+    public flags: {
+        builder: number,
+        solver: number,
+        rule: number, // if this is set to Rule.flags.DEFAULT, then Clue.ruleFlags will be used, otherwise this flag is used in the Clue.solve function
+    } = {
+        builder: Builder.flags.NO_FLAG,
+        solver: Solver.flags.NO_FLAG,
+        rule: Rule.flags.DEFAULT,
+    }
 
     public board: {
         fullBinaries: (number | null)[], // binary value of each cell, null means there is no cell
@@ -147,11 +155,11 @@ class Sudoku {
         }
     }
 
-    public updateSolverFlags(flags: number): void {
-        this.solverFlags = flags;
+    public updateFlags(type: "builder" | "solver" | "rule", flags: number): void {
+        this.flags[type] = flags;
     }
 
-    // null will reset the value to default (it will set it to -1 for "task")
+    // null will reset the value to default (null)
     public updateBoardPreset(type: "fullBinary" | "solution" | "task", indexes: number[], binary: (number | null)[] | (number | null)): void {
         if (typeof binary !== "number" && binary !== null && binary.length !== indexes.length) {
             throw "UnexpectedValue: indexes and binary arrays are not the same length.";
@@ -216,7 +224,7 @@ class Sudoku {
 
     public addClue(
         solve: ClueSolve,
-        flags: number | null,
+        ruleFlags: number | null,
         display: ClueDisplay | null,
         isDefault: boolean,
         isForced: boolean,
@@ -226,13 +234,13 @@ class Sudoku {
         defaultHintValues: number[] | null = null,
         removePriority: number | null = null,
     ): void {
-        let clue = new Clue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
+        let clue = new Clue(solve, ruleFlags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
         this.clues.push(clue);
     }
 
     public addSameCluesDiffRegions(
         solve: ClueSolve,
-        flags: number | null,
+        ruleFlags: number | null,
         display: ClueDisplay | null,
         isDefault: boolean,
         isForced: boolean,
@@ -243,14 +251,14 @@ class Sudoku {
         removePriority: number | null = null,
     ): void {
         for (let i = 0; i < regions.length; i++) {
-            this.addClue(solve, flags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultHintValues, removePriority);
+            this.addClue(solve, ruleFlags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultHintValues, removePriority);
         }
     }
 
     public addClues(
         count: number,
         solves: ClueSolve[] | ClueSolve,
-        flagss: (number | null)[] | (number | null),
+        ruleFlagss: (number | null)[] | (number | null),
         displays: (ClueDisplay | null)[] | ClueDisplay | null,
         areDefault: boolean[] | boolean,
         areForced: boolean[] | boolean,
@@ -263,7 +271,7 @@ class Sudoku {
         for (let i = 0; i < count; i++) {
 
             let solve = Array.isArray(solves) ? solves[i] : solves;
-            let flags = Array.isArray(flagss) ? flagss[i] : flagss;
+            let ruleFlags = Array.isArray(ruleFlagss) ? ruleFlagss[i] : ruleFlagss;
             let display = Array.isArray(displays) ? displays[i] : displays;
             let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
             let isForced = Array.isArray(areForced) ? areForced[i] : areForced;
@@ -286,7 +294,7 @@ class Sudoku {
                 defaultHintValues = defaultHintValuess[i];
             }
 
-            this.addClue(solve, flags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
+            this.addClue(solve, ruleFlags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
         }
     }
 
@@ -322,7 +330,9 @@ class Sudoku {
         sudoku.updateGivens("binaries", this.givens.binaries.min, this.givens.binaries.max);
         sudoku.updateGivens("clues", this.givens.clues.min, this.givens.clues.max);
 
-        sudoku.updateSolverFlags(this.solverFlags);
+        sudoku.updateFlags("builder", this.flags.builder);
+        sudoku.updateFlags("solver", this.flags.solver);
+        sudoku.updateFlags("rule", this.flags.rule);
         sudoku.updateBuilderTries(this.builderTries.solution, this.builderTries.taskPerSolution, this.builderTries.task);
 
         return sudoku;

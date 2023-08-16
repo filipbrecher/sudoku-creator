@@ -420,17 +420,17 @@ class Main {
                     points.push(7);
                     sudokus.push(Creator.get.basic(6, 6, "starProduct", "region", 2, 3, true));
                     points.push(7);
-                    sudokus.push(Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Solver.flags.NORMAL_TRIPLE | Solver. flags.TASK_REQUIRE));
+                    sudokus.push(Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Rule.flags.NORMAL_TRIPLE, null, Builder. flags.TASK_REQUIRE));
                     points.push(13);
-                    sudokus.push(Creator.get.basic(9, 9, "clone", "region", 3, 3, true, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    sudokus.push(Creator.get.basic(9, 9, "clone", "region", 3, 3, true, null, null, null, Rule.flags.NO_FLAG));
                     points.push(31);
-                    sudokus.push(Creator.get.basic(9, 9, "geometricSequence", "irregular", 3, 3, true, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    sudokus.push(Creator.get.basic(9, 9, "geometricSequence", "irregular", 3, 3, true, null, null, null, Rule.flags.NO_FLAG));
                     points.push(31);
-                    sudokus.push(Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, false, true, null, null, Solver.flags.BASIC_STRATEGY));
+                    sudokus.push(Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, false, true, null, null, Rule.flags.NO_FLAG));
                     points.push(31);
-                    sudokus.push(Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, false, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    sudokus.push(Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, false, null, null, null, Rule.flags.NO_FLAG));
                     points.push(31);
-                    sudokus.push(Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, false, null, null, null, Solver.flags.BASIC_STRATEGY));
+                    sudokus.push(Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, false, null, null, null, Rule.flags.NO_FLAG));
                     points.push(31);
 
                     for (let i = 0; i < sudokus.length; i++) {
@@ -635,12 +635,12 @@ class Main {
 
                     let creator = new Creator();
                     for (let i = 0; i < sudokuCount; i++) {
-                        sudoku = Creator.get.basic(6, 6, null, "region", 2, 3, null, null, null, null, Solver.flags.BASIC_STRATEGY);
+                        sudoku = Creator.get.basic(6, 6, null, "region", 2, 3, null, null, null, null, Rule.flags.NO_FLAG);
                         sudoku.name = `${i + 1}) 6x6`;
                         creator.nextSudoku = sudoku;
                     }
                     for (let i = 0; i < sudokuCount; i++) {
-                        sudoku = Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Solver.flags.BASIC_STRATEGY);
+                        sudoku = Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, Rule.flags.NO_FLAG);
                         sudoku.name = `${i + 1}) 9x9`;
                         creator.nextSudoku = sudoku;
                     }
@@ -702,8 +702,6 @@ class Main {
 
     public static main() {
         let then = new Date().getTime();
-
-        // TODO change flags to builderFlags, solverFlags and ruleFlags
 
         // return;
         // TODO countDifferentOnes 0 initial solution error 9x9 region binary 8 - (5)-447584-> on arrow

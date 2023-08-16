@@ -1,5 +1,16 @@
 class Rule {
 
+    // TODO add custom_easy which will only update binaries that have 1 bitCount
+    public static flags = {
+        NO_FLAG: 0,
+        DEFAULT: 1, // Clue.ruleFlags will be used when calling the _solve function in Clue
+        NAKED_SINGLE: 2, // solve only naked single in normal region rule
+        HIDDEN_SINGLE: 4, // solve only hidden single in normal region rule
+        NORMAL_DOUBLE: 8,
+        NORMAL_TRIPLE: 16,
+        DEFAULT_NORMAL_REGION_FLAG: 16 // Rule.flags.NORMAL_TRIPLE
+    }
+
     // CLUE WITH HINT
     public static IMPOSSIBLE = -1; // no possible solution
     public static VERIFY = 0; // is already solved
