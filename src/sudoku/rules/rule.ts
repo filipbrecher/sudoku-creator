@@ -1,14 +1,14 @@
 class Rule {
 
-    // TODO add custom_easy which will only update binaries that have 1 bitCount
     public static flags = {
         NO_FLAG: 0,
         DEFAULT: 1, // Clue.ruleFlags will be used when calling the _solve function in Clue
-        NAKED_SINGLE: 2, // solve only naked single in normal region rule
-        HIDDEN_SINGLE: 4, // solve only hidden single in normal region rule
-        NORMAL_DOUBLE: 8,
-        NORMAL_TRIPLE: 16,
-        DEFAULT_NORMAL_REGION_FLAG: 16 // Rule.flags.NORMAL_TRIPLE
+        EASY_STRATEGY: 2, // only saves binaries and clues if the new bitCount/hintValues.length is 1
+        NAKED_SINGLE: 4, // solve only naked single in normal region rule
+        HIDDEN_SINGLE: 8, // solve only hidden single in normal region rule
+        NORMAL_DOUBLE: 16,
+        NORMAL_TRIPLE: 32,
+        DEFAULT_NORMAL_REGION_FLAG: 32 // Rule.flags.NORMAL_TRIPLE
     }
 
     // CLUE WITH HINT

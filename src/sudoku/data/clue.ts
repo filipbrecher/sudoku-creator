@@ -99,21 +99,33 @@ class Clue {
             if (hint === null) {
                 throw "ClueSolveFunctionError: Clue object's hasHint === true but given hint is null.";
             }
-            let hintValues = hint.getHintValues(board, this.hintPos);
-            let solveType = Rule.getSolveType(binaries, hintValues);
+            let oldHintValues = hint.getHintValues(board, this.hintPos);
+            let solveType = Rule.getSolveType(binaries, oldHintValues);
             if (solveType === Rule.IMPOSSIBLE) {
                 binaries[0] = 0;
                 newHintValues = [];
             } else {
-                newHintValues = this._solve(flags, binaries, maxBinary, ArrayUtils.deepcopy(hintValues), solveType)!;
+                newHintValues = this._solve(flags, binaries, maxBinary, ArrayUtils.deepcopy(oldHintValues), solveType)!;
             }
-            hint.setHintValues(board, this.hintPos, newHintValues);
+            let setHintValues = false;
+            if (oldHintValues !== null && newHintValues !== null && (flags & Rule.flags.EASY_STRATEGY) !== 0) {
+                if (newHintValues.length < 2) {
+                    setHintValues = true;
+                }
+            } else {
+                setHintValues = true;
+            }
+            if (setHintValues) {
+                hint.setHintValues(board, this.hintPos, newHintValues);
+            }
         } else { // !this.hasHint
             this._solve(flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
         }
 
         for (let i = 0; i < this.region.length; i++) {
-            board[this.region[i]] = binaries[i];
+            if ((flags & Rule.flags.EASY_STRATEGY) === 0 || BinaryUtils.countBits32(binaries[i]) < 2) {
+                board[this.region[i]] = binaries[i];
+            }
         }
     }
 
