@@ -43,6 +43,14 @@ class Solve {
                 return LineRule.japaneseArrow.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
+        mines: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return RegionRule.mines.solve(binaries, fullBinary, hintValues, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return RegionRule.mines.solve(binaries, fullBinary, hintValues, solveType, true);
+            },
+        },
     }
 
     public static line = {
@@ -624,22 +632,22 @@ class Solve {
         },
         smallestGiven: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return SingleRule.smallestbiggestGiven.solve(binaries, fullBinary, hintValues, solveType, false);
+                return SingleRule.smallestBiggestGiven.solve(binaries, fullBinary, hintValues, solveType, false);
             }
         },
         biggestGiven: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return SingleRule.smallestbiggestGiven.solve(binaries, fullBinary, hintValues, solveType, true);
+                return SingleRule.smallestBiggestGiven.solve(binaries, fullBinary, hintValues, solveType, true);
             }
         },
         smallestGivenVariation: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return SingleRule.smallestbiggestGivenVariation.solve(binaries, fullBinary, hintValues, solveType, false);
+                return SingleRule.smallestBiggestGivenVariation.solve(binaries, fullBinary, hintValues, solveType, false);
             }
         },
         biggestGivenVariation: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return SingleRule.smallestbiggestGivenVariation.solve(binaries, fullBinary, hintValues, solveType, true);
+                return SingleRule.smallestBiggestGivenVariation.solve(binaries, fullBinary, hintValues, solveType, true);
             }
         },
     }

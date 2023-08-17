@@ -22,12 +22,12 @@ class SingleRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], solveEven, solveOdd);
                     return null;
@@ -40,7 +40,7 @@ class SingleRule {
     }
 
     // hint tells you, that the binary is smaller or equal/bigger or equal
-    public static smallestbiggestGiven = {
+    public static smallestBiggestGiven = {
         getHint(binaries: number[], fullBinary: number, isBiggest: boolean): number {
             let binary = binaries[0];
             let mask = isBiggest ? ~(binary - 1) : binary | (binary - 1);
@@ -73,7 +73,7 @@ class SingleRule {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
-            let _this = SingleRule.smallestbiggestGiven;
+            let _this = SingleRule.smallestBiggestGiven;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, fullBinary, isBiggest)];
@@ -84,8 +84,7 @@ class SingleRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [isBiggest]);
-                    return null;
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [isBiggest]);
                 default:
                     return null;
             }
@@ -94,7 +93,7 @@ class SingleRule {
 
     // hint tells you, that the binary is smaller or equal/bigger or equal
     // first binary tells you whether to use this clue - 1 means do use it, second binary is the correct binary, third you solve
-    public static smallestbiggestGivenVariation = {
+    public static smallestBiggestGivenVariation = {
         solveHint(binaries: number[], fullBinary: number, hintValues: number[], isBiggest: boolean): number[] {
             if (BinaryUtils.countBits32(binaries[1]) !== 1) { // if the solution wasn't generated yet
                 return hintValues;
@@ -115,12 +114,12 @@ class SingleRule {
             let possibleBitHintValues = fullBinary & mask;
             let bitHintValues = BinaryUtils.numbersToBinary32(hintValues);
             let newBitHintValues = possibleBitHintValues & bitHintValues;
-            let newHint = BinaryUtils.binary32ToNumbers(newBitHintValues);
-            if (newHint.length === 0) {
+            let newHintValue = BinaryUtils.binary32ToNumbers(newBitHintValues);
+            if (newHintValue.length === 0) {
                 binaries[1] = 0;
                 binaries[2] = 0;
             }
-            return newHint;
+            return newHintValue;
         },
 
         solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
@@ -147,7 +146,7 @@ class SingleRule {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
-            let _this = SingleRule.smallestbiggestGivenVariation;
+            let _this = SingleRule.smallestBiggestGivenVariation;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     throw "Can't use smallestbiggestGivenVariation with non-default clues";
@@ -158,8 +157,7 @@ class SingleRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [isBiggest]);
-                    return null;
+                    throw "SmallestBiggestGivenVariation cannot have more than one hintValue.";
                 default:
                     return null;
             }

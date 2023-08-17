@@ -73,17 +73,17 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
-                    Rule.default.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                    return Rule.common.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }
@@ -164,7 +164,7 @@ class LineRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -217,7 +217,7 @@ class LineRule {
 
         solveAll(binaries: number[], fullBinary: number, hintValues: number[], digitsRepeat: boolean): number[] {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
-            let newHint = [];
+            let newHintValues = [];
             let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
             for (let i = 0; i < hintValues.length; i++) {
                 let copy = ArrayUtils.deepcopy(binaries);
@@ -231,11 +231,11 @@ class LineRule {
                         }
                     }
                 } else {
-                    Rule.default.solveBinariesWithBruteforce(LineRule.skyscraperFirstHidden, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
+                    Rule.common.solveBinariesWithBruteforce(LineRule.skyscraperFirstHidden, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
                 }
 
                 if (copy[0] !== 0) {
-                    newHint.push(hintValues[i])
+                    newHintValues.push(hintValues[i])
                     for (let j = 0; j < copy.length; j++) {
                         newBinaries[j] |= copy[j];
                     }
@@ -244,7 +244,7 @@ class LineRule {
             for (let i = 0; i < binaries.length; i++) {
                 binaries[i] &= newBinaries[i];
             }
-            return newHint;
+            return newHintValues;
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
@@ -254,12 +254,12 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     if (hintValues![0] === 0) {
                         LineRule.thermometer.solve(binaries);
@@ -270,7 +270,7 @@ class LineRule {
                             }
                         }
                     } else {
-                        Rule.default.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                        Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     }
                     return null;
                 case (Rule.SOLVE_ALL):
@@ -333,14 +333,14 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
-                    Rule.default.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
                     return null;
@@ -397,17 +397,17 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
-                    Rule.default.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                    return Rule.common.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }
@@ -473,17 +473,17 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
-                    Rule.default.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                    return Rule.common.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }
@@ -544,7 +544,7 @@ class LineRule {
         solveBruteforce(binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 
-            let extraBitCount = Rule.default.getExtraBitCount(copy, fullBinary, digitsRepeat);
+            let extraBitCount = Rule.common.getExtraBitCount(copy, fullBinary, digitsRepeat);
 
             if (extraBitCount === -1) {
                 return [0]
@@ -630,7 +630,7 @@ class LineRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, null]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, ArrayUtils.createArray1d(binaries.length, 0)]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, ArrayUtils.createArray1d(binaries.length, 0)]);
                 default:
                     return null;
             }
@@ -721,21 +721,20 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return hintValues;
-                    } else {
-                        return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
                     }
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -788,17 +787,17 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1031,7 +1030,7 @@ class LineRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, middleBit]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, middleBit]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, middleBit]);
                 default:
                     return null;
             }
@@ -1194,7 +1193,7 @@ class LineRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1409,7 +1408,7 @@ class LineRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, positions, types]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, positions, types]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, positions, types]);
                 default:
                     return null;
             }
@@ -1673,17 +1672,17 @@ class LineRule {
                     return [_this.getHint(binaries, countEven)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries, countEven);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries, countEven);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [countEven]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [countEven]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [countEven]);
                 default:
                     return null;
             }
@@ -1773,17 +1772,17 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }
@@ -1974,12 +1973,12 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
                     return null;
@@ -2055,12 +2054,12 @@ class LineRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHint = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHint) === -1) {
+                    let newHintValue = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
-                    return [newHint];
+                    return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], digitsRepeat);
                     return null;
@@ -2083,7 +2082,7 @@ class LineRule {
             let grey = binaries[0];
             let hint = binaries[1];
             let newGrey = 0;
-            let newHint = 0;
+            let newHintValue = 0;
             let lastHint = -1;
             let i = 2;
             while (hint !== 0) {
@@ -2094,7 +2093,7 @@ class LineRule {
                     let nextPossible = grey & binaries[i];
                     if (nextPossible !== 0) {
                         newGrey |= nextPossible;
-                        newHint |= 1 << (i - 2);
+                        newHintValue |= 1 << (i - 2);
                         lastHint = i;
                     }
                 }
@@ -2102,8 +2101,8 @@ class LineRule {
                 i++;
             }
             binaries[0] = newGrey;
-            binaries[1] = newHint;
-            if (BinaryUtils.countBits32(newHint) === 1) {
+            binaries[1] = newHintValue;
+            if (BinaryUtils.countBits32(newHintValue) === 1) {
                 binaries[lastHint] = newGrey;
             }
         },

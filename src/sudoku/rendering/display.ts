@@ -670,6 +670,15 @@ class Display {
                 square.addContent(div);
             },
         },
+
+        mines: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
+                    return;
+                }
+                Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
+            },
+        },
     }
 
     public static line = {

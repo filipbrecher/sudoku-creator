@@ -1435,6 +1435,20 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "mines":
+                regions = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_8);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Solve.region.mines.solve,
+                    Solve.region.mines.solveDigitsRepeat,
+                    ruleFlags,
+                    Display.region.mines.display,
+                    false,
+                    true,
+                    regions,
+                    true
+                );
+                break;
             case "fortress":
                 sudoku.updateBuilderTries(5, 2, 10);
                 triesLeft = Math.floor((1.6)**(area.length**0.5) * 2) + 1;

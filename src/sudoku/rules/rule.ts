@@ -109,7 +109,7 @@ class Rule {
         "quadruple", "quadro", "fullOrHalf", "groupSum", "quadSum", "clockface", "productInASquare",
         "diagonal", "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
+        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors", "mines",
         "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
         "extraRegion", "clone", "killer", "killerRepeat", "renban"
     ];
@@ -179,7 +179,8 @@ class Rule {
         {type: "countTheEvenOnes", en: "count the even ones", cz: "počet sudých"}, {type: "countTheOddOnes", en: "count the odd ones", cz: "počet lichých"},
         {type: "countDifferentOnes", en: "count the different ones", cz: "počet různých"}, {type: "japaneseArrowDiagonal", en: "diagonal japanese arrows", cz: "diagonální japonské šipky"},
         {type: "japaneseArrowAllDirs", en: "japanese arrows", cz: "japonské šipky"}, {type: "detection", en: "detection", cz: "detekce"},
-        {type: "countNeighbors", en: "count neighbors", cz: "počet různých sousedů"}, {type: "fortress", en: "fortress", cz: "pevnosti"},
+        {type: "countNeighbors", en: "count neighbors", cz: "počet různých sousedů"}, {type: "mines", en: "mines", cz: "miny"},
+        {type: "fortress", en: "fortress", cz: "pevnosti"},
         {type: "differencePyramid", en: "difference pyramid", cz: "rozdílová pyramida"}, {type: "sumOrDifferencePyramid", en: "sum or difference pyramid", cz: "pyramida součtů nebo rozdílů"},
         {type: "sumThenDifferencePyramid", en: "sum then difference pyramid", cz: "pyramida součtů potom rozdílů"}, {type: "offset", en: "offset", cz: "odsazení"},
         {type: "extraRegion", en: "extra regions", cz: "extra regiony"}, {type: "clone", en: "clones", cz: "klony"},
@@ -232,7 +233,7 @@ class Rule {
 
     // todo - add common solveHint function
     // with hint, returning null means that no hintValues changed
-    public static default = {
+    public static common = {
         // BRUTEFORCE
 
         getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
@@ -252,7 +253,7 @@ class Rule {
         bruteforceCycle(rule: any, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 
-            let extraBitCount = Rule.default.getExtraBitCount(copy, fullBinary, digitsRepeat);
+            let extraBitCount = Rule.common.getExtraBitCount(copy, fullBinary, digitsRepeat);
 
             if (extraBitCount === -1) {
                 return [0]
@@ -274,7 +275,7 @@ class Rule {
                     if ((copy[choice] & 1 << i) !== 0) {
                         copy[choice] = 1 << i;
 
-                        let solution = Rule.default.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
+                        let solution = Rule.common.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
                         if (solution[0] !== 0) {
                             return solution;
                         }
@@ -293,7 +294,7 @@ class Rule {
                 possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
             } else {
                 // check if there is a solution for this hintValue
-                let solution = Rule.default.bruteforceCycle(rule, binaries, fullBinary, hintValue, digitsRepeat);
+                let solution = Rule.common.bruteforceCycle(rule, binaries, fullBinary, hintValue, digitsRepeat);
                 if (solution[0] === 0) {
                     binaries[0] = 0;
                     return;
@@ -312,7 +313,7 @@ class Rule {
                     if ((possible[i] & nextBit) === 0) {
                         let copy = ArrayUtils.deepcopy(binaries);
                         copy[i] = nextBit;
-                        let solution = Rule.default.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
+                        let solution = Rule.common.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
                         if (solution[0] === 0) { // unsuccessful
                             binaries[i] &= ~nextBit;
                         } else { // successful
@@ -337,7 +338,7 @@ class Rule {
                 let copy = ArrayUtils.deepcopy(binaries);
 
                 // get all possible binaries for a hintValue;
-                Rule.default.solveBinariesWithBruteforce(rule, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
+                Rule.common.solveBinariesWithBruteforce(rule, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
                 if (copy[0] !== 0) { // if the hintValue is possible
                     newHintValues.push(hintValues[i])
                     for (let j = 0; j < copy.length; j++) {

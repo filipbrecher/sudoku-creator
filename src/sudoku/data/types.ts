@@ -12,7 +12,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiv
     "quadruple" | "quadro" | "fullOrHalf" | "groupSum" | "quadSum" | "clockface" | "productInASquare" |
     "diagonal" | "palindrome" | "arithmeticSequence" | "geometricSequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "upAndDown" |
     "skyscraperArrow" | "sumArrow" | "meanArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
-    "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "countNeighbors" |
+    "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "countNeighbors" | "mines" |
     "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" | "offset" |
     "extraRegion" | "clone" | "killer" | "killerRepeat" | "renban";
 

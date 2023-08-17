@@ -924,7 +924,7 @@ class Creator {
                         ["thermometer", 3], ["thermometerUnoriented", 3], ["upAndDown", 3],
                         ["skyscraperArrow", 3], ["sumArrow", 3], ["meanArrow", 3], ["countTheEvenOnes", 3], ["countTheOddOnes", 3], ["countDifferentOnes", 3],
                         ["japaneseArrowDiagonal", 3], ["japaneseArrowAllDirs", 1], ["detection", 3],
-                        ["countNeighbors", 3], ["fortress", 3],
+                        ["countNeighbors", 3], ["mines", 3], ["fortress", 3],
                         ["differencePyramid", 3], ["sumOrDifferencePyramid", 3], ["sumThenDifferencePyramid", 3], ["offset", 3],
                         ["extraRegion", 4], ["clone", 4], ["killer", 4], ["killerRepeat", 1], ["renban", 3],
                     ];

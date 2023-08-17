@@ -704,7 +704,7 @@ class Main {
         let then = new Date().getTime();
 
         // return;
-        // this.create.testRule("productInASquare", false, 1000);
+        // this.create.testRule("mines", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
@@ -872,6 +872,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 8, "japaneseArrowAllDirs", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "detection", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countNeighbors", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "mines", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "plusMinusLine", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fortress", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "differencePyramid", "region", 3, 3, true);
