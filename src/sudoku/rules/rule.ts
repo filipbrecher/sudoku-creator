@@ -94,8 +94,8 @@ class Rule {
         "makodoku", "quadruple", "groupSum",
         "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-        "clone", "killer", "killerRepeat", "renban", "offset"
+        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
+        "clone", "killer", "killerRepeat", "renban"
     ];
 
     public static INSIDE_RULES = [
@@ -110,8 +110,8 @@ class Rule {
         "diagonal", "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
-        "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-        "extraRegion", "clone", "killer", "killerRepeat", "renban", "offset"
+        "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
+        "extraRegion", "clone", "killer", "killerRepeat", "renban"
     ];
     public static OUTSIDE_RULES = [
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
@@ -181,10 +181,10 @@ class Rule {
         {type: "japaneseArrowAllDirs", en: "japanese arrows", cz: "japonské šipky"}, {type: "detection", en: "detection", cz: "detekce"},
         {type: "countNeighbors", en: "count neighbors", cz: "počet různých sousedů"}, {type: "fortress", en: "fortress", cz: "pevnosti"},
         {type: "differencePyramid", en: "difference pyramid", cz: "rozdílová pyramida"}, {type: "sumOrDifferencePyramid", en: "sum or difference pyramid", cz: "pyramida součtů nebo rozdílů"},
-        {type: "sumThenDifferencePyramid", en: "sum then difference pyramid", cz: "pyramida součtů potom rozdílů"},
+        {type: "sumThenDifferencePyramid", en: "sum then difference pyramid", cz: "pyramida součtů potom rozdílů"}, {type: "offset", en: "offset", cz: "odsazení"},
         {type: "extraRegion", en: "extra regions", cz: "extra regiony"}, {type: "clone", en: "clones", cz: "klony"},
         {type: "killer", en: "killer", cz: "killer"}, {type: "killerRepeat", en: "killer repeat", cz: "killer repeat"},
-        {type: "renban", en: "renban", cz: "renban"}, {type: "offset", en: "offset", cz: "odsazení"},
+        {type: "renban", en: "renban", cz: "renban"},
     ];
 
     public static translateRule(ruleType: BasicRuleType, language: "en" | "cz"): string {
@@ -230,9 +230,9 @@ class Rule {
         return Rule.VERIFY;
     }
 
-    // todo - add common solveHint function and rename Rule.clue to Rule.common
+    // todo - add common solveHint function
     // with hint, returning null means that no hintValues changed
-    public static clue = {
+    public static default = {
         // BRUTEFORCE
 
         getExtraBitCount(binaries: number[], fullBinary: number, digitsRepeat: boolean): number {
@@ -249,10 +249,10 @@ class Rule {
         },
 
         // rule MUST have .getHint(binaries: number[]): number {}; and .assessHintLimit(binaries: number[], hintValue: number): boolean {}; functions
-        solveBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] {
+        bruteforceCycle(rule: any, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 
-            let extraBitCount = Rule.clue.getExtraBitCount(copy, fullBinary, digitsRepeat);
+            let extraBitCount = Rule.default.getExtraBitCount(copy, fullBinary, digitsRepeat);
 
             if (extraBitCount === -1) {
                 return [0]
@@ -274,7 +274,7 @@ class Rule {
                     if ((copy[choice] & 1 << i) !== 0) {
                         copy[choice] = 1 << i;
 
-                        let solution = Rule.clue.solveBruteforceCommon(rule, copy, fullBinary, hintValue, digitsRepeat);
+                        let solution = Rule.default.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
                         if (solution[0] !== 0) {
                             return solution;
                         }
@@ -288,12 +288,12 @@ class Rule {
             return [0];
         },
 
-        solveBinariesWithBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null): void {
+        solveBinariesWithBruteforce(rule: any, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null): void {
             if (possible === null || possible.length === 0) {
                 possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
             } else {
                 // check if there is a solution for this hintValue
-                let solution = Rule.clue.solveBruteforceCommon(rule, binaries, fullBinary, hintValue, digitsRepeat);
+                let solution = Rule.default.bruteforceCycle(rule, binaries, fullBinary, hintValue, digitsRepeat);
                 if (solution[0] === 0) {
                     binaries[0] = 0;
                     return;
@@ -312,7 +312,7 @@ class Rule {
                     if ((possible[i] & nextBit) === 0) {
                         let copy = ArrayUtils.deepcopy(binaries);
                         copy[i] = nextBit;
-                        let solution = Rule.clue.solveBruteforceCommon(rule, copy, fullBinary, hintValue, digitsRepeat);
+                        let solution = Rule.default.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
                         if (solution[0] === 0) { // unsuccessful
                             binaries[i] &= ~nextBit;
                         } else { // successful
@@ -329,7 +329,7 @@ class Rule {
             }
         },
 
-        solveAllWithBruteforceCommon(rule: any, binaries: number[], fullBinary: number, hintValues: number[], digitsRepeat: boolean): number[] | null {
+        solveAllWithBruteforce(rule: any, binaries: number[], fullBinary: number, hintValues: number[], digitsRepeat: boolean): number[] | null {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
             let newHintValues = [];
             let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
@@ -337,7 +337,7 @@ class Rule {
                 let copy = ArrayUtils.deepcopy(binaries);
 
                 // get all possible binaries for a hintValue;
-                Rule.clue.solveBinariesWithBruteforceCommon(rule, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
+                Rule.default.solveBinariesWithBruteforce(rule, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
                 if (copy[0] !== 0) { // if the hintValue is possible
                     newHintValues.push(hintValues[i])
                     for (let j = 0; j < copy.length; j++) {
@@ -355,7 +355,7 @@ class Rule {
         // NO BRUTEFORCE
 
         // rule MUST have .solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {}; function
-        solveAllCommon(rule: any, binaries: number[], fullBinary: number, hintValues: number[], parameters: any[]): number[] | null {
+        solveAll(rule: any, binaries: number[], fullBinary: number, hintValues: number[], parameters: any[]): number[] | null {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
             let newHintValues = [];
             for (let i = 0; i < hintValues.length; i++) {

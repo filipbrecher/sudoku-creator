@@ -43,11 +43,6 @@ class Solve {
                 return LineRule.japaneseArrow.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
-        offset: {
-            solve(flags: number, binaries: number[], fullBinary: number): void {
-                RegionRule.offset.solve(binaries, fullBinary);
-            },
-        },
     }
 
     public static line = {
@@ -352,6 +347,11 @@ class Solve {
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
                 return LineRule.detection.solve(binaries, hintValues, solveType, true);
+            },
+        },
+        offset: {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.offset.solve(binaries, fullBinary);
             },
         },
     }

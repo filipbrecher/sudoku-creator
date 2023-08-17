@@ -919,13 +919,14 @@ class Creator {
                         ["romanIntersection", 3], ["XV", 3], ["XVIXV", 2],
                         ["sum", 3], ["difference", 3], ["sumOrDifference", 3], ["sumThenDifference", 3], ["plusMinusLine", 3],
                         ["product", 3], ["quotient", 3], ["square", 1], ["prime", 1], ["squarePrime", 1], ["makodoku", 1],
-                        ["quadruple", 3], ["quadro", 1], ["fullOrHalf", 3], ["groupSum", 2], ["quadSum", 3], ["clockface", 3], ["productInASquare", 30000],
+                        ["quadruple", 3], ["quadro", 1], ["fullOrHalf", 3], ["groupSum", 2], ["quadSum", 3], ["clockface", 3], ["productInASquare", 3],
                         ["diagonal", 3], ["palindrome", 3], ["arithmeticSequence", 3], ["geometricSequence", 3], ["consecutiveLine", 3],
                         ["thermometer", 3], ["thermometerUnoriented", 3], ["upAndDown", 3],
                         ["skyscraperArrow", 3], ["sumArrow", 3], ["meanArrow", 3], ["countTheEvenOnes", 3], ["countTheOddOnes", 3], ["countDifferentOnes", 3],
                         ["japaneseArrowDiagonal", 3], ["japaneseArrowAllDirs", 1], ["detection", 3],
-                        ["countNeighbors", 3], ["fortress", 3], ["differencePyramid", 3], ["sumOrDifferencePyramid", 3], ["sumThenDifferencePyramid", 3],
-                        ["extraRegion", 4], ["clone", 4], ["killer", 4], ["killerRepeat", 1], ["renban", 3], ["offset", 3],
+                        ["countNeighbors", 3], ["fortress", 3],
+                        ["differencePyramid", 3], ["sumOrDifferencePyramid", 3], ["sumThenDifferencePyramid", 3], ["offset", 3],
+                        ["extraRegion", 4], ["clone", 4], ["killer", 4], ["killerRepeat", 1], ["renban", 3],
                     ];
                     let glues: [string, string, number][] = [
                         ["stretched", "roztáhlým sudoku", 4], ["stretchedDiagonal", "diagonálně roztáhlým sudoku", 4],
@@ -987,8 +988,8 @@ class Creator {
                             ["palindrome", "thermometer", "thermometerUnoriented", "upAndDown", "countNeighbors", "plusMinusLine"], // have similar line width
 
                             ["evenOrOdd", "evenAndOdd", "even", "odd", "fortress",
-                                "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-                                "renban", "offset"], // have grey background
+                                "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
+                                "renban"], // have grey background
                         ],
                         glues: [],
                         glueTranslations: [],

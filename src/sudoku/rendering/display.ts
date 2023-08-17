@@ -670,12 +670,6 @@ class Display {
                 square.addContent(div);
             },
         },
-
-        offset: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
-            },
-        },
     }
 
     public static line = {
@@ -1026,6 +1020,11 @@ class Display {
                 let rotation = Style.cellContent.orthogonal.rotation[dir];
                 let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.25, 0.8);
                 square.addContent(div);
+            },
+        },
+        offset: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
             },
         },
     }

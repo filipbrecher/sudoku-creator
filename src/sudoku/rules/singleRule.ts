@@ -84,7 +84,7 @@ class SingleRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    Rule.clue.solveAllCommon(_this, binaries, fullBinary, hintValues!, [isBiggest]);
+                    Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [isBiggest]);
                     return null;
                 default:
                     return null;
@@ -158,7 +158,7 @@ class SingleRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    Rule.clue.solveAllCommon(_this, binaries, fullBinary, hintValues!, [isBiggest]);
+                    Rule.default.solveAll(_this, binaries, fullBinary, hintValues!, [isBiggest]);
                     return null;
                 default:
                     return null;

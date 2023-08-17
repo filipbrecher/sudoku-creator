@@ -262,10 +262,10 @@ class RegionRule {
                 case (Rule.SOLVE_HINT):
                     return _this.solveHint(binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
-                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    Rule.default.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                    return Rule.default.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }
@@ -299,10 +299,10 @@ class RegionRule {
                     newHintValues = killer.solveHint(binaries, killerHintValues!);
                     break;
                 case (Rule.SOLVE_BINARIES):
-                    Rule.clue.solveBinariesWithBruteforceCommon(killer, binaries, fullBinary, killerHintValues![0], digitsRepeat, null);
+                    Rule.default.solveBinariesWithBruteforce(killer, binaries, fullBinary, killerHintValues![0], digitsRepeat, null);
                     break;
                 case (Rule.SOLVE_ALL):
-                    newHintValues = Rule.clue.solveAllWithBruteforceCommon(killer, binaries, fullBinary, killerHintValues!, digitsRepeat);
+                    newHintValues = Rule.default.solveAllWithBruteforce(killer, binaries, fullBinary, killerHintValues!, digitsRepeat);
                     break;
                 default:
                     break;
@@ -368,14 +368,14 @@ class RegionRule {
                     updatedHintValues = [newHintValues];
                     break;
                 case (Rule.SOLVE_BINARIES):
-                    Rule.clue.solveBinariesWithBruteforceCommon(_this, actualBins, fullBinary, hintValues![0], digitsRepeat, null);
+                    Rule.default.solveBinariesWithBruteforce(_this, actualBins, fullBinary, hintValues![0], digitsRepeat, null);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
                     updatedHintValues = null;
                     break;
                 case (Rule.SOLVE_ALL):
-                    updatedHintValues = Rule.clue.solveAllWithBruteforceCommon(_this, actualBins, fullBinary, hintValues!, digitsRepeat);
+                    updatedHintValues = Rule.default.solveAllWithBruteforce(_this, actualBins, fullBinary, hintValues!, digitsRepeat);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
@@ -424,43 +424,6 @@ class RegionRule {
 
             for (let i = 0; i < binaries.length; i++) {
                 binaries[i] &= newBinaries[i];
-            }
-        },
-    }
-
-    // region - first number is the number in a grey cell, the second number is the hint, then comes the next row
-    // hint - tells at which position is the first number in the next row
-    public static offset = {
-        solve(binaries: number[], fullBinary: number): void {
-            let lowestPossible = BinaryUtils.getFirstBitShift(fullBinary) + 1;
-            if (lowestPossible > binaries.length) {
-                throw "Can't use offset rule in a region where no number can be smaller than the sudoku width.";
-            }
-            let grey = binaries[0];
-            let hint = binaries[1];
-            let newGrey = 0;
-            let newHint = 0;
-            let lastHint = -1;
-            let i = 2;
-            while (hint !== 0) {
-                if (i === binaries.length) {
-                    break;
-                }
-                if ((hint & 1) !== 0) {
-                    let nextPossible = grey & binaries[i];
-                    if (nextPossible !== 0) {
-                        newGrey |= nextPossible;
-                        newHint |= 1 << (i - 2);
-                        lastHint = i;
-                    }
-                }
-                hint >>>= 1;
-                i++;
-            }
-            binaries[0] = newGrey;
-            binaries[1] = newHint;
-            if (BinaryUtils.countBits32(newHint) === 1) {
-                binaries[lastHint] = newGrey;
             }
         },
     }

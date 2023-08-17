@@ -1,9 +1,11 @@
 class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
+        "productInASquare",
         "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-        "skyscraperArrow", "sumArrow", "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid",
-        "extraRegion", "clone", "renban", "offset"
+        "skyscraperArrow", "sumArrow", "fortress",
+        "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
+        "extraRegion", "clone", "renban",
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
@@ -1520,6 +1522,41 @@ class SudokuUtils {
                     sudoku.updateBoardPreset("task", pyramidHints, 0);
                 }
                 break;
+            case "offset":
+                sudoku.updateBuilderTries(30, 1, 30);
+                triesLeft = Math.floor((1.8)**(area.length**0.5) * 10);
+                fillInPercent = 1 / area.length**0.5;
+                if (area.length > 40) {
+                    sudoku.updateBuilderTries(50, 1, 50);
+                    fillInPercent = 1 / area.length**0.7;
+                }
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    regions = RegionUtils.getOffsetRegionsForArea(area, sudoku.width, fillInPercent);
+                    sudoku.addSameCluesDiffRegions(
+                        Solve.line.offset.solve,
+                        ruleFlags,
+                        Display.line.offset.display,
+                        true,
+                        true,
+                        regions
+                    );
+                    Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
+                    triesLeft--;
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  offset region creation was unsuccessful");
+                    return copy;
+                }
+                if (noGivensInClueRegions) {
+                    noGivensInClueRegions = false;
+                    for (let i = 0; i < regions.length; i++) {
+                        sudoku.updateBoardPreset("task", [regions[i][0]], 0);
+                    }
+                }
+                break;
             case "extraRegion":
                 min = Math.min(height, width);
                 max = Math.max(height, width);
@@ -1662,41 +1699,6 @@ class SudokuUtils {
                 if ( !sudoku.hasSolution) {
                     console.log("  renban region creation was unsuccessful");
                     return copy;
-                }
-                break;
-            case "offset":
-                sudoku.updateBuilderTries(30, 1, 30);
-                triesLeft = Math.floor((1.8)**(area.length**0.5) * 10);
-                fillInPercent = 1 / area.length**0.5;
-                if (area.length > 40) {
-                    sudoku.updateBuilderTries(50, 1, 50);
-                    fillInPercent = 1 / area.length**0.7;
-                }
-                sudoku.hasSolution = false;
-                copy = sudoku.deepcopy();
-                while ( !sudoku.hasSolution && triesLeft > 0) {
-                    sudoku = copy.deepcopy();
-                    regions = RegionUtils.getOffsetRegionsForArea(area, sudoku.width, fillInPercent);
-                    sudoku.addSameCluesDiffRegions(
-                        Solve.region.offset.solve,
-                        ruleFlags,
-                        Display.region.offset.display,
-                        true,
-                        true,
-                        regions
-                    );
-                    Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
-                    triesLeft--;
-                }
-                if ( !sudoku.hasSolution) {
-                    console.log("  offset region creation was unsuccessful");
-                    return copy;
-                }
-                if (noGivensInClueRegions) {
-                    noGivensInClueRegions = false;
-                    for (let i = 0; i < regions.length; i++) {
-                        sudoku.updateBoardPreset("task", [regions[i][0]], 0);
-                    }
                 }
                 break;
             default:
