@@ -9,7 +9,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiv
     "kropki" | "fadedKropki" | "twoThreeKropki" | "doubleKropki" | "kropkiSquared" | "romanIntersection" |
     "XV" | "XVIXV" | "sum" | "difference" | "sumOrDifference" | "sumThenDifference" | "plusMinusLine" | "product" | "quotient" |
     "square" | "prime" | "squarePrime" | "makodoku" |
-    "quadruple" | "quadro" | "fullOrHalf" | "groupSum" | "clockface" |
+    "quadruple" | "quadro" | "fullOrHalf" | "groupSum" | "quadSum" | "clockface" |
     "diagonal" | "palindrome" | "arithmeticSequence" | "geometricSequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "upAndDown" |
     "skyscraperArrow" | "sumArrow" | "meanArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
     "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "countNeighbors" |

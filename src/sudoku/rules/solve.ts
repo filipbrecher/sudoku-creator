@@ -380,6 +380,14 @@ class Solve {
                 return RegionRule.killer.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
+        quadSum: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return QuadRule.quadSum.solve(binaries, fullBinary, hintValues, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return QuadRule.quadSum.solve(binaries, fullBinary, hintValues, solveType, true);
+            },
+        },
         clockface: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
                 return QuadRule.clockface.solve(binaries, fullBinary, hintValues, solveType, false);

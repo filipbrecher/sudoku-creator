@@ -1010,14 +1010,15 @@ class SudokuUtils {
                     removePriority
                 );
                 break;
+            case "quadSum":
             case "clockface":
                 regions = RegionUtils.getQuadsForArea(area, sudoku.width);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
-                    Solve.quad.clockface.solve,
-                    Solve.quad.clockface.solveDigitsRepeat,
+                    Solve.quad[rule].solve,
+                    Solve.quad[rule].solveDigitsRepeat,
                     ruleFlags,
-                    Display.quad.clockface.display,
+                    Display.quad[rule].display,
                     false,
                     true,
                     regions,

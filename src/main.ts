@@ -704,7 +704,7 @@ class Main {
         let then = new Date().getTime();
 
         // return;
-        // this.create.testRule("sumOrDifferencePyramid", false, 1000);
+        // this.create.testRule("quadSum", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
@@ -852,6 +852,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "quadro", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fullOrHalf", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "groupSum", "region", 2, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "quadSum", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "clockface", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "palindrome", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "arithmeticSequence", "region", 3, 3, true);

@@ -1562,6 +1562,26 @@ class Display {
     }
 
     public static quad = {
+        // dotColors: colors by the index which is determined by the hintValue - null means it doesn't get displayed
+        displayDots(frame: Frame, region: [number, number][], hintValues: number[] | null, dotColors: (string | null)[]): void {
+            if (hintValues === null || region.length < 4 || hintValues.length === 0) {
+                return;
+            }
+            let square = frame.squares[region[0][0]][region[0][1]];
+            let dir = Style.BOTTOM_RIGHT;
+            if (hintValues.length > 1) {
+                let div = CellContent.getBorderText(square, dir, "?");
+                square.addContent(div);
+            } else {
+                let color = dotColors[hintValues[0]];
+                if (color === null) {
+                    return;
+                }
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, Style.color.black);
+                square.addContent(div);
+            }
+        },
+
         quadruple: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintValues === null || hintPos !== null || region.length < 4) {
@@ -1584,20 +1604,9 @@ class Display {
             },
         },
         fullOrHalf: {
+            // 0 black same parity, 1 no color quadro, 2 white two even two odd
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 4 || (hintValues.length === 1 && hintValues[0] === 1)) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let dir = Style.BOTTOM_RIGHT;
-                if (hintValues.length > 1) {
-                    let div = CellContent.getBorderText(square, dir, "?");
-                    square.addContent(div);
-                } else {
-                    let color = hintValues[0] === 0 ? Style.color.black : Style.color.white;
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, Style.color.black);
-                    square.addContent(div);
-                }
+                Display.quad.displayDots(frame, region, hintValues, [Style.color.black, null, Style.color.white]);
             },
         },
         groupSum: {
@@ -1613,21 +1622,16 @@ class Display {
                 square.addContent(div);
             },
         },
-        clockface: {
+        quadSum: {
+            // 0 no color, 1 black
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || region.length < 4 || (hintValues.length === 1 && hintValues[0] === 0)) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let dir = Style.BOTTOM_RIGHT;
-                if (hintValues.length > 1) {
-                    let div = CellContent.getBorderText(square, dir, "?");
-                    square.addContent(div);
-                } else {
-                    let color = hintValues[0] === 1 ? Style.color.white : Style.color.black;
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, Style.color.black);
-                    square.addContent(div);
-                }
+                Display.quad.displayDots(frame, region, hintValues, [null, Style.color.black]);
+            },
+        },
+        clockface: {
+            // 0 no color, 1 white clockwise, 2 black anti-clockwise
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.quad.displayDots(frame, region, hintValues, [null, Style.color.white, Style.color.black]);
             },
         },
     }

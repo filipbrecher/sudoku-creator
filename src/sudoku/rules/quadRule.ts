@@ -403,7 +403,50 @@ class QuadRule {
         },
     }
 
-    // 1 means numbers increase in the clockwise direction, 2 means they increase in the anti-clockwise direction, 0 means neither 1 nor 2
+    // hint - 0 means none of the numbers are the sum of the other numbers, 1 means one of the numbers is a sum of the other numbers
+    public static quadSum = {
+        getHint(binaries: number[]): number {
+            let sum = 0;
+            let highest = 0;
+            for (let i = 0; i < binaries.length; i++) {
+                let value = BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                sum += value;
+                if (value > highest) {
+                    highest = value;
+                }
+            }
+            return (sum - highest === highest) ? 1 : 0;
+        },
+
+        assessHintLimit(binaries: number[], hintValue: number): boolean {
+            return true;
+        },
+
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+            let _this = QuadRule.quadSum;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    let newHint = _this.getHint(binaries);
+                    if (hintValues!.indexOf(newHint) === -1) {
+                        binaries[0] = 0;
+                        return [];
+                    }
+                    return [newHint];
+                case (Rule.SOLVE_BINARIES):
+                    Rule.clue.solveBinariesWithBruteforceCommon(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return Rule.clue.solveAllWithBruteforceCommon(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                default:
+                    return null;
+            }
+        }
+    }
+
+    // 1 means numbers increase in the clockwise direction(white), 2 means they increase in the anti-clockwise direction(black), 0 means neither 1 nor 2
     public static clockface = {
         getHint(binaries: number[]): number {
             let smallerCount = 0;
