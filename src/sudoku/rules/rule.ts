@@ -94,7 +94,7 @@ class Rule {
         "makodoku", "quadruple", "groupSum",
         "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
+        "pointToSmallest", "pointToBiggest", "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
         "clone", "killer", "killerRepeat", "renban"
     ];
 
@@ -109,7 +109,7 @@ class Rule {
         "quadruple", "quadro", "fullOrHalf", "groupSum", "quadSum", "clockface", "productInASquare",
         "diagonal", "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors", "mines",
+        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "pointToSmallest", "pointToBiggest", "countNeighbors", "mines",
         "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
         "extraRegion", "clone", "killer", "killerRepeat", "renban"
     ];
@@ -179,6 +179,7 @@ class Rule {
         {type: "countTheEvenOnes", en: "count the even ones", cz: "počet sudých"}, {type: "countTheOddOnes", en: "count the odd ones", cz: "počet lichých"},
         {type: "countDifferentOnes", en: "count the different ones", cz: "počet různých"}, {type: "japaneseArrowDiagonal", en: "diagonal japanese arrows", cz: "diagonální japonské šipky"},
         {type: "japaneseArrowAllDirs", en: "japanese arrows", cz: "japonské šipky"}, {type: "detection", en: "detection", cz: "detekce"},
+        {type: "pointToSmallest", en: "point to smallest", cz: "kde je nejmenší?"}, {type: "pointToBiggest", en: "point to biggest", cz: "kde je největší?"},
         {type: "countNeighbors", en: "count neighbors", cz: "počet různých sousedů"}, {type: "mines", en: "mines", cz: "miny"},
         {type: "fortress", en: "fortress", cz: "pevnosti"},
         {type: "differencePyramid", en: "difference pyramid", cz: "rozdílová pyramida"}, {type: "sumOrDifferencePyramid", en: "sum or difference pyramid", cz: "pyramida součtů nebo rozdílů"},

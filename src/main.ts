@@ -314,10 +314,10 @@ class Main {
             variants(copyCount: number): void {
                 let creator = new Creator();
 
-                creator.nextSudoku = Creator.get.skyscraper.double(3);
-                creator.nextSudoku = Creator.get.skyscraper.double(4);
-                creator.nextSudoku = Creator.get.skyscraper.double(5);
-                creator.nextSudoku = Creator.get.skyscraper.double(6, 5);
+                creator.nextSudoku = Creator.get.variations.doubleSkyscraper(3);
+                creator.nextSudoku = Creator.get.variations.doubleSkyscraper(4);
+                creator.nextSudoku = Creator.get.variations.doubleSkyscraper(5);
+                creator.nextSudoku = Creator.get.variations.doubleSkyscraper(6, 5);
                 creator.setLastDimensions(4, null, 650);
 
                 creator.nextSudoku = Creator.get.variations.suguru(5, 5, 1, 4, 1000);
@@ -558,7 +558,7 @@ class Main {
                     let heights: number[] = [];
                     let points: number[] = [];
 
-                    sudokus.push(Creator.get.skyscraper.double(5, 1));
+                    sudokus.push(Creator.get.variations.doubleSkyscraper(5, 1));
                     heights.push(220);
                     points.push(12);
                     sudokus.push(Creator.get.variations.halvedSquares(6));
@@ -703,8 +703,10 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
+        // todo - write basicRule and sudokuVariation descriptions/rules - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
+
         // return;
-        // this.create.testRule("mines", false, 1000);
+        // this.create.testRule("pointToBiggest", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
@@ -741,6 +743,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.smallestBiggestGiven(9, "region", 3, 3, false);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
+        // creator.nextSudoku = Creator.get.variations.doubleSkyscraper(5, 1);
         // creator.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
         // creator.nextSudoku = Creator.get.variations.suguru(15, 15, 3, 5, 500);
         // creator.nextSudoku = Creator.get.variations.suguru(20, 20, 3, 6, 500);
@@ -871,6 +874,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "japaneseArrowDiagonal", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 8, "japaneseArrowAllDirs", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "detection", "region", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "pointToSmallest", "region", 3, 3, true, null, 10000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "pointToBiggest", "region", 3, 3, true, null, 10000);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countNeighbors", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "mines", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "plusMinusLine", "region", 3, 3);
@@ -906,7 +911,6 @@ class Main {
         // creator.nextSudoku = Creator.get.mashup.differentBinary6_4();
         // creator.nextSudoku = Creator.get.mashup.sizes99to11();
 
-        // creator.nextSudoku = Creator.get.skyscraper.double(5, 1);
         // creator.nextSudoku = Creator.get.skyscraper.nonconsecutiveHints66region23();
         // creator.nextSudoku = Creator.get.skyscraper.recursionTopLeft66region23();
         // creator.nextSudoku = Creator.get.skyscraper.recursion99region33();

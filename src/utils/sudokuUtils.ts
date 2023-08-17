@@ -590,7 +590,7 @@ class SudokuUtils {
                 if (rule === "sandwich") {
                     display = Display.line.sandwich.display;
                 } else {
-                    display = Display.line.nextToSmallBig.display;
+                    display = Display.line.nextToSmallestBiggest.display;
                 }
 
                 sudoku.addClues(
@@ -1402,6 +1402,21 @@ class SudokuUtils {
                     Solve.line.detection.solveDigitsRepeat,
                     ruleFlags,
                     Display.line.detection.display,
+                    false,
+                    true,
+                    regions,
+                    true
+                );
+                break;
+            case "pointToSmallest":
+            case "pointToBiggest":
+                regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Solve.line[rule].solve,
+                    Solve.line[rule].solveDigitsRepeat,
+                    ruleFlags,
+                    Display.line.pointToSmallestBiggest.display,
                     false,
                     true,
                     regions,

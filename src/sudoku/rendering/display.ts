@@ -682,6 +682,18 @@ class Display {
     }
 
     public static line = {
+        // first cell is the cell with the arrow
+        displaySmallArrowInFirstCell(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+            if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
+                return;
+            }
+            let square = frame.squares[region[0][0]][region[0][1]];
+            let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+            let rotation = Style.cellContent.orthogonal.rotation[dir];
+            let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.25, 0.8);
+            square.addContent(div);
+        },
+
         skyscraper: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
@@ -769,7 +781,7 @@ class Display {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
-        nextToSmallBig: {
+        nextToSmallestBiggest: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.line.outside.display(frame, region, hintValues, hintPos);
             },
@@ -1009,26 +1021,17 @@ class Display {
                 square.addContent(div);
             },
             displaySmallArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
-                let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.25, 0.8);
-                square.addContent(div);
+                Display.line.displaySmallArrowInFirstCell(frame, region, hintValues, hintPos);
             },
         },
         detection: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
-                let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.25, 0.8);
-                square.addContent(div);
+                Display.line.displaySmallArrowInFirstCell(frame, region, hintValues, hintPos);
+            },
+        },
+        pointToSmallestBiggest: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.line.displaySmallArrowInFirstCell(frame, region, hintValues, hintPos);
             },
         },
         offset: {

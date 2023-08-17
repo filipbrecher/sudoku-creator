@@ -805,8 +805,9 @@ class LineRule {
     }
 
     // the hint tells you two(or one if at the edge) numbers that are next to the middle number
+    // the middle number is either the smallest or the biggest number from fullBinary
     // saved like this: 1203 = 12, 3 - 0 as a hint is not possible
-    public static nextToSmallBig = {
+    public static nextToSmallestBiggest = {
         getHint(binaries: number[], middleBit: number): number {
             if (binaries.length === 1) {
                 throw "Can't use nextToOne rule on regions with region length of 1";
@@ -818,7 +819,7 @@ class LineRule {
                 }
             }
             if (positions.length === 0) {
-                throw "Can't use nextToSmallBig rule with regions that may not contain the middle number.";
+                throw "Can't use nextToSmallestBiggest rule with regions that may not contain the middle number.";
             }
             let position = positions.length === 1 ? positions[0] : ArrayUtils.getRandomElement(positions);
             let hintValue = 0;
@@ -1011,15 +1012,15 @@ class LineRule {
                 hintValueCopy = Math.floor(hintValueCopy / 100);
             }
             if (binaryValues.length === 1) { // is at the edge
-                LineRule.nextToSmallBig.solveEdges(binaries, middleBit, binaryValues[0], digitsRepeat)
+                LineRule.nextToSmallestBiggest.solveEdges(binaries, middleBit, binaryValues[0], digitsRepeat)
             } else { // is in the middle
-                LineRule.nextToSmallBig.solveInMiddle(binaries, middleBit, binaryValues, digitsRepeat);
+                LineRule.nextToSmallestBiggest.solveInMiddle(binaries, middleBit, binaryValues, digitsRepeat);
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isSmall: boolean): number[] | null {
-            let _this = LineRule.nextToSmallBig;
-            let middleBit = isSmall ? BinaryUtils.getFirstBit(fullBinary) : BinaryUtils.getLastBit(fullBinary);
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isSmallest: boolean): number[] | null {
+            let _this = LineRule.nextToSmallestBiggest;
+            let middleBit = isSmallest ? BinaryUtils.getFirstBit(fullBinary) : BinaryUtils.getLastBit(fullBinary);
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, middleBit)];
@@ -2062,6 +2063,105 @@ class LineRule {
                     return [newHintValue];
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], digitsRepeat);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return null;
+                default:
+                    return null;
+            }
+        },
+    }
+
+    // hint - 0 means the sought after number is not at the Xth position, 1 means it is
+    // region - first number tells you X, the sought after number is either the smallest or the biggest number from fullBinary
+    public static pointToSmallestBiggest = {
+        getHint(binaries: number[], pointTo: number): number {
+            let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+            return binaries[first] === pointTo ? 1 : 0;
+        },
+
+        solveBinaries(binaries: number[], hintValue: number, digitsRepeat: boolean, pointTo: number): void {
+            if (hintValue === 0) {
+                let first = binaries[0];
+                for (let i = 1; i < binaries.length; i++) {
+                    let canBePointedAt = (first & 0b1) !== 0;
+                    if (canBePointedAt && binaries[i] === pointTo) {
+                        if (i < 33) {
+                            binaries[0] &= ~(1 << (i - 1));
+                        }
+                    }
+                    first >>>= 1;
+                }
+                if (BinaryUtils.countBits32(binaries[0]) === 1) {
+                    let firstNumber = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                    binaries[firstNumber] &= ~pointTo;
+                }
+            } else { // hintValue === 1
+                if ( !digitsRepeat) {
+                    binaries[0] &= ~pointTo;
+                }
+                let first = binaries[0];
+                let i = 1;
+                while (i < binaries.length) {
+                    let canBePointedAt = (first & 1) !== 0;
+                    if (canBePointedAt) {
+                        if (binaries[i] === pointTo && !digitsRepeat) {
+                            if (i > 32) {
+                                binaries[0] = 0;
+                                return;
+                            } else {
+                                binaries[0] &= 1 << (i - 1);
+                            }
+                        }
+                    } else { // !canBePointedAt
+                        if ( !digitsRepeat) {
+                            binaries[0] &= ~(1 << (i - 1));
+                        }
+                    }
+                    first >>>= 1;
+                    i++;
+                }
+                if (first !== 0) {
+                    binaries[0] &= (1 << (i - 1)) - 1
+                }
+                if (BinaryUtils.countBits32(binaries[0]) === 1) {
+                    let firstNumber = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+                    binaries[firstNumber] &= pointTo;
+                    if (binaries[firstNumber] === 0) {
+                        binaries[0] = 0;
+                        return;
+                    }
+                    if ( !digitsRepeat) {
+                        for (let i = 1; i < binaries.length; i++) {
+                            if (binaries[i] !== pointTo) {
+                                binaries[i] &= ~pointTo;
+                                if (binaries[i] === 0) {
+                                    binaries[0] = 0;
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isSmallest: boolean): number[] | null {
+            let _this = LineRule.pointToSmallestBiggest;
+            let pointTo = isSmallest ? BinaryUtils.getFirstBit(fullBinary) : BinaryUtils.getLastBit(fullBinary);
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries, pointTo)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    let newHintValue = _this.getHint(binaries, pointTo);
+                    if (hintValues!.indexOf(newHintValue) === -1) {
+                        binaries[0] = 0;
+                        return [];
+                    }
+                    return [newHintValue];
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, hintValues![0], digitsRepeat, pointTo);
                     return null;
                 case (Rule.SOLVE_ALL):
                     return null;

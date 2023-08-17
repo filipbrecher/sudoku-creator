@@ -136,18 +136,18 @@ class Solve {
         },
         nextToSmallest: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return LineRule.nextToSmallBig.solve(binaries, fullBinary, hintValues, solveType, false, true);
+                return LineRule.nextToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, false, true);
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return LineRule.nextToSmallBig.solve(binaries, fullBinary, hintValues, solveType, true, true);
+                return LineRule.nextToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, true, true);
             },
         },
         nextToBiggest: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return LineRule.nextToSmallBig.solve(binaries, fullBinary, hintValues, solveType, false, false);
+                return LineRule.nextToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, false, false);
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
-                return LineRule.nextToSmallBig.solve(binaries, fullBinary, hintValues, solveType, true, false);
+                return LineRule.nextToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, true, false);
             },
         },
         outside: {
@@ -355,6 +355,22 @@ class Solve {
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
                 return LineRule.detection.solve(binaries, hintValues, solveType, true);
+            },
+        },
+        pointToSmallest: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return LineRule.pointToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, false, true);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return LineRule.pointToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, true, true);
+            },
+        },
+        pointToBiggest: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return LineRule.pointToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, false, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return LineRule.pointToSmallestBiggest.solve(binaries, fullBinary, hintValues, solveType, true, false);
             },
         },
         offset: {

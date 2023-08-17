@@ -923,7 +923,7 @@ class Creator {
                         ["diagonal", 3], ["palindrome", 3], ["arithmeticSequence", 3], ["geometricSequence", 3], ["consecutiveLine", 3],
                         ["thermometer", 3], ["thermometerUnoriented", 3], ["upAndDown", 3],
                         ["skyscraperArrow", 3], ["sumArrow", 3], ["meanArrow", 3], ["countTheEvenOnes", 3], ["countTheOddOnes", 3], ["countDifferentOnes", 3],
-                        ["japaneseArrowDiagonal", 3], ["japaneseArrowAllDirs", 1], ["detection", 3],
+                        ["japaneseArrowDiagonal", 3], ["japaneseArrowAllDirs", 1], ["detection", 3], ["pointToSmallest", 3], ["pointToBiggest", 3],
                         ["countNeighbors", 3], ["mines", 3], ["fortress", 3],
                         ["differencePyramid", 3], ["sumOrDifferencePyramid", 3], ["sumThenDifferencePyramid", 3], ["offset", 3],
                         ["extraRegion", 4], ["clone", 4], ["killer", 4], ["killerRepeat", 1], ["renban", 3],
@@ -957,18 +957,21 @@ class Creator {
                         ruleWeights: [],
                         noRulesName: "normální",
                         incompatibleRules: [
-                            ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree",
+                            [
+                                "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree",
                                 "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct", "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
                                 "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
                             ], // outside
-                            ["nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
+                            [
+                                "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
                                 "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection",
                                 "XV", "XVIXV", "sum", "difference", "sumOrDifference", "sumThenDifference",
                                 "product", "quotient", "square", "prime", "squarePrime", "makodoku",
                                 "quadruple", "quadro", "fullOrHalf", "groupSum", "quadSum", "clockface", "productInASquare",
-                                "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // similar rendering - orthogonal and quad + outskirt
+                                "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "pointToSmallest", "pointToBiggest"
+                            ], // similar rendering - orthogonal and quad + outskirt
 
                             ["diagonal", "antiking", "antiknight"], // sudoku has hardly any solutions when together
                             ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "skyscraperArrow"], // similar rules
@@ -983,13 +986,17 @@ class Creator {
                             ["quadruple", "killer", "killerRepeat"], // quadruple collide with killer hints
 
 
-                            ["arithmeticSequence", "geometricSequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-                                "consecutiveLine", "countNeighbors", "japaneseArrowDiagonal", "japaneseArrowAllDirs"], // have similar line width
+                            [
+                                "arithmeticSequence", "geometricSequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
+                                "consecutiveLine", "countNeighbors", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "pointToSmallest", "pointToBiggest",
+                            ], // have similar line width
                             ["palindrome", "thermometer", "thermometerUnoriented", "upAndDown", "countNeighbors", "plusMinusLine"], // have similar line width
 
-                            ["evenOrOdd", "evenAndOdd", "even", "odd", "fortress",
+                            [
+                                "evenOrOdd", "evenAndOdd", "even", "odd", "mines", "fortress",
                                 "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
-                                "renban"], // have grey background
+                                "renban"
+                            ], // have grey background
                         ],
                         glues: [],
                         glueTranslations: [],
@@ -2649,6 +2656,80 @@ class Creator {
                 return sudoku;
             },
 
+            doubleSkyscraper(size: number, maxHints: number = 1): Sudoku {
+                if (size < 1 || size > 15) {
+                    throw "Size must be between 1 and 15.";
+                }
+                let sudoku = new Sudoku(size + 2, (size + 2) * 3);
+                sudoku.name = "dvojité mrakodrapy";
+                let fullBinary = (1 << size) - 1;
+
+                let gridlines: number[][][] = [];
+                let hintPoss: number[][] = [];
+                let areas: number[][] = [];
+                for (let i = 0; i < 3; i++) {
+                    let from: [number, number] = [1, 1 + (size + 2) * i];
+                    areas.push(RegionUtils.getRectangle(from, sudoku.width, size, size));
+                    gridlines.push(RegionUtils.getGridlinesForArea(areas[i], sudoku.width, RegionUtils.ALL_DIRS_4));
+                    hintPoss.push(RegionUtils.getHintPosForDirectionalRegions(gridlines[i]));
+                    if (i !== 1) {
+                        sudoku.addCustomDisplay(Display.border.displayArea, areas[i]);
+                        sudoku.updateBoardPreset("fullBinary", areas[i], fullBinary);
+                        sudoku.updateBoardPreset("fullBinary", hintPoss[i], fullBinary);
+                        sudoku.addSameCluesDiffRegions(
+                            Solve.region.normal.solve,
+                            Rule.flags.NORMAL_TRIPLE,
+                            null,
+                            true,
+                            true,
+                            gridlines[i]
+                        );
+                        sudoku.addClues(
+                            gridlines[i].length,
+                            Solve.line.skyscraper.solve,
+                            null,
+                            Display.line.skyscraper.display,
+                            true,
+                            true,
+                            gridlines[i],
+                            true,
+                            hintPoss[i]
+                        );
+                    } else {
+                        sudoku.addCustomDisplay(Display.region.normal.display, areas[i]);
+                        let sumFullBinary = (1 << (2 * fullBinary)) - 1 & ~0b11;
+                        sudoku.updateBoardPreset("fullBinary", hintPoss[i], sumFullBinary);
+                    }
+                }
+                let sumPairs: [number, number][] = [];
+                for (let i = 0; i < hintPoss[0].length; i++) {
+                    sumPairs.push([hintPoss[0][i], hintPoss[2][i]]);
+                }
+                sudoku.addClues(
+                    gridlines[1].length,
+                    Solve.pair.sum.solveDigitsRepeat,
+                    null,
+                    Display.pair.displayWithHintPos,
+                    true,
+                    true,
+                    sumPairs,
+                    true,
+                    hintPoss[1]
+                );
+                sudoku.updateBoardPreset("task", hintPoss[1], 1);
+                // sudoku.updateBoardPreset("task", hintPoss[0], 0);
+                // sudoku.updateBoardPreset("task", hintPoss[2], 0);
+                sudoku.updateBoardPreset("task", areas[0], 0);
+                sudoku.updateBoardPreset("task", areas[2], 0);
+
+                sudoku.updateFlags("solver", Solver.flags.BABY_STRATEGY);
+                sudoku.updateGivens("binaries", 1, maxHints);
+                sudoku.updateBuilderTries(1000, 1, 1000);
+                Builder.build(sudoku);
+
+                return sudoku;
+            },
+
             suguru(height: number, width: number, minSize: number, maxSize: number, tries: number, doBlob: boolean = false): Sudoku {
                 let sudoku = new Sudoku(height, width);
                 sudoku.name = "suguru";
@@ -2909,80 +2990,6 @@ class Creator {
         },
 
         skyscraper: {
-            double(size: number, maxHints: number = 1): Sudoku {
-                if (size < 1 || size > 15) {
-                    throw "Size must be between 1 and 15.";
-                }
-                let sudoku = new Sudoku(size + 2, (size + 2) * 3);
-                sudoku.name = "dvojité mrakodrapy";
-                let fullBinary = (1 << size) - 1;
-
-                let gridlines: number[][][] = [];
-                let hintPoss: number[][] = [];
-                let areas: number[][] = [];
-                for (let i = 0; i < 3; i++) {
-                    let from: [number, number] = [1, 1 + (size + 2) * i];
-                    areas.push(RegionUtils.getRectangle(from, sudoku.width, size, size));
-                    gridlines.push(RegionUtils.getGridlinesForArea(areas[i], sudoku.width, RegionUtils.ALL_DIRS_4));
-                    hintPoss.push(RegionUtils.getHintPosForDirectionalRegions(gridlines[i]));
-                    if (i !== 1) {
-                        sudoku.addCustomDisplay(Display.border.displayArea, areas[i]);
-                        sudoku.updateBoardPreset("fullBinary", areas[i], fullBinary);
-                        sudoku.updateBoardPreset("fullBinary", hintPoss[i], fullBinary);
-                        sudoku.addSameCluesDiffRegions(
-                            Solve.region.normal.solve,
-                            Rule.flags.NORMAL_TRIPLE,
-                            null,
-                            true,
-                            true,
-                            gridlines[i]
-                        );
-                        sudoku.addClues(
-                            gridlines[i].length,
-                            Solve.line.skyscraper.solve,
-                            null,
-                            Display.line.skyscraper.display,
-                            true,
-                            true,
-                            gridlines[i],
-                            true,
-                            hintPoss[i]
-                        );
-                    } else {
-                        sudoku.addCustomDisplay(Display.region.normal.display, areas[i]);
-                        let sumFullBinary = (1 << (2 * fullBinary)) - 1 & ~0b11;
-                        sudoku.updateBoardPreset("fullBinary", hintPoss[i], sumFullBinary);
-                    }
-                }
-                let sumPairs: [number, number][] = [];
-                for (let i = 0; i < hintPoss[0].length; i++) {
-                    sumPairs.push([hintPoss[0][i], hintPoss[2][i]]);
-                }
-                sudoku.addClues(
-                    gridlines[1].length,
-                    Solve.pair.sum.solveDigitsRepeat,
-                    null,
-                    Display.pair.displayWithHintPos,
-                    true,
-                    true,
-                    sumPairs,
-                    true,
-                    hintPoss[1]
-                );
-                sudoku.updateBoardPreset("task", hintPoss[1], 1);
-                // sudoku.updateBoardPreset("task", hintPoss[0], 0);
-                // sudoku.updateBoardPreset("task", hintPoss[2], 0);
-                sudoku.updateBoardPreset("task", areas[0], 0);
-                sudoku.updateBoardPreset("task", areas[2], 0);
-
-                sudoku.updateFlags("solver", Solver.flags.BABY_STRATEGY);
-                sudoku.updateGivens("binaries", 1, maxHints);
-                sudoku.updateBuilderTries(1000, 1, 1000);
-                Builder.build(sudoku);
-
-                return sudoku;
-            },
-
             nonconsecutiveHints66region23(): Sudoku {
                 let sudoku = new Sudoku(7, 7);
                 sudoku.name = "mrakodrapy s nesouslednými nápovědami";
