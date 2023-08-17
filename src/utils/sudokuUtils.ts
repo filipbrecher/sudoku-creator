@@ -1025,6 +1025,68 @@ class SudokuUtils {
                     true
                 );
                 break;
+            case "productInASquare":
+                min = Math.min((height - 1) * (width - 1), Math.ceil(area.length * 0.05));
+                max = Math.min((height - 1) * (width - 1), Math.ceil(area.length * 0.13));
+                let minBlackDotsCount = Math.floor(Math.random() * (max - min + 1)) + min;
+
+                regions = RegionUtils.getQuadsForArea(area, sudoku.width);
+
+                sudoku.updateBuilderTries(10, 1, 10);
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                while ( !sudoku.hasSolution && triesLeft > 0) {
+                    sudoku = copy.deepcopy();
+                    triesLeft--;
+                    if (Math.random() < 0.1) {
+                        minBlackDotsCount = Math.floor(Math.random() * (max - min + 1)) + min;
+                    }
+
+                    let forcedBlackDotRegs: number[][] = [];
+                    let defaultRegs: number[][] = [];
+                    let blackDotsLeft = minBlackDotsCount;
+                    let dotsLeft = regions.length;
+                    for (let i = 0; i < regions.length; i++) {
+                        if (Math.random() < blackDotsLeft / dotsLeft) {
+                            forcedBlackDotRegs.push(regions[i]);
+                            blackDotsLeft--;
+                        } else {
+                            defaultRegs.push(regions[i]);
+                        }
+                        dotsLeft--;
+                    }
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                        Solve.quad[rule].solve,
+                        Solve.quad[rule].solveDigitsRepeat,
+                        ruleFlags,
+                        Display.quad[rule].display,
+                        false,
+                        true,
+                        defaultRegs,
+                        true
+                    );
+                    SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                        sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                        Solve.quad[rule].solve,
+                        Solve.quad[rule].solveDigitsRepeat,
+                        ruleFlags,
+                        Display.quad[rule].display,
+                        true,
+                        true,
+                        forcedBlackDotRegs,
+                        true,
+                        null,
+                        [1]
+                    );
+                    Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
+                }
+                if ( !sudoku.hasSolution) {
+                    console.log("  productInASquare creation was unsuccessful");
+                    return copy;
+                }
+                break;
             case "diagonal":
                 if (height === width) {
                     regions = RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width);

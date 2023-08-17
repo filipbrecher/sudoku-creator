@@ -396,6 +396,14 @@ class Solve {
                 return QuadRule.clockface.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
+        productInASquare: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return QuadRule.productInASquare.solve(binaries, fullBinary, hintValues, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
+                return QuadRule.productInASquare.solve(binaries, fullBinary, hintValues, solveType, true);
+            },
+        },
     }
 
     public static pair = {

@@ -1634,5 +1634,11 @@ class Display {
                 Display.quad.displayDots(frame, region, hintValues, [null, Style.color.white, Style.color.black]);
             },
         },
+        productInASquare: {
+            // 0 no color, 1 black
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.quad.displayDots(frame, region, hintValues, [null, Style.color.black]);
+            },
+        },
     }
 }

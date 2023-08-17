@@ -106,7 +106,7 @@ class Rule {
         "kropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection", "XV", "XVIXV",
         "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
         "square", "prime", "squarePrime", "makodoku",
-        "quadruple", "quadro", "fullOrHalf", "groupSum", "quadSum", "clockface",
+        "quadruple", "quadro", "fullOrHalf", "groupSum", "quadSum", "clockface", "productInASquare",
         "diagonal", "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
         "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
         "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "countNeighbors",
@@ -168,6 +168,7 @@ class Rule {
         {type: "quadruple", en: "quadruples", cz: "čtveřice"}, {type: "quadro", en: "quadro", cz: "quadro"},
         {type: "fullOrHalf", en: "full or half", cz: "full or half"}, {type: "groupSum", en: "2x2 sums", cz: "2x2 součty"},
         {type: "quadSum", en: "quad sum", cz: "součtovka"}, {type: "clockface", en: "clockfaces", cz: "ciferníky"},
+        {type: "productInASquare", en: "product in a square", cz: "součiny ve čtverci"},
         {type: "diagonal", en: "diagonal", cz: "diagonální"}, {type: "palindrome", en: "palindromes", cz: "palindromy"},
         {type: "arithmeticSequence", en: "arithmetic sequences", cz: "aritmetické posloupnosti"},
         {type: "geometricSequence", en: "geometric sequences", cz: "geometrické posloupnosti"},
@@ -229,6 +230,7 @@ class Rule {
         return Rule.VERIFY;
     }
 
+    // todo - add common solveHint function and rename Rule.clue to Rule.common
     // with hint, returning null means that no hintValues changed
     public static clue = {
         // BRUTEFORCE
