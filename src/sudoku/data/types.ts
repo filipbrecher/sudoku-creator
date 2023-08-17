@@ -5,7 +5,7 @@ type BasicRuleType = InsideRuleType | OutsideRuleType;
 type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiven" | "biggestGiven" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
-    "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
+    "disparity" | "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
     "kropki" | "fadedKropki" | "twoThreeKropki" | "doubleKropki" | "kropkiSquared" | "romanIntersection" |
     "XV" | "XVIXV" | "sum" | "difference" | "sumOrDifference" | "sumThenDifference" | "plusMinusLine" | "product" | "quotient" |
     "square" | "prime" | "squarePrime" | "makodoku" |

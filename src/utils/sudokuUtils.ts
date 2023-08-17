@@ -1,16 +1,16 @@
 class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
-        "productInASquare",
+        "disparity", "productInASquare",
         "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-        "skyscraperArrow", "sumArrow", "fortress",
+        "skyscraperArrow", "sumArrow", "meanArrow", "fortress",
         "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
         "extraRegion", "clone", "renban",
     ];
 
     public static REQUIRE_HAS_TASK_RULES: BasicRuleType[] = [
         "starProduct", "palindrome", "arithmeticSequence", "geometricSequence",
-        "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer"
+        "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes", "killer", "killerRepeat"
     ];
 
     // BASIC SUDOKU
@@ -790,6 +790,62 @@ class SudokuUtils {
                     regions
                 );
                 break;
+            case "disparity":
+                regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+                let outlinedRegions: number[][] = [];
+                for (let i = 0; i < sudoku.clues.length; i++) {
+                    if (sudoku.clues[i]._display === Display.region.normal.display) {
+                        outlinedRegions.push(sudoku.clues[i].region);
+                    }
+                }
+
+                let disparityRegions: number[][] = [];
+                for (let i = 0; i < regions.length; i++) {
+                    let region = regions[i];
+                    let isInRegs: [number[], number[]] = [[], []];
+                    for (let j = 0; j < 2; j++) {
+                        for (let k = 0; k < outlinedRegions.length; k++) {
+                            if (outlinedRegions[k].indexOf(region[j]) !== -1) {
+                                isInRegs[j].push(k);
+                            }
+                        }
+                    }
+                    let areAcrossBoldLine = true;
+                    if (isInRegs[0].length === isInRegs[1].length) {
+                        let areSame = true;
+                        for (let j = 0; j < isInRegs[0].length; j++) {
+                            if (isInRegs[0][j] !== isInRegs[1][j]) {
+                                areSame = false;
+                                break;
+                            }
+                        }
+                        if (areSame) {
+                            areAcrossBoldLine = false;
+                        }
+                    }
+                    if (areAcrossBoldLine) {
+                        disparityRegions.push(region);
+                    }
+                }
+
+                regions = disparityRegions;
+                sudoku.hasSolution = false;
+                copy = sudoku.deepcopy();
+                sudoku.addSameCluesDiffRegions(
+                    Solve.pair.disparity.solve,
+                    ruleFlags,
+                    null,
+                    true,
+                    true,
+                    regions
+                );
+                sudoku.updateBuilderTries(200, 1, 200);
+                Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
+                if ( !sudoku.hasSolution) {
+                    console.log("  disparity pair addition was unsuccessful");
+                    return copy;
+                }
+                break;
             case "nonconsecutive":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 solve = digitsRepeatInNormalRegions ? Solve.pair.nonconsecutive.solveDigitsRepeat : Solve.pair.nonconsecutive.solve;
@@ -1085,7 +1141,7 @@ class SudokuUtils {
                     Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log("  productInASquare creation was unsuccessful");
+                    console.log("  productInASquare blackDot creation was unsuccessful");
                     return copy;
                 }
                 break;
@@ -1617,7 +1673,7 @@ class SudokuUtils {
                     Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
                 }
                 if ( !sudoku.hasSolution) {
-                    console.log("  clone region creation was unsuccessful");
+                    console.log("  extraRegion region creation was unsuccessful");
                     return copy;
                 }
                 break;

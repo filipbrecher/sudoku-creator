@@ -706,7 +706,7 @@ class Main {
         // todo - write basicRule and sudokuVariation descriptions/rules - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
 
         // return;
-        // this.create.testRule("pointToBiggest", false, 1000);
+        // this.create.testRule("disparity", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
@@ -823,6 +823,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 6, "antiantelope", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "antiantelope", "region", 3, 3, false, null, 500);
         // creator.nextSudoku = Creator.get.basic(9, 9, "antiwizard", "region", 3, 3, false, null, 500);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "disparity", "region", 2, 3);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "disparity", "irregular", null, null, null, null, 50);
         // creator.nextSudoku = Creator.get.basic(6, 6, "nonconsecutive", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, ["nonconsecutive", "skyscraper"], "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "consecutive", "region", 2, 3);

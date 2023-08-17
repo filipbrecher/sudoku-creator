@@ -32,6 +32,27 @@ class PairRule {
         },
     }
 
+    // no hint - the numbers have opposite parity
+    public static disparity = {
+        solve(binaries: number[]): void {
+            if (BinaryUtils.getOddBits(binaries[0]) === 0) {
+                binaries[1] &= BinaryUtils.getOddMask();
+            }
+            if (BinaryUtils.getEvenBits(binaries[0]) === 0) {
+                binaries[1] &= BinaryUtils.getEvenMask();
+            }
+            if (BinaryUtils.getOddBits(binaries[1]) === 0) {
+                binaries[0] &= BinaryUtils.getOddMask();
+            }
+            if (BinaryUtils.getEvenBits(binaries[1]) === 0) {
+                binaries[0] &= BinaryUtils.getEvenMask();
+            }
+            if (binaries[1] === 0) {
+                binaries[0] = 0;
+            }
+        },
+    }
+
     // no hint
     public static nonconsecutive = {
         solveOneWay(first: number, second: number, digitsRepeat: boolean): number {

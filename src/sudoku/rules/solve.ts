@@ -436,6 +436,11 @@ class Solve {
                 PairRule.anti.solve(binaries);
             },
         },
+        disparity: {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                PairRule.disparity.solve(binaries);
+            },
+        },
         nonconsecutive: {
             solve(flags: number, binaries: number[], fullBinary: number): void {
                 PairRule.nonconsecutive.solve(binaries, false);

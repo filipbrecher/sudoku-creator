@@ -914,7 +914,7 @@ class Creator {
                         ["secondSeenSameParity", 1], ["firstSeenOtherParity", 1], ["secondSeenOtherParity", 1],
                         ["evenOrOdd", 2], ["evenAndOdd", 2], ["even", 2], ["odd", 2], ["smallestGiven", 3], ["biggestGiven", 3],
                         ["antiking", 3], ["antiknight", 3],
-                        ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
+                        ["disparity", 2], ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
                         ["kropki", 3], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
                         ["romanIntersection", 3], ["XV", 3], ["XVIXV", 2],
                         ["sum", 3], ["difference", 3], ["sumOrDifference", 3], ["sumThenDifference", 3], ["plusMinusLine", 3],
@@ -936,7 +936,8 @@ class Creator {
                         ["outside", "outside", 3], ["firstSeenEven", "prvním sudým", 1], ["firstSeenOdd", "prvním lichým", 1],
                         ["firstSeenEvenOrFirstOdd", "prvním lichým nebo sudým", 1], ["secondSeenEvenOrSecondOdd", "druhým lichým nebo sudým", 1],
                         ["secondSeenSameParity", "druhým stejné parity", 1], ["firstSeenOtherParity", "prvním opačné parity", 1],
-                        ["secondSeenOtherParity", "druhým opačné parity", 1], ["nonconsecutive", "nesousledně", 4],
+                        ["secondSeenOtherParity", "druhým opačné parity", 1],
+                        ["disparity", "disparitou", 4], ["nonconsecutive", "nesousledně", 4],
                         ["consecutive", "sousledně", 4], ["greaterThanConsecutive", "souslednými zobáčky", 4],
                         ["greaterThanOrEqual", "ne(rovnostmi)", 4], ["kropki", "kropkami", 4], ["fadedKropki", "vybledlými kropkami", 2],
                         ["twoThreeKropki", "2+3* kropkami", 1], ["doubleKropki", "dvojnásobnými kropkami", 1],
@@ -973,7 +974,7 @@ class Creator {
                                 "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "pointToSmallest", "pointToBiggest"
                             ], // similar rendering - orthogonal and quad + outskirt
 
-                            ["diagonal", "antiking", "antiknight"], // sudoku has hardly any solutions when together
+                            ["diagonal", "antiking", "antiknight", "disparity"], // sudoku has hardly any solutions when together
                             ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "skyscraperArrow"], // similar rules
                             ["evenOrOdd", "evenAndOdd", "even", "odd"], // similar rules
                             ["consecutive", "consecutiveLine"], // similar rules
@@ -1420,9 +1421,11 @@ class Creator {
                                     sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, lilKillerHints);
                                 }
                                 break;
+                            case "disparity":
                             case "nonconsecutive":
+                                solve = data.glue === "disparity" ? Solve.pair.disparity.solve : Solve.pair.nonconsecutive.solveDigitsRepeat;
                                 sudoku.addSameCluesDiffRegions(
-                                    Solve.pair.nonconsecutive.solveDigitsRepeat,
+                                    solve,
                                     null,
                                     null,
                                     true,
