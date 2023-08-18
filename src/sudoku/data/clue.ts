@@ -61,25 +61,25 @@ class Clue {
         // parameter collision inspection
         if ( !this.hasHint) {
             if ( !this.isDefault) {
-                throw "ClueConstructorError: A region clue (with no hints) must be default.";
+                throw "ClueConstructorError: A Clue without a Hint must be default.";
             } else if (this.defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
-                throw "ClueConstructorError: A default region clue (with no hints) can not have a hintPos or a defaultHintValues";
+                throw "ClueConstructorError: A default Clue without a Hint can not have a hintPos or defaultHintValues";
             }
         } else { // this.hasHint
             if ( !this.isDefault) {
                 if (this.defaultHintValues !== null) {
-                    throw "ClueConstructorError: A non-default clue with a Hint can not have a defaultHintValues";
+                    throw "ClueConstructorError: A non-default Clue with a Hint can not have a defaultHintValues";
                 }
             } else { // this.isDefault
                 if (this.hintIsSavedInBoard) {
                     if (this.defaultHintValues !== null) {
-                        throw "ClueConstructorError: A default clue with a hint saved as binary can not have a defaultHintValues." +
+                        throw "ClueConstructorError: A default Clue with hintValues saved as binary can not have defaultHintValues." +
                         " To set a default value, set it in sudoku.board.fullBinary[hintPos]";
                     }
                 } else { // hintValues are not saved in the board
                     if (this.defaultHintValues === null) { // VERY IMPORTANT
-                        throw "ClueConstructorError: A default clue with a Hint saved in the object must have a defaultHintValues." +
-                        " Because then this clue would be redundant and could just be set to non-default.";
+                        throw "ClueConstructorError: A default Clue with hintValues saved in Hint must have defaultHintValues." +
+                        " Because then this Clue could just be set to non-default and work the same way.";
                     }
                 }
             }
@@ -106,7 +106,7 @@ class Clue {
         let newHintValues: HintValues;
         if (this.hasHint) {
             if (hint === null) {
-                throw "ClueSolveFunctionError: Clue object's hasHint === true but given hint is null.";
+                throw "ClueSolveFunctionError: Clue's this.hasHint is true but given hint is null.";
             }
             let oldHintValues = hint.getHintValues(board, this.hintPos);
             let solveType = Rule.getSolveType(binaries, oldHintValues);
