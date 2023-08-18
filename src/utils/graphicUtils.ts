@@ -50,8 +50,13 @@ class GraphicUtils {
         return string;
     }
 
-    public static getTextInWrapperSize(wrapperHeight: number, wrapperWidth: number, text: string): number {
-        let sizeMultiplier = text.length < 3 ? 0.9 : 1 / (text.length**0.75);
+    public static getTextInWrapperSize(wrapperHeight: number, wrapperWidth: number, text: string, scaleText: boolean): number {
+        let sizeMultiplier: number
+        if (scaleText) {
+            sizeMultiplier = text.length < 3 ? 0.9 : (1 / (text.length**0.75));
+        } else {
+            sizeMultiplier = 0.9
+        }
         if (wrapperHeight / wrapperWidth >= 0.9) { // if the text should be sized by width
             return wrapperWidth * sizeMultiplier * 0.6;
         } else { // size the text by height
