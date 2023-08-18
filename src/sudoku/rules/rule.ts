@@ -114,6 +114,7 @@ class Rule {
         "extraRegion", "clone", "killer", "killerRepeat", "renban"
     ];
     public static OUTSIDE_RULES: OutsideRuleType[] = [
+        "loopXLength",
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
         "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct",
         "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
@@ -124,6 +125,7 @@ class Rule {
     public static BASIC_RULES: BasicRuleType[] = (<BasicRuleType[]>Rule.INSIDE_RULES).concat(<BasicRuleType[]>Rule.OUTSIDE_RULES);
     
     private static RULE_TRANSLATIONS: {type: BasicRuleType, en: string, cz: string}[] = [
+        {type: "loopXLength", en: "lengths of X cycles", cz: "délky X cyklů"},
         {type: "skyscraper", en: "skyscraper", cz: "mrakodrapy"}, {type: "skyscraperVisible", en: "visible skyscraper", cz: "viditelné mrakodrapy"},
         {type: "skyscraperFirstHidden", en: "first hidden skyscraper", cz: "první skryté mrakodrapy"},
         {type: "xSkyscraperVisible", en: "X visible skyscraper", cz: "X viditelné mrakodrapy"},

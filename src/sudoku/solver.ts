@@ -5,6 +5,7 @@ class Solver {
         BABY_STRATEGY: 1, // easier than child strategy
         CHILD_STRATEGY: 2, // easier than no_flag strategy
         BRUTEFORCE: 4,
+        CUSTOM_HARD: 8,
     }
 
     public static solveOnce(state: State, solverFlags: number, ruleFlags: number): void {

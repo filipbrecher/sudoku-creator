@@ -258,4 +258,23 @@ class ArrayUtils {
             return array;
         }
     }
+
+    public static deepcopyArray1d(array: any[]): any[] {
+        let output = [];
+        for (const element of array) {
+            output.push(element);
+        }
+        return output;
+    }
+
+    public static deepcopyArray2d(array: any[]): any[] {
+        let output = [];
+        for (const row of array) {
+            output.push(row);
+            for (const element of row) {
+                output[output.length - 1].push(element);
+            }
+        }
+        return output;
+    }
 }

@@ -724,6 +724,8 @@ class Main {
         // return;
         let creator = new Creator();
 
+        // creator.nextSudoku = Creator.get.basic(9, 9, "loopXLength", "region", 3, 3);
+
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
 

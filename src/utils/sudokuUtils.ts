@@ -203,6 +203,15 @@ class SudokuUtils {
         let triesLeft: number; let copy: Sudoku;
         let verticalDirs: number; let horizontalDirs: number; let flattenedDirs: number;
         switch (rule) {
+            case "loopXLength":
+                if (digitsRepeatInNormalRegions) {
+                    throw "loopXLength cannot be added in sudoku, where digits can repeat";
+                }
+                sudoku.addClues(regions.length, Solve.line.loopXLength.solve, ruleFlags, Display.line.loopXLength.display, hasHintPos, false, regions, true, hintPos);
+                // DOESN'T WORK WITH DIAGONAL REGIONS
+                diagonalRegions = [];
+                diagonalHintPos = [];
+                break;
             case "skyscraper":
             case "skyscraperVisible":
             case "skyscraperFirstHidden":

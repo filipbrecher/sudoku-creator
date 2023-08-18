@@ -16,7 +16,8 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiv
     "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" | "offset" |
     "extraRegion" | "clone" | "killer" | "killerRepeat" | "renban";
 
-type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
+type OutsideRuleType = "loopXLength" |
+    "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
     "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "sandwich" | "littleKiller" | "starProduct" |
     "rossini" | "xPositionValue" | "nextToSmallest" | "nextToBiggest" | "outside" |
     "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |

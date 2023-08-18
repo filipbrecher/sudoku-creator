@@ -682,6 +682,33 @@ class Display {
     }
 
     public static line = {
+        loopXLength: {
+            display(frame: Frame, region: [number, number][], hintValues: string[] | null, hintPos: [number, number] | null): void {
+                let renderPosition = Display.clue.getHintPosForDirectionalRegion(region);
+                let square = frame.squares[renderPosition[0]][renderPosition[1]];
+                let text;
+                if (hintValues === null) {
+                    text = "";
+                }
+                else if (hintValues.length === 1) {
+                    text = hintValues[0].split(" ");
+                }
+                else {
+                    text = "?";
+                }
+                let textElement = CellContent.getText(square, text, null, null, null, null, null, 1.7);
+                if (text !== "" && text !== "?") {
+                    let columns = Math.ceil(Math.sqrt(text.length));
+                    let rows = Math.ceil(text.length / columns);
+
+                    // @ts-ignore
+                    let firstChild: HTMLElement = textElement.firstElementChild;
+                    firstChild.style.setProperty("--grid-template-columns", "auto ".repeat(columns));
+                    firstChild.style.setProperty("--grid-template-rows", "auto ".repeat(rows));
+                }
+                square.addContent(textElement);
+            },
+        },
         // first cell is the cell with the arrow
         displaySmallArrowInFirstCell(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
