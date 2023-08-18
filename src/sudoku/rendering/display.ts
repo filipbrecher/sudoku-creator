@@ -1,12 +1,12 @@
 class Display {
     
     // binary displays must be of type: 
-    //      (square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null) => void;
+    //      (square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null) => void;
     
     // clue/custom displays should be of type:
-    //      (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
+    //      (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
     // but this type works also for some reason (but if you want to you parameters, you must include them): 
-    //      (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null) => void;
+    //      (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null) => void;
     
     
     public static none(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -15,19 +15,19 @@ class Display {
 
     public static binary = {
         default: {
-            display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
-                if (square.binary === null || notRenderOne) {
+            display(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
+                if (square.binary === null || doNotRender) {
                     return;
                 }
-                let binaryCount = BinaryUtils.countBits32(square.binary);
-                if (binaryCount > 1 && square.binary === square.fullBinary) {
+                let bitCount = BinaryUtils.countBits32(square.binary);
+                if (bitCount > 1 && square.binary === square.fullBinary) {
                     return;
                 }
                 let text: (number | string)[] | (number | string);
                 let color: string;
                 let textShadow: boolean;
-                if (binaryCount <= 1) {
-                    text = binaryCount === 0 ? "☒" : (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                if (bitCount <= 1) {
+                    text = bitCount === 0 ? "☒" : BinaryUtils.getFirstBitShift(square.binary) + 1;
                     color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
                     textShadow = isNotSameInTask;
                 } else {
@@ -38,10 +38,41 @@ class Display {
                 let div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
                 square.addContent(div);
             },
+            
+            displayMapped(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
+                if (square.binary === null || doNotRender) {
+                    return;
+                }
+                let bitCount = BinaryUtils.countBits32(square.binary);
+                if (parameters === null || parameters.length < bitCount) {
+                    throw "Cannot display mapped binary because parameters are either null or their length is smaller than square.bitCount.";
+                }
+                if (bitCount > 1 && square.binary === square.fullBinary) {
+                    return;
+                }
+                let text: (number | string)[] | (number | string);
+                let color: string;
+                let textShadow: boolean;
+                let shifts = BinaryUtils.binary32ToShifts(square.binary);
+                if (bitCount <= 1) {
+                    text = bitCount === 0 ? "☒" : parameters[shifts[0]];
+                    color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
+                    textShadow = isNotSameInTask;
+                } else {
+                    text = [];
+                    for (let i = 0; i < shifts.length; i++) {
+                        text.push(parameters[shifts[i]]);
+                    }
+                    color = Style.color.darkgray;
+                    textShadow = true;
+                }
+                let div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
+                square.addContent(div);
+            },
         },
 
         testing: {
-            displayIdText(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
+            displayIdText(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
                 let text = square.y * square.frame.sudokuWidth + square.x;
                 let div = CellContent.getText(square, text, null, null, null, null, null, text > 99 ? 1.5 : 1);
                 square.addContent(div);
@@ -49,20 +80,20 @@ class Display {
         },
 
         parquet: {
-            displayByDir(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
-                if (square.binary === null || notRenderOne || parameters === null || parameters.length !== 1) {
+            displayByDir(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
+                if (square.binary === null || doNotRender || parameters === null || parameters.length !== 1) {
                     return;
                 }
                 let direction: number = parameters[0];
-                let binaryCount = BinaryUtils.countBits32(square.binary);
-                if (binaryCount > 1 && square.binary === square.fullBinary) {
+                let bitCount = BinaryUtils.countBits32(square.binary);
+                if (bitCount > 1 && square.binary === square.fullBinary) {
                     return;
                 }
                 let text: (number | string)[] | (number | string);
                 let color: string;
                 let textShadow: boolean;
-                if (binaryCount <= 1) {
-                    text = binaryCount === 0 ? "☒" : (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                if (bitCount <= 1) {
+                    text = bitCount === 0 ? "☒" : BinaryUtils.getFirstBitShift(square.binary) + 1;
                     color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
                     textShadow = isNotSameInTask;
                 } else {
@@ -77,22 +108,22 @@ class Display {
         },
 
         halvedSquares: {
-            displayByDirAndAbovePos(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any | null): void {
-                if (square.binary === null || notRenderOne || parameters === null || parameters.length !== 2) {
+            displayByDirAndAbovePos(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any | null): void {
+                if (square.binary === null || doNotRender || parameters === null || parameters.length !== 2) {
                     return;
                 }
                 let direction: number = parameters[0];
                 let aboveBy: number = parameters[1];
                 let displaySquare = square.frame.squares[square.y - aboveBy][square.x];
-                let binaryCount = BinaryUtils.countBits32(square.binary);
-                if (binaryCount > 1 && square.binary === square.fullBinary) {
+                let bitCount = BinaryUtils.countBits32(square.binary);
+                if (bitCount > 1 && square.binary === square.fullBinary) {
                     return;
                 }
                 let text: (number | string)[] | (number | string);
                 let color: string;
                 let textShadow: boolean;
-                if (binaryCount <= 1) {
-                    text = binaryCount === 0 ? "☒" : (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                if (bitCount <= 1) {
+                    text = bitCount === 0 ? "☒" : BinaryUtils.getFirstBitShift(square.binary) + 1;
                     color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
                     textShadow = isNotSameInTask;
                 } else {
@@ -107,22 +138,22 @@ class Display {
         },
 
         splitSquares: {
-            displayByDirAndAbovePos(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
-                if (square.binary === null || notRenderOne || parameters === null || parameters.length !== 2) {
+            displayByDirAndAbovePos(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
+                if (square.binary === null || doNotRender || parameters === null || parameters.length !== 2) {
                     return;
                 }
                 let direction: number = parameters[0];
                 let aboveBy: number = parameters[1];
                 let displaySquare = square.frame.squares[square.y - aboveBy][square.x];
-                let binaryCount = BinaryUtils.countBits32(square.binary);
-                if (binaryCount > 1 && square.binary === square.fullBinary) {
+                let bitCount = BinaryUtils.countBits32(square.binary);
+                if (bitCount > 1 && square.binary === square.fullBinary) {
                     return;
                 }
                 let text: (number | string)[] | (number | string);
                 let color: string;
                 let textShadow: boolean;
-                if (binaryCount <= 1) {
-                    text = binaryCount === 0 ? "☒" : (BinaryUtils.getFirstBitShift(square.binary) + 1).toString();
+                if (bitCount <= 1) {
+                    text = bitCount === 0 ? "☒" : BinaryUtils.getFirstBitShift(square.binary) + 1;
                     color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
                     textShadow = isNotSameInTask;
                 } else {

@@ -20,20 +20,20 @@ class Renderer {
                 let [y, x] = region[j];
                 let square = frame.squares[y][x];
                 let isNotSameInTask = false;
-                let notRenderOne = false;
+                let doNotRender = false;
                 if (sudoku.hasTask) {
                     let id = y * frame.sudokuWidth + x;
                     if (sudoku.task.board[id] !== frame.state.board[id]) {
                         isNotSameInTask = true;
                     }
-                    if (square.fullBinary === 1 && sudoku.board.defaults.task[id] !== 1) {
+                    if (square.fullBinary !== null && BinaryUtils.countBits32(square.fullBinary) === 1 && sudoku.board.defaults.task[id] !== 1) {
                         isNotSameInTask = true;
                         if (sudoku.task === frame.state) {
-                            notRenderOne = true;
+                            doNotRender = true;
                         }
                     }
                 }
-                binaryDisplay.display(square, isNotSameInTask, notRenderOne);
+                binaryDisplay.display(square, isNotSameInTask, doNotRender);
             }
         }
     }

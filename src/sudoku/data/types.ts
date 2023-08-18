@@ -25,7 +25,7 @@ type ClueSolve =
 // Clue[clueType][rule].display and custom sudoku renders
 type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
 // for renderer
-type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null) => void;
+type BinaryDisplay = (square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null) => void;
 
 // Hint
 type NullFreeHintValues = number[] | string[];
