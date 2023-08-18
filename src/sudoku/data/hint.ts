@@ -2,14 +2,14 @@ class Hint {
 
     public readonly isSavedInBoard: boolean;
     // hintValues saved in this object, hint values saved in the board are not saved here
-    private hintValues: number[] | null = null; // null means that there can be any hint ([] means no hint is possible)
+    private hintValues: HintValues = null; // null means that there can be any hint ([] means no hint is possible)
 
-    constructor(isSavedInBoard: boolean, defaultHintValues: number[] | null) {
+    constructor(isSavedInBoard: boolean, defaultHintValues: HintValues) {
         this.isSavedInBoard = isSavedInBoard;
         this.hintValues = defaultHintValues;
     }
 
-    public getHintValues(board: (number | null)[], hintPos: number | null): number[] | null {
+    public getHintValues(board: (number | null)[], hintPos: number | null): HintValues {
         if (this.isSavedInBoard) {
             if (hintPos === null) {
                 throw "GetHintValuesFunctionError: Can't get hintValues from a board with given hintPos === null.";
@@ -24,22 +24,25 @@ class Hint {
         }
     }
 
-    public setHintValues(board: (number | null)[], hintPos: number | null, values: number[] | null): void {
+    public setHintValues(board: (number | null)[], hintPos: number | null, values: HintValues): void {
         if (values === null) {
             return;
         }
         if (this.isSavedInBoard) {
             if (hintPos === null) {
-                throw "SetHintValuesFunctionError: Can't save hintValues in a board with given hintPos === null.";
+                throw "SetHintValuesFunctionError: Can't save hintValues in board with given hintPos === null.";
             }
-            board[hintPos] = BinaryUtils.numbersToBinary32(values);
+            if (values.length > 0 && typeof values[0] === "string") {
+                throw "SetHintValuesFunctionError: Can't save hintValues of type string[] in board.";
+            }
+            board[hintPos] = BinaryUtils.numbersToBinary32(<number[]>values);
         } else {
             this.hintValues = values;
         }
     }
     
     public deepcopy(): Hint {
-        let objectHintValues: number[] | null = null;
+        let objectHintValues: HintValues = null;
         if (this.hintValues !== null) {
             objectHintValues = ArrayUtils.deepcopy(this.hintValues);
         }

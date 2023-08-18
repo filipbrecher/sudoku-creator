@@ -12,7 +12,7 @@ class Clue {
     public readonly hasHint: boolean;
     public readonly hintIsSavedInBoard: boolean;
     public readonly hintPos: number | null; // if this is set, hintValues in Hint is null and is saved as binary in the board at this position instead
-    public readonly defaultHintValues: number[] | null;
+    public readonly defaultHintValues: HintValues;
 
     constructor(
         solve: ClueSolve,
@@ -23,7 +23,7 @@ class Clue {
         region: number[], // positions of the binaries
         hasHint: boolean = false,
         hintPos: (number | null) = null, // whether we save hintValues in Hint or on the board
-        defaultHintValues: number[] | null = null, // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
+        defaultHintValues: HintValues = null, // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
         removePriority: number | null = null, // 2 by default, -1 means it will be removed last
     ) {
         this._solve = solve;
@@ -39,7 +39,7 @@ class Clue {
         if (removePriority === null) {
             removePriority = 2;
         } else if (removePriority < -1) {
-            throw "Can't set a removePriority of binaries to a value smaller than -1";
+            throw "Can't set a removePriority of binaries to a value smaller than -1.";
         }
         this.removePriority = removePriority;
 
@@ -49,11 +49,14 @@ class Clue {
         this.hintIsSavedInBoard = hintPos !== null;
         this.hintPos = hintPos;
 
-        if (defaultHintValues !== null && defaultHintValues.length === 0) {
-            throw "ClueConstructorError: defaultHintValues can not be an empty array []";
-        } else {
-            this.defaultHintValues = defaultHintValues;
+        if (defaultHintValues !== null) {
+            if (defaultHintValues.length === 0) {
+                throw "ClueConstructorError: defaultHintValues can not be an empty array [].";
+            } else if (this.hintIsSavedInBoard && typeof defaultHintValues[0] === "string") {
+                throw "ClueConstructorError: defaultHintValues can't be of type string[] and the hint saved in the board.";
+            }
         }
+        this.defaultHintValues = defaultHintValues;
 
         // parameter collision inspection
         if ( !this.hasHint) {
@@ -94,7 +97,7 @@ class Clue {
         }
 
         // binaries get changed within the solve function
-        let newHintValues: number[] | null;
+        let newHintValues: HintValues;
         if (this.hasHint) {
             if (hint === null) {
                 throw "ClueSolveFunctionError: Clue object's hasHint === true but given hint is null.";
@@ -114,6 +117,9 @@ class Clue {
                 }
             } else {
                 setHintValues = true;
+            }
+            if (oldHintValues === null && newHintValues === null) {
+                throw "ClueSolveFunctionError: OldHintValues and NewHintValues are both null. This state should be impossible to reach.";
             }
             if (setHintValues) {
                 hint.setHintValues(board, this.hintPos, newHintValues);
@@ -137,7 +143,7 @@ class Clue {
         } else {
             hintPos = null;
         }
-        let hintValues: number[] | null = null;
+        let hintValues: HintValues = null;
         if (this.hasHint && !this.hintIsSavedInBoard) {
             if (hint === null) {
                 throw "ClueDisplayFunctionError: Clue object's hasHint === true but given hint is null.";
@@ -145,7 +151,7 @@ class Clue {
                 hintValues = hint.getHintValues(frame.state.board, this.hintPos);
             }
         }
-        this._display(frame, region, hintValues, hintPos, null);
+        this._display(frame, region, <(number[] & string[]) | null>hintValues, hintPos, null);
     }
 
 

@@ -39,14 +39,20 @@ type FourConnectDataType = {
     normalRegions: [number[][], number[][], number[][], number[][]];
 };
 
+
+// Hint
+type HintValues = number[] | string[] | null;
+
 // Clue[clueType][rule].solve
 type ClueSolve =
     // => number[] are values of possible hints. If it returns null, then nothing changed
     ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => number[] | null) |
+    ((flags: number, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => string[] | null) |
     ((flags: number, binaries: number[], maxBinary: number) => void);
 
 // Clue[clueType][rule].display and custom sudoku renders
-type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
+type ClueDisplay =
+    (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
 // for renderer
 type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null) => void;
 

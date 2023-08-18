@@ -200,7 +200,7 @@ class Rule {
     }
 
 
-    public static getSolveType(binaries: number[], hintValues: number[] | null): number {
+    public static getSolveType(binaries: number[], hintValues: number[] | string[] | null): number {
         let binariesAreKnown = true;
         for (let i = 0; i < binaries.length; i++) {
             let bitCount = BinaryUtils.countBits32(binaries[i])

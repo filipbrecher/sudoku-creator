@@ -231,7 +231,7 @@ class Sudoku {
         region: number[],
         hasHint: boolean = false,
         hintPos: (number | null) = null,
-        defaultHintValues: number[] | null = null,
+        defaultHintValues: HintValues = null,
         removePriority: number | null = null,
     ): void {
         let clue = new Clue(solve, ruleFlags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
@@ -247,7 +247,7 @@ class Sudoku {
         regions: number[][],
         hasHint: boolean = false,
         hintPos: (number | null) = null,
-        defaultHintValues: number[] | null = null,
+        defaultHintValues: HintValues = null,
         removePriority: number | null = null,
     ): void {
         for (let i = 0; i < regions.length; i++) {
@@ -265,11 +265,10 @@ class Sudoku {
         regions: number[][] | number[],
         haveHint: boolean[] | boolean = false,
         hintPoss: (number | null)[] | (number | null) = null,
-        defaultHintValuess: (number[] | null)[] | (number[] | null) = null,
+        defaultHintValuess: (HintValues)[] | (HintValues) = null,
         removePriorities: (number | null)[] | (number | null) = null,
     ): void {
         for (let i = 0; i < count; i++) {
-
             let solve = Array.isArray(solves) ? solves[i] : solves;
             let ruleFlags = Array.isArray(ruleFlagss) ? ruleFlagss[i] : ruleFlagss;
             let display = Array.isArray(displays) ? displays[i] : displays;
@@ -281,17 +280,15 @@ class Sudoku {
             let hintPos = Array.isArray(hintPoss) ? hintPoss[i] : hintPoss;
             let removePriority = Array.isArray(removePriorities) ? removePriorities[i] : removePriorities;
 
-            let defaultHintValues: number[] | null;
+            let defaultHintValues: HintValues;
             if (defaultHintValuess === null) {
                 defaultHintValues = null;
             } else if (defaultHintValuess.length === 0) {
                 throw "addCluesError: defaultHintValuess cannot be an empty array [].";
-            } else if (typeof defaultHintValuess[0] === "number") {
-                // @ts-ignore
-                defaultHintValues = defaultHintValuess;
+            } else if (typeof defaultHintValuess[0] === "number" || typeof defaultHintValuess[0] === "string") {
+                defaultHintValues = <number[] | string[]>defaultHintValuess;
             } else {
-                // @ts-ignore
-                defaultHintValues = defaultHintValuess[i];
+                defaultHintValues = <HintValues>defaultHintValuess[i];
             }
 
             this.addClue(solve, ruleFlags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
