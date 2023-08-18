@@ -1,11 +1,10 @@
 class Rule {
 
-    // todo add custom_hard/hard_strategy based on simon's loopxlength custom_hard
     public static flags = {
         NO_FLAG: 0,
         DEFAULT: 1, // Clue.ruleFlags will be used when calling the _solve function in Clue
-        EASY_STRATEGY: 2, // only saves binaries and clues if the new bitCount/hintValues.length is 1
-        CUSTOM_HARD: 4, // TODO for simon's loopXLength
+        EASY_STRATEGY_INPUT: 4, // input binaries are fullBinary for each cell, but those with 1 bit are with 1 bit
+        EASY_STRATEGY_OUTPUT: 2, // only saves binaries and clues if the new bitCount/hintValues.length is 1
         NAKED_SINGLE: 8, // solve only naked single in normal region rule
         HIDDEN_SINGLE: 16, // solve only hidden single in normal region rule
         NORMAL_DOUBLE: 32,
@@ -237,7 +236,7 @@ class Rule {
         return Rule.VERIFY;
     }
 
-    // todo - make compatible with hintValues: string[]
+
     // with hint, returning null means that no hintValues changed
     public static common = {
         // BRUTEFORCE
@@ -255,7 +254,7 @@ class Rule {
             return extraBitCount;
         },
 
-        bruteforceCycle(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean): number[] {
+        bruteforceCycle(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 
             let extraBitCount = Rule.common.getExtraBitCount(copy, fullBinary, digitsRepeat);
@@ -294,7 +293,7 @@ class Rule {
             return [0];
         },
 
-        solveBinariesWithBruteforce(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: number, digitsRepeat: boolean, possible: number[] | null): void {
+        solveBinariesWithBruteforce(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean, possible: number[] | null): void {
             if (possible === null || possible.length === 0) {
                 possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
             } else {
@@ -335,7 +334,7 @@ class Rule {
             }
         },
 
-        solveAllWithBruteforce(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValues: number[], digitsRepeat: boolean): number[] | null {
+        solveAllWithBruteforce(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValues: NullFreeHintValues, digitsRepeat: boolean): NullFreeHintValues {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
             let newHintValues = [];
             let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
@@ -345,7 +344,7 @@ class Rule {
                 // get all possible binaries for a hintValue;
                 Rule.common.solveBinariesWithBruteforce(rule, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
                 if (copy[0] !== 0) { // if the hintValue is possible
-                    newHintValues.push(hintValues[i])
+                    newHintValues.push(hintValues[i]);
                     for (let j = 0; j < copy.length; j++) {
                         newBinaries[j] |= copy[j];
                     }
@@ -355,22 +354,30 @@ class Rule {
             for (let i = 0; i < binaries.length; i++) {
                 binaries[i] &= newBinaries[i];
             }
-            return newHintValues;
+            return <NullFreeHintValues>newHintValues;
         },
 
         // NO BRUTEFORCE
 
         // VERIFY, SOLVE_HINT
-        solveHint(rule: CommonSolveHintRule, binaries: number[], hintValues: number[]): number[] {
+        solveHint(rule: CommonSolveHintRule, binaries: number[], hintValues: NullFreeHintValues): NullFreeHintValues {
+            // let newHintValue = rule.getHint(binaries);
+            // if (hintValues.indexOf(newHintValue) === -1) {
+            //     binaries[0] = 0;
+            //     return [];
+            // }
+            // return [newHintValue];
             let newHintValue = rule.getHint(binaries);
-            if (hintValues.indexOf(newHintValue) === -1) {
-                binaries[0] = 0;
-                return [];
+            for (let i = 0; i < hintValues.length; i++) {
+                if (hintValues[i] === newHintValue) {
+                    return <NullFreeHintValues>[newHintValue];
+                }
             }
-            return [newHintValue];
+            binaries[0] = 0;
+            return [];
         },
 
-        solveAll(rule: CommonSolveAllRule, binaries: number[], fullBinary: number, hintValues: number[], parameters: any[]): number[] | null {
+        solveAll(rule: CommonSolveAllRule, binaries: number[], fullBinary: number, hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
             let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
             let newHintValues = [];
             for (let i = 0; i < hintValues.length; i++) {
@@ -387,7 +394,7 @@ class Rule {
             for (let i = 0; i < binaries.length; i++) {
                 binaries[i] &= newBinaries[i];
             }
-            return newHintValues;
+            return <NullFreeHintValues>newHintValues;
         },
     }
 }

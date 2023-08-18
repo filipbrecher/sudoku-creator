@@ -746,6 +746,7 @@ class Main {
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
 
+
         // creator.nextSudoku = Creator.get.variations.shifted(9);
         // creator.nextSudoku = Creator.get.variations.parquet(4, true);
         // creator.nextSudoku = Creator.get.variations.parquet(6, true);
@@ -917,67 +918,73 @@ class Main {
         // creator.nextSudoku = Creator.get.figural.beer10x10();
         // creator.nextSudoku = Creator.get.figural.mario16x12();
 
+
         // creator.nextSudoku = Creator.get.testing._44region22();
 
-        // creator.nextSudoku = Creator.get.samurai._66666region23_32();
-        // creator.nextSudoku = Creator.get.samurai._99699();
-        // creator.nextSudoku = Creator.get.samurai._99999();
-        // creator.nextSudoku = Creator.get.samurai.stretched6666();
-        // creator.nextSudoku = Creator.get.samurai.stretched9999();
-        // creator.nextSudoku = Creator.get.samurai.skyscraperMiddleRecursion9999region33();
 
-        // creator.nextSudoku = Creator.get.mashup.ultimate16_9_6_4();
-        // creator.nextSudoku = Creator.get.mashup.clones6_s();
-        // creator.nextSudoku = Creator.get.mashup.killer6_s();
-        // creator.nextSudoku = Creator.get.mashup.differentBinary6_4();
-        // creator.nextSudoku = Creator.get.mashup.sizes99to11();
+        {
+            // creator.nextSudoku = Creator.get.samurai._66666region23_32();
+            // creator.nextSudoku = Creator.get.samurai._99699();
+            // creator.nextSudoku = Creator.get.samurai._99999();
+            // creator.nextSudoku = Creator.get.samurai.stretched6666();
+            // creator.nextSudoku = Creator.get.samurai.stretched9999();
+            // creator.nextSudoku = Creator.get.samurai.skyscraperMiddleRecursion9999region33();
 
-        // creator.nextSudoku = Creator.get.skyscraper.nonconsecutiveHints66region23();
-        // creator.nextSudoku = Creator.get.skyscraper.recursionTopLeft66region23();
-        // creator.nextSudoku = Creator.get.skyscraper.recursion99region33();
-        // creator.nextSudoku = Creator.get.skyscraper.recursion66region23();
-        // creator.nextSudoku = Creator.get.skyscraper.recursion44region22();
-        // creator.nextSudoku = Creator.get.skyscraper.renbanRegionsInHintsRecursion66region23();
+            // creator.nextSudoku = Creator.get.mashup.ultimate16_9_6_4();
+            // creator.nextSudoku = Creator.get.mashup.clones6_s();
+            // creator.nextSudoku = Creator.get.mashup.killer6_s();
+            // creator.nextSudoku = Creator.get.mashup.differentBinary6_4();
+            // creator.nextSudoku = Creator.get.mashup.sizes99to11();
 
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.topLeft66region23();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues66IrregularRegion();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues66region23Diagonal();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues55();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues55Diagonal();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues44region22();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues44();
-        // creator.nextSudoku = Creator.get.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23();
+            // creator.nextSudoku = Creator.get.skyscraper.nonconsecutiveHints66region23();
+            // creator.nextSudoku = Creator.get.skyscraper.recursionTopLeft66region23();
+            // creator.nextSudoku = Creator.get.skyscraper.recursion99region33();
+            // creator.nextSudoku = Creator.get.skyscraper.recursion66region23();
+            // creator.nextSudoku = Creator.get.skyscraper.recursion44region22();
+            // creator.nextSudoku = Creator.get.skyscraper.renbanRegionsInHintsRecursion66region23();
 
-        // creator.nextSudoku = Creator.get.killer.noClues99IrregularRegion();
-        // creator.nextSudoku = Creator.get.killer.noClues99region33();
-        // creator.nextSudoku = Creator.get.killer.customDonut99region33();
-        // creator.nextSudoku = Creator.get.killer.customHoles99region33();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.topLeft66region23();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues66IrregularRegion();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues66region23Diagonal();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues55();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues55Diagonal();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues44region22();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.noClues44();
+            // creator.nextSudoku = Creator.get.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23();
 
-        // creator.nextSudoku = Creator.get.renban.custom66region23();
+            // creator.nextSudoku = Creator.get.killer.noClues99IrregularRegion();
+            // creator.nextSudoku = Creator.get.killer.noClues99region33();
+            // creator.nextSudoku = Creator.get.killer.customDonut99region33();
+            // creator.nextSudoku = Creator.get.killer.customHoles99region33();
 
-        // creator.nextSudoku = Creator.get.palindrome.longestTry66region23();
-        // creator.nextSudoku = Creator.get.palindrome.longLong66region23();
-        // creator.nextSudoku = Creator.get.palindrome.long66region23();
-        // creator.nextSudoku = Creator.get.palindrome.long99region33();
+            // creator.nextSudoku = Creator.get.renban.custom66region23();
 
-        // creator.nextSudoku = Creator.get.nonconsecutive.rows99region33();
-        // creator.nextSudoku = Creator.get.nonconsecutive.regions66region23();
-        // creator.nextSudoku = Creator.get.nonconsecutive.diagonally99();
-        // creator.nextSudoku = Creator.get.nonconsecutive.diagonally66();
-        // creator.nextSudoku = Creator.get.nonconsecutive.diagonallyDownRight99region33();
-        // creator.nextSudoku = Creator.get.nonconsecutive.diagonallyDownRight66region23();
-        // creator.nextSudoku = Creator.get.nonconsecutive.knight66region23();
-        // creator.nextSudoku = Creator.get.nonconsecutive.camel99();
+            // creator.nextSudoku = Creator.get.palindrome.longestTry66region23();
+            // creator.nextSudoku = Creator.get.palindrome.longLong66region23();
+            // creator.nextSudoku = Creator.get.palindrome.long66region23();
+            // creator.nextSudoku = Creator.get.palindrome.long99region33();
 
-        // creator.nextSudoku = Creator.get.consecutive.line66region23();
-        // creator.nextSudoku = Creator.get.consecutive.line99region33();
+            // creator.nextSudoku = Creator.get.nonconsecutive.rows99region33();
+            // creator.nextSudoku = Creator.get.nonconsecutive.regions66region23();
+            // creator.nextSudoku = Creator.get.nonconsecutive.diagonally99();
+            // creator.nextSudoku = Creator.get.nonconsecutive.diagonally66();
+            // creator.nextSudoku = Creator.get.nonconsecutive.diagonallyDownRight99region33();
+            // creator.nextSudoku = Creator.get.nonconsecutive.diagonallyDownRight66region23();
+            // creator.nextSudoku = Creator.get.nonconsecutive.knight66region23();
+            // creator.nextSudoku = Creator.get.nonconsecutive.camel99();
+
+            // creator.nextSudoku = Creator.get.consecutive.line66region23();
+            // creator.nextSudoku = Creator.get.consecutive.line99region33();
+
+        }
+
 
         // creator.printOnce(true, true);
         creator.printInBatches(1, true, true);
 
-        // this.testing();
 
+        // this.testing();
 
 
         let now = new Date().getTime();

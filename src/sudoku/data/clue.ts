@@ -61,25 +61,25 @@ class Clue {
         // parameter collision inspection
         if ( !this.hasHint) {
             if ( !this.isDefault) {
-                throw "ClueConstructorError: A clue with no hints must be default.";
+                throw "ClueConstructorError: A Clue without a Hint must be default.";
             } else if (this.defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
-                throw "ClueConstructorError: A default clue with no hints can not have a hintPos or a defaultHintValues";
+                throw "ClueConstructorError: A default Clue without a Hint can not have a hintPos or defaultHintValues";
             }
         } else { // this.hasHint
             if ( !this.isDefault) {
                 if (this.defaultHintValues !== null) {
-                    throw "ClueConstructorError: A non-default clue with a Hint can not have a defaultHintValues";
+                    throw "ClueConstructorError: A non-default Clue with a Hint can not have a defaultHintValues";
                 }
             } else { // this.isDefault
                 if (this.hintIsSavedInBoard) {
                     if (this.defaultHintValues !== null) {
-                        throw "ClueConstructorError: A default clue with a hint saved as binary can not have a defaultHintValues." +
+                        throw "ClueConstructorError: A default Clue with hintValues saved as binary can not have defaultHintValues." +
                         " To set a default value, set it in sudoku.board.fullBinary[hintPos]";
                     }
                 } else { // hintValues are not saved in the board
                     if (this.defaultHintValues === null) { // VERY IMPORTANT
-                        throw "ClueConstructorError: A default clue with a Hint saved in the object must have a defaultHintValues." +
-                        " Because then this clue would be redundant and could just be set to non-default.";
+                        throw "ClueConstructorError: A default Clue with hintValues saved in Hint must have defaultHintValues." +
+                        " Because then this Clue could just be set to non-default and work the same way.";
                     }
                 }
             }
@@ -89,18 +89,24 @@ class Clue {
     public solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], ruleFlags: number): void {
         let flags = ruleFlags === Rule.flags.DEFAULT ? this.ruleFlags : ruleFlags;
 
-        let binaries = [];
+        let binaries: number[] = [];
         let maxBinary = 0;
         for (let i = 0; i < this.region.length; i++) {
-            binaries.push(board[this.region[i]]!);
-            maxBinary |= fullBinaries[this.region[i]]!;
+            let binary = <number>board[this.region[i]];
+            let fullBinary = <number>fullBinaries[this.region[i]];
+            if ((flags & Rule.flags.EASY_STRATEGY_INPUT) === 0 || BinaryUtils.countBits32(binary) === 1) {
+                binaries.push(binary);
+            } else {
+                binaries.push(fullBinary);
+            }
+            maxBinary |= fullBinary;
         }
 
         // binaries get changed within the solve function
         let newHintValues: HintValues;
         if (this.hasHint) {
             if (hint === null) {
-                throw "ClueSolveFunctionError: Clue object's hasHint === true but given hint is null.";
+                throw "ClueSolveFunctionError: Clue's this.hasHint is true but given hint is null.";
             }
             let oldHintValues = hint.getHintValues(board, this.hintPos);
             let solveType = Rule.getSolveType(binaries, oldHintValues);
@@ -111,7 +117,7 @@ class Clue {
                 newHintValues = this._solve(flags, binaries, maxBinary, ArrayUtils.deepcopy(oldHintValues), solveType)!;
             }
             let setHintValues = false;
-            if (oldHintValues !== null && newHintValues !== null && (flags & Rule.flags.EASY_STRATEGY) !== 0) {
+            if (oldHintValues !== null && newHintValues !== null && (flags & Rule.flags.EASY_STRATEGY_OUTPUT) !== 0) {
                 if (newHintValues.length < 2) {
                     setHintValues = true;
                 }
@@ -129,7 +135,7 @@ class Clue {
         }
 
         for (let i = 0; i < this.region.length; i++) {
-            if ((flags & Rule.flags.EASY_STRATEGY) === 0 || BinaryUtils.countBits32(binaries[i]) < 2) {
+            if ((flags & Rule.flags.EASY_STRATEGY_OUTPUT) === 0 || BinaryUtils.countBits32(binaries[i]) < 2) {
                 board[this.region[i]]! &= binaries[i];
             }
         }

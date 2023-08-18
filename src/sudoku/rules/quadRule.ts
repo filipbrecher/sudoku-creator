@@ -2,9 +2,9 @@ class QuadRule {
     // region - always four squares in the order from top left in the clockwise direction
     
 
-    private static solveAllCommon(rule: CommonSolveAllQuadRule, binaries: number[], hintValues: number[], parameters: any[]): number[] {
+    private static solveAllCommon(rule: CommonSolveAllQuadRule, binaries: number[], hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
         let newBinaries = [0, 0, 0, 0];
-        let newHintValues: number[] = [];
+        let newHintValues = [];
         for (let i = 0; i < hintValues.length; i++) {
             let copy = ArrayUtils.deepcopy(binaries);
             rule.solveBinaries(copy, hintValues[i], parameters);
@@ -18,7 +18,7 @@ class QuadRule {
         for (let i = 0; i < 4; i++) {
             binaries[i] &= newBinaries[i];
         }
-        return newHintValues;
+        return <NullFreeHintValues>newHintValues;
     }
 
     // hint - four numbers that appear in the 2x2 region
@@ -218,7 +218,7 @@ class QuadRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number): HintValues {
             let _this = QuadRule.quadruple;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -377,7 +377,7 @@ class QuadRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number): HintValues {
             let _this = QuadRule.fullOrHalf;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -418,7 +418,7 @@ class QuadRule {
             return true;
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = QuadRule.quadSum;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -510,7 +510,7 @@ class QuadRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = QuadRule.clockface;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -626,7 +626,7 @@ class QuadRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = QuadRule.productInASquare;
             switch (solveType) {
                 case (Rule.GET_HINT):
