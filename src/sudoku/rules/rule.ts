@@ -1,11 +1,10 @@
 class Rule {
 
-    // todo add custom_hard/hard_strategy based on simon's loopxlength custom_hard
     public static flags = {
         NO_FLAG: 0,
         DEFAULT: 1, // Clue.ruleFlags will be used when calling the _solve function in Clue
-        EASY_STRATEGY: 2, // only saves binaries and clues if the new bitCount/hintValues.length is 1
-        CUSTOM_HARD: 4, // TODO for simon's loopXLength
+        EASY_STRATEGY_INPUT: 4, // input binaries are fullBinary for each cell, but those with 1 bit are with 1 bit
+        EASY_STRATEGY_OUTPUT: 2, // only saves binaries and clues if the new bitCount/hintValues.length is 1
         NAKED_SINGLE: 8, // solve only naked single in normal region rule
         HIDDEN_SINGLE: 16, // solve only hidden single in normal region rule
         NORMAL_DOUBLE: 32,
@@ -253,7 +252,7 @@ class Rule {
             return extraBitCount;
         },
 
-        bruteforceCycle(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: NullFreeHintValue, digitsRepeat: boolean): number[] {
+        bruteforceCycle(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 
             let extraBitCount = Rule.common.getExtraBitCount(copy, fullBinary, digitsRepeat);
@@ -292,7 +291,7 @@ class Rule {
             return [0];
         },
 
-        solveBinariesWithBruteforce(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: NullFreeHintValue, digitsRepeat: boolean, possible: number[] | null): void {
+        solveBinariesWithBruteforce(rule: CommonBruteforceRule, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean, possible: number[] | null): void {
             if (possible === null || possible.length === 0) {
                 possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
             } else {

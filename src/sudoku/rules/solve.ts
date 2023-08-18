@@ -136,7 +136,7 @@ class Solve {
         },
         loopXLength: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
-                return LineRule.loopXLength.solve(binaries, fullBinary, hintValues, solveType, (flags & Rule.flags.CUSTOM_HARD) !== 0);
+                return LineRule.loopXLength.solve(binaries, fullBinary, hintValues, solveType);
             },
         },
         nextToSmallest: {

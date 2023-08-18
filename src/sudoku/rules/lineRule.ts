@@ -130,41 +130,22 @@ class LineRule {
             return true;
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number, isCustomHard: boolean): HintValues {
+        solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             let _this = LineRule.loopXLength;
-            let output: HintValues;
-            let binaries2 = ArrayUtils.createArray1d(binaries.length, fullBinary);
-            for (let i = 0; i < binaries.length; i++) {
-                if (BinaryUtils.countBits32(binaries[i]) === 1) {
-                    binaries2[i] = binaries[i];
-                }
-            }
-            if (isCustomHard) {
-                binaries2 = binaries;
-            }
             switch (solveType) {
                 case (Rule.GET_HINT):
-                    output = [_this.getHint(binaries)];
-                    break;
+                    return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    output = Rule.common.solveHint(_this, binaries2, hintValues!);
-                    break;
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
-                    Rule.common.solveBinariesWithBruteforce(_this, binaries2, fullBinary, hintValues![0], false, null);
-                    output = null;
-                    break;
+                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], false, null);
+                    return null;
                 case (Rule.SOLVE_ALL):
-                    output = Rule.common.solveAllWithBruteforce(_this, binaries2, fullBinary, hintValues!, false);
-                    break;
+                    return Rule.common.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, false);
                 default:
-                    output = null;
-                    break;
+                    return null;
             }
-            for (let i = 0; i < binaries.length; i++) {
-                binaries[i] &= binaries2[i];
-            }
-            return output;
         },
     };
     
