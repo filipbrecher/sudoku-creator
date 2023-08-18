@@ -1,14 +1,16 @@
 class Rule {
 
+    // todo add custom_hard/hard_strategy based on simon's loopxlength custom_hard
     public static flags = {
         NO_FLAG: 0,
         DEFAULT: 1, // Clue.ruleFlags will be used when calling the _solve function in Clue
         EASY_STRATEGY: 2, // only saves binaries and clues if the new bitCount/hintValues.length is 1
-        NAKED_SINGLE: 4, // solve only naked single in normal region rule
-        HIDDEN_SINGLE: 8, // solve only hidden single in normal region rule
-        NORMAL_DOUBLE: 16,
-        NORMAL_TRIPLE: 32,
-        DEFAULT_NORMAL_REGION_FLAG: 32 // Rule.flags.NORMAL_TRIPLE
+        CUSTOM_HARD: 4, // TODO for simon's loopXLength
+        NAKED_SINGLE: 8, // solve only naked single in normal region rule
+        HIDDEN_SINGLE: 16, // solve only hidden single in normal region rule
+        NORMAL_DOUBLE: 32,
+        NORMAL_TRIPLE: 64,
+        DEFAULT_NORMAL_REGION_FLAG: 64 // Rule.flags.NORMAL_TRIPLE - flag set by default to regions with Solve.region.normal.solve in SudokuUtils
     }
 
     // CLUE WITH HINT
@@ -114,10 +116,9 @@ class Rule {
         "extraRegion", "clone", "killer", "killerRepeat", "renban"
     ];
     public static OUTSIDE_RULES: OutsideRuleType[] = [
-        "loopXLength",
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
         "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct",
-        "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
+        "rossini", "xPositionValue", "loopXLength", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity"
@@ -125,7 +126,6 @@ class Rule {
     public static BASIC_RULES: BasicRuleType[] = (<BasicRuleType[]>Rule.INSIDE_RULES).concat(<BasicRuleType[]>Rule.OUTSIDE_RULES);
     
     private static RULE_TRANSLATIONS: {type: BasicRuleType, en: string, cz: string}[] = [
-        {type: "loopXLength", en: "lengths of X cycles", cz: "délky X cyklů"},
         {type: "skyscraper", en: "skyscraper", cz: "mrakodrapy"}, {type: "skyscraperVisible", en: "visible skyscraper", cz: "viditelné mrakodrapy"},
         {type: "skyscraperFirstHidden", en: "first hidden skyscraper", cz: "první skryté mrakodrapy"},
         {type: "xSkyscraperVisible", en: "X visible skyscraper", cz: "X viditelné mrakodrapy"},
@@ -134,7 +134,7 @@ class Rule {
         {type: "evenOddSum", en: "outside sum of evens/odds", cz: "vnější sudé/liché součty"},
         {type: "sandwich", en: "sandwich", cz: "sendvič"}, {type: "littleKiller", en: "little killer", cz: "zabijáček"},
         {type: "starProduct", en: "star producct", cz: "hvězdné součiny"}, {type: "rossini", en: "rossini", cz: "rossini"},
-        {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"},
+        {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"}, {type: "loopXLength", en: "lengths of X cycles", cz: "délky X cyklů"},
         {type: "nextToSmallest", en: "next to smallest", cz: "vedle nejmenšího"}, {type: "nextToBiggest", en: "next to biggest", cz: "vedle největšího"},
         {type: "outside", en: "outside", cz: "outside"},
         {type: "firstSeenEven", en: "first seen even", cz: "první sudé"}, {type: "secondSeenEven", en: "second seen even", cz: "druhé sudé"},

@@ -1,5 +1,6 @@
 class Builder {
 
+    // todo move count/print_all_solutions to solver by making a new function there
     public static flags = {
         NO_FLAG: 0,
         BUILD_ONLY_SOLUTION: 1,

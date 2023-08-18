@@ -703,10 +703,10 @@ class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // todo - write basicRule and sudokuVariation descriptions/rules - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
+        // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
 
         // return;
-        // this.create.testRule("evenAndOdd", false, 1000);
+        // this.create.testRule("loopXLength", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
@@ -723,8 +723,6 @@ class Main {
 
         // return;
         let creator = new Creator();
-
-        // creator.nextSudoku = Creator.get.basic(9, 9, "loopXLength", "region", 3, 3);
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
@@ -780,6 +778,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "starProduct", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "rossini", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "loopXLength", "region", 2, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "loopXLength", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "nextToSmallest", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3, true, false);

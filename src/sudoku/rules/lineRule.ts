@@ -1,7 +1,8 @@
 class LineRule {
     // region - a line of cells which is considered to be in order (but the order may not matter for some rules), has length bigger than 1
-    
 
+
+    // TODO add description
     public static loopXLength = {
         getHint(binaries: number[]): string {
             let shifts = [];
@@ -147,7 +148,7 @@ class LineRule {
                     break;
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    // @ts-ignore // TODO: Support string hint values for bruteforce
+                    // @ts-ignore // TODO: Support string hint values
                     output = Rule.common.solveHint(_this, binaries2, hintValues);
                     break;
                 case (Rule.SOLVE_BINARIES):

@@ -54,11 +54,6 @@ class Solve {
     }
 
     public static line = {
-        loopXLength: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): string[] | null {
-                return LineRule.loopXLength.solve(binaries, fullBinary, hintValues, solveType, (flags & Solver.flags.CUSTOM_HARD) !== 0);
-            },
-        },
         skyscraper: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
                 return LineRule.skyscraper.solve(binaries, fullBinary, hintValues, solveType, false);
@@ -137,6 +132,11 @@ class Solve {
             },
             solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): number[] | null {
                 return LineRule.xPositionValue.solve(binaries, fullBinary, hintValues, solveType, true);
+            },
+        },
+        loopXLength: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): string[] | null {
+                return LineRule.loopXLength.solve(binaries, fullBinary, hintValues, solveType, (flags & Rule.flags.CUSTOM_HARD) !== 0);
             },
         },
         nextToSmallest: {

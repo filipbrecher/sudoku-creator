@@ -35,7 +35,7 @@ class Hint {
             if (values.length > 0 && typeof values[0] === "string") {
                 throw "SetHintValuesFunctionError: Can't save hintValues of type string[] in board.";
             }
-            board[hintPos] = BinaryUtils.numbersToBinary32(<number[]>values);
+            board[hintPos]! &= BinaryUtils.numbersToBinary32(<number[]>values);
         } else {
             this.hintValues = values;
         }

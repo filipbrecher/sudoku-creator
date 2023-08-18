@@ -267,7 +267,7 @@ class ArrayUtils {
         return output;
     }
 
-    public static deepcopyArray2d(array: any[]): any[] {
+    public static deepcopyArray2d(array: any[][]): any[][] {
         let output = [];
         for (const row of array) {
             output.push(row);

@@ -907,7 +907,7 @@ class Creator {
                         ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
                         ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3], ["evenOddSum", 3],
                         ["sandwich", 3], ["littleKiller", 3], ["starProduct", 3], ["rossini", 3],
-                        ["xPositionValue", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
+                        ["xPositionValue", 3], ["loopXLength", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
                         ["firstSeenEven", 1], ["secondSeenEven", 1], ["firstSeenOdd", 1], ["secondSeenOdd", 1],
                         ["firstSeenEvenOrFirstOdd", 1], ["secondSeenEvenOrSecondOdd", 1],
                         ["firstSeenEvenFirstOdd", 1], ["firstSeenEvenSecondOdd", 1], ["secondSeenEvenFirstOdd", 1], ["secondSeenEvenSecondOdd", 1],
@@ -959,8 +959,10 @@ class Creator {
                         noRulesName: "normální",
                         incompatibleRules: [
                             [
-                                "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree",
-                                "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct", "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
+                                "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
+                                "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum",
+                                "sandwich", "littleKiller", "starProduct", "rossini", "xPositionValue", "loopXLength",
+                                "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
                                 "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",

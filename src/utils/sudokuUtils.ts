@@ -1,5 +1,7 @@
 class SudokuUtils {
 
+    // TODO add something to tell for which rules we need padding
+
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "disparity", "productInASquare",
         "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
@@ -203,15 +205,6 @@ class SudokuUtils {
         let triesLeft: number; let copy: Sudoku;
         let verticalDirs: number; let horizontalDirs: number; let flattenedDirs: number;
         switch (rule) {
-            case "loopXLength":
-                if (digitsRepeatInNormalRegions) {
-                    throw "loopXLength cannot be added in sudoku, where digits can repeat";
-                }
-                sudoku.addClues(regions.length, Solve.line.loopXLength.solve, ruleFlags, Display.line.loopXLength.display, hasHintPos, false, regions, true, hintPos);
-                // DOESN'T WORK WITH DIAGONAL REGIONS
-                diagonalRegions = [];
-                diagonalHintPos = [];
-                break;
             case "skyscraper":
             case "skyscraperVisible":
             case "skyscraperFirstHidden":
@@ -586,6 +579,24 @@ class SudokuUtils {
                     null,
                     removePriority
                 );
+                break;
+            case "loopXLength":
+                if (digitsRepeatInNormalRegions) {
+                    throw "loopXLength cannot be added in sudoku, where digits can repeat.";
+                }
+                sudoku.addClues(
+                    regions.length,
+                    Solve.line.loopXLength.solve,
+                    ruleFlags,
+                    Display.line.loopXLength.display,
+                    hasHintPos,
+                    false,
+                    regions,
+                    true,
+                    hintPos);
+                // DOESN'T WORK WITH DIAGONAL REGIONS
+                diagonalRegions = [];
+                diagonalHintPos = [];
                 break;
             case "sandwich":
             case "nextToSmallest":

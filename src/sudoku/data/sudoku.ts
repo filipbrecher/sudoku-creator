@@ -1,6 +1,7 @@
 class Sudoku {
     public name: string | null = null;
     public renderScope: {from: {y: number, x: number}, to: {y: number, x: number}} | null = null; // anything outside the renderScope won't be rendered
+    // TODO - add padding for renderer setting possibility
 
     public readonly height: number;
     public readonly width: number;
