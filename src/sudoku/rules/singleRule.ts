@@ -15,7 +15,7 @@ class SingleRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, solveEven: boolean, solveOdd: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, solveEven: boolean, solveOdd: boolean): HintValues {
             let _this = SingleRule.evenOdd;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -67,7 +67,7 @@ class SingleRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): HintValues {
             let _this = SingleRule.smallestBiggestGiven;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -140,7 +140,7 @@ class SingleRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): HintValues {
             let _this = SingleRule.smallestBiggestGivenVariation;
             switch (solveType) {
                 case (Rule.GET_HINT):

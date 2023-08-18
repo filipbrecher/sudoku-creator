@@ -253,7 +253,7 @@ class RegionRule {
             return true!;
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = RegionRule.killer;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -274,7 +274,7 @@ class RegionRule {
 
     // hint is the average of all the binaries
     public static mean = {
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let killer = RegionRule.killer;
             let killerHintValues: number[] | null;
             if (hintValues === null) {
@@ -302,7 +302,7 @@ class RegionRule {
                     Rule.common.solveBinariesWithBruteforce(killer, binaries, fullBinary, killerHintValues![0], digitsRepeat, null);
                     break;
                 case (Rule.SOLVE_ALL):
-                    newHintValues = Rule.common.solveAllWithBruteforce(killer, binaries, fullBinary, killerHintValues!, digitsRepeat);
+                    newHintValues = <number[]>Rule.common.solveAllWithBruteforce(killer, binaries, fullBinary, killerHintValues!, digitsRepeat);
                     break;
                 default:
                     break;
@@ -347,7 +347,7 @@ class RegionRule {
             return true!;
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = RegionRule.starProduct;
             let actualBins = [];
             for (let i = 1; i < binaries.length; i++) {
@@ -375,7 +375,7 @@ class RegionRule {
                     updatedHintValues = null;
                     break;
                 case (Rule.SOLVE_ALL):
-                    updatedHintValues = Rule.common.solveAllWithBruteforce(_this, actualBins, fullBinary, hintValues!, digitsRepeat);
+                    updatedHintValues = <number[]>Rule.common.solveAllWithBruteforce(_this, actualBins, fullBinary, hintValues!, digitsRepeat);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
@@ -524,7 +524,7 @@ class RegionRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = RegionRule.mines;
             let mines = 0;
             let mineCount = Math.floor(BinaryUtils.countBits32(fullBinary)**0.5);

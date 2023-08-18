@@ -18,8 +18,8 @@ type FourConnectDataType = {
 // Clue[clueType][rule].solve
 type ClueSolve =
 // => number[] are values of possible hints. If it returns null, then nothing changed
-    ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => number[] | null) |
-    ((flags: number, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => string[] | null) |
+    ((flags: number, binaries: number[], maxBinary: number, hintValues: HintValues, solveType: number) => HintValues) |
+    // ((flags: number, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => HintValues) |
     ((flags: number, binaries: number[], maxBinary: number) => void);
 
 // Clue[clueType][rule].display and custom sudoku renders
@@ -29,6 +29,8 @@ type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: bo
 
 // Hint
 type HintValues = number[] | string[] | null;
+type NullFreeHintValues = number[] | string[];
+type NullFreeHintValue = number | string;
 
 
 // Rule
@@ -58,10 +60,10 @@ type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidd
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
 // Rule.common
-type CommonBruteforceRule = { getHint(binaries: number[]): number, assessHintLimit(binaries: number[], hintValue: number): boolean };
-type CommonSolveHintRule = { getHint(binaries: number[]): number };
-type CommonSolveAllRule = { solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void };
+type CommonBruteforceRule = { getHint(binaries: number[]): number | string, assessHintLimit(binaries: number[], hintValue: number | string): boolean };
+type CommonSolveHintRule = { getHint(binaries: number[]): number | string };
+type CommonSolveAllRule = { solveBinaries(binaries: number[], fullBinary: number, hintValue: number | string, parameters: any[]): void };
 
-type CommonSolveAllQuadRule = { solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void };
-type CommonSolveAllPairRule = { solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void };
+type CommonSolveAllQuadRule = { solveBinaries(binaries: number[], hintValue: number | string, parameters: any[]): void };
+type CommonSolveAllPairRule = { solveBinaries(binaries: number[], hintValue: number | string, parameters: any[]): void };
 

@@ -2,9 +2,9 @@ class PairRule {
     // region - always a pair of two cells
     
 
-    private static solveAllCommon(rule: CommonSolveAllPairRule, binaries: number[], hintValues: number[], parameters: any[]): number[] {
+    private static solveAllCommon(rule: CommonSolveAllPairRule, binaries: number[], hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
         let newBinaries = [0, 0];
-        let newHintValues: number[] = [];
+        let newHintValues = [];
         for (let i = 0; i < hintValues.length; i++) {
             let copy = ArrayUtils.deepcopy(binaries);
             rule.solveBinaries(copy, hintValues[i], parameters);
@@ -16,7 +16,7 @@ class PairRule {
         }
         binaries[0] &= newBinaries[0];
         binaries[1] &= newBinaries[1];
-        return newHintValues;
+        return <NullFreeHintValues>newHintValues;
     }
 
     // no hint - digits aren't the same - antiknight, antiking, etc.
@@ -115,7 +115,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.consecutive;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -159,7 +159,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.greaterThanConsecutive;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -210,7 +210,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number): HintValues {
             let _this = PairRule.greaterThanOrEqual;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -317,7 +317,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.kropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -372,7 +372,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.fadedKropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -459,7 +459,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.twoThreeKropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -528,7 +528,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.doubleKropki;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -646,7 +646,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.kropkiSquared;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -698,7 +698,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.romanIntersection;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -778,7 +778,7 @@ class PairRule {
             }
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, sums: number[]): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, sums: number[]): HintValues {
             let _this = PairRule.romanSum;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -827,7 +827,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.sum;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -873,7 +873,7 @@ class PairRule {
             binaries[0] &= (binaries[1] << hintValue) | (binaries[1] >>> hintValue);
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.difference
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -938,7 +938,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.sumOrDifference;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1006,7 +1006,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.sumThenDifference;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1110,7 +1110,7 @@ class PairRule {
             binaries[2] &= newBinaries[2];
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isPlus: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isPlus: boolean): HintValues {
             let _this = PairRule.plusMinusLine;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1166,7 +1166,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.product;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1229,7 +1229,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.quotient;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1321,7 +1321,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], hintValues: number[] | null, solveType: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): HintValues {
             let _this = PairRule.squarePrime;
             switch (solveType) {
                 case (Rule.GET_HINT):
@@ -1422,7 +1422,7 @@ class PairRule {
             binaries[1] = newSecond;
         },
 
-        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): number[] | null {
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = PairRule.makodoku;
             let maxSize = BinaryUtils.getLastBitShift(fullBinary) + 1;
             switch (solveType) {
