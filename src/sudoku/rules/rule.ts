@@ -85,12 +85,20 @@ class Rule {
         [1, 2, 2, 1, 0, 1, 2, 2, 11, 10, 11, 12, 12, 11, 10, 11, 12, 12, 21, 20, 21, 22, 22, 21, 20, 21, 22, 22, 31, 30, 31, 32]
     ];
 
+
+    public static INCREASE_MARGIN_RULES: BasicRuleType[] = [
+        "childSudoku",
+    ]
+    public static INCREASE_MARGIN_RULES_SOLVE_FUNCTIONS: { [key: string]: ClueSolve } = {
+        childSudoku: Solve.line.childSudoku.solve,
+    }
+
     // "groupSum" only when digits do not repeat
     public static CAN_HAVE_NO_GIVENS: BasicRuleType[] = [
         "skyscraperFirstHidden", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "starProduct",
         "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
-        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
+        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity", "childSudoku",
         "smallestGiven", "biggestGiven",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
@@ -122,7 +130,7 @@ class Rule {
         "rossini", "xPositionValue", "loopXLength", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
-        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity"
+        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity", "childSudoku"
     ];
     public static BASIC_RULES: BasicRuleType[] = (<BasicRuleType[]>Rule.INSIDE_RULES).concat(<BasicRuleType[]>Rule.OUTSIDE_RULES);
     
@@ -149,6 +157,7 @@ class Rule {
         {type: "secondSeenSameParity", en: "second seen same parity", cz: "druhé stejné parity"},
         {type: "firstSeenOtherParity", en: "first seen other parity", cz: "první opačné parity"},
         {type: "secondSeenOtherParity", en: "second seen other parity", cz: "druhé opačné parity"},
+        {type: "childSudoku", en: "child sudoku", cz: "dětské sudoku"},
         {type: "evenOrOdd", en: "all even", cz: "sudoliché"}, {type: "evenAndOdd", en: "even and odd", cz: "sudé a liché"},
         {type: "even", en: "even", cz: "sudé"}, {type: "odd", en: "odd", cz: "liché"},
         {type: "smallestGiven", en: "smallest given", cz: "nejmenší na pozici"}, {type: "biggestGiven", en: "biggest given", cz: "největší na pozici"},

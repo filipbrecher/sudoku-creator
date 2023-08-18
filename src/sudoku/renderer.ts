@@ -60,6 +60,8 @@ class Renderer {
         if (renderName === null) {
             renderName = false;
         }
+        // TODO change to simon's proposal with relativeHeight, relativeWidth and maxHeight, maxWidth ?
+
         let sudokuHeight = state.sudoku.height;
         let sudokuWidth = state.sudoku.width;
         let renderScope = state.sudoku.renderScope;
@@ -67,18 +69,47 @@ class Renderer {
             sudokuHeight = renderScope.to.y - renderScope.from.y + 1;
             sudokuWidth = renderScope.to.x - renderScope.from.x + 1;
         }
+        let heightRatio = sudokuHeight / sudokuWidth;
+        let widthRatio = sudokuWidth / sudokuHeight;
+
+        let renderMargin = ArrayUtils.deepcopy(state.sudoku.renderMargin);
+        let horizontalMargin = 0;
+        let verticalMargin = 0;
+        if (renderMargin === null) {
+            renderMargin = [0, 0, 0, 0];
+        } else {
+            verticalMargin = renderMargin[0] + renderMargin[2];
+            horizontalMargin = renderMargin[1] + renderMargin[3];
+            if (verticalMargin / horizontalMargin > heightRatio) { // increase horizontalMargin
+                let desiredSize = verticalMargin * widthRatio;
+                let toAdd = desiredSize - horizontalMargin;
+                horizontalMargin = desiredSize;
+                renderMargin[1] += toAdd / 2;
+                renderMargin[3] += toAdd / 2;
+            } else { // increase verticalMargin
+                let desiredSize = horizontalMargin * heightRatio;
+                let toAdd = desiredSize - verticalMargin;
+                verticalMargin = desiredSize;
+                renderMargin[2] += toAdd;
+            }
+        }
+        let sizeMultiplier = sudokuHeight / (sudokuHeight + verticalMargin);
 
         if (width === null && height === null) {
             height = sudokuHeight * Style.DEFAULT_CELL_SIZE;
             width = sudokuWidth * Style.DEFAULT_CELL_SIZE;
         } else if (width === null || height === null) {
-            if (width === null) {
-                width = height! * sudokuWidth / sudokuHeight;
+            if (width === null && height !== null) {
+                width = height! * widthRatio;
+            } else if (width !== null && height === null) {
+                height = width * heightRatio;
             } else {
-                height = width * sudokuHeight / sudokuWidth;
+                throw "Unreachable error in Renderer.render";
             }
         }
-        let cellHeight = height! / sudokuHeight;
+        height *= sizeMultiplier;
+        width *= sizeMultiplier;
+        let cellHeight = height / sudokuHeight;
         let cellWidth = width / sudokuWidth;
 
         let body = document.getElementById("body");
@@ -106,6 +137,10 @@ class Renderer {
             table.classList.add("sudoku");
             body?.appendChild(table);
         }
+        for (let i = 0; i < renderMargin.length; i++) {
+            renderMargin[i] *= ((i % 2 === 0) ? cellHeight : cellWidth) * sizeMultiplier;
+        }
+        table.style.setProperty("margin", `${renderMargin[0]}px ${renderMargin[1]}px ${renderMargin[2]}px ${renderMargin[3]}px`)
 
         let frame = new Frame(state, table, cellHeight, cellWidth);
 

@@ -706,7 +706,7 @@ class Main {
         // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
 
         // return;
-        // this.create.testRule("loopXLength", false, 1000);
+        // this.create.testRule("childSudoku", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
@@ -814,6 +814,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenSameParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOtherParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenOtherParity", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "childSudoku", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOrOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenAndOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "even", "region", 3, 3);

@@ -267,6 +267,14 @@ class Solve {
                 return LineRule.firstSeenVariant.solve(binaries, fullBinary, hintValues, solveType, true, [2], [4]);
             },
         },
+        childSudoku: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.childSudoku.solve(binaries, fullBinary, hintValues, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.childSudoku.solve(binaries, fullBinary, hintValues, solveType, true);
+            },
+        },
 
         palindrome: {
             solve(flags: number, binaries: number[], fullBinary: number): void {

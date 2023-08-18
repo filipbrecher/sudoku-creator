@@ -1,7 +1,7 @@
 class Sudoku {
     public name: string | null = null;
     public renderScope: {from: {y: number, x: number}, to: {y: number, x: number}} | null = null; // anything outside the renderScope won't be rendered
-    // TODO - add padding for renderer setting possibility
+    public renderMargin: [number, number, number, number] | null = null; // [up, right, down, left] - units in square cell widths
 
     public readonly height: number;
     public readonly width: number;
@@ -90,6 +90,10 @@ class Sudoku {
 
     public setRenderScope(renderScope: {from: {y: number, x: number}, to: {y: number, x: number}} | null) {
         this.renderScope = renderScope;
+    }
+
+    public setRenderMargin(renderMargin: [number, number, number, number] | null) {
+        this.renderMargin = renderMargin;
     }
 
     public addBinaryDisplay(
@@ -294,6 +298,8 @@ class Sudoku {
     public deepcopy(): Sudoku {
         let sudoku = new Sudoku(this.height, this.width);
         sudoku.name = this.name;
+        sudoku.setRenderScope(this.renderScope);
+        sudoku.setRenderMargin(this.renderMargin);
 
         for (let i = 0; i < this.clues.length; i++) {
             let clue = this.clues[i].deepcopy();

@@ -1,7 +1,5 @@
 class SudokuUtils {
 
-    // TODO add something to tell for which rules we need padding
-
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "disparity", "productInASquare",
         "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
@@ -692,6 +690,25 @@ class SudokuUtils {
                     solve,
                     ruleFlags,
                     Display.line.firstSeenVariant.display,
+                    false,
+                    areForced,
+                    regions,
+                    true,
+                    null,
+                    null,
+                    removePriority
+                );
+                // DOESN'T WORK WITH DIAGONAL REGIONS
+                diagonalRegions = [];
+                diagonalHintPos = [];
+                break;
+            case "childSudoku":
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Solve.line.childSudoku.solve,
+                    Solve.line.childSudoku.solveDigitsRepeat,
+                    ruleFlags,
+                    Display.line.childSudoku.display,
                     false,
                     areForced,
                     regions,
@@ -1815,6 +1832,69 @@ class SudokuUtils {
             }
         }
         return sudoku;
+    }
+
+    public static getRenderMarginsForRule(sudoku: Sudoku, rule: BasicRuleType): [number, number, number, number] {
+        let solveFunction: ClueSolve = Rule.INCREASE_MARGIN_RULES_SOLVE_FUNCTIONS[rule];
+        let margins: [number, number, number, number] = [0, 0, 0, 0];
+        for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
+            if ( !sudoku.task.cluesArePresent[i]) {
+                continue;
+            }
+            let clue = sudoku.clues[i];
+            if ( !clue.hasHint) {
+                continue;
+            }
+            if (solveFunction === clue._solve) {
+                if (clue.region.length < 2) {
+                    throw "Can't use getRenderMarginsForRule function when some of the clue regions' lengths are smaller than 2.";
+                }
+                let dirs: number[];
+                switch (clue.region[0] - clue.region[1]) {
+                    case -sudoku.width: dirs = [0]; break;
+                    case 1: dirs = [1]; break;
+                    case sudoku.width: dirs = [2]; break;
+                    case -1: dirs = [3]; break;
+                    case -sudoku.width - 1: dirs = [3, 0]; break;
+                    case -sudoku.width + 1: dirs = [0, 1]; break;
+                    case sudoku.width + 1: dirs = [1, 2]; break;
+                    case sudoku.width - 1: dirs = [2, 3]; break;
+                    default:
+                        throw "Can't use getRenderMarginsForRule function with Clue that has region which first two cells are not neighboring (in 8 dirs).";
+                }
+                let hint = <Hint>sudoku.task.hints[i];
+                let hintValues = <NullFreeHintValues>hint.getHintValues(sudoku.task.board, clue.hintPos);
+                let hintLength: number;
+                // TODO make properly
+                if (typeof hintValues[0] === "string") {
+                    hintLength = hintValues[0].length / 2;
+                } else {
+                    hintLength = Math.floor(Math.log10(hintValues[0])) - 2;
+                }
+                let oneMargin: number = Math.max(0, Math.ceil(hintLength / 2.5));
+                for (let i = 0; i < dirs.length; i++) {
+                    if (oneMargin > margins[dirs[i]]) {
+                        margins[dirs[i]] = oneMargin;
+                    }
+                }
+            }
+        }
+        return margins;
+    }
+
+    public static getRenderMarginsForRules(sudoku: Sudoku, rules: BasicRuleType[]): [number, number, number, number] {
+        let margins: [number, number, number, number] = [0, 0, 0, 0];
+        for (let i = 0; i < rules.length; i++) {
+            if (Rule.INCREASE_MARGIN_RULES.indexOf(rules[i]) !== -1) {
+                let newMargins = SudokuUtils.getRenderMarginsForRule(sudoku, rules[i]);
+                for (let i = 0; i < margins.length; i++) {
+                    if (newMargins[i] > margins[i]) {
+                        margins[i] = newMargins[i];
+                    }
+                }
+            }
+        }
+        return margins;
     }
 
     // IRREGULAR REGIONS

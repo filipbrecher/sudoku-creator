@@ -223,6 +223,7 @@ class Creator {
             }
             let sudoku = new Sudoku(size + additionalSize, size + additionalSize);
             sudoku.name = "";
+            let renderMargin: [number, number, number, number] = [0, 0, 0, 0];
             let from = (additionalSize / 2) * (sudoku.width + 1);
             let area = RegionUtils.getRectangle(from, sudoku.width, size, size);
             let fullBinary: number;
@@ -265,11 +266,13 @@ class Creator {
                         noRuleCanHaveNoGivens = false;
                     }
                     if (Rule.INSIDE_RULES.indexOf(nextRule) !== -1) {
-                        let rule: any = nextRule;
-                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, thisNoGivens);
+                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, <InsideRuleType>nextRule, digitsRepeat, thisNoGivens);
                     } else if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
-                        let rule: any = nextRule;
-                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, rule, digitsRepeat, false, RegionUtils.ALL_DIRS_4, thisNoGivens, outsideCluesAreForced);
+                        let dirs = RegionUtils.ALL_DIRS_4;
+                        if (nextRule === "childSudoku") {
+                            dirs = RegionUtils.RIGHT;
+                        }
+                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, <OutsideRuleType>nextRule, digitsRepeat, false, dirs, thisNoGivens, outsideCluesAreForced);
                         if (noGivens && nextRule !== "starProduct") {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
@@ -308,6 +311,9 @@ class Creator {
             sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
             sudoku.updateGivens("binaries", null, maxGivens);
             Builder.build(sudoku);
+            if (rules !== null) {
+                sudoku.setRenderMargin(SudokuUtils.getRenderMarginsForRules(sudoku, rules));
+            }
             return sudoku;
         },
 
@@ -912,6 +918,7 @@ class Creator {
                         ["firstSeenEvenOrFirstOdd", 1], ["secondSeenEvenOrSecondOdd", 1],
                         ["firstSeenEvenFirstOdd", 1], ["firstSeenEvenSecondOdd", 1], ["secondSeenEvenFirstOdd", 1], ["secondSeenEvenSecondOdd", 1],
                         ["secondSeenSameParity", 1], ["firstSeenOtherParity", 1], ["secondSeenOtherParity", 1],
+                        ["childSudoku", 3],
                         ["evenOrOdd", 2], ["evenAndOdd", 2], ["even", 2], ["odd", 2], ["smallestGiven", 3], ["biggestGiven", 3],
                         ["antiking", 3], ["antiknight", 3],
                         ["disparity", 2], ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
@@ -965,7 +972,7 @@ class Creator {
                                 "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
-                                "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
+                                "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity", "childSudoku"
                             ], // outside
                             [
                                 "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
@@ -1586,6 +1593,11 @@ class Creator {
                 sudoku = _this.tryBuildGlue(sudoku, sudokus, data);
 
                 if (sudoku.hasTask) {
+                    let rules: BasicRuleType[] = [];
+                    for (let i = 0; i < sudokus.length; i++) {
+                        rules = rules.concat(sudokus[i].rules);
+                    }
+                    sudoku.renderMargin = SudokuUtils.getRenderMarginsForRules(sudoku, rules);
                     return sudoku;
                 }
                 return null;
