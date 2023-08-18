@@ -61,9 +61,9 @@ class Clue {
         // parameter collision inspection
         if ( !this.hasHint) {
             if ( !this.isDefault) {
-                throw "ClueConstructorError: A region clue (with no hints) must be default.";
+                throw "ClueConstructorError: A clue with no hints must be default.";
             } else if (this.defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
-                throw "ClueConstructorError: A default region clue (with no hints) can not have a hintPos or a defaultHintValues";
+                throw "ClueConstructorError: A default clue with no hints can not have a hintPos or a defaultHintValues";
             }
         } else { // this.hasHint
             if ( !this.isDefault) {

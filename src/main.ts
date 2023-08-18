@@ -724,6 +724,25 @@ class Main {
         // return;
         let creator = new Creator();
 
+        if (false) {
+            let height = 4;
+            let width = 5;
+
+            Builder.defaultTries.SOLUTION = 2000;
+
+            let sudoku = SlitherlinkClue.createPuzzle(height, width);
+            Builder.build(sudoku);
+            Renderer.render(sudoku.solution, 800);
+            Renderer.render(sudoku.task, 800);
+            Builder.solution.setState(sudoku);
+            let state = sudoku.solution.deepcopy();
+            // Solver.solve(state, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
+            Solver.solveOnce(state, Solver.flags.NO_FLAG, Rule.flags.PRINT_LOCAL);
+            Renderer.render(state, 800);
+        }
+
+        // creator.nextSudoku = Creator.get.basic(9, 9, "loopXLength", "region", 3, 3);
+
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
 
@@ -778,8 +797,6 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "starProduct", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "rossini", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true, false);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "loopXLength", "region", 2, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "loopXLength", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "nextToSmallest", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3, true, false);

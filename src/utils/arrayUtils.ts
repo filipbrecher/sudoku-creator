@@ -32,8 +32,8 @@ class ArrayUtils {
         return array;
     }
 
-    public static createArray2d(height: number, width: number, value: (number | string | boolean)): (number[][] | string[][] | boolean[][]) {
-        let array: any = [];
+    public static createArray2d(height: number, width: number, value: any): any[][] {
+        let array = [];
         for (let y = 0; y < height; y++) {
             let row = [];
             for (let x = 0; x < width; x++) {
@@ -268,12 +268,17 @@ class ArrayUtils {
     }
 
     public static deepcopyArray2d(array: any[][]): any[][] {
-        let output = [];
-        for (const row of array) {
-            output.push(row);
-            for (const element of row) {
-                output[output.length - 1].push(element);
+        return array.map(row => row.slice());
+    }
+
+    // push all non-array elements to output ; return output
+    public static flatten(array: any, output: any[] = []): any[] {
+        if (Array.isArray(array)) {
+            for (const element of array) {
+                this.flatten(element, output);
             }
+        } else {
+            output.push(array);
         }
         return output;
     }

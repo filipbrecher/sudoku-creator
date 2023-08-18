@@ -1,5 +1,15 @@
 class BinaryUtils {
 
+    public static createFullBinary(size: number): number {
+        if (size > 32 || size <= 0) {
+            throw `Invalid size of fullBinary ${size}`;
+        }
+        if (size == 32) {
+            return ~ 0;
+        }
+        return (1 << size) - 1
+    }
+
     public static countBits32(binary: number): number {
         binary = binary - ((binary >>> 1) & 0x55555555);
         binary = (binary & 0x33333333) + ((binary >>> 2) & 0x33333333);

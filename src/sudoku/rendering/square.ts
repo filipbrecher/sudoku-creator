@@ -1,6 +1,6 @@
 class Square {
     public frame: Frame;
-    private td: HTMLElement;
+    public td: HTMLElement;
     private masterDiv: HTMLDivElement;
 
     public readonly y: number;
