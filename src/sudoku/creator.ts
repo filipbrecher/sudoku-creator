@@ -214,8 +214,8 @@ class Creator {
                     rules = [rules];
                 }
                 for (let i = 0; i < rules.length; i++) {
-                    // @ts-ignore
-                    if (Rule.OUTSIDE_RULES.indexOf(rules[i]) !== -1) {
+                    let rule: any = rules[i];
+                    if (Rule.OUTSIDE_RULES.indexOf(rule) !== -1) {
                         additionalSize = 2;
                         break;
                     }
@@ -259,7 +259,7 @@ class Creator {
             let noRuleCanHaveNoGivens = true; // no rules are in Rule.CAN_HAVE_NO_GIVENS;
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
-                    let nextRule = rules[i];
+                    let nextRule: any = rules[i];
                     let thisNoGivens = noGivens ? Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1 : false;
                     if (thisNoGivens) {
                         noRuleCanHaveNoGivens = false;

@@ -98,7 +98,7 @@ class Rule {
         "clone", "killer", "killerRepeat", "renban"
     ];
 
-    public static INSIDE_RULES = [
+    public static INSIDE_RULES: InsideRuleType[] = [
         "evenOrOdd", "evenAndOdd", "even", "odd", "smallestGiven", "biggestGiven",
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
@@ -113,7 +113,7 @@ class Rule {
         "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
         "extraRegion", "clone", "killer", "killerRepeat", "renban"
     ];
-    public static OUTSIDE_RULES = [
+    public static OUTSIDE_RULES: OutsideRuleType[] = [
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
         "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct",
         "rossini", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
@@ -121,7 +121,7 @@ class Rule {
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity"
     ];
-    public static BASIC_RULES = Rule.INSIDE_RULES.concat(Rule.OUTSIDE_RULES);
+    public static BASIC_RULES: BasicRuleType[] = (<BasicRuleType[]>Rule.INSIDE_RULES).concat(<BasicRuleType[]>Rule.OUTSIDE_RULES);
     
     private static RULE_TRANSLATIONS: {type: BasicRuleType, en: string, cz: string}[] = [
         {type: "skyscraper", en: "skyscraper", cz: "mrakodrapy"}, {type: "skyscraperVisible", en: "visible skyscraper", cz: "viditelné mrakodrapy"},
@@ -200,7 +200,7 @@ class Rule {
     }
 
 
-    public static getSolveType(binaries: number[], hintValues: number[] | string[] | null): number {
+    public static getSolveType(binaries: number[], hintValues: HintValues): number {
         let binariesAreKnown = true;
         for (let i = 0; i < binaries.length; i++) {
             let bitCount = BinaryUtils.countBits32(binaries[i])

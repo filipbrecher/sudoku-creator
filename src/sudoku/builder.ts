@@ -389,18 +389,18 @@ class Builder {
                         throw "Out of range when selecting the next binary/clue to remove";
                     }
                 }
-                let toRemoveByPriority: any[] = toRemoveByPriorities[toRemoveIndexes[typeToRemove]][typeToRemove];
+                let toRemoveByPriority = toRemoveByPriorities[toRemoveIndexes[typeToRemove]][typeToRemove];
 
                 // select what to remove and remove it
                 switch (typeToRemove) {
                     case 0:
-                        removeId = toRemoveByPriority.pop();
+                        removeId = <number>toRemoveByPriority.pop();
                         removedBin = sudoku.task.board[removeId]!;
                         sudoku.task.board[removeId] = sudoku.task.fullBinaries[removeId];
                         binToRemoveCount--;
                         break;
                     case 1:
-                        removeId = toRemoveByPriority.pop();
+                        removeId = <number>toRemoveByPriority.pop();
                         sudoku.task.cluesArePresent[removeId] = false;
                         cluesToRemoveCount--;
                         break;

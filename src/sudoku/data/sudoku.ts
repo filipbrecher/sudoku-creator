@@ -115,7 +115,6 @@ class Sudoku {
             } else if (ArrayUtils.isArrayToDepth(parameterss[0], 0) && parameterss[0] !== null) {
                 parameters = parameterss;
             } else {
-                // @ts-ignore
                 parameters = parameterss[i];
             }
 
@@ -147,7 +146,6 @@ class Sudoku {
             } else if (ArrayUtils.isArrayToDepth(parameterss[0], 0) && parameterss[0] !== null) {
                 parameters = parameterss;
             } else {
-                // @ts-ignore
                 parameters = parameterss[i];
             }
 
@@ -179,11 +177,9 @@ class Sudoku {
         let isArray = Array.isArray(binary);
         for (let i = 0; i < indexes.length; i++) {
             if (isArray) {
-                // @ts-ignore
-                array[indexes[i]] = binary[i];
+                array[indexes[i]] = (<(number | null)[]>binary)[i];
             } else {
-                // @ts-ignore
-                array[indexes[i]] = binary;
+                array[indexes[i]] = <number | null>binary;
             }
         }
     }
@@ -191,12 +187,11 @@ class Sudoku {
     public updateRemovePriority(indexes: number[], priority: number[] | number): void {
         let isArray = Array.isArray(priority);
         for (let i = 0; i < indexes.length; i++) {
-            let newPriority: any;
+            let newPriority: number;
             if (isArray) {
-                // @ts-ignore
-                newPriority = priority[i];
+                newPriority = (<number[]>priority)[i];
             } else {
-                newPriority = priority;
+                newPriority = <number>priority;
             }
             if (newPriority < -1) {
                 throw "Can't set a removePriority of binaries to a value smaller than -1";
@@ -274,8 +269,8 @@ class Sudoku {
             let display = Array.isArray(displays) ? displays[i] : displays;
             let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
             let isForced = Array.isArray(areForced) ? areForced[i] : areForced;
-            // @ts-ignore
-            let region: number[] = ArrayUtils.isArrayToDepth(regions, 2) ? regions[i] : regions;
+
+            let region = <number[]>(ArrayUtils.isArrayToDepth(regions, 2) ? regions[i] : regions);
             let hasHint = Array.isArray(haveHint) ? haveHint[i] : haveHint;
             let hintPos = Array.isArray(hintPoss) ? hintPoss[i] : hintPoss;
             let removePriority = Array.isArray(removePriorities) ? removePriorities[i] : removePriorities;

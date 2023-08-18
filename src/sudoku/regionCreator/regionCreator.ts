@@ -364,13 +364,12 @@ class RegionCreator {
             return;
         }
 
-        let currRegionSize = this.regionSizes.pop();
+        let currRegionSize = <number>this.regionSizes.pop();
         let currRegionId = this.regionCount - this.regionSizes.length - 1;
         this.neighboringFields = [];
         this.neighboringCells = [];
         this.neighborsToExclude = [];
 
-        // @ts-ignore
         let cellsPlaced = this.tryPlaceNextCell(currRegionSize, currRegionId, currRegionSize);
         // console.log("VALIDITY", cellsPlaced);
         if (cellsPlaced) {
@@ -853,7 +852,9 @@ class RegionCreator {
         return false;
     }
 
-    private static getFittableFields(fieldSizes: number[], fromFields: number[], size:number): any[] {
+    private static getFittableFields(
+        fieldSizes: number[], fromFields: number[], size:number
+    ): [number[], number[][], number] {
         let fittableSizes: number[];
         fittableSizes = [];
         let fittableFields: number[][];

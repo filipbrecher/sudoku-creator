@@ -1702,7 +1702,7 @@ class RegionUtils {
         rows: number[][], rowCount: number, colCount: number, rowIndexes: number[], colIndexes: number[], minStarCount: number
     ): [boolean[][], number[]] {
         let haveStarIds: number[] = [];
-        let isStar: any[][] = ArrayUtils.createArray2d(rowCount, colCount, false);
+        let isStar: boolean[][] = <boolean[][]>ArrayUtils.createArray2d(rowCount, colCount, false);
         for (let y = 0; y < rowIndexes.length; y++) {
             ArrayUtils.shuffle(colIndexes);
             for (let x = 0; x < minStarCount; x++) {

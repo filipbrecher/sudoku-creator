@@ -704,10 +704,9 @@ class Main {
         let then = new Date().getTime();
 
         // todo - write basicRule and sudokuVariation descriptions/rules - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
-        // todo change any types to type assertion, change those ! to type assertion that would be better with it
 
         // return;
-        // this.create.testRule("disparity", false, 1000);
+        // this.create.testRule("evenAndOdd", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
