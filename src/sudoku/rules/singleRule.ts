@@ -22,12 +22,7 @@ class SingleRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], solveEven, solveOdd);
                     return null;
