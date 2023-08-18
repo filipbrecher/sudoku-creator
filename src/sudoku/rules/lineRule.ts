@@ -147,7 +147,8 @@ class LineRule {
                     break;
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    output = null;
+                    // @ts-ignore // TODO: Support string hint values for bruteforce
+                    output = Rule.common.solveHint(_this, binaries2, hintValues);
                     break;
                 case (Rule.SOLVE_BINARIES):
                     // @ts-ignore // TODO: Support string hint values for bruteforce
