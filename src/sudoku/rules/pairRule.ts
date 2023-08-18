@@ -2,8 +2,7 @@ class PairRule {
     // region - always a pair of two cells
     
 
-    // rule must have .solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {}; function
-    private static solveAllCommon(rule: any, binaries: number[], hintValues: number[], parameters: any[]): number[] {
+    private static solveAllCommon(rule: CommonSolveAllPairRule, binaries: number[], hintValues: number[], parameters: any[]): number[] {
         let newBinaries = [0, 0];
         let newHintValues: number[] = [];
         for (let i = 0; i < hintValues.length; i++) {
@@ -123,12 +122,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], digitsRepeat);
                     return null;
@@ -172,12 +166,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
@@ -228,12 +217,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], []);
                     return null;
@@ -395,12 +379,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
@@ -556,12 +535,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
@@ -731,12 +705,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
@@ -865,12 +834,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
@@ -916,12 +880,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
@@ -1214,12 +1173,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
@@ -1282,12 +1236,7 @@ class PairRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;

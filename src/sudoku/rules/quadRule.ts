@@ -1,10 +1,8 @@
 class QuadRule {
     // region - always four squares in the order from top left in the clockwise direction
     
-    
-    
-    // rule must have a solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {}; function
-    private static solveAllCommon(rule: any, binaries: number[], hintValues: number[], parameters: any[]): number[] {
+
+    private static solveAllCommon(rule: CommonSolveAllQuadRule, binaries: number[], hintValues: number[], parameters: any[]): number[] {
         let newBinaries = [0, 0, 0, 0];
         let newHintValues: number[] = [];
         for (let i = 0; i < hintValues.length; i++) {
@@ -386,12 +384,7 @@ class QuadRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], []);
                     return null;
@@ -432,12 +425,7 @@ class QuadRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
@@ -529,12 +517,7 @@ class QuadRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;
@@ -650,12 +633,7 @@ class QuadRule {
                     return [_this.getHint(binaries)];
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries);
-                    if (hintValues!.indexOf(newHintValue) === -1) {
-                        binaries[0] = 0;
-                        return [];
-                    }
-                    return [newHintValue];
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
                 case (Rule.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;

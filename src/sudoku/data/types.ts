@@ -1,4 +1,36 @@
 
+
+// Creator.get.fourConnected
+type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: BasicRuleType[], y: number, x: number};
+type FourConnectDataType = {
+    regionTypes: string[], regionTypeWeights: number[],
+    ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,
+    rules: BasicRuleType[], ruleWeights: number[], noRulesName: string, incompatibleRules: BasicRuleType[][],
+    glues: string[], glueTranslations: string[], glueWeights: number[], checkForConnectionGlues: string[], glue: string,
+    removePriorities: {sudokuBinary: number, insideRule: number, outsideRule: number, glueBinary: number},
+    sizeIncrease: number[],
+    areas: number[][],
+    glueOrthogonals: [number, number][],
+    normalRegions: [number[][], number[][], number[][], number[][]];
+};
+
+
+// Clue[clueType][rule].solve
+type ClueSolve =
+// => number[] are values of possible hints. If it returns null, then nothing changed
+    ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => number[] | null) |
+    ((flags: number, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => string[] | null) |
+    ((flags: number, binaries: number[], maxBinary: number) => void);
+
+// Clue[clueType][rule].display and custom sudoku renders
+type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
+// for renderer
+type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null) => void;
+
+// Hint
+type HintValues = number[] | string[] | null;
+
+
 // Rule
 type BasicRuleType = InsideRuleType | OutsideRuleType;
 
@@ -26,34 +58,11 @@ type OutsideRuleType = "loopXLength" |
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
-// Creator
-type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: BasicRuleType[], y: number, x: number};
-type FourConnectDataType = {
-    regionTypes: string[], regionTypeWeights: number[],
-    ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,
-    rules: BasicRuleType[], ruleWeights: number[], noRulesName: string, incompatibleRules: BasicRuleType[][],
-    glues: string[], glueTranslations: string[], glueWeights: number[], checkForConnectionGlues: string[], glue: string,
-    removePriorities: {sudokuBinary: number, insideRule: number, outsideRule: number, glueBinary: number},
-    sizeIncrease: number[],
-    areas: number[][],
-    glueOrthogonals: [number, number][],
-    normalRegions: [number[][], number[][], number[][], number[][]];
-};
+// Rule.common
+type CommonBruteforceRule = { getHint(binaries: number[]): number, assessHintLimit(binaries: number[], hintValue: number): boolean };
+type CommonSolveHintRule = { getHint(binaries: number[]): number };
+type CommonSolveAllRule = { solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void };
 
-
-// Hint
-type HintValues = number[] | string[] | null;
-
-// Clue[clueType][rule].solve
-type ClueSolve =
-    // => number[] are values of possible hints. If it returns null, then nothing changed
-    ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => number[] | null) |
-    ((flags: number, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => string[] | null) |
-    ((flags: number, binaries: number[], maxBinary: number) => void);
-
-// Clue[clueType][rule].display and custom sudoku renders
-type ClueDisplay =
-    (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
-// for renderer
-type BinaryDisplay = (square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null) => void;
+type CommonSolveAllQuadRule = { solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void };
+type CommonSolveAllPairRule = { solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void };
 
