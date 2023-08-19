@@ -1,12 +1,9 @@
 class Builder {
 
-    // todo move count/print_all_solutions to solver by making a new function there
     public static flags = {
         NO_FLAG: 0,
         BUILD_ONLY_SOLUTION: 1,
         BUILD_ONLY_TASK: 2,
-        COUNT_ALL_SOLUTIONS: 4, // preferably set the first row (by board preset) to desired numbers to count only a portion of all solutions
-        PRINT_ALL_SOLUTIONS: 8, // does the same thing as COUNT_ALL_SOLUTIONS and also prints all solutions
         TASK_REQUIRE: 16, // task must not be solvable by Solver.flags.NO_FLAG
     }
 
@@ -24,30 +21,32 @@ class Builder {
     public static doPrint: boolean = true;
 
     public static solution = {
-        setState(sudoku: Sudoku): void {
+        getEmptyState(sudoku: Sudoku): State {
             let boardCopy = ArrayUtils.deepcopy(sudoku.board.fullBinaries);
             let cluesArePresent = ArrayUtils.createArray1d(sudoku.clues.length, false);
             let hints = ArrayUtils.createArray1d(sudoku.clues.length, null);
-            sudoku.solution = new State(sudoku, boardCopy, cluesArePresent, hints);
+            let state = new State(sudoku, boardCopy, cluesArePresent, hints);
 
             // set board
-            sudoku.solution.updateBoard(sudoku.board.fullBinaries);
-            sudoku.solution.updateBoard(sudoku.board.defaults.solution);
+            state.updateBoard(sudoku.board.fullBinaries);
+            state.updateBoard(sudoku.board.defaults.solution);
 
             // set clues
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let clue = sudoku.clues[i];
                 if (clue.isDefault) {
-                    sudoku.solution.cluesArePresent[i] = true;
+                    state.cluesArePresent[i] = true;
                     if (clue.hasHint) {
-                        sudoku.solution.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
+                        state.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
                     }
                 }
             }
+
+            return state;
         },
 
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
-            Builder.solution.setState(sudoku);
+            sudoku.solution = Builder.solution.getEmptyState(sudoku);
 
             let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
             if (solutionCount === 0) {
@@ -78,14 +77,10 @@ class Builder {
     }
 
     public static task = {
-        setBoard(sudoku: Sudoku): void {
-            // delete binaries according to sudoku.board.defaults.task
-            sudoku.task.setEmptySquares(sudoku.board.defaults.task.map(
-                (value: number | null) => { return value === 0; }
-            ));
-        },
+        setState(sudoku: Sudoku): void {
+            sudoku.task = sudoku.solution.deepcopy();
 
-        setClues(sudoku: Sudoku): void {
+            // SET CLUES - must be before setBoard because it solves the sudoku for hints
             // add all non-default clues
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let clue = sudoku.clues[i];
@@ -98,13 +93,13 @@ class Builder {
             }
             // solve ALL clues (and calculate their hintValues) - non-default ones could have multiple default hintValues
             Solver.solveOnce(sudoku.task, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
-        },
 
-        setState(sudoku: Sudoku): void {
-            sudoku.task = sudoku.solution.deepcopy();
-            Builder.task.setClues(sudoku); // this must be before setBoard because it solves the sudoku for hints
             sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
-            Builder.task.setBoard(sudoku);
+
+            // SET BOARD delete binaries according to sudoku.board.defaults.task
+            sudoku.task.setEmptySquares(sudoku.board.defaults.task.map(
+                (value: number | null) => { return value === 0; }
+            ));
         },
 
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
@@ -445,15 +440,6 @@ class Builder {
         }
     }
 
-    private static buildAllSolutions(sudoku: Sudoku, printSolutions: boolean): void {
-        sudoku.hasSolution = false;
-        sudoku.hasTask = false;
-
-        Builder.solution.setState(sudoku);
-
-        console.log("ALL solutions count", Solver.countSolutionsBruteforce(sudoku.solution, true, printSolutions));
-    }
-
     private static buildOnlySolution(sudoku: Sudoku): void {
         sudoku.hasSolution = false;
         sudoku.hasTask = false;
@@ -537,11 +523,7 @@ class Builder {
     }
 
     public static build(sudoku: Sudoku, builderFlags: number = Builder.flags.NO_FLAG): void {
-        if ((builderFlags & Builder.flags.PRINT_ALL_SOLUTIONS) !== 0) {
-            Builder.buildAllSolutions(sudoku, true);
-        } else if ((builderFlags & Builder.flags.COUNT_ALL_SOLUTIONS) !== 0) {
-            Builder.buildAllSolutions(sudoku, false);
-        } else if ((builderFlags & Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
+        if ((builderFlags & Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
             Builder.buildOnlySolution(sudoku);
         } else if ((builderFlags & Builder.flags.BUILD_ONLY_TASK) !== 0) {
             Builder.buildOnlyTask(sudoku);

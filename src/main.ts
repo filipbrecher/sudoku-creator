@@ -735,7 +735,7 @@ class Main {
             Builder.build(sudoku);
             Renderer.render(sudoku.solution, 800);
             Renderer.render(sudoku.task, 800);
-            Builder.solution.setState(sudoku);
+            sudoku.solution = Builder.solution.getEmptyState(sudoku);
             let state = sudoku.solution.deepcopy();
             // Solver.solve(state, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
             Solver.solveOnce(state, Solver.flags.NO_FLAG, Rule.flags.PRINT_LOCAL);
@@ -748,7 +748,7 @@ class Main {
 
 
         // creator.nextSudoku = Creator.get.variations.shifted(9);
-        // creator.nextSudoku = Creator.get.variations.parquet(4, true);
+        creator.nextSudoku = Creator.get.variations.parquet(4, true);
         // creator.nextSudoku = Creator.get.variations.parquet(6, true);
         // creator.nextSudoku = Creator.get.variations.parquet(9, true);
         // creator.nextSudoku = Creator.get.variations.parquetOther66(true);
