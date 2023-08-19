@@ -703,10 +703,15 @@ class SudokuUtils {
                 diagonalHintPos = [];
                 break;
             case "childSudoku":
+            case "neighbors":
+            case "neighbors2":
+            case "neighbors3":
+            case "neighbors4":
+            case "neighbors5":
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
-                    Solve.line.childSudoku.solve,
-                    Solve.line.childSudoku.solveDigitsRepeat,
+                    Solve.line[rule].solve,
+                    Solve.line[rule].solveDigitsRepeat,
                     ruleFlags,
                     Display.line.displayIncreaseMarginRule,
                     false,
@@ -719,8 +724,8 @@ class SudokuUtils {
                 );
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku, normalRegions, digitsRepeatInNormalRegions, true,
-                    Solve.line.childSudoku.solve,
-                    Solve.line.childSudoku.solveDigitsRepeat,
+                    Solve.line[rule].solve,
+                    Solve.line[rule].solveDigitsRepeat,
                     ruleFlags,
                     Display.line.displayIncreaseMarginRule,
                     false,

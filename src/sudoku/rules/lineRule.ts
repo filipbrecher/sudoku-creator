@@ -1670,6 +1670,138 @@ class LineRule {
         },
     }
 
+    // hint - numbers that appear in the region right next to each other in the opposite order (is displayed in the right order)
+    public static neighbors = {
+        getHint(binaries: number[], length: number | null): string {
+            if (length === null) {
+                if (binaries.length < 3) {
+                    throw "Can't use neighbors rule with regions of length smaller than 3.";
+                }
+                length = Math.floor(Math.random() * (binaries.length - 2)) + 2;
+            } else {
+                if (length > binaries.length) {
+                    throw `Can't have hint lengths: ${length} for neighbors rule larger than binaries.length: ${binaries.length}`;
+                }
+            }
+            let startingPos = Math.floor(Math.random() * (binaries.length - length + 1));
+            let hintValue = (BinaryUtils.getFirstBitShift(binaries[startingPos + length - 1]) + 1).toString();
+            for (let i = length - 2; i > -1; i--) {
+                let nextI = startingPos + i;
+                hintValue += ` ${BinaryUtils.getFirstBitShift(binaries[nextI]) + 1}`;
+            }
+            return hintValue;
+        },
+
+        getHintBitsFromHintValue(hintValue: string): number[] {
+            let bits = [];
+            let split = hintValue.split(" ");
+            for (let i = 0; i < split.length; i++) {
+                bits.unshift(1 << (parseInt(split[i]) - 1));
+            }
+            return bits;
+        },
+
+        solveHint(binaries: number[], hintValues: string[]): string[] {
+            let newHintValues: string[] = [];
+
+            for (let i = 0; i < hintValues.length; i++) {
+                let hintBits = LineRule.neighbors.getHintBitsFromHintValue(hintValues[i]);
+                for (let j = 0; j < binaries.length - hintBits.length + 1; j++) {
+                    let fits = true;
+                    for (let k = 0; k < hintBits.length; k++) {
+                        let nextJ = j + k;
+                        if ((binaries[nextJ] & hintBits[k]) === 0) {
+                            fits = false;
+                            break;
+                        }
+                    }
+                    if (fits) {
+                        newHintValues.push(hintValues[i]);
+                        break;
+                    }
+                }
+            }
+
+            return newHintValues;
+        },
+
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: string, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
+            let hintBits = LineRule.neighbors.getHintBitsFromHintValue(hintValue);
+            let possibleStarts = [];
+            let possibleStartsThatHadOneBit = [];
+            for (let i = 0; i < binaries.length - hintBits.length + 1; i++) {
+                let fits = true;
+                let hadOneBit = false;
+                for (let j = 0; j < hintBits.length; j++) {
+                    let nextI = i + j;
+                    if ((binaries[nextI] & hintBits[j]) === 0) {
+                        fits = false;
+                    } else if (binaries[nextI] === hintBits[j]) {
+                        hadOneBit = true;
+                    }
+                }
+                if (fits) {
+                    possibleStarts.push(i);
+                    possibleStartsThatHadOneBit.push(hadOneBit);
+                }
+            }
+            if (possibleStarts.length === 0) {
+                binaries[0] = 0;
+                return;
+            } else {
+                let hintBitsMask = 0;
+                for (let i = 0; i < hintBits.length; i++) {
+                    hintBitsMask |= hintBits[i];
+                }
+                let mask = ArrayUtils.createArray1d(binaries.length, 0);
+                for (let i = 0; i < possibleStarts.length; i++) {
+                    let start = possibleStarts[i];
+                    for (let j = 0; j < hintBits.length; j++) {
+                        mask[start + j] |= hintBits[j];
+                    }
+                }
+                let endFirst = possibleStarts[0] + hintBits.length - 1;
+                let startLast = possibleStarts[possibleStarts.length - 1];
+                for (let i = 0; i < binaries.length; i++) {
+                    if (mask[i] === 0) {
+                        if ( !digitsRepeat) {
+                            binaries[i] &= ~hintBitsMask;
+                            if (binaries[i] === 0) {
+                                binaries[i] = 0;
+                                return;
+                            }
+                        }
+                    } else if (i >= startLast && i <= endFirst) {
+                        binaries[i] = mask[i];
+                    } else {
+                        if ( !digitsRepeat) {
+                            binaries[i] &= ~hintBitsMask | mask[i];
+                        }
+                    }
+                }
+            }
+        },
+
+        solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number, digitsRepeat: boolean, length: number | null): HintValues {
+            let _this = LineRule.neighbors;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries, length)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return _this.solveHint(binaries, hintValues!);
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                default:
+                    return null;
+            }
+        },
+    }
+
 
     // the line read forwards and backwards must spell the same
     public static palindrome = {

@@ -275,6 +275,46 @@ class Solve {
                 return LineRule.childSudoku.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
+        neighbors: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, false, null);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, true, null);
+            },
+        },
+        neighbors2: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, false, 2);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, true, 2);
+            },
+        },
+        neighbors3: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, false, 3);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, true, 3);
+            },
+        },
+        neighbors4: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, false, 4);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, true, 4);
+            },
+        },
+        neighbors5: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, false, 5);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
+                return LineRule.neighbors.solve(binaries, fullBinary, hintValues, solveType, true, 5);
+            },
+        },
 
         palindrome: {
             solve(flags: number, binaries: number[], fullBinary: number): void {

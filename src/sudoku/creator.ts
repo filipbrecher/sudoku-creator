@@ -287,17 +287,19 @@ class Creator {
             let noRuleCanHaveNoGivens = true; // no rules are in Rule.CAN_HAVE_NO_GIVENS;
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
-                    let nextRule: any = rules[i];
+                    let nextRule: BasicRuleType = rules[i];
                     let thisNoGivens = noGivens ? Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1 : false;
                     if (thisNoGivens) {
                         noRuleCanHaveNoGivens = false;
                     }
-                    if (Rule.INSIDE_RULES.indexOf(nextRule) !== -1) {
+                    if (Rule.INSIDE_RULES.indexOf(<InsideRuleType>nextRule) !== -1) {
                         sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, <InsideRuleType>nextRule, digitsRepeat, thisNoGivens);
-                    } else if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
+                    } else if (Rule.OUTSIDE_RULES.indexOf(<OutsideRuleType>nextRule) !== -1) {
                         let dirs = doDiagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
                         if (nextRule === "childSudoku") {
-                            dirs = doDiagonalOutsideClues ? RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT : RegionUtils.RIGHT;
+                            dirs &= RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT;
+                        } else if (nextRule === "neighbors" || nextRule === "neighbors5" || nextRule === "neighbors4") {
+                            dirs &= RegionUtils.RIGHT | RegionUtils.DOWN | RegionUtils.DOWN_RIGHT;
                         }
                         sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, <OutsideRuleType>nextRule, digitsRepeat, false, dirs, thisNoGivens, outsideCluesAreForced);
                         if (noGivens && nextRule !== "starProduct") {
@@ -945,7 +947,7 @@ class Creator {
                         ["firstSeenEvenOrFirstOdd", 1], ["secondSeenEvenOrSecondOdd", 1],
                         ["firstSeenEvenFirstOdd", 1], ["firstSeenEvenSecondOdd", 1], ["secondSeenEvenFirstOdd", 1], ["secondSeenEvenSecondOdd", 1],
                         ["secondSeenSameParity", 1], ["firstSeenOtherParity", 1], ["secondSeenOtherParity", 1],
-                        ["childSudoku", 3],
+                        ["childSudoku", 3], ["neighbors", 1], ["neighbors2", 1], ["neighbors3", 1], ["neighbors4", 1], ["neighbors5", 1],
                         ["evenOrOdd", 2], ["evenAndOdd", 2], ["even", 2], ["odd", 2], ["smallestGiven", 3], ["biggestGiven", 3],
                         ["antiking", 3], ["antiknight", 3],
                         ["disparity", 2], ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],

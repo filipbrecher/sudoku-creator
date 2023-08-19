@@ -706,7 +706,7 @@ class Main {
         // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
 
         // return;
-        // this.create.testRule("childSudoku", false, 1000);
+        // this.create.testRule("neighbors5", false, 1000);
 
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
@@ -748,7 +748,7 @@ class Main {
 
 
         // creator.nextSudoku = Creator.get.variations.shifted(9);
-        creator.nextSudoku = Creator.get.variations.parquet(4, true);
+        // creator.nextSudoku = Creator.get.variations.parquet(4, true);
         // creator.nextSudoku = Creator.get.variations.parquet(6, true);
         // creator.nextSudoku = Creator.get.variations.parquet(9, true);
         // creator.nextSudoku = Creator.get.variations.parquetOther66(true);
@@ -815,6 +815,11 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOtherParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenOtherParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "childSudoku", "region", 3, 3, true, true, null, null, Rule.flags.EASY_STRATEGY_OUTPUT);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors2", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors3", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors4", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors5", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOrOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenAndOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "even", "region", 3, 3);

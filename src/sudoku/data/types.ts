@@ -55,7 +55,8 @@ type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidd
     "rossini" | "xPositionValue" | "loopXLength" | "nextToSmallest" | "nextToBiggest" | "outside" |
     "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |
     "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" |
-    "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity" | "childSudoku";
+    "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity" |
+    "childSudoku" | "neighbors" | "neighbors2" | "neighbors3" | "neighbors4" | "neighbors5";
 
 type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
