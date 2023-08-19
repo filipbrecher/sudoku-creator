@@ -814,7 +814,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenSameParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOtherParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenOtherParity", "region", 3, 3, true, false);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "childSudoku", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "childSudoku", "region", 3, 3, true, true, null, null, Rule.flags.EASY_STRATEGY_INPUT);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOrOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenAndOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "even", "region", 3, 3);

@@ -1549,6 +1549,8 @@ class LineRule {
             return hint;
         },
 
+        // todo - add assesHintLimit ?
+
         bruteforceCycle(binaries: number[], fullBinary: number, hintValue: string, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 

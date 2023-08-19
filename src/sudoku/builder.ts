@@ -322,9 +322,9 @@ class Builder {
             }
             console.log('CLUES:', clues);
             console.log("full binaries:", sudoku.board.fullBinaries, sudoku.board.defaults.task);
-            Renderer.render(sudoku.solution, null, null,true);
-            // Renderer.render(sudoku.solutionWithTaskClues, null, null,true);
-            // Renderer.render(sudoku.task, null, null,true);
+            Renderer.render(sudoku.solution, null, null, null,true);
+            // Renderer.render(sudoku.solutionWithTaskClues, null, null, null, true);
+            // Renderer.render(sudoku.task, null, null, null, true);
         },
 
         logState(sudoku: Sudoku, isBefore: boolean): void {

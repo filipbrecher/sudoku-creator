@@ -1864,14 +1864,39 @@ class SudokuUtils {
                 }
                 let hint = <Hint>sudoku.task.hints[i];
                 let hintValues = <NullFreeHintValues>hint.getHintValues(sudoku.task.board, clue.hintPos);
-                let hintLength: number;
-                // TODO make properly
+
+                let numbers: number[];
                 if (typeof hintValues[0] === "string") {
-                    hintLength = hintValues[0].length / 2;
+                    numbers = [];
+                    let split = hintValues[0].split(" ");
+                    for (let i = 0; i < split.length; i++) {
+                        numbers.push(parseInt(split[i]));
+                    }
                 } else {
-                    hintLength = Math.floor(Math.log10(hintValues[0])) - 2;
+                    numbers = [];
+                    let hintValue = hintValues[0];
+                    while (hintValue > 0) {
+                        numbers.push(hintValue % 100);
+                        hintValue = Math.floor(hintValue / 100);
+                    }
                 }
-                let oneMargin: number = Math.max(0, Math.ceil(hintLength / 2.5));
+                let areBelowTen = true;
+                for (let i = 0; i < numbers.length; i++) {
+                    if (numbers[i] > 9) {
+                        areBelowTen = false;
+                    }
+                }
+
+                let hintLength = 0;
+                if (areBelowTen) {
+                    hintLength = numbers.length;
+                } else {
+                    for (let i = 0; i < numbers.length; i++) {
+                        hintLength += numbers[i] < 10 ? 2 : 3;
+                    }
+                    hintLength--;
+                }
+                let oneMargin: number = Math.max(0, (hintLength - 2) / 2.2);
                 for (let i = 0; i < dirs.length; i++) {
                     if (oneMargin > margins[dirs[i]]) {
                         margins[dirs[i]] = oneMargin;

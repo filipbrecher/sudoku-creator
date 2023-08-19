@@ -103,7 +103,7 @@ class Solver {
             return 0;
         } else if (thisSolutionCount === 1) {
             if (printSolutions) {
-                Renderer.renderStandardized(copy.deepcopy(), null, null, false);
+                Renderer.renderStandardized(copy.deepcopy(), null, null, null, false);
             }
             return 1;
         } else {
