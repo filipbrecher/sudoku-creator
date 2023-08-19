@@ -76,7 +76,7 @@ class Main {
                 let name = `${parameter.size}x${parameter.size} ${parameter.regionType} binary: ${binarySize}`;
                 try {
                     let sudoku = Creator.get.basic(parameter.size, parameter.binarySize, rule, parameter.regionType, parameter.subHeight, parameter.subWidth,
-                        noGivens, true, maxSolutionTries);
+                        noGivens, true, null, maxSolutionTries);
                     sudoku.name = name;
                     if ( !sudoku.hasTask) {
                         failed = true;
@@ -190,14 +190,14 @@ class Main {
                 creator.nextSudoku = Creator.get.basic(9, 9, "diagonal", "region", 3, 3);
                 creator.nextSudoku = Creator.get.basic(9, 9, "antiking", "region", 3, 3);
                 creator.nextSudoku = Creator.get.basic(9, 9, "antiknight", "region", 3, 3);
-                creator.nextSudoku = Creator.get.basic(9, 9, "anticamel", "region", 3, 3, false, null, 2000);
+                creator.nextSudoku = Creator.get.basic(9, 9, "anticamel", "region", 3, 3, false, null, null, 2000);
                 creator.nextSudoku = Creator.get.basic(9, 9, "antielephant", "region", 3, 3);
-                creator.nextSudoku = Creator.get.basic(9, 9, "antikangaroo", "region", 3, 3, false, null, 1000);
-                creator.nextSudoku = Creator.get.basic(9, 9, "antigiraffe", "region", 3, 3, false, null, 500);
-                creator.nextSudoku = Creator.get.basic(9, 9, "antizebra", "region", 3, 3, false, null, 1000);
-                creator.nextSudoku = Creator.get.basic(9, 9, "antibison", "region", 3, 3, false, null, 500);
-                creator.nextSudoku = Creator.get.basic(9, 9, "antiantelope", "region", 3, 3, false, null, 500);
-                creator.nextSudoku = Creator.get.basic(9, 9, "antiwizard", "region", 3, 3, false, null, 500);
+                creator.nextSudoku = Creator.get.basic(9, 9, "antikangaroo", "region", 3, 3, false, null, null, 1000);
+                creator.nextSudoku = Creator.get.basic(9, 9, "antigiraffe", "region", 3, 3, false, null, null, 500);
+                creator.nextSudoku = Creator.get.basic(9, 9, "antizebra", "region", 3, 3, false, null, null, 1000);
+                creator.nextSudoku = Creator.get.basic(9, 9, "antibison", "region", 3, 3, false, null, null, 500);
+                creator.nextSudoku = Creator.get.basic(9, 9, "antiantelope", "region", 3, 3, false, null, null, 500);
+                creator.nextSudoku = Creator.get.basic(9, 9, "antiwizard", "region", 3, 3, false, null, null, 500);
                 creator.setLastDimensions(12, 290, null);
 
                 creator.printInBatches(copyCount, true, true);
@@ -404,13 +404,13 @@ class Main {
                     points.push(6);
                     sudokus.push(Creator.get.basic(6, 6, "thermometerUnoriented", "region", 2, 3, true));
                     points.push(9);
-                    sudokus.push(Creator.get.basic(6, 6, ["offset", "quadruple"], "region", 2, 3, true, null, 1000));
+                    sudokus.push(Creator.get.basic(6, 6, ["offset", "quadruple"], "region", 2, 3, true, null, null, 1000));
                     points.push(10);
                     sudokus.push(Creator.get.basic(6, 6, "detection", "region", 2, 3));
                     points.push(3);
                     sudokus.push(Creator.get.basic(6, [1, 2, 3, 6, 7, 8], "romanIntersection", "region", 2, 3, true));
                     points.push(6);
-                    sudokus.push(Creator.get.basic(6, 6, "clockface", "region", 2, 3, null, null, 1000, 1));
+                    sudokus.push(Creator.get.basic(6, 6, "clockface", "region", 2, 3, null, null, null, 1000, 1));
                     points.push(9);
                     sudokus.push(Creator.get.basic(6, 6, "killer", "region", 2, 3, true));
                     points.push(7);
@@ -742,7 +742,6 @@ class Main {
             Renderer.render(state, 800);
         }
 
-        creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3);
 
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();

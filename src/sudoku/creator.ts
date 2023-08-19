@@ -217,18 +217,21 @@ class Creator {
             subWidth: number | null = null,
             noGivens: boolean | null = null,
             outsideCluesAreForced: boolean | null = null,
+            doDiagonalOutsideClues: boolean | null = null,
             solutionTries: number | null = null,
             maxGivens: number | null = null,
             rFlags: number | null = null, // rule
             sFlags: number | null = null, // solver
             bFlags: number | null = null, // builder
         ): Sudoku {
-            // todo add diagonal outside rules option
             if (noGivens === null) {
                 noGivens = false;
             }
             if (outsideCluesAreForced === null) {
                 outsideCluesAreForced = true;
+            }
+            if (doDiagonalOutsideClues === null) {
+                doDiagonalOutsideClues = false;
             }
             if (solutionTries === null) {
                 solutionTries = 200;
@@ -248,7 +251,6 @@ class Creator {
             }
             let sudoku = new Sudoku(size + additionalSize, size + additionalSize);
             sudoku.name = "";
-            let renderMargin: [number, number, number, number] = [0, 0, 0, 0];
             let from = (additionalSize / 2) * (sudoku.width + 1);
             let area = RegionUtils.getRectangle(from, sudoku.width, size, size);
             let fullBinary: number;
@@ -293,9 +295,9 @@ class Creator {
                     if (Rule.INSIDE_RULES.indexOf(nextRule) !== -1) {
                         sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, <InsideRuleType>nextRule, digitsRepeat, thisNoGivens);
                     } else if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
-                        let dirs = RegionUtils.ALL_DIRS_4;
+                        let dirs = doDiagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
                         if (nextRule === "childSudoku") {
-                            dirs = RegionUtils.RIGHT;
+                            dirs = doDiagonalOutsideClues ? RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT : RegionUtils.RIGHT;
                         }
                         sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, <OutsideRuleType>nextRule, digitsRepeat, false, dirs, thisNoGivens, outsideCluesAreForced);
                         if (noGivens && nextRule !== "starProduct") {

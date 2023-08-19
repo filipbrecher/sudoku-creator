@@ -717,9 +717,20 @@ class SudokuUtils {
                     null,
                     removePriority
                 );
-                // DOESN'T WORK WITH DIAGONAL REGIONS
-                diagonalRegions = [];
-                diagonalHintPos = [];
+                SudokuUtils.addOptimisedCluesWithRepeatableDigits(
+                    sudoku, normalRegions, digitsRepeatInNormalRegions, true,
+                    Solve.line.childSudoku.solve,
+                    Solve.line.childSudoku.solveDigitsRepeat,
+                    ruleFlags,
+                    Display.line.displayIncreaseMarginRule,
+                    false,
+                    areForced,
+                    diagonalRegions,
+                    true,
+                    null,
+                    null,
+                    removePriority
+                );
                 break;
             default:
                 throw "Invalid OutsideRuleType: " + rule;
@@ -1862,6 +1873,7 @@ class SudokuUtils {
                     default:
                         throw "Can't use getRenderMarginsForRule function with Clue that has region which first two cells are not neighboring (in 8 dirs).";
                 }
+                let isDiagonal = dirs.length === 2;
                 let hint = <Hint>sudoku.task.hints[i];
                 let hintValues = <NullFreeHintValues>hint.getHintValues(sudoku.task.board, clue.hintPos);
 
@@ -1896,7 +1908,11 @@ class SudokuUtils {
                     }
                     hintLength--;
                 }
-                let oneMargin: number = Math.max(0, (hintLength - 2) / 2.2);
+                hintLength -= 2;
+                if (isDiagonal) {
+                    hintLength /= Math.sqrt(2);
+                }
+                let oneMargin: number = Math.max(0, hintLength / 2.2);
                 for (let i = 0; i < dirs.length; i++) {
                     if (oneMargin > margins[dirs[i]]) {
                         margins[dirs[i]] = oneMargin;
