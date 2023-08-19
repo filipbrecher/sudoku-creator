@@ -223,6 +223,7 @@ class Creator {
             sFlags: number | null = null, // solver
             bFlags: number | null = null, // builder
         ): Sudoku {
+            // todo add diagonal outside rules option
             if (noGivens === null) {
                 noGivens = false;
             }

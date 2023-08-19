@@ -110,12 +110,15 @@ class Renderer {
         sudokuContainer.classList.add("sudoku-container");
 
         if (renderName && sudokuName !== null && sudokuName !== "") {
+            let nameContainer = document.createElement("div");
+            nameContainer.classList.add("sudoku-with-name-container");
             let name = document.createElement("div");
             name.classList.add("sudoku-name-wrapper");
             name.textContent = sudokuName;
             name.style.setProperty("max-width", GraphicUtils.getPxSize(width));
             name.style.setProperty("font-size", GraphicUtils.getPxSize(nameSize));
-            sudokuContainer.appendChild(name);
+            nameContainer.appendChild(name);
+            sudokuContainer.appendChild(nameContainer);
         }
         let tableContainer = document.createElement("div");
         tableContainer.classList.add("sudoku-table-container");

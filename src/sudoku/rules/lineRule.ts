@@ -1149,7 +1149,7 @@ class LineRule {
         },
     }
 
-    // the hint tells you the numbers that appear in the region (3 cells), saved like this: 120305 = 12, 3, 5 or 104 = 1, 4
+    // the hint tells you the numbers that appear in the region (3 cells), saved sorted like this: 12, 3, 5 = 30512 or 1, 4 = 104
     public static outside = {
         getHint(binaries: number[], determinate: boolean): number {
             let numbers = [];
@@ -1159,6 +1159,7 @@ class LineRule {
                     numbers.push(next);
                 }
             }
+            ArrayUtils.sortNumbers(numbers);
             if (determinate) {
                 let hintCount = Math.floor(Math.random() * numbers.length) + 1;
                 if (hintCount === 1) {
@@ -1168,22 +1169,20 @@ class LineRule {
                         return numbers[0] * 100 + numbers[1];
                     }
                     let omitted = Math.floor(Math.random() * 3);
-                    let multiplier = 1;
                     let hintValue = 0;
                     for (let i = 0; i < 3; i++) {
                         if (i !== omitted) {
-                            hintValue += numbers[i] * multiplier;
-                            multiplier *= 100;
+                            hintValue *= 100;
+                            hintValue += numbers[i];
                         }
                     }
                     return hintValue;
                 }
             }
-            let multiplier = 100;
-            let hintValue = numbers[0];
-            for (let i = 1; i < numbers.length; i++) {
-                hintValue += numbers[i] * multiplier;
-                multiplier *= 100;
+            let hintValue = 0;
+            for (let i = 0; i < numbers.length; i++) {
+                hintValue *= 100;
+                hintValue += numbers[i];
             }
             return hintValue;
         },

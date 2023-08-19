@@ -87,11 +87,10 @@ class Rule {
 
 
     public static INCREASE_MARGIN_RULES: BasicRuleType[] = [
-        "childSudoku",
+        "loopXLength", "outside", "childSudoku",
     ]
-    public static INCREASE_MARGIN_RULES_SOLVE_FUNCTIONS: { [key: string]: ClueSolve } = {
-        childSudoku: Solve.line.childSudoku.solve,
-    }
+
+    public static INCREASES_MARGIN_DISPLAY_FUNCTION: ClueDisplay = Display.line.displayIncreaseMarginRule;
 
     // "groupSum" only when digits do not repeat
     public static CAN_HAVE_NO_GIVENS: BasicRuleType[] = [

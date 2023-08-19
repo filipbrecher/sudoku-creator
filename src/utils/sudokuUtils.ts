@@ -586,7 +586,7 @@ class SudokuUtils {
                     regions.length,
                     Solve.line.loopXLength.solve,
                     ruleFlags,
-                    Display.line.loopXLength.display,
+                    Display.line.displayIncreaseMarginRule,
                     hasHintPos,
                     false,
                     regions,
@@ -639,7 +639,7 @@ class SudokuUtils {
                     regions.length,
                     solve,
                     ruleFlags,
-                    Display.line.outside.display,
+                    Display.line.displayIncreaseMarginRule,
                     false,
                     areForced,
                     regions,
@@ -658,7 +658,7 @@ class SudokuUtils {
                     diagonalRegions.length,
                     Solve.line.outside.solveDigitsRepeat,
                     ruleFlags,
-                    Display.line.outside.display,
+                    Display.line.displayIncreaseMarginRule,
                     false,
                     areForced,
                     diagonalRegions,
@@ -708,7 +708,7 @@ class SudokuUtils {
                     Solve.line.childSudoku.solve,
                     Solve.line.childSudoku.solveDigitsRepeat,
                     ruleFlags,
-                    Display.line.childSudoku.display,
+                    Display.line.displayIncreaseMarginRule,
                     false,
                     areForced,
                     regions,
@@ -1834,8 +1834,8 @@ class SudokuUtils {
         return sudoku;
     }
 
-    public static getRenderMarginsForRule(sudoku: Sudoku, rule: BasicRuleType): [number, number, number, number] {
-        let solveFunction: ClueSolve = Rule.INCREASE_MARGIN_RULES_SOLVE_FUNCTIONS[rule];
+    public static getRenderMargins(sudoku: Sudoku): [number, number, number, number] {
+        let displayFunction: ClueDisplay = Rule.INCREASES_MARGIN_DISPLAY_FUNCTION;
         let margins: [number, number, number, number] = [0, 0, 0, 0];
         for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
             if ( !sudoku.task.cluesArePresent[i]) {
@@ -1845,7 +1845,7 @@ class SudokuUtils {
             if ( !clue.hasHint) {
                 continue;
             }
-            if (solveFunction === clue._solve) {
+            if (displayFunction === clue._display) {
                 if (clue.region.length < 2) {
                     throw "Can't use getRenderMarginsForRule function when some of the clue regions' lengths are smaller than 2.";
                 }
@@ -1909,15 +1909,14 @@ class SudokuUtils {
 
     public static getRenderMarginsForRules(sudoku: Sudoku, rules: BasicRuleType[]): [number, number, number, number] {
         let margins: [number, number, number, number] = [0, 0, 0, 0];
+        let hasIncreaseMarginRule = false;
         for (let i = 0; i < rules.length; i++) {
             if (Rule.INCREASE_MARGIN_RULES.indexOf(rules[i]) !== -1) {
-                let newMargins = SudokuUtils.getRenderMarginsForRule(sudoku, rules[i]);
-                for (let i = 0; i < margins.length; i++) {
-                    if (newMargins[i] > margins[i]) {
-                        margins[i] = newMargins[i];
-                    }
-                }
+                hasIncreaseMarginRule = true;
             }
+        }
+        if (hasIncreaseMarginRule) {
+            return SudokuUtils.getRenderMargins(sudoku);
         }
         return margins;
     }

@@ -789,6 +789,67 @@ class Display {
             square.addContent(div);
         },
 
+        // display like childSudoku
+        displayIncreaseMarginRule(frame: Frame, region: [number, number][], hintValues: string[] | number[] | null, hintPos: [number, number] | null): void {
+            if (hintValues === null || hintValues.length === 0) {
+                return;
+            }
+            hintPos = Display.clue.getHintPosForDirectionalRegion(region);
+            let square = frame.squares[hintPos[0]][hintPos[1]];
+
+            let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+            let rotation = GraphicUtils.getRotationForTextDir(dir);
+            let text: string;
+            if (hintValues.length > 1) {
+                text = "? ";
+            } else {
+                let numbers = [];
+                if (typeof hintValues[0] === "string") {
+                    let split = hintValues[0].split(" ");
+                    for (let i = 0; i < split.length; i++) {
+                        numbers.push(parseInt(split[i]));
+                    }
+                } else {
+                    let hintValue = hintValues[0];
+                    while (hintValue !== 0) {
+                        numbers.unshift(hintValue % 100);
+                        hintValue = Math.floor(hintValue / 100);
+                    }
+                }
+
+                let areBelowTen = true;
+                for (let i = 0; i < numbers.length; i++) {
+                    if (numbers[i] > 9) {
+                        areBelowTen = false;
+                    }
+                }
+                let isInOppositeDir = (dir === Style.RIGHT || dir === Style.BOTTOM_RIGHT || dir === Style.TOP_RIGHT);
+                text = "";
+                if (isInOppositeDir) {
+                    for (let i = numbers.length - 1; i > 0; i--) {
+                        text += `${areBelowTen ? "" : " "}${numbers[i]}`;
+                    }
+                    text += `${numbers[0]}`;
+                } else {
+                    for (let i = 0; i < numbers.length - 1; i++) {
+                        text += `${areBelowTen ? "" : " "}${numbers[i]}`;
+                    }
+                    text += `${numbers[numbers.length - 1]}`;
+                }
+                let spacesLeftToAdd = text.length - 2;
+                while (spacesLeftToAdd > 0) {
+                    if (isInOppositeDir) {
+                        text += " ";
+                    } else {
+                        text = " " + text;
+                    }
+                    spacesLeftToAdd--;
+                }
+            }
+            let div = CellContent.getText(square, text, null, null, rotation, null, null, null, false);
+            square.addContent(div);
+        },
+
         skyscraper: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
@@ -915,7 +976,7 @@ class Display {
                     let numbers = [];
                     let hintValue = hintValues[0];
                     while (hintValue !== 0) {
-                        numbers.push(hintValue % 100);
+                        numbers.unshift(hintValue % 100);
                         hintValue = Math.floor(hintValue / 100);
                     }
                     let areBelowTen = true;
@@ -936,7 +997,6 @@ class Display {
                         }
                     }
 
-                    ArrayUtils.sortNumbers(numbers);
                     div = CellContent.getText(square, text, null, null, rotation,
                     null, null, textMultiplier, true);
                 }
@@ -946,59 +1006,6 @@ class Display {
         firstSeenVariant: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.line.outside.display(frame, region, hintValues, hintPos);
-            },
-        },
-        childSudoku: {
-            display(frame: Frame, region: [number, number][], hintValues: string[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || hintValues.length === 0) {
-                    return;
-                }
-                hintPos = Display.clue.getHintPosForDirectionalRegion(region);
-                let square = frame.squares[hintPos[0]][hintPos[1]];
-
-                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let rotation = GraphicUtils.getRotationForTextDir(dir);
-                let text: string;
-                if (hintValues.length > 1) {
-                    text = "? ";
-                } else {
-                    let numbers = [];
-                    let split = hintValues[0].split(" ");
-                    for (let i = 0; i < split.length; i++) {
-                        numbers.push(parseInt(split[i]));
-                    }
-
-                    let areBelowTen = true;
-                    for (let i = 0; i < numbers.length; i++) {
-                        if (numbers[i] > 9) {
-                            areBelowTen = false;
-                        }
-                    }
-                    let isInOppositeDir = (dir === Style.RIGHT || dir === Style.BOTTOM_RIGHT || dir === Style.TOP_RIGHT);
-                    text = "";
-                    if (isInOppositeDir) {
-                        for (let i = numbers.length - 1; i > 0; i--) {
-                            text += `${areBelowTen ? "" : " "}${numbers[i]}`;
-                        }
-                        text += `${numbers[0]}`;
-                    } else {
-                        for (let i = 0; i < numbers.length - 1; i++) {
-                            text += `${areBelowTen ? "" : " "}${numbers[i]}`;
-                        }
-                        text += `${numbers[numbers.length - 1]}`;
-                    }
-                    let spacesLeftToAdd = text.length - 2;
-                    while (spacesLeftToAdd > 0) {
-                        if (isInOppositeDir) {
-                            text += " ";
-                        } else {
-                            text = " " + text;
-                        }
-                        spacesLeftToAdd--;
-                    }
-                }
-                let div = CellContent.getText(square, text, null, null, rotation, null, null, null, false);
-                square.addContent(div);
             },
         },
 
