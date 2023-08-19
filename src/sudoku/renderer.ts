@@ -76,6 +76,13 @@ class Renderer {
             sudokuWidth = renderScope.to.x - renderScope.from.x + 1;
         }
 
+        // TODO make the sudoku not expand if possible, because it is larger than maxHeight and maxWidth
+        if (maxHeight !== null) {
+            maxHeight -= 6;
+        }
+        if (maxWidth !== null) {
+            maxWidth -= 6;
+        }
         if (maxHeight === null && maxWidth === null) {
             maxHeight = sudokuHeight * Style.DEFAULT_CELL_SIZE;
             maxWidth = sudokuWidth * Style.DEFAULT_CELL_SIZE;
@@ -164,7 +171,7 @@ class Renderer {
         } else if (sudokuHeight < 9 && sudokuWidth < 9) {
             height = printName ? 200 : 210;
         } else if (sudokuHeight < 12 && sudokuWidth < 12) {
-            height = printName ? 290 : 300;
+            height = printName ? 280 : 300;
         } else if (
             sudokuHeight * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_HEIGHT ||
             sudokuWidth * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_WIDTH

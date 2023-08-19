@@ -1003,7 +1003,7 @@ class Display {
                     }
 
                     div = CellContent.getText(square, text, null, null, rotation,
-                    null, null, textMultiplier, true);
+                    null, null, textMultiplier, null, true);
                 }
                 square.addContent(div);
             },
