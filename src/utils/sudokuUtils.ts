@@ -1898,8 +1898,13 @@ class SudokuUtils {
                     }
                 }
                 let areBelowTen = true;
-                for (let i = 0; i < numbers.length; i++) {
-                    if (numbers[i] > 9) {
+                for (let j = 0; j < clue.region.length; j++) {
+                    let fullBinary = sudoku.board.fullBinaries[clue.region[j]];
+                    if (fullBinary === null) {
+                        continue;
+                    }
+                    let biggestNumber = BinaryUtils.getLastBitShift(fullBinary) + 1;
+                    if (biggestNumber > 9) {
                         areBelowTen = false;
                     }
                 }
@@ -1908,8 +1913,8 @@ class SudokuUtils {
                 if (areBelowTen) {
                     hintLength = numbers.length;
                 } else {
-                    for (let i = 0; i < numbers.length; i++) {
-                        hintLength += numbers[i] < 10 ? 2 : 3;
+                    for (let j = 0; j < numbers.length; j++) {
+                        hintLength += numbers[j] < 10 ? 2 : 3;
                     }
                     hintLength--;
                 }
@@ -1917,10 +1922,10 @@ class SudokuUtils {
                 if (isDiagonal) {
                     hintLength /= Math.sqrt(2);
                 }
-                let oneMargin: number = Math.max(0, hintLength / 2.2);
-                for (let i = 0; i < dirs.length; i++) {
-                    if (oneMargin > margins[dirs[i]]) {
-                        margins[dirs[i]] = oneMargin;
+                let oneMargin: number = Math.max(0, hintLength / 3);
+                for (let j = 0; j < dirs.length; j++) {
+                    if (oneMargin > margins[dirs[j]]) {
+                        margins[dirs[j]] = oneMargin;
                     }
                 }
             }

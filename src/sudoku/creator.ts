@@ -1001,7 +1001,8 @@ class Creator {
                                 "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
-                                "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity", "childSudoku"
+                                "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity", "childSudoku",
+                                "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
                             ], // outside
                             [
                                 "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",

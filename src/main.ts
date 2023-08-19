@@ -311,6 +311,77 @@ class Main {
                 creator.printOnce(false, true, true);
             },
 
+            all(size: 6 | 9, sudokuCount: number, doDoubles: boolean = false): void {
+                let creator = new Creator();
+                let subHeight = size === 6 ? 2 : 3;
+                let subWidth = 3;
+
+                let rules: BasicRuleType[][] = [];
+
+                let rulesToExclude: BasicRuleType[] = ["antiferz", "anticamel", "antignu", "antielephant",
+                    "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard"];
+
+                let sudokus: Sudoku[] = [];
+                for (let i = 0; i < Rule.BASIC_RULES.length; i++) {
+                    let rule = Rule.BASIC_RULES[i];
+                    if (rulesToExclude.indexOf(rule) !== -1) {
+                        continue;
+                    }
+                    rules.push([rule]);
+                }
+
+                if (doDoubles) {
+                    let data = Creator.get.fourConnected.functions.getData();
+                    for (let i = 0; i < Rule.BASIC_RULES.length; i++) {
+                        let firstRule = Rule.BASIC_RULES[i];
+                        if (rulesToExclude.indexOf(firstRule) !== -1) {
+                            continue;
+                        }
+                        for (let j = i + 1; j < Rule.BASIC_RULES.length; j++) {
+                            let secondRule = Rule.BASIC_RULES[j];
+                            if (rulesToExclude.indexOf(secondRule) !== -1) {
+                                continue;
+                            }
+                            let areCompatible = true;
+                            for (let k = 0; k < data.incompatibleRules.length; k++) {
+                                let nextSet = data.incompatibleRules[k];
+                                if (nextSet.indexOf(firstRule) !== -1 && nextSet.indexOf(secondRule) !== -1) {
+                                    areCompatible = false;
+                                    break;
+                                }
+                            }
+                            if ( !areCompatible) {
+                                continue;
+                            }
+                            rules.push([firstRule, secondRule]);
+                        }
+                    }
+                }
+
+                ArrayUtils.shuffle(rules);
+                while (sudokus.length < sudokuCount && rules.length > 0) {
+                    let nextRules = <BasicRuleType[]>rules.pop();
+                    let noGivens = false;
+                    for (let i = 0; i < nextRules.length; i++) {
+                        if (Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRules[i]) !== -1) {
+                            noGivens = true;
+                            break;
+                        }
+                    }
+                    let sudoku = Creator.get.basic(size, size, nextRules, "region", subHeight, subWidth, noGivens, false, null, 1000);
+                    if (sudoku.hasTask) {
+                        sudokus.push(sudoku);
+                    }
+                }
+
+                for (let i = 0; i < sudokus.length; i++) {
+                    creator.nextSudoku = sudokus[i];
+                }
+                let printSize = size === 6 ? 200 : 290;
+                creator.setLastDimensions(sudokus.length, printSize, printSize);
+                creator.printOnce(false, true, true);
+            },
+
             variants(copyCount: number): void {
                 let creator = new Creator();
 
@@ -713,6 +784,7 @@ class Main {
         // this.create.turnaj.regionAndLineSmall66(2);
         // this.create.turnaj.antiVariants(2);
         // this.create.turnaj.forSimon();
+        // this.create.turnaj.all(9, 12, true);
         // this.create.turnaj.variants(2);
         // this.create.turnaj.japaneseArrows(2);
         // this.create.turnaj.turnaj1.roundOne(4);

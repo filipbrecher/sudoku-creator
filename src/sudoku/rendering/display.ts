@@ -789,7 +789,7 @@ class Display {
             square.addContent(div);
         },
 
-        // display like childSudoku
+        // display like childSudoku - displayed values must not be larger than the largest fullBinary from the region
         displayIncreaseMarginRule(frame: Frame, region: [number, number][], hintValues: string[] | number[] | null, hintPos: [number, number] | null): void {
             if (hintValues === null || hintValues.length === 0) {
                 return;
@@ -818,8 +818,13 @@ class Display {
                 }
 
                 let areBelowTen = true;
-                for (let i = 0; i < numbers.length; i++) {
-                    if (numbers[i] > 9) {
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    if (square.fullBinary === null) {
+                        continue;
+                    }
+                    let biggestNumber = BinaryUtils.getLastBitShift(square.fullBinary) + 1;
+                    if (biggestNumber > 9) {
                         areBelowTen = false;
                     }
                 }
@@ -827,12 +832,12 @@ class Display {
                 text = "";
                 if (isInOppositeDir) {
                     for (let i = numbers.length - 1; i > 0; i--) {
-                        text += `${areBelowTen ? "" : " "}${numbers[i]}`;
+                        text += `${numbers[i]}${areBelowTen ? "" : " "}`;
                     }
                     text += `${numbers[0]}`;
                 } else {
                     for (let i = 0; i < numbers.length - 1; i++) {
-                        text += `${areBelowTen ? "" : " "}${numbers[i]}`;
+                        text += `${numbers[i]}${areBelowTen ? "" : " "}`;
                     }
                     text += `${numbers[numbers.length - 1]}`;
                 }

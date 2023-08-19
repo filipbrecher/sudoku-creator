@@ -162,9 +162,9 @@ class Renderer {
         if (sudokuHeight < 6 && sudokuWidth < 6) {
             height = 150;
         } else if (sudokuHeight < 9 && sudokuWidth < 9) {
-            height = 200;
+            height = printName ? 200 : 210;
         } else if (sudokuHeight < 12 && sudokuWidth < 12) {
-            height = 300;
+            height = printName ? 290 : 300;
         } else if (
             sudokuHeight * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_HEIGHT ||
             sudokuWidth * Style.DEFAULT_CELL_SIZE > Renderer.MAX_PX_WIDTH
