@@ -134,9 +134,9 @@ class Solve {
                 return LineRule.xPositionValue.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
-        loopXLength: {
+        xLoopLengths: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
-                return LineRule.loopXLength.solve(binaries, fullBinary, hintValues, solveType);
+                return LineRule.xLoopLengths.solve(binaries, fullBinary, hintValues, solveType);
             },
         },
         nextToSmallest: {
@@ -704,24 +704,24 @@ class Solve {
                 return SingleRule.evenOdd.solve(binaries, hintValues, solveType, false, true);
             }
         },
-        smallestGiven: {
+        lowerEstimate: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.smallestBiggestGiven.solve(binaries, fullBinary, hintValues, solveType, false);
+                return SingleRule.lowerUpperEstimate.solve(binaries, fullBinary, hintValues, solveType, false);
             }
         },
-        biggestGiven: {
+        upperEstimate: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.smallestBiggestGiven.solve(binaries, fullBinary, hintValues, solveType, true);
+                return SingleRule.lowerUpperEstimate.solve(binaries, fullBinary, hintValues, solveType, true);
             }
         },
-        smallestGivenVariation: {
+        lowerEstimateVariation: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.smallestBiggestGivenVariation.solve(binaries, fullBinary, hintValues, solveType, false);
+                return SingleRule.lowerUpperEstimateVariation.solve(binaries, fullBinary, hintValues, solveType, false);
             }
         },
-        biggestGivenVariation: {
+        upperEstimateVariation: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.smallestBiggestGivenVariation.solve(binaries, fullBinary, hintValues, solveType, true);
+                return SingleRule.lowerUpperEstimateVariation.solve(binaries, fullBinary, hintValues, solveType, true);
             }
         },
     }

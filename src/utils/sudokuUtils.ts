@@ -578,15 +578,15 @@ class SudokuUtils {
                     removePriority
                 );
                 break;
-            case "loopXLength":
+            case "xLoopLengths":
                 if (digitsRepeatInNormalRegions) {
-                    throw "loopXLength cannot be added in sudoku, where digits can repeat.";
+                    throw "xLoopLengths cannot be added in sudoku, where digits can repeat.";
                 }
                 sudoku.addClues(
                     regions.length,
-                    Solve.line.loopXLength.solve,
+                    Solve.line.xLoopLengths.solve,
                     ruleFlags,
-                    Display.line.displayIncreaseMarginRule,
+                    Display.line.xLoopLengths.display,
                     hasHintPos,
                     false,
                     regions,
@@ -805,13 +805,13 @@ class SudokuUtils {
                 }
                 regions = [area];
                 break;
-            case "smallestGiven":
-            case "biggestGiven":
+            case "lowerEstimate":
+            case "upperEstimate":
                 for (let i = 0; i < area.length; i++) {
                     sudoku.addClue(
                         Solve.single[rule].solve,
                         ruleFlags,
-                        Display.single.smallestbiggestGiven.display,
+                        Display.single.lowerUpperEstimate.display,
                         false,
                         false,
                         [area[i]],

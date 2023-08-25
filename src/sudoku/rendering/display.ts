@@ -281,12 +281,12 @@ class Display {
                 },
             },
 
-            smallestbiggestGivenVariation: {
-                displaySmallestBiggest(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null): void {
+            lowerUpperEstimateVariation: {
+                display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null): void {
                     if (parameters === null || parameters.length !== 1) {
                         return;
                     }
-                    let isBiggest: boolean = parameters[0];
+                    let isUpper: boolean = parameters[0];
                     let renderSmallestBiggest = true;
                     for (let i = 0; i < region.length - 1; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
@@ -296,7 +296,7 @@ class Display {
                     }
                     if (renderSmallestBiggest) {
                         let square = frame.squares[region[region.length - 1][0]][region[region.length - 1][1]];
-                        let text = isBiggest ? BinaryUtils.getLastBitShift(square.fullBinary!) + 1 : BinaryUtils.getFirstBitShift(square.fullBinary!) + 1;
+                        let text = isUpper ? BinaryUtils.getLastBitShift(square.fullBinary!) + 1 : BinaryUtils.getFirstBitShift(square.fullBinary!) + 1;
                         let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, Style.color.darkgray, null, null, null,
                             null, null, 0.4, 1.8);
                         square.addContent(div);
@@ -942,7 +942,7 @@ class Display {
                 Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
             },
         },
-        loopXLength: {
+        xLoopLengths: {
             display(frame: Frame, region: [number, number][], hintValues: string[] | null, hintPos: [number, number] | null): void {
                 let renderPosition = Display.clue.getHintPosForDirectionalRegion(region);
                 let square = frame.squares[renderPosition[0]][renderPosition[1]];
@@ -1255,7 +1255,7 @@ class Display {
                 Display.single.evenAndOdd.display(frame, region, hintValues, hintPos);
             },
         },
-        smallestbiggestGiven: {
+        lowerUpperEstimate: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null || hintValues.length === 0) {
                     return;
@@ -1268,7 +1268,7 @@ class Display {
             },
         },
         // first region pos is 1 or 3, 3 means do not render hintValues - hintValues get rendered in the square of region[2] position
-        smallestbiggestGivenVariation: {
+        lowerUpperEstimateVariation: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (hintPos !== null || hintValues === null || hintValues.length === 0) {
                     return;

@@ -36,7 +36,7 @@ type HintValue = number | string;
 // Rule
 type BasicRuleType = InsideRuleType | OutsideRuleType;
 
-type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiven" | "biggestGiven" |
+type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstimate" | "upperEstimate" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
     "disparity" | "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
@@ -52,7 +52,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "smallestGiv
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
     "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "sandwich" | "littleKiller" | "starProduct" |
-    "rossini" | "xPositionValue" | "loopXLength" | "nextToSmallest" | "nextToBiggest" | "outside" |
+    "rossini" | "xPositionValue" | "xLoopLengths" | "nextToSmallest" | "nextToBiggest" | "outside" |
     "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |
     "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" |
     "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity" |

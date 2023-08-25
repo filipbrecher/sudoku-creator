@@ -87,7 +87,7 @@ class Rule {
 
 
     public static INCREASE_MARGIN_RULES: BasicRuleType[] = [
-        "loopXLength", "outside", "childSudoku", "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
+        "outside", "childSudoku", "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
     ]
 
     public static INCREASES_MARGIN_DISPLAY_FUNCTION: ClueDisplay = Display.line.displayIncreaseMarginRule;
@@ -99,7 +99,7 @@ class Rule {
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
         "childSudoku", "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
-        "smallestGiven", "biggestGiven",
+        "lowerEstimate", "upperEstimate",
         "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
         "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
         "makodoku", "quadruple", "groupSum",
@@ -110,7 +110,7 @@ class Rule {
     ];
 
     public static INSIDE_RULES: InsideRuleType[] = [
-        "evenOrOdd", "evenAndOdd", "even", "odd", "smallestGiven", "biggestGiven",
+        "evenOrOdd", "evenAndOdd", "even", "odd", "lowerEstimate", "upperEstimate",
         "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
         "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
         "disparity", "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
@@ -127,7 +127,7 @@ class Rule {
     public static OUTSIDE_RULES: OutsideRuleType[] = [
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
         "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct",
-        "rossini", "xPositionValue", "loopXLength", "nextToSmallest", "nextToBiggest", "outside",
+        "rossini", "xPositionValue", "xLoopLengths", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
         "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
@@ -144,7 +144,7 @@ class Rule {
         {type: "evenOddSum", en: "outside sum of evens/odds", cz: "vnější sudé/liché součty"},
         {type: "sandwich", en: "sandwich", cz: "sendvič"}, {type: "littleKiller", en: "little killer", cz: "zabijáček"},
         {type: "starProduct", en: "star producct", cz: "hvězdné součiny"}, {type: "rossini", en: "rossini", cz: "rossini"},
-        {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"}, {type: "loopXLength", en: "lengths of X cycles", cz: "délky X cyklů"},
+        {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"}, {type: "xLoopLengths", en: "lengths of X loops", cz: "délky X cyklů"},
         {type: "nextToSmallest", en: "next to smallest", cz: "vedle nejmenšího"}, {type: "nextToBiggest", en: "next to biggest", cz: "vedle největšího"},
         {type: "outside", en: "outside", cz: "outside"},
         {type: "firstSeenEven", en: "first seen even", cz: "první sudé"}, {type: "secondSeenEven", en: "second seen even", cz: "druhé sudé"},
@@ -163,7 +163,7 @@ class Rule {
         {type: "neighbors4", en: "neighbors", cz: "sousedi"}, {type: "neighbors5", en: "neighbors", cz: "sousedi"},
         {type: "evenOrOdd", en: "all even", cz: "sudoliché"}, {type: "evenAndOdd", en: "even and odd", cz: "sudé a liché"},
         {type: "even", en: "even", cz: "sudé"}, {type: "odd", en: "odd", cz: "liché"},
-        {type: "smallestGiven", en: "smallest given", cz: "nejmenší na pozici"}, {type: "biggestGiven", en: "biggest given", cz: "největší na pozici"},
+        {type: "lowerEstimate", en: "lower limit", cz: "spodní odhad"}, {type: "upperEstimate", en: "upper limit", cz: "horní odhad"},
         {type: "antiferz", en: "antiferz", cz: "antiferz"}, {type: "antiking", en: "antiking", cz: "antiking"}, {type: "antiknight", en: "antiknight", cz: "antiknight"},
         {type: "anticamel", en: "anticamel", cz: "anticamel"}, {type: "antignu", en: "antignu", cz: "antignu"}, {type: "antielephant", en: "antielephant", cz: "antielephant"},
         {type: "antikangaroo", en: "antikangaroo", cz: "antikangaroo"}, {type: "antigiraffe", en: "antigiraffe", cz: "antigiraffe"},

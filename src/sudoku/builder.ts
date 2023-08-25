@@ -64,12 +64,13 @@ class Builder {
                 sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
 
                 Solver.solve(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
+
+                extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
+
                 // if (extraBits < 100) {
                 //     Renderer.render(sudoku.solution);
                 //     console.log("extraBits", extraBits);
                 // }
-
-                extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
             }
 
             return extraBits === 0;

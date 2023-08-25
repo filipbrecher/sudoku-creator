@@ -677,6 +677,7 @@ class RegionUtils {
             }
 
             let filledCellsCount = ids.length;
+            ArrayUtils.shuffle(regions);
             while (filledCellsCount / ids.length > fillInPercent && regions.length > 0) {
                 filledCellsCount -= regions.pop()!.length;
             }

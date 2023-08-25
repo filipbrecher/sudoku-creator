@@ -942,13 +942,13 @@ class Creator {
                         ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
                         ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3], ["evenOddSum", 3],
                         ["sandwich", 3], ["littleKiller", 3], ["starProduct", 3], ["rossini", 3],
-                        ["xPositionValue", 3], ["loopXLength", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
+                        ["xPositionValue", 3], ["xLoopLengths", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
                         ["firstSeenEven", 1], ["secondSeenEven", 1], ["firstSeenOdd", 1], ["secondSeenOdd", 1],
                         ["firstSeenEvenOrFirstOdd", 1], ["secondSeenEvenOrSecondOdd", 1],
                         ["firstSeenEvenFirstOdd", 1], ["firstSeenEvenSecondOdd", 1], ["secondSeenEvenFirstOdd", 1], ["secondSeenEvenSecondOdd", 1],
                         ["secondSeenSameParity", 1], ["firstSeenOtherParity", 1], ["secondSeenOtherParity", 1],
                         ["childSudoku", 3], ["neighbors", 1], ["neighbors2", 1], ["neighbors3", 1], ["neighbors4", 1], ["neighbors5", 1],
-                        ["evenOrOdd", 2], ["evenAndOdd", 2], ["even", 2], ["odd", 2], ["smallestGiven", 3], ["biggestGiven", 3],
+                        ["evenOrOdd", 2], ["evenAndOdd", 2], ["even", 2], ["odd", 2], ["lowerEstimate", 3], ["upperEstimate", 3],
                         ["antiking", 3], ["antiknight", 3],
                         ["disparity", 2], ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
                         ["kropki", 3], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
@@ -997,7 +997,7 @@ class Creator {
                             [
                                 "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
                                 "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum",
-                                "sandwich", "littleKiller", "starProduct", "rossini", "xPositionValue", "loopXLength",
+                                "sandwich", "littleKiller", "starProduct", "rossini", "xPositionValue", "xLoopLengths",
                                 "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
                                 "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -2547,10 +2547,10 @@ class Creator {
                 return sudoku;
             },
 
-            smallestBiggestGiven(size: number, regionType: NormalRegionType, subHeight: number, subWidth: number, isBiggest: boolean): Sudoku {
+            lowerUpperEstimate(size: number, regionType: NormalRegionType, subHeight: number, subWidth: number, isUpper: boolean): Sudoku {
                 let sudoku = new Sudoku(size * (size + 2), size);
                 sudoku.renderScope = {from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}};
-                sudoku.name = isBiggest ? "největší na pozici" : "nejmenší na pozici";
+                sudoku.name = isUpper ? "horní odhad" : "spodní odhad";
                 let fullBinary = (1 << size) - 1;
 
                 SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, 0, size, size);
@@ -2577,7 +2577,7 @@ class Creator {
                     0
                 );
 
-                let solve: ClueSolve = isBiggest ? Solve.single.biggestGivenVariation.solve : Solve.single.smallestGivenVariation.solve;
+                let solve: ClueSolve = isUpper ? Solve.single.upperEstimateVariation.solve : Solve.single.lowerEstimateVariation.solve;
                 for (let i = 0; i < size; i++) {
                     let startId = size**2 * (i + 1);
                     let area = RegionUtils.getRectangle(startId, sudoku.width, size, size);
@@ -2586,11 +2586,11 @@ class Creator {
                     for (let j = 0; j < size**2; j++) {
                         let region = [startId + j, lastAreaStartId + j, j];
                         let hintValue = i + 1;
-                        let removePriority = isBiggest ? i + 2 : size - i + 1;
+                        let removePriority = isUpper ? i + 2 : size - i + 1;
                         sudoku.addClue(
                             solve,
                             null,
-                            Display.single.smallestbiggestGivenVariation.display,
+                            Display.single.lowerUpperEstimateVariation.display,
                             true,
                             false,
                             region,
@@ -2605,10 +2605,11 @@ class Creator {
                 for (let i = 0; i < size**2; i++) {
                     let startId = lastAreaStartId - size**2 + i;
                     let region = ArrayUtils.createArray1dIncremented(size + 1, startId, -1 * size**2);
-                    sudoku.addCustomDisplay(Display.custom.variations.smallestbiggestGivenVariation.displaySmallestBiggest, region, [isBiggest]);
+                    sudoku.addCustomDisplay(Display.custom.variations.lowerUpperEstimateVariation.display, region, [isUpper]);
                 }
 
-                sudoku.updateBuilderTries(100, 1, 10);
+                sudoku.updateBuilderTries(1, 1, 1);
+                // sudoku.updateBuilderTries(100, 1, 10);
                 Builder.build(sudoku);
                 return sudoku;
             },

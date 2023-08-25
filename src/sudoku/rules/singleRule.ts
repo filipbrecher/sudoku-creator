@@ -35,7 +35,7 @@ class SingleRule {
     }
 
     // hint tells you, that the binary is smaller or equal/bigger or equal
-    public static smallestBiggestGiven = {
+    public static lowerUpperEstimate = {
         getHint(binaries: number[], fullBinary: number, isBiggest: boolean): number {
             let binary = binaries[0];
             let mask = isBiggest ? ~(binary - 1) : binary | (binary - 1);
@@ -68,7 +68,7 @@ class SingleRule {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): HintValues {
-            let _this = SingleRule.smallestBiggestGiven;
+            let _this = SingleRule.lowerUpperEstimate;
             switch (solveType) {
                 case (Rule.GET_HINT):
                     return [_this.getHint(binaries, fullBinary, isBiggest)];
@@ -88,13 +88,13 @@ class SingleRule {
 
     // hint tells you, that the binary is smaller or equal/bigger or equal
     // first binary tells you whether to use this clue - 1 means do use it, second binary is the correct binary, third you solve
-    public static smallestBiggestGivenVariation = {
+    public static lowerUpperEstimateVariation = {
         solveHint(binaries: number[], fullBinary: number, hintValues: number[], isBiggest: boolean): number[] {
             if (BinaryUtils.countBits32(binaries[1]) !== 1) { // if the solution wasn't generated yet
                 return hintValues;
             }
             if (hintValues.length > 1) {
-                throw "hintValues.length must not be greater than 1 for smallestbiggestGivenVariation rule";
+                throw "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation rule";
             }
             let correctValue = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
             if ((isBiggest && correctValue > hintValues[0]) || ( !isBiggest && correctValue < hintValues[0])) { // if the hintValue isn't valid
@@ -141,10 +141,10 @@ class SingleRule {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): HintValues {
-            let _this = SingleRule.smallestBiggestGivenVariation;
+            let _this = SingleRule.lowerUpperEstimateVariation;
             switch (solveType) {
                 case (Rule.GET_HINT):
-                    throw "Can't use smallestbiggestGivenVariation with non-default clues";
+                    throw "Can't use lowerUpperEstimateVariation with non-default clues";
                 case (Rule.VERIFY):
                 case (Rule.SOLVE_HINT):
                     return _this.solveHint(binaries, fullBinary, hintValues!, isBiggest);
@@ -152,7 +152,7 @@ class SingleRule {
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
-                    throw "SmallestBiggestGivenVariation cannot have more than one hintValue.";
+                    throw "LowerUpperEstimateVariation cannot have more than one hintValue.";
                 default:
                     return null;
             }

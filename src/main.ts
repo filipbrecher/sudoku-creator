@@ -1,6 +1,23 @@
 class Main {
 
     public static create = {
+        simonSlitherlink(): void {
+            let height = 4;
+            let width = 5;
+
+            Builder.defaultTries.SOLUTION = 2000;
+
+            let sudoku = SlitherlinkClue.createPuzzle(height, width);
+            Builder.build(sudoku);
+            Renderer.render(sudoku.solution, 800);
+            Renderer.render(sudoku.task, 800);
+            sudoku.solution = Builder.solution.getEmptyState(sudoku);
+            let state = sudoku.solution.deepcopy();
+            // Solver.solve(state, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
+            Solver.solveOnce(state, Solver.flags.NO_FLAG, Rule.flags.PRINT_LOCAL);
+            Renderer.render(state, 800);
+        },
+
         testRule(rule: BasicRuleType, noGivens: boolean, maxSolutionTries: number): void {
             console.log("TEST RULE: " + rule, ", noGivens: " + noGivens, ", maxSolutionTries: " + maxSolutionTries);
 
@@ -779,6 +796,7 @@ class Main {
         // return;
         // this.create.testRule("neighbors5", false, 1000);
 
+        // this.create.simonSlitherlink();
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
@@ -796,25 +814,6 @@ class Main {
         // return;
         let creator = new Creator();
 
-
-        if (false) {
-            let height = 4;
-            let width = 5;
-
-            Builder.defaultTries.SOLUTION = 2000;
-
-            let sudoku = SlitherlinkClue.createPuzzle(height, width);
-            Builder.build(sudoku);
-            Renderer.render(sudoku.solution, 800);
-            Renderer.render(sudoku.task, 800);
-            sudoku.solution = Builder.solution.getEmptyState(sudoku);
-            let state = sudoku.solution.deepcopy();
-            // Solver.solve(state, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
-            Solver.solveOnce(state, Solver.flags.NO_FLAG, Rule.flags.PRINT_LOCAL);
-            Renderer.render(state, 800);
-        }
-
-
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
 
@@ -831,8 +830,9 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.splitSquares(6);
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(4);
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(6);
-        // creator.nextSudoku = Creator.get.variations.smallestBiggestGiven(9, "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.variations.smallestBiggestGiven(9, "region", 3, 3, false);
+        // todo fix variations.lowerUpperEstimate
+        creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, false);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.doubleSkyscraper(5, 1);
@@ -870,6 +870,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "starProduct", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "rossini", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, null, null, null, Rule.flags.EASY_STRATEGY_INPUT);
         // creator.nextSudoku = Creator.get.basic(9, 9, "nextToSmallest", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outside", "region", 3, 3, true, false);
@@ -896,8 +897,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenAndOdd", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "even", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "odd", "region", 3, 3);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "biggestGiven", "region", 3, 3, false, null, 10000, 5);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "smallestGiven", "region", 3, 3, false, null, 10000, 5);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "upperEstimate", "region", 3, 3, false, null, null, 10000, 5);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "lowerEstimate", "region", 3, 3, false, null, null, 10000, 5);
         // creator.nextSudoku = Creator.get.basic(6, 5, "antiferz", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 5, "antiking", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "antiking", "region", 2, 3);

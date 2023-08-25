@@ -431,7 +431,7 @@ class RegionRule {
     // region - first the center cell, the rest are the up to 8 neighbors
     // hint - 0 means that there aren't as many mines in the other cells as the number value of the first cell,
     // 1 means the first cell tells you, how many mines are in the other cells
-    // mines are the highest N numbers, where n is Math.floor(BinaryUtils.countBits32(fullBinary)**0.5), so 2 for 4x4, 3 for 6x6 and 9x9, and so on
+    // mines are the highest N numbers, where n is Math.ceil(BinaryUtils.countBits32(fullBinary) / 3), so 2 for 4x4 and 6x6, 3 for 9x9
     // CAN BE IMPROVED - can use more advanced solving strategies (digitsRepeat isn't used and fullBinary isn't used)
     public static mines = {
         getHint(binaries: number[], mines: number): number {
@@ -527,7 +527,7 @@ class RegionRule {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = RegionRule.mines;
             let mines = 0;
-            let mineCount = Math.floor(BinaryUtils.countBits32(fullBinary)**0.5);
+            let mineCount = Math.ceil(BinaryUtils.countBits32(fullBinary) / 3);
             let leftFullBinary = fullBinary;
             while (mineCount > 0) {
                 let nextMineBit = BinaryUtils.getLastBit(leftFullBinary);
