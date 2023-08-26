@@ -5,7 +5,7 @@ class Main {
             let height = 4;
             let width = 5;
 
-            let sudoku = SlitherlinkClue.createPuzzle(height, width);
+            let sudoku = LoopClue.createPuzzle(height, width);
             Builder.build(sudoku);
             Renderer.render(sudoku.solution, 800);
             Renderer.render(sudoku.task, 800);

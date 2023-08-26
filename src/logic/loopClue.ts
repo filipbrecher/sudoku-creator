@@ -1,4 +1,4 @@
-class SlitherlinkClue extends Clue {
+class LoopClue extends Clue {
     private static readonly borderColors = ["impossible", "empty", "full", "both"];
     private static readonly borderDirectionNames = ["top", "right", "bottom", "left"];
     private static readonly coralBackgroundColors = ["#F00", "#FFF", "#000", "#999"];
@@ -20,7 +20,7 @@ class SlitherlinkClue extends Clue {
     public static createPuzzle(height: number, width: number): Sudoku {
         let sudoku = new Sudoku(6 * height + 7, width + 1);
 
-        let clue = new SlitherlinkClue(height, width);
+        let clue = new LoopClue(height, width);
         sudoku.clues.push(clue);
         clue.onConfig(sudoku);
 
@@ -83,13 +83,13 @@ class SlitherlinkClue extends Clue {
     }
 
     public override solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], ruleFlags: number): void {
-        let hints = SlitherlinkClue.copyFromBoard(<number[]>board, this.hintPositions);
-        let cells = SlitherlinkClue.copyFromBoard(<number[]>board, this.cellPositions);
-        let crosses = SlitherlinkClue.copyFromBoard(<number[]>board, this.crossPositions);
-        let coral = SlitherlinkClue.copyFromBoard(<number[]>board, this.coralPositions);
+        let hints = LoopClue.copyFromBoard(<number[]>board, this.hintPositions);
+        let cells = LoopClue.copyFromBoard(<number[]>board, this.cellPositions);
+        let crosses = LoopClue.copyFromBoard(<number[]>board, this.crossPositions);
+        let coral = LoopClue.copyFromBoard(<number[]>board, this.coralPositions);
         let edges = [
-            SlitherlinkClue.copyFromBoard(<number[]>board, this.edgePositions[0]),
-            SlitherlinkClue.copyFromBoard(<number[]>board, this.edgePositions[1]),
+            LoopClue.copyFromBoard(<number[]>board, this.edgePositions[0]),
+            LoopClue.copyFromBoard(<number[]>board, this.edgePositions[1]),
         ];
 
         LoopSolver.solveHintsAndBinaries16(hints, cells, LoopSolver.countToBinary16);
@@ -100,12 +100,12 @@ class SlitherlinkClue extends Clue {
         CoralSolver.solveConnectivity(coral, 2, CoralSolver.orthogonalDirections);
         CoralSolver.solveConnectivityToSide(coral, 1, CoralSolver.orthogonalDirections);
 
-        SlitherlinkClue.copyToBoard(board, this.hintPositions, hints);
-        SlitherlinkClue.copyToBoard(board, this.cellPositions, cells);
-        SlitherlinkClue.copyToBoard(board, this.crossPositions, crosses);
-        SlitherlinkClue.copyToBoard(board, this.coralPositions, coral);
-        SlitherlinkClue.copyToBoard(board, this.edgePositions[0], edges[0]);
-        SlitherlinkClue.copyToBoard(board, this.edgePositions[1], edges[1]);
+        LoopClue.copyToBoard(board, this.hintPositions, hints);
+        LoopClue.copyToBoard(board, this.cellPositions, cells);
+        LoopClue.copyToBoard(board, this.crossPositions, crosses);
+        LoopClue.copyToBoard(board, this.coralPositions, coral);
+        LoopClue.copyToBoard(board, this.edgePositions[0], edges[0]);
+        LoopClue.copyToBoard(board, this.edgePositions[1], edges[1]);
     }
 
     public override display(frame: Frame, hint: Hint | null): void {
@@ -158,14 +158,14 @@ class SlitherlinkClue extends Clue {
                 let index = this.hintPositions[y][x];
                 let square = frame.squares[Math.floor(index / this.totalWidth)][index % this.totalWidth];
 
-                SlitherlinkClue.setBorderClass(square, Style.TOP, board[this.edgePositions[0][y][x]]!);
-                SlitherlinkClue.setBorderClass(square, Style.LEFT, board[this.edgePositions[1][y][x]]!);
+                LoopClue.setBorderClass(square, Style.TOP, board[this.edgePositions[0][y][x]]!);
+                LoopClue.setBorderClass(square, Style.LEFT, board[this.edgePositions[1][y][x]]!);
 
                 if (y === this.height - 1) {
-                    SlitherlinkClue.setBorderClass(square, Style.BOTTOM, board[this.edgePositions[0][y + 1][x]]!);
+                    LoopClue.setBorderClass(square, Style.BOTTOM, board[this.edgePositions[0][y + 1][x]]!);
                 }
                 if (x === this.width - 1) {
-                    SlitherlinkClue.setBorderClass(square, Style.RIGHT, board[this.edgePositions[1][y][x + 1]]!);
+                    LoopClue.setBorderClass(square, Style.RIGHT, board[this.edgePositions[1][y][x + 1]]!);
                 }
             }
         }
@@ -182,7 +182,7 @@ class SlitherlinkClue extends Clue {
         if (coral === null) {
             return false;
         }
-        SlitherlinkClue.copyToBoard(solution.board, this.coralPositions, coral);
+        LoopClue.copyToBoard(solution.board, this.coralPositions, coral);
         return true;
     }
 
@@ -245,7 +245,7 @@ class SlitherlinkClue extends Clue {
         sudoku.addCustomDisplay(
             Display.custom.logic.backgroundColors.display,
             ArrayUtils.flatten(this.coralPositions),
-            SlitherlinkClue.coralBackgroundColors,
+            LoopClue.coralBackgroundColors,
         );
     }
 }
