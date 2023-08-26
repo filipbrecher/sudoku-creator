@@ -827,7 +827,7 @@ class Main {
         // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
 
         // return;
-        // this.create.testRule("firstPairOfSameParitySum", false, 1000);
+        // this.create.testRule("evenPlusOddSum", false, 1000);
 
         // this.create.simonSlitherlink();
         // this.create.smallXLoopLengths();
@@ -901,6 +901,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfThree", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xSum", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "evenOddSum", "region", 3, 3, true, false, null, 1000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "evenPlusOddSum", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstPairOfSameParitySum", "region", 3, 3, false, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sandwich", "region", 3, 3, null, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "littleKiller", "region", 3, 3, null, false);

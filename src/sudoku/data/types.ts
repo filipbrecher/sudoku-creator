@@ -51,7 +51,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstima
     "extraRegion" | "clone" | "killer" | "killerRepeat" | "renban";
 
 type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
-    "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "firstPairOfSameParitySum" |
+    "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "evenPlusOddSum" | "firstPairOfSameParitySum" |
     "sandwich" | "littleKiller" | "starProduct" |
     "rossini" | "xPositionValue" | "xLoopLengths" | "nextToSmallest" | "nextToBiggest" | "outside" |
     "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |

@@ -110,6 +110,14 @@ class Solve {
                 return LineRule.evenOddSum.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
+        evenPlusOddSum: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+                return LineRule.evenPlusOddSum.solve(binaries, fullBinary, hintValues, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+                return LineRule.evenPlusOddSum.solve(binaries, fullBinary, hintValues, solveType, true);
+            },
+        },
         firstPairOfSameParitySum: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
                 return LineRule.firstPairOfSameParitySum.solve(binaries, fullBinary, hintValues, solveType, false);

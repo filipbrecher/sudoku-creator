@@ -940,8 +940,8 @@ class Creator {
                     ];
                     let rules: [BasicRuleType, number][] = [
                         ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
-                        ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3], ["evenOddSum", 3],
-                        ["firstPairOfSameParitySum", 3],
+                        ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3],
+                        ["evenOddSum", 3], ["evenPlusOddSum", 3], ["firstPairOfSameParitySum", 3],
                         ["sandwich", 3], ["littleKiller", 3], ["starProduct", 3], ["rossini", 3],
                         ["xPositionValue", 3], ["xLoopLengths", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
                         ["firstSeenEven", 1], ["secondSeenEven", 1], ["firstSeenOdd", 1], ["secondSeenOdd", 1],
@@ -999,7 +999,7 @@ class Creator {
                         incompatibleRules: [
                             [
                                 "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
-                                "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "firstPairOfSameParitySum",
+                                "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "evenPlusOddSum", "firstPairOfSameParitySum",
                                 "sandwich", "littleKiller", "starProduct", "rossini", "xPositionValue", "xLoopLengths",
                                 "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
