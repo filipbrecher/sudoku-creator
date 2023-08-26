@@ -48,6 +48,13 @@ class Builder {
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
             sudoku.solution = Builder.solution.getEmptyState(sudoku);
 
+            for (const clue of sudoku.clues) {
+                let success = clue.callBeforeSolution(sudoku.solution);
+                if (! success) {
+                    return false;
+                }
+            }
+
             let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
             if (solutionCount === 0) {
                 return false;
@@ -71,6 +78,13 @@ class Builder {
                 //     Renderer.render(sudoku.solution);
                 //     console.log("extraBits", extraBits);
                 // }
+            }
+
+            for (const clue of sudoku.clues) {
+                let success = clue.callAfterSolution(sudoku.solution);
+                if (! success) {
+                    return false;
+                }
             }
 
             return extraBits === 0;
@@ -345,6 +359,13 @@ class Builder {
         tryToCreate(sudoku: Sudoku): boolean {
             Builder.task.setState(sudoku);
 
+            for (const clue of sudoku.clues) {
+                let success = clue.callBeforeTask(sudoku.solution, sudoku.task);
+                if (! success) {
+                    return false;
+                }
+            }
+
             // can be removed (are not forced or board.defaults.task === null)
             let optBinaries = Builder.task.getOptionalBinaries(sudoku);
             let optClues = Builder.task.getOptionalClues(sudoku);
@@ -422,6 +443,13 @@ class Builder {
                         case 0: binCount -= 1; break;
                         case 1: clueCount -= 1; sudoku.task.hints[removeId] = null; break;
                     }
+                }
+            }
+
+            for (const clue of sudoku.clues) {
+                let success = clue.callAfterTask(sudoku.solution, sudoku.task);
+                if (! success) {
+                    return false;
                 }
             }
 

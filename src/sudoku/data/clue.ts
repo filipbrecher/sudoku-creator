@@ -160,6 +160,29 @@ class Clue {
         this._display(frame, region, <(number[] & string[]) | null>hintValues, hintPos, null);
     }
 
+    // is called before every trying of creating solution - right after setting state to empty
+    // return false to throw away attempt
+    public callBeforeSolution(solution: State): boolean {
+        return true;
+    }
+
+    // is called after every trying of creating solution
+    // return false to throw away attempt
+    public callAfterSolution(solution: State): boolean {
+        return true;
+    }
+
+    // is called before every trying of creating task - right after setting state to modified version of solution
+    // return false to throw away attempt
+    public callBeforeTask(solution: State, task: State): boolean {
+        return true;
+    }
+
+    // is called after every trying of creating task - right after removing clues, before validating task correctness
+    // return false to throw away attempt
+    public callAfterTask(solution: State, task: State): boolean {
+        return true;
+    }
 
     public deepcopy(): Clue {
         return new Clue(
