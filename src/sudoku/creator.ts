@@ -3549,6 +3549,148 @@ class Creator {
             },
         },
 
+        xLoopLengths: {
+            functions: {
+                addNextCycle(sizeLeft: number, nextSize: number, hint: number[], hints: string[]): void {
+                    if (sizeLeft === 0) {
+                        hints.push(hint.join(" "));
+                        return;
+                    }
+                    for (let i = nextSize; i < sizeLeft + 1; i++) {
+                        hint.push(i);
+                        Creator.get.xLoopLengths.functions.addNextCycle(sizeLeft - i, i, hint, hints);
+                        hint.pop();
+                    }
+                },
+
+                addSingle(size: number, hints: string[], sudokus: Sudoku[], fullBinary: number): void {
+                    for (let i = 0; i < hints.length; i++) {
+                        let hint: string = hints[i];
+                        let sudoku = new Sudoku(1, size + 1);
+                        let line = ArrayUtils.createArray1dIncremented(size, 1, 1);
+                        sudoku.addClue(
+                            Solve.line.xLoopLengths.solve,
+                            null,
+                            Display.line.xLoopLengths.display,
+                            true,
+                            true,
+                            line,
+                            true,
+                            null,
+                            [hint]
+                        );
+                        sudoku.addCustomDisplay(Display.border.displayArea, line);
+
+                        sudoku.updateBoardPreset("fullBinary", line, fullBinary);
+
+                        sudoku.solution = Builder.solution.getEmptyState(sudoku);
+                        Solver.solve(sudoku.solution, Solver.flags.BRUTEFORCE, Rule.flags.NO_FLAG);
+                        sudokus.push(sudoku);
+                    }
+                },
+
+                addDouble(size: number, hints: string[], sudokus: Sudoku[], fullBinary: number, firstToTry: number[], printAll: boolean): void {
+                    for (let i = 0; i < hints.length; i++) {
+                        console.log("next hint", hints[i]);
+                        for (let j = i; j < hints.length; j++) {
+                            let firstHint: string = hints[i];
+                            let secondHint: string = hints[j];
+                            let sudoku = new Sudoku(1, size + 2);
+                            let firstLine = ArrayUtils.createArray1dIncremented(size, 1, 1);
+                            let secondLine = ArrayUtils.createArray1dIncremented(size, size, -1);
+
+                            sudoku.addClues(
+                                2,
+                                Solve.line.xLoopLengths.solve,
+                                null,
+                                Display.line.xLoopLengths.display,
+                                true,
+                                true,
+                                [firstLine, secondLine],
+                                true,
+                                null,
+                                [[firstHint], [secondHint]]
+                            );
+                            sudoku.addClue(
+                                Solve.region.normal.solve,
+                                null,
+                                Display.none,
+                                true,
+                                true,
+                                firstLine
+                            )
+
+                            sudoku.addCustomDisplay(Display.border.displayArea, firstLine);
+
+                            sudoku.updateBoardPreset("fullBinary", firstLine, fullBinary);
+                            sudoku.updateFlags("solver", Solver.flags.BRUTEFORCE);
+
+                            let copy = sudoku.deepcopy();
+                            for (let k = 0; k < firstToTry.length; k++) {
+                                sudoku = copy.deepcopy();
+                                sudoku.updateBoardPreset("solution", [1], firstToTry[k]);
+                                sudoku.solution = Builder.solution.getEmptyState(sudoku);
+                                Solver.solve(sudoku.solution, Solver.flags.BRUTEFORCE, Rule.flags.NO_FLAG);
+                                let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, Solver.flags.BRUTEFORCE, Rule.flags.NO_FLAG);
+                                if (solutionCount === 0) {
+                                    continue;
+                                }
+                                if ( !printAll) {
+                                    let boardIsNotSolved = true;
+                                    let boardHasValuableBinary = false;
+                                    let fullBitCount = BinaryUtils.countBits32(fullBinary);
+                                    let allOnes = true;
+                                    for (let i = 0; i < size; i++) {
+                                        let binary = <number>sudoku.solution.board[i + 1];
+                                        let bitCount = BinaryUtils.countBits32(binary);
+                                        if (binary !== fullBinary) {
+                                            boardIsNotSolved = false;
+                                        }
+                                        if (fullBitCount > 1 && fullBitCount - bitCount > 2) {
+                                            boardHasValuableBinary = true;
+                                        }
+                                        if (bitCount > 1) {
+                                            allOnes = false;
+                                        }
+                                    }
+                                    if ((boardIsNotSolved || !boardHasValuableBinary) && size > 2 || allOnes) {
+                                        continue;
+                                    }
+                                }
+                                sudokus.push(sudoku);
+                            }
+                        }
+                    }
+                    for (let i = 0; i < hints.length; i++) {
+                    }
+                },
+            },
+
+            getHintCombinations(size: number, getSingle: boolean, getDouble: boolean, tryInitial: boolean, printAll: boolean): Sudoku[] {
+                if (size < 2) {
+                    throw "Can't call getHintCombinations in xLoopLengths function with size smaller than 2.";
+                }
+                let _this = Creator.get.xLoopLengths.functions;
+                let hints: string[] = [];
+                _this.addNextCycle(size, 1, [], hints);
+
+                let sudokus: Sudoku[] = [];
+                let fullBinary = (1 << size) - 1;
+                if (getSingle) {
+                    _this.addSingle(size, hints, sudokus, fullBinary);
+                }
+                if (getDouble) {
+                    let firstToTry = [fullBinary];
+                    if (tryInitial) {
+                        firstToTry = [BinaryUtils.getFirstBit(fullBinary), BinaryUtils.getFirstBit(fullBinary) << 1, BinaryUtils.getLastBit(fullBinary)];
+                    }
+                    _this.addDouble(size, hints, sudokus, fullBinary, firstToTry, printAll);
+                }
+
+                return sudokus;
+            },
+        },
+
         nonconsecutive: {
             byLines99region33(lines: number[][]): Sudoku {
                 let sudoku = new Sudoku(9, 9);

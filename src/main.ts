@@ -118,6 +118,18 @@ class Main {
             }
         },
 
+        xLoopLengthHints(size: number, getSingle: boolean = false, getDouble: boolean = true, tryInitial: boolean = false, printAll: boolean = false): void {
+            let maxWidth = 220;
+            if (size > 7) {
+                maxWidth = 330;
+            }
+            maxWidth = 330;
+            let sudokus = Creator.get.xLoopLengths.getHintCombinations(size, getSingle, getDouble, tryInitial, printAll);
+            for (let i = 0; i < sudokus.length; i++) {
+                Renderer.render(sudokus[i].solution, null, maxWidth);
+            }
+        },
+
         turnaj: {
             getNameWithPoints(position: number | null, name: string | null, point: number | string): string {
                 let cz: string;
@@ -811,6 +823,8 @@ class Main {
         // this.create.turnaj.turnaj1.roundFour(4);
         // this.create.turnaj.turnaj1.roundFive(4);
 
+        // this.create.xLoopLengthHints(6, false, true, true, true);
+
         // return;
         let creator = new Creator();
 
@@ -831,7 +845,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(4);
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(6);
         // todo fix variations.lowerUpperEstimate
-        creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, false);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
@@ -1060,7 +1074,7 @@ class Main {
 
 
         // creator.printOnce(true, true);
-        creator.printInBatches(1, true, true);
+        creator.printInBatches(1, false, true);
 
 
         // this.testing();
