@@ -1459,6 +1459,14 @@ class Display {
                 }
             },
         },
+        antikropki: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.kropki.display(frame, region, hintValues, hintPos);
+            },
+            displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.orthogonal.kropki.displayInOneCellGap(frame, region, hintValues, hintPos);
+            },
+        },
         fadedKropki: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.orthogonal.kropki.display(frame, region, hintValues, hintPos);

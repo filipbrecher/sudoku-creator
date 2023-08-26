@@ -947,6 +947,7 @@ class SudokuUtils {
                 );
                 break;
             case "kropki":
+            case "antikropki":
             case "fadedKropki":
             case "twoThreeKropki":
             case "doubleKropki":

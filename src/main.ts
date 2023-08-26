@@ -833,7 +833,7 @@ class Main {
         // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
 
         // return;
-        // this.create.testRule("neighbors5", false, 1000);
+        // this.create.testRule("antikropki", false, 1000);
 
         // this.create.simonSlitherlink();
         // this.create.smallXLoopLengths();
@@ -977,6 +977,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 7, "kropki", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 8, "kropki", "irregular", null, null, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "kropki", "region", 3, 3, true);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "antikropki", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "fadedKropki", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "twoThreeKropki", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "doubleKropki", "region", 3, 3);

@@ -534,6 +534,14 @@ class Solve {
                 return PairRule.kropki.solve(binaries, hintValues, solveType, true);
             },
         },
+        antikropki: {
+            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+                return PairRule.antikropki.solve(binaries, hintValues, solveType, false);
+            },
+            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+                return PairRule.antikropki.solve(binaries, hintValues, solveType, true);
+            },
+        },
         fadedKropki: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
                 return PairRule.fadedKropki.solve(binaries, hintValues, solveType, false);
