@@ -212,7 +212,6 @@ class Display {
                     }
                 },
             },
-
             parquet: {
                 displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
@@ -253,7 +252,6 @@ class Display {
                     }
                 }
             },
-
             halvedSquares: {
                 displayDiagonals(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
@@ -263,7 +261,6 @@ class Display {
                     }
                 },
             },
-
             splitSquares: {
                 displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
@@ -280,9 +277,8 @@ class Display {
                     }
                 },
             },
-
-            lowerUpperEstimateVariation: {
-                display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null): void {
+            lowerUpperEstimate: {
+                displayLimitHints(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null): void {
                     if (parameters === null || parameters.length !== 1) {
                         return;
                     }

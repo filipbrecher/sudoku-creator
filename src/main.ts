@@ -873,9 +873,8 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.splitSquares(6);
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(4);
         // creator.nextSudoku = Creator.get.variations.splitSquaresEverywhere(6);
-        // todo fix variations.lowerUpperEstimate
-        // creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, false);
+        // creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, true, false);
+        // creator.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, false, false);
         // creator.nextSudoku = Creator.get.variations.disjointGroups(6);
         // creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
         // creator.nextSudoku = Creator.get.variations.doubleSkyscraper(5, 1);

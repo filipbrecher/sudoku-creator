@@ -2549,7 +2549,7 @@ class Creator {
                 return sudoku;
             },
 
-            lowerUpperEstimate(size: number, regionType: NormalRegionType, subHeight: number, subWidth: number, isUpper: boolean): Sudoku {
+            lowerUpperEstimate(size: number, regionType: NormalRegionType, subHeight: number, subWidth: number, isUpper: boolean, displayLimit: boolean = true): Sudoku {
                 let sudoku = new Sudoku(size * (size + 2), size);
                 sudoku.renderScope = {from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}};
                 sudoku.name = isUpper ? "horní odhad" : "spodní odhad";
@@ -2583,7 +2583,7 @@ class Creator {
                 for (let i = 0; i < size; i++) {
                     let startId = size**2 * (i + 1);
                     let area = RegionUtils.getRectangle(startId, sudoku.width, size, size);
-                    sudoku.updateBoardPreset("fullBinary", area, 0b111);
+                    sudoku.updateBoardPreset("fullBinary", area, 0b11);
                     sudoku.updateBoardPreset("solution", area, 1);
                     for (let j = 0; j < size**2; j++) {
                         let region = [startId + j, lastAreaStartId + j, j];
@@ -2604,14 +2604,15 @@ class Creator {
                     }
                 }
 
-                for (let i = 0; i < size**2; i++) {
-                    let startId = lastAreaStartId - size**2 + i;
-                    let region = ArrayUtils.createArray1dIncremented(size + 1, startId, -1 * size**2);
-                    sudoku.addCustomDisplay(Display.custom.variations.lowerUpperEstimateVariation.display, region, [isUpper]);
+                if (displayLimit) {
+                    for (let i = 0; i < size**2; i++) {
+                        let startId = lastAreaStartId - size**2 + i;
+                        let region = ArrayUtils.createArray1dIncremented(size + 1, startId, -1 * size**2);
+                        sudoku.addCustomDisplay(Display.custom.variations.lowerUpperEstimate.displayLimitHints, region, [isUpper]);
+                    }
                 }
 
-                sudoku.updateBuilderTries(1, 1, 1);
-                // sudoku.updateBuilderTries(100, 1, 10);
+                sudoku.updateBuilderTries(100, 1, 10);
                 Builder.build(sudoku);
                 return sudoku;
             },

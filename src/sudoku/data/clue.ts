@@ -136,7 +136,7 @@ class Clue {
 
         for (let i = 0; i < this.region.length; i++) {
             if ((flags & Rule.flags.EASY_STRATEGY_OUTPUT) === 0 || BinaryUtils.countBits32(binaries[i]) < 2) {
-                board[this.region[i]]! &= binaries[i];
+                board[this.region[i]]! = binaries[i];
             }
         }
     }

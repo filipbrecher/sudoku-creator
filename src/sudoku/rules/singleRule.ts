@@ -89,67 +89,61 @@ class SingleRule {
     // hint tells you, that the binary is smaller or equal/bigger or equal
     // first binary tells you whether to use this clue - 1 means do use it, second binary is the correct binary, third you solve
     public static lowerUpperEstimateVariation = {
-        solveHint(binaries: number[], fullBinary: number, hintValues: number[], isBiggest: boolean): number[] {
-            if (BinaryUtils.countBits32(binaries[1]) !== 1) { // if the solution wasn't generated yet
-                return hintValues;
-            }
-            if (hintValues.length > 1) {
-                throw "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation rule";
-            }
-            let correctValue = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
-            if ((isBiggest && correctValue > hintValues[0]) || ( !isBiggest && correctValue < hintValues[0])) { // if the hintValue isn't valid
-                binaries[0] = 0b100;
-                return hintValues;
-            }
-            if (binaries[0] !== 1) { // if this clue should not solve the binary
-                return hintValues;
-            }
-            let binary = binaries[1];
-            let mask = isBiggest ? ~(binary - 1) : binary | (binary - 1);
-            let possibleBitHintValues = fullBinary & mask;
-            let bitHintValues = BinaryUtils.numbersToBinary32(hintValues);
-            let newBitHintValues = possibleBitHintValues & bitHintValues;
-            let newHintValue = BinaryUtils.binary32ToNumbers(newBitHintValues);
-            if (newHintValue.length === 0) {
-                binaries[1] = 0;
+        verify(binaries: number[], fullBinary: number, hintValue: number, isBiggest: boolean): number[] | null {
+            let binary = binaries[2];
+
+            let hintBinary = 1 << (hintValue - 1);
+            let mask = isBiggest ? hintBinary | hintBinary - 1 : ~(hintBinary - 1);
+            if ((binary & mask) === 0) {
                 binaries[2] = 0;
+                return [];
             }
-            return newHintValue;
+
+            return null;
         },
 
         solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
             let isBiggest: boolean = parameters[0];
-            if (BinaryUtils.countBits32(binaries[1]) !== 1) { // if the solution wasn't generated yet
-                return;
-            }
-            let correctValue = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
-            if ((isBiggest && correctValue > hintValue) || ( !isBiggest && correctValue < hintValue)) { // if the hint isn't valid
-                binaries[0] = 0b100;
-                return;
-            }
-            if (binaries[0] !== 1) { // if this clue should not solve the binary
-                binaries[0] = 2;
-                return;
-            }
-            if (isBiggest) {
-                let highestBit = 1 << (hintValue - 1);
-                binaries[2] &= highestBit | (highestBit - 1);
-            } else { // isSmallest
-                let smallestBit = 1 << (hintValue - 1);
-                binaries[2] &= ~(smallestBit - 1);
-            }
+
+            let hintBinary = 1 << (hintValue - 1);
+            let mask = isBiggest ? hintBinary | hintBinary - 1 : ~(hintBinary - 1);
+            binaries[2] &= mask;
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): HintValues {
             let _this = SingleRule.lowerUpperEstimateVariation;
+            if (hintValues === null) {
+                throw "HintValues is null in lowerUpperEstimateVariation.";
+            }
+            let hintValue = hintValues[0];
+
+            if (BinaryUtils.countBits32(binaries[0]) !== 1) { // skip this clue
+                binaries[0] = 0b10;
+            }
+            if (binaries[0] === 0b10) {
+                return null;
+            }
+            let solutionBinary = binaries[1];
+            if (BinaryUtils.countBits32(solutionBinary) !== 1) { // does not have solution
+                return null;
+            }
+            let solutionValue = BinaryUtils.getFirstBitShift(solutionBinary) + 1;
+            if ((isBiggest && hintValue < solutionValue) || ( !isBiggest && hintValue > solutionValue)) { // hint impossible for the solution
+                binaries[0] = 0b10;
+                return null;
+            }
             switch (solveType) {
                 case (Rule.GET_HINT):
                     throw "Can't use lowerUpperEstimateVariation with non-default clues";
                 case (Rule.VERIFY):
+                    if (hintValues!.length > 1) {
+                        throw "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation rule";
+                    }
+                    return _this.verify(binaries, fullBinary, hintValue, isBiggest);
                 case (Rule.SOLVE_HINT):
-                    return _this.solveHint(binaries, fullBinary, hintValues!, isBiggest);
+                    throw "Solve hint solve type should not be able to be called on lowerUpperEstimateVariation rule.";
                 case (Rule.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
+                    _this.solveBinaries(binaries, fullBinary, hintValue, [isBiggest]);
                     return null;
                 case (Rule.SOLVE_ALL):
                     throw "LowerUpperEstimateVariation cannot have more than one hintValue.";
