@@ -126,7 +126,8 @@ class Rule {
     ];
     public static OUTSIDE_RULES: OutsideRuleType[] = [
         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
-        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "sandwich", "littleKiller", "starProduct",
+        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "firstPairOfSameParitySum",
+        "sandwich", "littleKiller", "starProduct",
         "rossini", "xPositionValue", "xLoopLengths", "nextToSmallest", "nextToBiggest", "outside",
         "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
         "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
@@ -142,6 +143,7 @@ class Rule {
         {type: "outsideSum", en: "outside sum", cz: "vnější součty"}, {type: "outsideSumOfTwo", en: "outside sum of two", cz: "vnější dvojsoučty"},
         {type: "outsideSumOfThree", en: "outside sum of three", cz: "vnější trojsoučty"}, {type: "xSum", en: "X sum", cz: "X sumy"},
         {type: "evenOddSum", en: "outside sum of evens/odds", cz: "vnější sudé/liché součty"},
+        {type: "firstPairOfSameParitySum", en: "sum of the first pair of the same parity", cz: "součet první stejnoparitní dvojice"},
         {type: "sandwich", en: "sandwich", cz: "sendvič"}, {type: "littleKiller", en: "little killer", cz: "zabijáček"},
         {type: "starProduct", en: "star producct", cz: "hvězdné součiny"}, {type: "rossini", en: "rossini", cz: "rossini"},
         {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"}, {type: "xLoopLengths", en: "lengths of X loops", cz: "délky X cyklů"},

@@ -941,6 +941,7 @@ class Creator {
                     let rules: [BasicRuleType, number][] = [
                         ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
                         ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3], ["evenOddSum", 3],
+                        ["firstPairOfSameParitySum", 3],
                         ["sandwich", 3], ["littleKiller", 3], ["starProduct", 3], ["rossini", 3],
                         ["xPositionValue", 3], ["xLoopLengths", 3], ["nextToSmallest", 3], ["nextToBiggest", 3], ["outside", 3],
                         ["firstSeenEven", 1], ["secondSeenEven", 1], ["firstSeenOdd", 1], ["secondSeenOdd", 1],
@@ -951,7 +952,7 @@ class Creator {
                         ["evenOrOdd", 2], ["evenAndOdd", 2], ["even", 2], ["odd", 2], ["lowerEstimate", 3], ["upperEstimate", 3],
                         ["antiking", 3], ["antiknight", 3],
                         ["disparity", 2], ["nonconsecutive", 3], ["consecutive", 3], ["greaterThanConsecutive", 3], ["greaterThanOrEqual", 3],
-                        ["kropki", 3], ["antikropki", 10000], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
+                        ["kropki", 3], ["antikropki", 1], ["fadedKropki", 1], ["twoThreeKropki", 1], ["doubleKropki", 1], ["kropkiSquared", 1],
                         ["romanIntersection", 3], ["XV", 3], ["XVIXV", 2],
                         ["sum", 3], ["difference", 3], ["sumOrDifference", 3], ["sumThenDifference", 3], ["plusMinusLine", 3],
                         ["product", 3], ["quotient", 3], ["square", 1], ["prime", 1], ["squarePrime", 1], ["makodoku", 1],
@@ -968,7 +969,8 @@ class Creator {
                         ["stretched", "roztáhlým sudoku", 4], ["stretchedDiagonal", "diagonálně roztáhlým sudoku", 4],
                         ["skyscraper", "mrakodrapy", 1], ["skyscraperVisible", "viditelnými mrakodrapy", 2],
                         ["outsideSumOfTwo", "vnějšími dvojsoučty", 3], ["outsideSumOfThree", "vnějšími trojsoučty", 3],
-                        ["xSum", "X sumami", 3], ["littleKiller", "zabijáčkem", 3], ["xPositionValue", "hodnotami na pozici X", 3],
+                        ["xSum", "X sumami", 3], ["evenOddSum", "vnějšími sudými/lichými součty", 1],
+                        ["littleKiller", "zabijáčkem", 3], ["xPositionValue", "hodnotami na pozici X", 3],
                         ["outside", "outside", 3], ["firstSeenEven", "prvním sudým", 1], ["firstSeenOdd", "prvním lichým", 1],
                         ["firstSeenEvenOrFirstOdd", "prvním lichým nebo sudým", 1], ["secondSeenEvenOrSecondOdd", "druhým lichým nebo sudým", 1],
                         ["secondSeenSameParity", "druhým stejné parity", 1], ["firstSeenOtherParity", "prvním opačné parity", 1],
@@ -976,7 +978,7 @@ class Creator {
                         ["disparity", "disparitou", 4], ["nonconsecutive", "nesousledně", 4],
                         ["consecutive", "sousledně", 4], ["greaterThanConsecutive", "souslednými zobáčky", 4],
                         ["greaterThanOrEqual", "ne(rovnostmi)", 4], ["kropki", "kropkami", 4],
-                        ["antikropki", "antikropkami", 20000], ["fadedKropki", "vybledlými kropkami", 2],
+                        ["antikropki", "antikropkami", 2], ["fadedKropki", "vybledlými kropkami", 2],
                         ["twoThreeKropki", "2+3* kropkami", 1], ["doubleKropki", "dvojnásobnými kropkami", 1],
                         ["kropkiSquared", "kropkami na druhou", 1], ["romanIntersection", "římskými průniky", 3],
                         ["XV", "XV", 3], ["XVIXV", "X+VI+XV", 2], ["sum", "součty", 4], ["difference", "rozdíly", 4],
@@ -997,7 +999,7 @@ class Creator {
                         incompatibleRules: [
                             [
                                 "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
-                                "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum",
+                                "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "firstPairOfSameParitySum",
                                 "sandwich", "littleKiller", "starProduct", "rossini", "xPositionValue", "xLoopLengths",
                                 "nextToSmallest", "nextToBiggest", "outside",
                                 "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
@@ -1331,6 +1333,7 @@ class Creator {
                             case "outsideSumOfTwo":
                             case "outsideSumOfThree":
                             case "xSum":
+                            case "evenOddSum":
                             case "xPositionValue":
                             case "outside":
                             case "firstSeenEven":
@@ -1373,6 +1376,10 @@ class Creator {
                                     case "xSum":
                                         sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
                                         solve = Solve.line.xSum.solve;
+                                        break;
+                                    case "evenOddSum":
+                                        sudoku.updateBoardPreset("fullBinary", allHints, (1 << 12) - 1);
+                                        solve = Solve.line.evenOddSum.solve;
                                         break;
                                     case "xPositionValue":
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
