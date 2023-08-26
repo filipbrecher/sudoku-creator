@@ -5,17 +5,11 @@ class Main {
             let height = 4;
             let width = 5;
 
-            Builder.defaultTries.SOLUTION = 2000;
-
             let sudoku = SlitherlinkClue.createPuzzle(height, width);
             Builder.build(sudoku);
             Renderer.render(sudoku.solution, 800);
             Renderer.render(sudoku.task, 800);
             sudoku.solution = Builder.solution.getEmptyState(sudoku);
-            let state = sudoku.solution.deepcopy();
-            // Solver.solve(state, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
-            Solver.solveOnce(state, Solver.flags.NO_FLAG, Rule.flags.PRINT_LOCAL);
-            Renderer.render(state, 800);
         },
 
         testRule(rule: BasicRuleType, noGivens: boolean, maxSolutionTries: number): void {

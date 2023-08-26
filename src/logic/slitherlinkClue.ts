@@ -22,23 +22,26 @@ class SlitherlinkClue extends Clue {
 
         let clue = new SlitherlinkClue(height, width);
         sudoku.clues.push(clue);
-        clue.setBinaries(sudoku);
+        clue.onConfig(sudoku);
 
         return sudoku;
     }
 
-    private static copyToSlitherlink(board: number[], positions: number[][], slitherlinkBoard: number[][]): void {
+    private static copyFromBoard(board: number[], positions: number[][]): number[][] {
+        let clueBoard: number[][] = [];
         for (let y = 0; y < positions.length; y++) {
+            clueBoard.push([]);
             for (let x = 0; x < positions[y].length; x++) {
-                slitherlinkBoard[y][x] = board[positions[y][x]];
+                clueBoard[y].push(board[positions[y][x]]);
             }
         }
+        return clueBoard;
     }
 
-    private static copyFromSlitherlink(board: number[], positions: number[][], slitherlinkBoard: number[][]): void {
+    private static copyToBoard(board: any[], positions: number[][], clueBoard: number[][]): void {
         for (let y = 0; y < positions.length; y++) {
             for (let x = 0; x < positions[y].length; x++) {
-                board[positions[y][x]] = slitherlinkBoard[y][x];
+                board[positions[y][x]] = clueBoard[y][x];
             }
         }
     }
@@ -56,8 +59,6 @@ class SlitherlinkClue extends Clue {
     private crossPositions: number[][]; // 16-bit binary representation of all combinations of 4 edges next to a cross
     private coralPositions: number[][]; // 2-bit representation of cells for coral (2: black, 1: white)
     private edgePositions: number[][][]; // [horizontal, vertical] 2-bit representation of an edge (2: is, 1: is not)
-
-    private slitherlink: Slitherlink;
 
     constructor (
         height: number, width: number, totalWidth: number = width + 1,
@@ -79,26 +80,32 @@ class SlitherlinkClue extends Clue {
         this.coralPositions = ArrayUtils.createArray2d(height, width, null);
         this.edgePositions = [ArrayUtils.createArray2d(height + 1, width, null), ArrayUtils.createArray2d(height, width + 1, null)];
         this.setBoardPositions();
-
-        this.slitherlink = new Slitherlink(this.height, this.width);
     }
 
     public override solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], ruleFlags: number): void {
-        SlitherlinkClue.copyToSlitherlink(<number[]>board, this.hintPositions, this.slitherlink.hints);
-        SlitherlinkClue.copyToSlitherlink(<number[]>board, this.cellPositions, this.slitherlink.cells);
-        SlitherlinkClue.copyToSlitherlink(<number[]>board, this.crossPositions, this.slitherlink.crosses);
-        SlitherlinkClue.copyToSlitherlink(<number[]>board, this.coralPositions, this.slitherlink.coral);
-        SlitherlinkClue.copyToSlitherlink(<number[]>board, this.edgePositions[0], this.slitherlink.edges[0]);
-        SlitherlinkClue.copyToSlitherlink(<number[]>board, this.edgePositions[1], this.slitherlink.edges[1]);
+        let hints = SlitherlinkClue.copyFromBoard(<number[]>board, this.hintPositions);
+        let cells = SlitherlinkClue.copyFromBoard(<number[]>board, this.cellPositions);
+        let crosses = SlitherlinkClue.copyFromBoard(<number[]>board, this.crossPositions);
+        let coral = SlitherlinkClue.copyFromBoard(<number[]>board, this.coralPositions);
+        let edges = [
+            SlitherlinkClue.copyFromBoard(<number[]>board, this.edgePositions[0]),
+            SlitherlinkClue.copyFromBoard(<number[]>board, this.edgePositions[1]),
+        ];
 
-        SlitherlinkSolver.solveAll(this.slitherlink, ruleFlags);
+        LoopSolver.solveHintsAndBinaries16(hints, cells, LoopSolver.countToBinary16);
+        LoopSolver.solveBinaries16andBinaries2(cells, edges, LoopSolver.cellDirectionToEdge);
+        LoopSolver.solveBinaries16andBinaries2(crosses, edges, LoopSolver.crossDirectionToEdge);
+        LoopSolver.solveCoralAndEdges(coral, edges);
+        CoralSolver.solveAtLeastOne(coral, 2);
+        CoralSolver.solveConnectivity(coral, 2, CoralSolver.orthogonalDirections);
+        CoralSolver.solveConnectivityToSide(coral, 1, CoralSolver.orthogonalDirections);
 
-        SlitherlinkClue.copyFromSlitherlink(<number[]>board, this.hintPositions, this.slitherlink.hints);
-        SlitherlinkClue.copyFromSlitherlink(<number[]>board, this.cellPositions, this.slitherlink.cells);
-        SlitherlinkClue.copyFromSlitherlink(<number[]>board, this.crossPositions, this.slitherlink.crosses);
-        SlitherlinkClue.copyFromSlitherlink(<number[]>board, this.coralPositions, this.slitherlink.coral);
-        SlitherlinkClue.copyFromSlitherlink(<number[]>board, this.edgePositions[0], this.slitherlink.edges[0]);
-        SlitherlinkClue.copyFromSlitherlink(<number[]>board, this.edgePositions[1], this.slitherlink.edges[1]);
+        SlitherlinkClue.copyToBoard(board, this.hintPositions, hints);
+        SlitherlinkClue.copyToBoard(board, this.cellPositions, cells);
+        SlitherlinkClue.copyToBoard(board, this.crossPositions, crosses);
+        SlitherlinkClue.copyToBoard(board, this.coralPositions, coral);
+        SlitherlinkClue.copyToBoard(board, this.edgePositions[0], edges[0]);
+        SlitherlinkClue.copyToBoard(board, this.edgePositions[1], edges[1]);
     }
 
     public override display(frame: Frame, hint: Hint | null): void {
@@ -164,6 +171,33 @@ class SlitherlinkClue extends Clue {
         }
     }
 
+    public override callBeforeSolution(solution: State): boolean {
+        let success = super.callBeforeSolution(solution);
+        if (! success) {
+            return false;
+        }
+
+        CoralGenerator.typeSlitherlink();
+        let coral = CoralGenerator.build(this.width, this.height, false);
+        if (coral === null) {
+            return false;
+        }
+        SlitherlinkClue.copyToBoard(solution.board, this.coralPositions, coral);
+        return true;
+    }
+
+    public override callBeforeTask(solution: State, task: State): boolean {
+        let success = super.callBeforeTask(solution, task);
+        if (! success) {
+            return false;
+        }
+
+        for (const position of ArrayUtils.flatten([this.cellPositions, this.crossPositions, this.coralPositions, this.edgePositions])) {
+            task.board[position] = task.fullBinaries[position];
+        }
+        return true;
+    }
+
     private setBoardPositions(): void {
         let hintOffsetY = this.offsetY;
         let hintOffsetX = this.offsetX;
@@ -196,18 +230,16 @@ class SlitherlinkClue extends Clue {
         }
     }
 
-    public setBinaries(sudoku: Sudoku): void {
+    public onConfig(sudoku: Sudoku): void {
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.flatten([this.coralPositions, this.edgePositions]), BinaryUtils.createFullBinary(2));
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.flatten(this.hintPositions), BinaryUtils.createFullBinary(5));
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.flatten(this.cellPositions), BinaryUtils.createFullBinary(16));
-        sudoku.updateBoardPreset("fullBinary", ArrayUtils.flatten(this.crossPositions), SlitherlinkSolver.crossFullBinary);
+        sudoku.updateBoardPreset("fullBinary", ArrayUtils.flatten(this.crossPositions), LoopSolver.crossFullBinary);
 
-        sudoku.updateRemovePriority(ArrayUtils.flatten([this.cellPositions, this.crossPositions, this.coralPositions, this.edgePositions]), 0);
-        sudoku.updateRemovePriority(ArrayUtils.flatten(this.hintPositions), 1);
+        sudoku.updateBoardPreset("task", ArrayUtils.flatten([this.cellPositions, this.crossPositions, this.coralPositions, this.edgePositions]), 0);
 
         sudoku.addBinaryDisplay(Display.binary.fromZero.display, ArrayUtils.flatten(this.hintPositions));
 
-        // sudoku.addBinaryDisplay(Display.binary.default.display, ArrayUtils.flatten([this.cellPositions, this.crossPositions]));
         sudoku.addBinaryDisplay(Display.binary.default.display, ArrayUtils.flatten(this.edgePositions));
         sudoku.addCustomDisplay(Display.custom.logic.slitherlinkEdgeCombination.display, ArrayUtils.flatten([this.cellPositions, this.crossPositions]));
         sudoku.addCustomDisplay(
