@@ -577,6 +577,51 @@ class Display {
             Display.clue.displayHintValues(frame.squares[y][x], hintValues);
         },
 
+        displayLikeOutside(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, rotate: boolean, sort: boolean): void {
+            if (hintPos !== null || hintValues === null) {
+                return;
+            }
+            let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+            let square = frame.squares[y][x];
+            let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
+            let rotation = rotate ? GraphicUtils.getRotationForTextDir(dir) : null;
+            let div: HTMLDivElement;
+            if (hintValues.length > 1) {
+                div = CellContent.getText(square, "?", null, null, rotation);
+            } else {
+                let numbers = [];
+                let hintValue = hintValues[0];
+                while (hintValue !== 0) {
+                    numbers.unshift(hintValue % 100);
+                    hintValue = Math.floor(hintValue / 100);
+                }
+                if (sort) {
+                    ArrayUtils.sortNumbers(numbers, true);
+                }
+                let areBelowTen = true;
+                for (let i = 0; i < region.length; i++) {
+                    let square = frame.squares[region[i][0]][region[i][1]];
+                    if ((square.fullBinary! & ~((1 << 9) - 1)) !== 0) {
+                        areBelowTen = false;
+                        break;
+                    }
+                }
+                let text = numbers.length === 1 ? numbers[0] : numbers;
+                let textMultiplier = 1;
+                if (numbers.length > 1) {
+                    if (areBelowTen) {
+                        textMultiplier = 2;
+                    } else {
+                        textMultiplier = 1.4;
+                    }
+                }
+
+                div = CellContent.getText(square, text, null, null, rotation,
+                    null, null, textMultiplier, null, true);
+            }
+            square.addContent(div);
+        },
+
         displayArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             if (hintPos === null) {
                 return;
@@ -962,55 +1007,17 @@ class Display {
         },
         nextToSmallestBiggest: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.outside.display(frame, region, hintValues, hintPos);
+                Display.clue.displayLikeOutside(frame, region, hintValues, hintPos, false, true);
             },
         },
         outside: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
-                let square = frame.squares[y][x];
-                let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let rotation = GraphicUtils.getRotationForTextDir(dir);
-                let div: HTMLDivElement;
-                if (hintValues.length > 1) {
-                    div = CellContent.getText(square, "?", null, null, rotation);
-                } else {
-                    let numbers = [];
-                    let hintValue = hintValues[0];
-                    while (hintValue !== 0) {
-                        numbers.unshift(hintValue % 100);
-                        hintValue = Math.floor(hintValue / 100);
-                    }
-                    let areBelowTen = true;
-                    for (let i = 0; i < region.length; i++) {
-                        let square = frame.squares[region[i][0]][region[i][1]];
-                        if ((square.fullBinary! & ~((1 << 9) - 1)) !== 0) {
-                            areBelowTen = false;
-                            break;
-                        }
-                    }
-                    let text = numbers.length === 1 ? numbers[0] : numbers;
-                    let textMultiplier = 1;
-                    if (numbers.length > 1) {
-                        if (areBelowTen) {
-                            textMultiplier = 2;
-                        } else {
-                            textMultiplier = 1.4;
-                        }
-                    }
-
-                    div = CellContent.getText(square, text, null, null, rotation,
-                    null, null, textMultiplier, null, true);
-                }
-                square.addContent(div);
+                Display.clue.displayLikeOutside(frame, region, hintValues, hintPos, true, false);
             },
         },
         firstSeenVariant: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.outside.display(frame, region, hintValues, hintPos);
+                Display.clue.displayLikeOutside(frame, region, hintValues, hintPos, false, false);
             },
         },
 

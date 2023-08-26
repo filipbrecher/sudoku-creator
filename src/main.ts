@@ -130,6 +130,33 @@ class Main {
             }
         },
 
+        smallXLoopLengths(): void {
+            let creator = new Creator();
+
+            for (let i = 0; i < 4; i++) {
+                creator.nextSudoku = Creator.get.basic(4, 4, "xLoopLengths", "region", 2, 2, true, false, null, null, null, null, Solver.flags.BRUTEFORCE);
+            }
+            creator.setLastDimensions(4, 160, null);
+            for (let i = 0; i < 3; i++) {
+                let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000, null, null, Solver.flags.CHILD_STRATEGY);
+                sudoku.name += " - lehké";
+                creator.nextSudoku = sudoku;
+            }
+            for (let i = 0; i < 3; i++) {
+                let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000);
+                sudoku.name += " - středně těžké";
+                creator.nextSudoku = sudoku;
+            }
+            for (let i = 0; i < 3; i++) {
+                let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+                sudoku.name += " - nejtěžší";
+                creator.nextSudoku = sudoku;
+            }
+            creator.setLastDimensions(9, 220, null);
+
+            creator.printInBatches(1, true, true);
+        },
+
         turnaj: {
             getNameWithPoints(position: number | null, name: string | null, point: number | string): string {
                 let cz: string;
@@ -809,6 +836,8 @@ class Main {
         // this.create.testRule("neighbors5", false, 1000);
 
         // this.create.simonSlitherlink();
+        // this.create.smallXLoopLengths();
+
         // this.create.turnaj.fourConnected(1, 1, true);
         // this.create.turnaj.small66(2);
         // this.create.turnaj.regionAndLineSmall66(2);
@@ -874,11 +903,11 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperFirstHidden", "region", 3, 3, true, false, 1000);
         // creator.nextSudoku = Creator.get.basic(7, 7, "xSkyscraperVisible", "irregular", null, null, null, null, 100, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "xSkyscraperVisible", "region", 2, 3, null, null, 1000, 2);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "outsideSum", "irregular", 2, 3, true, false, 100);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "outsideSum", "irregular", 2, 3, true, false, null, 100);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfTwo", "region", 3, 3, null, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfThree", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "xSum", "region", 3, 3, true, false);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "evenOddSum", "region", 3, 3, true, false, 1000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "evenOddSum", "region", 3, 3, true, false, null, 1000);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sandwich", "region", 3, 3, null, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "littleKiller", "region", 3, 3, null, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "starProduct", "region", 3, 3, true);
@@ -1074,7 +1103,7 @@ class Main {
 
 
         // creator.printOnce(true, true);
-        creator.printInBatches(1, false, true);
+        creator.printInBatches(1, true, true);
 
 
         // this.testing();
