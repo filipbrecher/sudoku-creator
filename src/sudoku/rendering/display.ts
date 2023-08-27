@@ -384,7 +384,7 @@ class Display {
                 }
             },
 
-            slitherlinkEdgeCombination: {
+            loopEdgeCombination: {
                 display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null): void {
                     let board = frame.state.board;
                     let width = frame.state.sudoku.width;
@@ -395,7 +395,7 @@ class Display {
                         if (shifts.length === 1) {
                             let text = ArrayUtils.createArray1d(9, "");
                             for (let shift2 = 0; shift2 < 4; shift2++) {
-                                text[[1, 5, 7, 3][shift2]] = (shifts[0] & 1 << shift2) !== 0 ? "●" : "○";
+                                text[[1, 5, 7, 3][shift2]] = (shifts[0] & 1 << shift2) !== 0 ? "■" : "□";
                             }
                             let div = CellContent.getText(square, text, "#000", null, null, null, Style.color.white, 2);
                             square.addContent(div);
