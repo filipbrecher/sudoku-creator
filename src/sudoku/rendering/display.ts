@@ -1091,7 +1091,7 @@ class Display {
                     }
                     let square = frame.squares[region[i][0]][region[i][1]];
                     let text = i > (region.length - 1) / 2 ? region.length - i : i + 1;
-                    let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text);
+                    let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, null, Style.color.transparent, null, null, true, null, 0.5, 1);
                     square.addContent(div);
                 }
             },

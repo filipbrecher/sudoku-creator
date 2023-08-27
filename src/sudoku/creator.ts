@@ -1027,7 +1027,7 @@ class Creator {
                             ["plusMinusLine", "starProduct"], // horizontal line is not much visible behind the star
                             ["quadruple", "evenAndOdd"], // can hide the edges, so you wouldn't see if it is a circle or a square
                             ["quadruple", "killer", "killerRepeat"], // quadruple collide with killer hints
-
+                            ["quadruple", "palindrome"], // numbers can collide
 
                             [
                                 "arithmeticSequence", "geometricSequence", "skyscraperArrow", "sumArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
@@ -2857,6 +2857,10 @@ class Creator {
                     sudoku.name = `ortogonální ${type}`;
                 } else {
                     sudoku.name = `osmisměrné ${type}`;
+                }
+                let bitCount = BinaryUtils.countBits32(fullBinary);
+                if (bitCount !== 2) {
+                    sudoku.name += ` - ${bitCount} ${bitCount < 5 ? "symboly" : "symbolů"}`;
                 }
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, height, width);

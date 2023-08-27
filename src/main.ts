@@ -124,34 +124,8 @@ class Main {
             }
         },
 
-        smallXLoopLengths(): void {
-            let creator = new Creator();
 
-            for (let i = 0; i < 4; i++) {
-                creator.nextSudoku = Creator.get.basic(4, 4, "xLoopLengths", "region", 2, 2, true, false, null, null, null, null, Solver.flags.BRUTEFORCE);
-            }
-            creator.setLastDimensions(4, 160, null);
-            for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000, null, null, Solver.flags.CHILD_STRATEGY);
-                sudoku.name += " - lehké";
-                creator.nextSudoku = sudoku;
-            }
-            for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000);
-                sudoku.name += " - středně těžké";
-                creator.nextSudoku = sudoku;
-            }
-            for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
-                sudoku.name += " - nejtěžší";
-                creator.nextSudoku = sudoku;
-            }
-            creator.setLastDimensions(9, 220, null);
-
-            creator.printInBatches(1, true, true);
-        },
-
-        turnaj: {
+        themed: {
             getNameWithPoints(position: number | null, name: string | null, point: number | string): string {
                 let cz: string;
                 if (typeof point === "number") {
@@ -251,6 +225,33 @@ class Main {
                 creator.setLastDimensions(12, 290, null);
 
                 creator.printInBatches(copyCount, true, true);
+            },
+
+            smallXLoopLengths(): void {
+                let creator = new Creator();
+
+                for (let i = 0; i < 4; i++) {
+                    creator.nextSudoku = Creator.get.basic(4, 4, "xLoopLengths", "region", 2, 2, true, false, null, null, null, null, Solver.flags.BRUTEFORCE);
+                }
+                creator.setLastDimensions(4, 160, null);
+                for (let i = 0; i < 3; i++) {
+                    let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000, null, null, Solver.flags.CHILD_STRATEGY);
+                    sudoku.name += " - lehké";
+                    creator.nextSudoku = sudoku;
+                }
+                for (let i = 0; i < 3; i++) {
+                    let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000);
+                    sudoku.name += " - středně těžké";
+                    creator.nextSudoku = sudoku;
+                }
+                for (let i = 0; i < 3; i++) {
+                    let sudoku = Creator.get.basic(6, 6, "xLoopLengths", "region", 2, 3, true, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+                    sudoku.name += " - nejtěžší";
+                    creator.nextSudoku = sudoku;
+                }
+                creator.setLastDimensions(9, 220, null);
+
+                creator.printInBatches(1, true, true);
             },
 
             forSimon(): void {
@@ -361,15 +362,21 @@ class Main {
                 creator.printOnce(false, true, true);
             },
 
-            all(size: 6 | 9, sudokuCount: number, doDoubles: boolean = false): void {
+            all(size: 6 | 9, sudokuCount: number, doDoubles: boolean = false, includeAnnoying: boolean = false): void {
                 let creator = new Creator();
                 let subHeight = size === 6 ? 2 : 3;
                 let subWidth = 3;
 
                 let rules: BasicRuleType[][] = [];
 
-                let rulesToExclude: BasicRuleType[] = ["antiferz", "anticamel", "antignu", "antielephant",
-                    "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard"];
+                let rulesToExclude: BasicRuleType[] = includeAnnoying ? [] : [
+                    "xLoopLengths", "secondSeenEven", "secondSeenOdd", "secondSeenEvenOrSecondOdd",
+                    "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenOrSecondOdd", "secondSeenOtherParity",
+                    "antiferz", "anticamel", "antignu", "antielephant",
+                    "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard",
+                    "greaterThanOrEqual", "antikropki", "fadedKropki", "sumOrDifference", "clockface", "upAndDown",
+                    "skyscraperArrow", "countNeighbors", "sumOrDifferencePyramid", "sumThenDifferencePyramid"
+                ];
 
                 let sudokus: Sudoku[] = [];
                 for (let i = 0; i < Rule.BASIC_RULES.length; i++) {
@@ -503,7 +510,9 @@ class Main {
 
                 creator.printInBatches(copyCount, printSolution, true, 13);
             },
+        },
 
+        turnaj: {
             turnaj1: {
                 // 60 minutes
                 roundOne(copyCount: number): void {
@@ -556,7 +565,7 @@ class Main {
 
                     for (let i = 0; i < sudokus.length; i++) {
                         let sudoku = sudokus[i];
-                        sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
+                        sudoku.name = Main.create.themed.getNameWithPoints(i + 1, sudoku.name, points[i]);
                         creator.nextSudoku = sudokus[i];
                     }
                     creator.setLastDimensions(6, 290, 290);
@@ -644,7 +653,7 @@ class Main {
                         if (i === 5) {
                             sudoku.name = "FILIP";
                         }
-                        sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
+                        sudoku.name = Main.create.themed.getNameWithPoints(i + 1, sudoku.name, points[i]);
                         creator.nextSudoku = sudoku;
                         creator.setLastDimensions(1, heights[i], null);
                     }
@@ -718,7 +727,7 @@ class Main {
 
                     for (let i = 0; i < sudokus.length; i++) {
                         let sudoku = sudokus[i];
-                        sudoku.name = Main.create.turnaj.getNameWithPoints(i + 1, sudoku.name, points[i]);
+                        sudoku.name = Main.create.themed.getNameWithPoints(i + 1, sudoku.name, points[i]);
                         creator.nextSudoku = sudokus[i];
                         creator.setLastDimensions(1, heights[i], null);
 
@@ -732,7 +741,7 @@ class Main {
                     let creator = new Creator();
 
                     let sudoku = Creator.get.mashup.clump19x19();
-                    sudoku.name = Main.create.turnaj.getNameWithPoints(1, sudoku.name, "45+15");
+                    sudoku.name = Main.create.themed.getNameWithPoints(1, sudoku.name, "45+15");
                     creator.nextSudoku = sudoku;
 
                     let left = 2;
@@ -770,7 +779,7 @@ class Main {
                     creator.printInBatches(2, true);
                 },
             },
-        },
+        }
     }
 
     public static testing(): void {
@@ -832,19 +841,14 @@ class Main {
         // this.create.simonSlitherlink();
         // this.create.smallXLoopLengths();
 
-        // this.create.turnaj.fourConnected(1, 1, true);
-        // this.create.turnaj.small66(2);
-        // this.create.turnaj.regionAndLineSmall66(2);
-        // this.create.turnaj.antiVariants(2);
-        // this.create.turnaj.forSimon();
-        // this.create.turnaj.all(9, 12, true);
-        // this.create.turnaj.variants(2);
-        // this.create.turnaj.japaneseArrows(2);
-        // this.create.turnaj.turnaj1.roundOne(4);
-        // this.create.turnaj.turnaj1.sprint(4);
-        // this.create.turnaj.turnaj1.variantRound(4);
-        // this.create.turnaj.turnaj1.roundFour(4);
-        // this.create.turnaj.turnaj1.roundFive(4);
+        // this.create.themed.fourConnected(1, 1, true);
+        // this.create.themed.small66(2);
+        // this.create.themed.regionAndLineSmall66(2);
+        // this.create.themed.antiVariants(2);
+        // this.create.themed.forSimon();
+        // this.create.themed.all(6, 12, true, false);
+        // this.create.themed.variants(2);
+        // this.create.themed.japaneseArrows(2);
 
         // this.create.xLoopLengthHints(6, false, true, true, true);
 
