@@ -192,6 +192,37 @@ class Display {
                 displaySquare.addContent(div);
             },
         },
+
+        mokunarabe: {
+            shapes: [Style.shape.cross, Style.shape.circle, Style.shape.triangleUpHollowThick, Style.shape.square],
+            display(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
+                if (square.binary === null || doNotRender) {
+                    return;
+                }
+                let bitCount = BinaryUtils.countBits32(square.binary);
+                if (bitCount > 1 && square.binary === square.fullBinary) {
+                    return;
+                }
+                let commonColor = isNotSameInTask ? Style.color.darkgray : Style.color.black;
+                let div: HTMLDivElement;
+                if (bitCount === 0) {
+                    div = CellContent.getText(square, "☒");
+                } else if (bitCount === 1) {
+                    let shift = BinaryUtils.getFirstBitShift(square.binary);
+                    let shapes = <string[]>Display.binary.mokunarabe.shapes;
+                    if (shift >= shapes.length) {
+                        throw "Shapes list out of range for mokunarabe binary display.";
+                    }
+                    let shape = shapes[shift];
+                    let renderBorder = shape === Style.shape.circle || shape === Style.shape.square;
+                    let color = renderBorder ? Style.color.transparent : commonColor;
+                    div = CellContent.getShape(square, shape, color, commonColor, Style.shape.bWidth.stronger, 1, null, 0.7);
+                } else {
+                    div = CellContent.getText(square, "?");
+                }
+                square.addContent(div);
+            },
+        },
     }
 
     public static custom = {

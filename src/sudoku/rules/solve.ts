@@ -410,6 +410,21 @@ class Solve {
                 return LineRule.countDifferentOnes.solve(binaries, fullBinary, hintValues, solveType, true);
             },
         },
+        sanmoku: {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.mokunarabe.solve(binaries, 3);
+            },
+        },
+        yonmoku: {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.mokunarabe.solve(binaries, 4);
+            },
+        },
+        gomoku: {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.mokunarabe.solve(binaries, 5);
+            },
+        },
         japaneseArrow: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
                 return LineRule.japaneseArrow.solve(binaries, fullBinary, hintValues, solveType, false);

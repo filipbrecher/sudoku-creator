@@ -878,6 +878,10 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.suguru(25, 25, 6, 8, 100, true);
         // creator.nextSudoku = Creator.get.variations.suguru(30, 30, 6, 8, 100, true);
         // creator.nextSudoku = Creator.get.variations.suguru(50, 50, 6, 8, 100, true);
+        // creator.nextSudoku = Creator.get.variations.mokunarabe(8, 8, "sanmoku", true, false);
+        // creator.nextSudoku = Creator.get.variations.mokunarabe(8, 8, "sanmoku", true, true, 7);
+        // creator.nextSudoku = Creator.get.variations.mokunarabe(10, 10, "yonmoku", true, true);
+        // creator.nextSudoku = Creator.get.variations.mokunarabe(10, 10, "gomoku", true, true);
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
 
 
