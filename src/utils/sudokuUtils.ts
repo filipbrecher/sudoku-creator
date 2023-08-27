@@ -362,6 +362,8 @@ class SudokuUtils {
                 break;
             case "xSum":
             case "evenOddSum":
+            case "evenPlusOddSum":
+            case "firstPairOfSameParitySum":
                 solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
                 sudoku.addClues(
                     regions.length,
