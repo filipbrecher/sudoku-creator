@@ -527,7 +527,7 @@ class Display {
     public static border = {
         displayNormalBorder(square: Square): void {
             for (let i = 0; i < 4; i++) {
-                square.setBorder(i, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
+                square.setBorder(i, Style.border.width.normal, Style.border.style.solid, Style.PREVIOUS);
             }
         },
 
@@ -545,9 +545,24 @@ class Display {
                     let newY = square.y + Style.DIRS_8_XY[j].y;
                     let newX = square.x + Style.DIRS_8_XY[j].x;
                     if (ArrayUtils.indexOfPosXY(region, [newY, newX]) !== -1) {
-                        square.setBorder(j, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
+                        square.setBorder(j, Style.border.width.normal, Style.border.style.solid, Style.PREVIOUS);
                     } else {
-                        square.setBorder(j, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                        square.setBorder(j, Style.border.width.strong, Style.border.style.solid, Style.PREVIOUS);
+                    }
+                }
+            }
+        },
+
+        displayAreaDotted(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+            for (let i = 0; i < region.length; i++) {
+                let square = frame.squares[region[i][0]][region[i][1]];
+                for (let j = 0; j < 4; j++) {
+                    let newY = square.y + Style.DIRS_8_XY[j].y;
+                    let newX = square.x + Style.DIRS_8_XY[j].x;
+                    if (ArrayUtils.indexOfPosXY(region, [newY, newX]) !== -1) {
+                        square.setBorder(j, Style.border.width.normal, Style.border.style.dotted, Style.PREVIOUS);
+                    } else {
+                        square.setBorder(j, Style.border.width.strong, Style.border.style.dotted, Style.PREVIOUS);
                     }
                 }
             }
@@ -561,9 +576,9 @@ class Display {
                     let newX = square.x + Style.DIRS_8_XY[j].x;
                     if ((i > 0 && region[i - 1][0] === newY && region[i - 1][1] === newX) ||
                         (i < region.length - 1 && region[i + 1][0] === newY && region[i + 1][1] === newX)) {
-                        square.setBorder(j, Style.border.width.normal, Style.PREVIOUS, Style.PREVIOUS);
+                        square.setBorder(j, Style.border.width.normal, Style.border.style.solid, Style.PREVIOUS);
                     } else {
-                        square.setBorder(j, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                        square.setBorder(j, Style.border.width.strong, Style.border.style.solid, Style.PREVIOUS);
                     }
                 }
             }
@@ -727,7 +742,22 @@ class Display {
                         let newY = square.y + Style.DIRS_8_XY[i].y;
                         let newX = square.x + Style.DIRS_8_XY[i].x;
                         if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
-                            square.setBorder(i, Style.border.width.strong, Style.PREVIOUS, Style.PREVIOUS);
+                            square.setBorder(i, Style.border.width.strong, Style.border.style.solid, Style.PREVIOUS);
+                        }
+                    }
+                }
+            },
+
+            displayDashedBorder(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                for (let i = 0; i < region.length; i++) {
+                    let y = region[i][0];
+                    let x = region[i][1];
+                    let square = frame.squares[y][x];
+                    for (let i = 0; i < 4; i++) {
+                        let newY = square.y + Style.DIRS_8_XY[i].y;
+                        let newX = square.x + Style.DIRS_8_XY[i].x;
+                        if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
+                            square.setBorder(i, Style.border.width.strong, Style.border.style.dashed, Style.PREVIOUS);
                         }
                     }
                 }

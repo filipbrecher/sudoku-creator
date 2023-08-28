@@ -362,7 +362,7 @@ class Main {
                 creator.printOnce(false, true, true);
             },
 
-            all(size: 6 | 9, sudokuCount: number, doDoubles: boolean = false, includeAnnoying: boolean = false): void {
+            all(size: 6 | 9, sudokuCount: number, doSingles: boolean, doDoubles: boolean, includeAnnoying: boolean = false): void {
                 let creator = new Creator();
                 let subHeight = size === 6 ? 2 : 3;
                 let subWidth = 3;
@@ -379,12 +379,14 @@ class Main {
                 ];
 
                 let sudokus: Sudoku[] = [];
-                for (let i = 0; i < Rule.BASIC_RULES.length; i++) {
-                    let rule = Rule.BASIC_RULES[i];
-                    if (rulesToExclude.indexOf(rule) !== -1) {
-                        continue;
+                if (doSingles) {
+                    for (let i = 0; i < Rule.BASIC_RULES.length; i++) {
+                        let rule = Rule.BASIC_RULES[i];
+                        if (rulesToExclude.indexOf(rule) !== -1) {
+                            continue;
+                        }
+                        rules.push([rule]);
                     }
-                    rules.push([rule]);
                 }
 
                 if (doDoubles) {
@@ -846,7 +848,7 @@ class Main {
         // this.create.themed.regionAndLineSmall66(2);
         // this.create.themed.antiVariants(2);
         // this.create.themed.forSimon();
-        // this.create.themed.all(6, 12, true, false);
+        // this.create.themed.all(9, 12, true, false, false);
         // this.create.themed.variants(2);
         // this.create.themed.japaneseArrows(2);
 
@@ -859,6 +861,7 @@ class Main {
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
 
 
+        // creator.nextSudoku = Creator.get.variations.duodoku(9, true, 3, 3);
         // creator.nextSudoku = Creator.get.variations.shifted(9);
         // creator.nextSudoku = Creator.get.variations.parquet(4, true);
         // creator.nextSudoku = Creator.get.variations.parquet(6, true);

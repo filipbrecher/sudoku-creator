@@ -1644,6 +1644,48 @@ class Creator {
         },
 
         variations: {
+            duodoku(size: number, hasRegions: boolean, subHeight: number | null = null, subWidth: number | null = null): Sudoku {
+                if (hasRegions && (subHeight === null || subWidth === null)) {
+                    throw "Can't make a duodoku that has regions without a given subHeight or subWidth.";
+                }
+                let sudoku = new Sudoku(size + 1, size + 1);
+                sudoku.name = "duodoku";
+                let fullBinary = (1 << size) - 1;
+
+                let area = RegionUtils.getRectangle([1, 1], sudoku.width, size, size);
+                sudoku.updateBoardPreset("fullBinary", area, fullBinary)
+                sudoku.addCustomDisplay(Display.border.displayAreaDotted, area);
+                let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.none,
+                    true,
+                    true,
+                    gridlines
+                )
+                if (hasRegions) {
+                    let regions = RegionUtils.getRegionsForRectangle(area, subHeight!, subWidth!);
+                    sudoku.addSameCluesDiffRegions(
+                        Solve.region.normal.solve,
+                        Rule.flags.NORMAL_TRIPLE,
+                        Display.region.normal.displayDashedBorder,
+                        true,
+                        true,
+                        regions
+                    )
+                }
+
+                SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, 0, size, size);
+                if (hasRegions) {
+                    SudokuUtils.addNormalRegions(sudoku, 0, fullBinary, size, size, "region", subHeight, subWidth);
+                }
+
+                sudoku.updateBuilderTries(10, 1, 1);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
             shifted(size: 4 | 6 | 8 | 9): Sudoku {
                 let subHeight: number = 0;
                 let subWidth: number = 0;
