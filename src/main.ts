@@ -362,10 +362,11 @@ class Main {
                 creator.printOnce(false, true, true);
             },
 
-            all(size: 6 | 9, sudokuCount: number, doSingles: boolean, doDoubles: boolean, includeAnnoying: boolean = false): void {
+            all(size: 6 | 9, sudokuCount: number, doSingles: boolean, doDoubles: boolean, includeAnnoying: boolean = false, shuffle: boolean = true, doChildStrategy: boolean = false): void {
                 let creator = new Creator();
                 let subHeight = size === 6 ? 2 : 3;
                 let subWidth = 3;
+                let solverFlags = doChildStrategy ? Solver.flags.CHILD_STRATEGY : Solver.flags.NO_FLAG;
 
                 let rules: BasicRuleType[][] = [];
 
@@ -417,7 +418,9 @@ class Main {
                     }
                 }
 
-                ArrayUtils.shuffle(rules);
+                if (shuffle) {
+                    ArrayUtils.shuffle(rules);
+                }
                 while (sudokus.length < sudokuCount && rules.length > 0) {
                     let nextRules = <BasicRuleType[]>rules.pop();
                     let noGivens = false;
@@ -427,7 +430,7 @@ class Main {
                             break;
                         }
                     }
-                    let sudoku = Creator.get.basic(size, size, nextRules, "region", subHeight, subWidth, noGivens, false, null, 1000);
+                    let sudoku = Creator.get.basic(size, size, nextRules, "region", subHeight, subWidth, noGivens, false, null, 1000, null, null, solverFlags);
                     if (sudoku.hasTask) {
                         sudokus.push(sudoku);
                     }
@@ -848,7 +851,7 @@ class Main {
         // this.create.themed.regionAndLineSmall66(2);
         // this.create.themed.antiVariants(2);
         // this.create.themed.forSimon();
-        // this.create.themed.all(9, 12, true, false, false);
+        // this.create.themed.all(9, 12, true, false, false, true, true);
         // this.create.themed.variants(2);
         // this.create.themed.japaneseArrows(2);
 

@@ -2884,7 +2884,7 @@ class Creator {
                 }
 
                 sudoku.updateBuilderTries(1000, 1, 1000);
-                Builder.build(sudoku);
+                Builder.build(sudoku, Builder.flags.BUILD_ONLY_TASK);
                 return sudoku;
             },
 
