@@ -72,28 +72,13 @@ class GraphicUtils {
         }
     }
 
-    public static getPxSize(size: number): string {
-        if (size === 0) {
-            return "0";
-        } else {
-            return `${size}px`;
+    public static getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
+        if (region.length < 2) {
+            throw "getHintPosForDirectionalRegion error: Cannot find out a hintPos for a region of size smaller than 2.";
         }
-    }
-
-    public static getRotationDegrees(deg: number): string {
-        if (deg === 0) {
-            return "0";
-        } else {
-            return `${deg}deg`;
-        }
-    }
-
-    public static getRotationRadians(rad: number): string {
-        if (rad === 0) {
-            return "0";
-        } else {
-            return `${rad}rad`;
-        }
+        let ys = [region[0][0], region[1][0]];
+        let xs = [region[0][1], region[1][1]];
+        return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
     }
 
     public static getDirForTwoPositions(first: [number, number], second: [number, number]): number {
@@ -107,7 +92,7 @@ class GraphicUtils {
         throw `Invalid two positions: Aren't diagonally or orthogonally adjacent: [${first[0]}, ${first[1]}] [${second[0]}, ${second[1]}].`;
     }
 
-    public static getRotationForTextDir(dir: number): number {
+    public static getRotationByDirForText(dir: number): number {
         switch (dir) {
             case Style.RIGHT:
             case Style.LEFT:
@@ -125,6 +110,10 @@ class GraphicUtils {
             default:
                 return 0;
         }
+    }
+
+    public static getRotationByDir(dir: number): number {
+        return Style.cellContent.orthogonal.rotation[dir];
     }
 
     public static getNextDirClockwise(dir: number): number {

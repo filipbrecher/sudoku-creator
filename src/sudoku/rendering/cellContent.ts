@@ -57,10 +57,9 @@ class CellContent {
         }
 
         let textSize = GraphicUtils.getTextInWrapperSize(wrapperHeight, wrapperWidth, text, scaleText);
-        div.style.setProperty("font-size", GraphicUtils.getPxSize(textSize));
+        div.style.setProperty("font-size", `${textSize}px`);
         if (rotation !== 0) {
-            let deg = GraphicUtils.getRotationDegrees(rotation);
-            div.style.setProperty("transform", `rotate(${deg})`);
+            div.style.setProperty("transform", `rotate(${rotation}deg)`);
         }
 
         return div;
@@ -130,13 +129,12 @@ class CellContent {
             textDiv.style.setProperty("--grid-row-min", rowMin.toString());
             textDiv.style.setProperty("--grid-row-max", (rowMin + 1).toString());
             let size = GraphicUtils.getTextInWrapperSize(gridCellHeight, gridCellWidth, text, scaleText) * textMultiplier;
-            textDiv.style.setProperty("font-size", GraphicUtils.getPxSize(size));
+            textDiv.style.setProperty("font-size", `${size}px`);
 
             div.appendChild(textDiv);
         }
         if (rotation !== 0) {
-            let deg = GraphicUtils.getRotationDegrees(rotation);
-            div.style.setProperty("transform", `rotate(${deg})`);
+            div.style.setProperty("transform", `rotate(${rotation}deg)`);
         }
 
         return div;
@@ -184,8 +182,8 @@ class CellContent {
         let textWrapper = document.createElement("div");
         textWrapper.classList.add("text-wrapper");
 
-        textWrapper.style.setProperty("height", GraphicUtils.getPxSize(height));
-        textWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
+        textWrapper.style.setProperty("height", `${height}px`);
+        textWrapper.style.setProperty("width", `${width}px`);
         textWrapper.style.setProperty("background-color", bgColor);
 
         let div = CellContent.getTextDiv(height, width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText);
@@ -213,9 +211,9 @@ class CellContent {
 
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = GraphicUtils.getPxSize((width + 2) / 2 * rSign);
-        let down = GraphicUtils.getPxSize((height + 2) / 2 * dSign);
-        textWrapper.style.setProperty("transform", `translate(${right}, ${down})`);
+        let right = (width + 2) / 2 * rSign;
+        let down = (height + 2) / 2 * dSign;
+        textWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
 
         return textWrapper;
     }
@@ -352,20 +350,20 @@ class CellContent {
             height = square.height - (borderDistance + bWidth) * 2;
         }
 
-        regDiv.style.setProperty("height", GraphicUtils.getPxSize(height));
-        regDiv.style.setProperty("width", GraphicUtils.getPxSize(width));
+        regDiv.style.setProperty("height", `${height}px`);
+        regDiv.style.setProperty("width", `${width}px`);
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = GraphicUtils.getPxSize((borderDistance + bWidth + 1) * rSign);
-        let down = GraphicUtils.getPxSize((borderDistance + bWidth + 1) * dSign);
-        regDiv.style.setProperty("transform", `translate(${right}, ${down})`);
+        let right = (borderDistance + bWidth + 1) * rSign;
+        let down = (borderDistance + bWidth + 1) * dSign;
+        regDiv.style.setProperty("transform", `translate(${right}px, ${down}px)`);
 
         regDiv.style.setProperty("border-style", bStyle);
         regDiv.style.setProperty("border-color", bColor);
         while (fullSides !== 0) {
             let nextSide = BinaryUtils.getFirstBitShift(fullSides);
             fullSides &= ~(1 << (nextSide));
-            regDiv.style.setProperty(`border-${Style.DIRS_8_NAMES[nextSide]}-width`, GraphicUtils.getPxSize(bWidth));
+            regDiv.style.setProperty(`border-${Style.DIRS_8_NAMES[nextSide]}-width`, `${bWidth}px`);
         }
 
         wrapper.appendChild(regDiv);
@@ -411,27 +409,27 @@ class CellContent {
 
         let actualWidth = width * Math.min(wrapperHeight, wrapperWidth);
         if (type === "rounded") {
-            div.style.setProperty("border", `${GraphicUtils.getPxSize(actualWidth)} ${style} ${color}`);
-            div.style.setProperty("border-radius", GraphicUtils.getPxSize(actualWidth));
+            div.style.setProperty("border", `${actualWidth}px ${style} ${color}`);
+            div.style.setProperty("border-radius", `${actualWidth}px`);
             if (style === Style.line.style.solid) {
                 div.style.setProperty("background-color", color);
             }
         } else { // type === "angular" - has no style
-            div.style.setProperty("width", GraphicUtils.getPxSize(actualWidth));
+            div.style.setProperty("width", `${actualWidth}px`);
             div.style.setProperty("background-color", color);
         }
 
         div.style.setProperty("--opacity", `${opacity}`);
 
         let length = Math.sqrt((lengthDown * wrapperHeight)**2 + (lengthRight * wrapperWidth)**2);
-        div.style.setProperty("--length", GraphicUtils.getPxSize(length));
+        div.style.setProperty("--length", `${length}px`);
 
         let downOffset = (lengthDown * wrapperHeight) / 2;
         let rightOffset = (lengthRight * wrapperWidth) / 2;
-        let down = GraphicUtils.getPxSize(moveDown * wrapperHeight + moveDown % 1 + downOffset);
-        let right = GraphicUtils.getPxSize(moveRight * wrapperWidth + moveRight % 1 + rightOffset);
-        let rad = GraphicUtils.getRotationRadians(Math.atan(- (lengthRight * wrapperWidth) / (lengthDown * wrapperHeight)));
-        div.style.setProperty("transform", `translate(${right}, ${down}) rotate(${rad})`);
+        let down = moveDown * wrapperHeight + moveDown % 1 + downOffset;
+        let right = moveRight * wrapperWidth + moveRight % 1 + rightOffset;
+        let rad = Math.atan(- (lengthRight * wrapperWidth) / (lengthDown * wrapperHeight));
+        div.style.setProperty("transform", `translate(${right}px, ${down}px) rotate(${rad}rad)`);
 
         return div;
     }
@@ -491,18 +489,17 @@ class CellContent {
         div.classList.add("shape");
         div.classList.add(shape);
 
-        div.style.setProperty("--height", GraphicUtils.getPxSize(wrapperHeight * shapeMultiplier));
-        div.style.setProperty("--width", GraphicUtils.getPxSize(wrapperWidth * shapeMultiplier));
+        div.style.setProperty("--height", `${wrapperHeight * shapeMultiplier}px`);
+        div.style.setProperty("--width", `${wrapperWidth * shapeMultiplier}px`);
 
         let actualBorderWidth = bWidth * (wrapperHeight < wrapperWidth ? wrapperHeight : wrapperWidth);
         div.style.setProperty("--color", color);
         div.style.setProperty("--border-color", borderColor);
-        div.style.setProperty("border-width", GraphicUtils.getPxSize(actualBorderWidth));
+        div.style.setProperty("border-width", `${actualBorderWidth}px`);
         div.style.setProperty("--opacity", `${opacity}`);
 
         if (rotation !== 0) {
-            let deg = GraphicUtils.getRotationDegrees(rotation);
-            div.style.setProperty("transform", `rotate(${deg})`);
+            div.style.setProperty("transform", `rotate(${rotation}deg)`);
         }
 
         return div;
@@ -521,8 +518,8 @@ class CellContent {
         let shapeWrapper = document.createElement("div");
         shapeWrapper.classList.add("shape-wrapper");
 
-        shapeWrapper.style.setProperty("height", GraphicUtils.getPxSize(height));
-        shapeWrapper.style.setProperty("width", GraphicUtils.getPxSize(width));
+        shapeWrapper.style.setProperty("height", `${height}px`);
+        shapeWrapper.style.setProperty("width", `${width}px`);
 
         let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, bWidth, 1, rotation, shapeMultiplier);
 
@@ -547,9 +544,9 @@ class CellContent {
 
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = GraphicUtils.getPxSize((width + 2) / 2 * rSign);
-        let down = GraphicUtils.getPxSize((height + 2) / 2 * dSign);
-        shapeWrapper.style.setProperty("transform", `translate(${right}, ${down})`);
+        let right = (width + 2) / 2 * rSign;
+        let down = (height + 2) / 2 * dSign;
+        shapeWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
 
         return shapeWrapper;
     }

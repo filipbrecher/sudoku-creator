@@ -124,7 +124,6 @@ class Main {
             }
         },
 
-
         themed: {
             getNameWithPoints(position: number | null, name: string | null, point: number | string): string {
                 let cz: string;
@@ -866,6 +865,7 @@ class Main {
 
         // creator.nextSudoku = Creator.get.variations.duodoku(9, true, 3, 3);
         // creator.nextSudoku = Creator.get.variations.shifted(9);
+        // creator.nextSudoku = Creator.get.variations.inAndOut();
         // creator.nextSudoku = Creator.get.variations.parquet(4, true);
         // creator.nextSudoku = Creator.get.variations.parquet(6, true);
         // creator.nextSudoku = Creator.get.variations.parquet(9, true);
@@ -892,8 +892,7 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.mokunarabe(8, 8, "sanmoku", true, true, 7);
         // creator.nextSudoku = Creator.get.variations.mokunarabe(10, 10, "yonmoku", true, true);
         // creator.nextSudoku = Creator.get.variations.mokunarabe(10, 10, "gomoku", true, true);
-        // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1);
-
+        // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4);
 
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
@@ -1055,6 +1054,7 @@ class Main {
 
 
         {
+            // creator.nextSudoku = Creator.get.samurai.custom(4, 3);
             // creator.nextSudoku = Creator.get.samurai._66666region23_32();
             // creator.nextSudoku = Creator.get.samurai._99699();
             // creator.nextSudoku = Creator.get.samurai._99999();

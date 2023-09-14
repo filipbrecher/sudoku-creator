@@ -122,8 +122,8 @@ class Renderer {
             let name = document.createElement("div");
             name.classList.add("sudoku-name-wrapper");
             name.textContent = sudokuName;
-            name.style.setProperty("max-width", GraphicUtils.getPxSize(width));
-            name.style.setProperty("font-size", GraphicUtils.getPxSize(nameSize));
+            name.style.setProperty("max-width", `${width}px`);
+            name.style.setProperty("font-size", `${nameSize}px`);
             nameContainer.appendChild(name);
             sudokuContainer.appendChild(nameContainer);
         }

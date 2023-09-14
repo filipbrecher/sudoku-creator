@@ -33,8 +33,8 @@ class Frame {
 
                 let cell = document.createElement("div");
                 cell.setAttribute("class", "cell");
-                cell.style.setProperty("--cell-height", GraphicUtils.getPxSize(this.cellHeight));
-                cell.style.setProperty("--cell-width", GraphicUtils.getPxSize(this.cellWidth));
+                cell.style.setProperty("--cell-height", `${this.cellHeight}px`);
+                cell.style.setProperty("--cell-width", `${this.cellWidth}px`);
                 column.appendChild(cell);
 
                 let id = y * this.sudokuWidth + x;

@@ -420,6 +420,29 @@ class Creator {
         },
 
         samurai: {
+            custom(sudokuRows: number = 2, sudokuColumns: number = 2): Sudoku {
+                let fullBinary = 511;
+                let sudoku = new Sudoku(12 * sudokuRows - 3, 12 * sudokuColumns - 3);
+
+                for (let i = 0; i < sudokuRows; i++) {
+                    for (let j = 0; j < sudokuColumns; j++) {
+                        let y = i * 12;
+                        let x = j * 12;
+                        SudokuUtils.addRegionSudoku(sudoku, fullBinary, [y, x], 9, 9, 3, 3);
+                    }
+                }
+                for (let i = 0; i < sudokuRows - 1; i++) {
+                    for (let j = 0; j < sudokuColumns - 1; j++) {
+                        let y = i * 12 + 6;
+                        let x = j * 12 + 6;
+                        SudokuUtils.addRegionSudoku(sudoku, fullBinary, [y, x], 9, 9, 3, 3);
+                    }
+                }
+
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
             _66666region23_32(): Sudoku {
                 let sudoku = new Sudoku(14, 14);
 
@@ -444,19 +467,6 @@ class Creator {
                 SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
 
                 sudoku.updateGivens("binaries", null, 85);
-
-                Builder.build(sudoku);
-                return sudoku;
-            },
-
-            _99999(): Sudoku {
-                let sudoku = new Sudoku(21, 21);
-
-                SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 511, [0, 12], 9, 9, 3, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 511, [6, 6], 9, 9, 3, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 511, [12, 12], 9, 9, 3, 3);
 
                 Builder.build(sudoku);
                 return sudoku;
@@ -1736,6 +1746,66 @@ class Creator {
                 return sudoku;
             },
 
+            inAndOut(): Sudoku {
+                let sudoku = new Sudoku(12, 12);
+
+                let area: number[] = [];
+                let regions: number[][] = [];
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        let region: number[] = [];
+                        let yStart = 1 + i * 4;
+                        let xStart = 1 + j * 4;
+                        for (let y = yStart; y < yStart + 3; y++) {
+                            for (let x = xStart; x < xStart + 3; x++) {
+                                let id = y * sudoku.width + x;
+                                region.push(id);
+                                area.push(id);
+                            }
+                        }
+                        regions.push(region);
+                    }
+                }
+
+                sudoku.updateBoardPreset("fullBinary", area, 511);
+                sudoku.addCustomDisplay(Display.border.displayArea, area);
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.region.normal.display,
+                    true,
+                    true,
+                    regions
+                );
+                let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+                sudoku.addSameCluesDiffRegions(
+                    Solve.region.normal.solve,
+                    Rule.flags.NORMAL_TRIPLE,
+                    Display.none,
+                    true,
+                    true,
+                    gridlines
+                );
+
+                for (let i = 0; i < regions.length; i++) {
+                    let region = regions[i];
+                    let outsideRegs = RegionUtils.getGridlinesForArea(region, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+                    sudoku.addSameCluesDiffRegions(
+                        Solve.line.outside.solve,
+                        null,
+                        Display.custom.variations.inAndOut.displayHintsWithArrow,
+                        false,
+                        false,
+                        outsideRegs,
+                        true
+                    );
+                }
+
+                sudoku.updateBoardPreset("task", area, 0);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
             parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
                 let sudoku: Sudoku;
                 let area: number[];
@@ -2949,6 +3019,7 @@ class Creator {
                 sudoku.updateGivens("binaries", null, maxBinaries);
                 sudoku.updateBuilderTries(10, 2, 20);
 
+                let chance = 5 / area.length;
                 Builder.doPrint = false;
                 let triesLeft = tries;
                 let copy = sudoku.deepcopy();
@@ -2970,8 +3041,12 @@ class Creator {
                             hintPos
                         );
                         let fullBinary = (1 << regions[i].length) - 1;
-                        if (Math.random() < 0.1) {
+                        if (Math.random() < chance) {
                             let solutionBinary = 1 << (regions[i].length - 1);
+                            if (regions[i].length > 1) {
+                                let randomBit = Math.floor(Math.random() * (regions[i].length - 1)) + 1;
+                                solutionBinary = 1 << randomBit;
+                            }
                             sudoku.updateBoardPreset("solution", [hintPos!], solutionBinary);
                         }
                         sudoku.updateBoardPreset("fullBinary", [hintPos!], fullBinary);
@@ -2991,7 +3066,7 @@ class Creator {
                         Builder.build(sudoku, Builder.flags.BUILD_ONLY_TASK);
                     }
                 }
-                console.log(triesLeft);
+                console.log(triesLeft, " jap. arrow tries left");
                 Builder.doPrint = true;
                 if ( !sudoku.hasTask) {
                     console.log("    japanese arrow sudoku creation was unsuccessful");

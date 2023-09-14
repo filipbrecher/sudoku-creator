@@ -243,6 +243,17 @@ class Display {
                     }
                 },
             },
+            inAndOut: {
+                displayHintsWithArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                    Display.line.outside.display(frame, region, hintValues, hintPos);
+                    hintPos = GraphicUtils.getHintPosForDirectionalRegion(region);
+                    let square = frame.squares[hintPos[0]][hintPos[1]];
+                    let dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
+                    let rotation = GraphicUtils.getRotationByDir(dir);
+                    let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.18, 0.8);
+                    square.addContent(div);
+                },
+            },
             parquet: {
                 displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
@@ -586,15 +597,6 @@ class Display {
     }
 
     private static clue = {
-        getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
-            if (region.length < 2) {
-                throw "Display.clue.skyscraper: Cannot find out a hintPos for a region of size smaller than 2.";
-            }
-            let ys = [region[0][0], region[1][0]];
-            let xs = [region[0][1], region[1][1]];
-            return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
-        },
-
         display01BoolValue(square: Square, value: number): void {
             if (value !== 0 && value !== 1) {
                 return;
@@ -615,7 +617,7 @@ class Display {
             if (hintPos !== null || hintValues === null) {
                 return;
             }
-            let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+            let [y, x] = GraphicUtils.getHintPosForDirectionalRegion(region);
             Display.clue.displayHintValues(frame.squares[y][x], hintValues);
         },
 
@@ -623,10 +625,10 @@ class Display {
             if (hintPos !== null || hintValues === null) {
                 return;
             }
-            let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+            let [y, x] = GraphicUtils.getHintPosForDirectionalRegion(region);
             let square = frame.squares[y][x];
             let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-            let rotation = rotate ? GraphicUtils.getRotationForTextDir(dir) : null;
+            let rotation = rotate ? GraphicUtils.getRotationByDirForText(dir) : null;
             let div: HTMLDivElement;
             if (hintValues.length > 1) {
                 div = CellContent.getText(square, "?", null, null, rotation);
@@ -886,7 +888,7 @@ class Display {
             }
             let square = frame.squares[region[0][0]][region[0][1]];
             let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-            let rotation = Style.cellContent.orthogonal.rotation[dir];
+            let rotation = GraphicUtils.getRotationByDir(dir);
             let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.25, 0.8);
             square.addContent(div);
         },
@@ -896,11 +898,11 @@ class Display {
             if (hintValues === null || hintValues.length === 0) {
                 return;
             }
-            hintPos = Display.clue.getHintPosForDirectionalRegion(region);
+            hintPos = GraphicUtils.getHintPosForDirectionalRegion(region);
             let square = frame.squares[hintPos[0]][hintPos[1]];
 
             let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-            let rotation = GraphicUtils.getRotationForTextDir(dir);
+            let rotation = GraphicUtils.getRotationByDirForText(dir);
             let text: string;
             if (hintValues.length > 1) {
                 text = "? ";
@@ -964,7 +966,7 @@ class Display {
             displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 Display.line.skyscraper.display(frame, region, hintValues, hintPos);
                 if (hintPos === null) {
-                    hintPos = Display.clue.getHintPosForDirectionalRegion(region);
+                    hintPos = GraphicUtils.getHintPosForDirectionalRegion(region);
                 }
                 Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
             },
@@ -984,7 +986,7 @@ class Display {
                 if (hintPos !== null || hintValues === null) {
                     return;
                 }
-                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+                let [y, x] = GraphicUtils.getHintPosForDirectionalRegion(region);
                 Display.clue.display01BoolValue(frame.squares[y][x], hintValues[0]);
             },
         },
@@ -1006,7 +1008,7 @@ class Display {
                         return;
                     }
                     Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-                    hintPos = Display.clue.getHintPosForDirectionalRegion(region);
+                    hintPos = GraphicUtils.getHintPosForDirectionalRegion(region);
                     dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
                 } else {
                     if (region.length < 1) {
@@ -1015,7 +1017,7 @@ class Display {
                     dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
                 }
                 let square = frame.squares[hintPos[0]][hintPos[1]];
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let rotation = GraphicUtils.getRotationByDir(dir);
                 let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrowThin, Style.color.black, null, null, rotation, 0.35, 0.8);
                 square.addContent(div);
             },
@@ -1025,14 +1027,14 @@ class Display {
                 if (hintPos !== null || hintValues === null || (hintValues.length === 1 && hintValues[0] === 0)) {
                     return;
                 }
-                let [y, x] = Display.clue.getHintPosForDirectionalRegion(region);
+                let [y, x] = GraphicUtils.getHintPosForDirectionalRegion(region);
                 let square = frame.squares[y][x];
                 if (hintValues.length > 1) {
                     let div = CellContent.getText(square, "?");
                     square.addContent(div);
                 } else {
                     let dir = GraphicUtils.getDirForTwoPositions([y, x], region[0]);
-                    let rotation = Style.cellContent.orthogonal.rotation[dir];
+                    let rotation = GraphicUtils.getRotationByDir(dir);
                     let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollowThin : Style.shape.triangleUpHollowThin;
                     let div = CellContent.getShape(square, shape, Style.color.black, null, null, null, rotation, 0.7);
                     square.addContent(div);
@@ -1046,7 +1048,7 @@ class Display {
         },
         xLoopLengths: {
             display(frame: Frame, region: [number, number][], hintValues: string[] | null, hintPos: [number, number] | null): void {
-                let renderPosition = Display.clue.getHintPosForDirectionalRegion(region);
+                let renderPosition = GraphicUtils.getHintPosForDirectionalRegion(region);
                 let square = frame.squares[renderPosition[0]][renderPosition[1]];
                 let text;
                 if (hintValues === null) {
@@ -1258,7 +1260,7 @@ class Display {
                 }
                 let square = frame.squares[hintPos[0]][hintPos[1]];
                 let dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let rotation = GraphicUtils.getRotationByDir(dir);
                 let div = CellContent.getShape(square, Style.shape.arrowThick, Style.color.black, null, null, 0.22, rotation, 0.8);
                 square.addContent(div);
             },
@@ -1410,7 +1412,7 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let rotation = GraphicUtils.getRotationByDir(dir);
                 if (hintValues.length > 1) {
                     let div = CellContent.getBorderText(square, dir, "?");
                     square.addContent(div);
@@ -1430,7 +1432,7 @@ class Display {
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], [y, x]);
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let rotation = GraphicUtils.getRotationByDir(dir);
                 if (hintValues.length > 1) {
                     let div = CellContent.getText(square, "?");
                     square.addContent(div);
@@ -1450,7 +1452,7 @@ class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let rotation = GraphicUtils.getRotationByDir(dir);
                 if (hintValues.length > 1) {
                     let div = CellContent.getBorderText(square, dir, "?");
                     square.addContent(div);
@@ -1471,7 +1473,7 @@ class Display {
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], [y, x]);
-                let rotation = Style.cellContent.orthogonal.rotation[dir];
+                let rotation = GraphicUtils.getRotationByDir(dir);
                 if (hintValues.length > 1) {
                     let div = CellContent.getText(square, "?");
                     square.addContent(div);
