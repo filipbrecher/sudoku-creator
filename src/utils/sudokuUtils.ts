@@ -1350,7 +1350,7 @@ class SudokuUtils {
                 count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
 
                 sudoku.updateBuilderTries(5, 2, 10);
-                triesLeft = Math.floor((1.6)**(area.length**0.5));
+                triesLeft = Math.floor((1.6)**(area.length**0.5)) + 10 * area.length;
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
                 while ( !sudoku.hasSolution && triesLeft > 0) {
@@ -1747,7 +1747,7 @@ class SudokuUtils {
                 sudoku.updateBuilderTries(10, 2, 20);
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
-                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
+                triesLeft = Math.floor((1.6)**(area.length**0.5) * 10) + 10 * area.length;
                 while ( !sudoku.hasSolution && triesLeft > 0) {
                     sudoku = copy.deepcopy();
                     triesLeft--;
