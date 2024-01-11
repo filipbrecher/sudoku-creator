@@ -361,6 +361,172 @@ class Main {
                 creator.printOnce(false, true, true);
             },
 
+            forMisa(): void {
+                let creator = new Creator();
+                let sudokus = [
+                    /*
+                    // 4x4
+                    Creator.get.basic(4,4, null, "region", 2, 2),
+                    Creator.get.basic(4,4, null, "region", 2, 2),
+                    Creator.get.basic(4,4, "diagonal", "region", 2, 2, null, null, null, null, 3),
+                    Creator.get.basic(4,4, "evenOrOdd", "region", 2, 2),
+                    Creator.get.basic(4,4, "greaterThanConsecutive", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "sum", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "product", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "quotient", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "quadruple", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "clone", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "killer", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "thermometer", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "skyscraper", "region", 2, 2, true, false),
+                    Creator.get.basic(4,4, "outsideSumOfTwo", "region", 2, 2, true, false),
+                    Creator.get.basic(4,4, "outside", "region", 2, 2, true, false),
+                    Creator.get.basic(4,4, "starProduct", "region", 2, 2, true),
+                    Creator.get.basic(4,4, "neighbors", "region", 2, 2, true, false),
+                    Creator.get.basic(4,4, "childSudoku", "region", 2, 2, true, false),
+                    */
+
+                    /*
+                    // 6x6 1st paper
+                    Creator.get.basic(6, 6, null, "region", 2, 3),
+                    Creator.get.basic(6, 6, null, "region", 2, 3),
+                    Creator.get.basic(6, 6, null, "region", 2, 3),
+                    Creator.get.basic(6, 6, "diagonal", "region", 2, 3),
+                    Creator.get.basic(6, 6, "diagonal", "region", 2, 3),
+                    Creator.get.basic(6, 6, "diagonal", "region", 2, 3),
+                    Creator.get.basic(6, 6, "evenOrOdd", "region", 2, 3),
+                    Creator.get.basic(6, 6, "evenOrOdd", "region", 2, 3),
+                    Creator.get.basic(6, 6, "even", "region", 2, 3),
+                    Creator.get.basic(6, 6, "even", "region", 2, 3),
+                    Creator.get.basic(6, 6, "antiking", "region", 2, 3),
+                    Creator.get.basic(6, 6, "antiking", "region", 2, 3),
+                    Creator.get.basic(6, 6, "antiknight", "region", 2, 3),
+                    Creator.get.basic(6, 6, "antiknight", "region", 2, 3),
+                    Creator.get.basic(6, 6, "nonconsecutive", "region", 2, 3),
+                    Creator.get.basic(6, 6, "consecutive", "region", 2, 3),
+                    Creator.get.basic(6, 6, "greaterThanOrEqual", "region", 2, 3),
+                    Creator.get.basic(6, 6, "kropki", "region", 2, 3),
+                    Creator.get.basic(6, 6, "kropki", "region", 2, 3),
+                    Creator.get.basic(6, 6, "XV", "region", 2, 3),
+                    Creator.get.basic(6, 6, "XV", "region", 2, 3),
+                    Creator.get.basic(6, 6, "sum", "region", 2, 3),
+                    Creator.get.basic(6, 6, "sum", "region", 2, 3),
+                    Creator.get.basic(6, 6, "difference", "region", 2, 3),
+                    */
+
+                    /*
+                    // 6x6 2nd paper
+                    Creator.get.basic(6, 6, "difference", "region", 2, 3),
+                    Creator.get.basic(6, 6, "product", "region", 2, 3),
+                    Creator.get.basic(6, 6, "product", "region", 2, 3),
+                    Creator.get.basic(6, 6, "quotient", "region", 2, 3),
+                    Creator.get.basic(6, 6, "quotient", "region", 2, 3),
+                    Creator.get.basic(6, 6, "plusMinusLine", "region", 2, 3),
+                    Creator.get.basic(6, 6, "quadruple", "region", 2, 3),
+                    Creator.get.basic(6, 6, "quadruple", "region", 2, 3),
+                    Creator.get.basic(6, 6, "fullOrHalf", "region", 2, 3),
+                    Creator.get.basic(6, 6, "groupSum", "region", 2, 3),
+                    Creator.get.basic(6, 6, "quadSum", "region", 2, 3),
+                    Creator.get.basic(6, 6, "palindrome", "region", 2, 3),
+                    Creator.get.basic(6, 6, "palindrome", "region", 2, 3),
+                    Creator.get.basic(6, 6, "thermometer", "region", 2, 3),
+                    Creator.get.basic(6, 6, "thermometer", "region", 2, 3),
+                    Creator.get.basic(6, 6, "sumArrow", "region", 2, 3),
+                    Creator.get.basic(6, 6, "japaneseArrowDiagonal", "region", 2, 3),
+                    Creator.get.basic(6, 6, "japaneseArrowDiagonal", "region", 2, 3),
+                    Creator.get.basic(6, 6, "detection", "region", 2, 3),
+                    Creator.get.basic(6, 6, "detection", "region", 2, 3),
+                    Creator.get.basic(6, 6, "pointToSmallest", "region", 2, 3),
+                    Creator.get.basic(6, 6, "pointToBiggest", "region", 2, 3),
+                    Creator.get.basic(6, 6, "mines", "region", 2, 3),
+                    Creator.get.basic(6, 6, "mines", "region", 2, 3),
+                    */
+
+                    /*
+                    // 6x6 3rd paper
+                    Creator.get.basic(6, 6, "fortress", "region", 2, 3),
+                    Creator.get.basic(6, 6, "fortress", "region", 2, 3),
+                    Creator.get.basic(6, 6, "extraRegion", "region", 2, 3),
+                    Creator.get.basic(6, 6, "extraRegion", "region", 2, 3),
+                    Creator.get.basic(6, 6, "clone", "region", 2, 3),
+                    Creator.get.basic(6, 6, "clone", "region", 2, 3),
+                    Creator.get.basic(6, 6, "killer", "region", 2, 3),
+                    Creator.get.basic(6, 6, "killer", "region", 2, 3),
+                    Creator.get.basic(6, 6, "killer", "region", 2, 3),
+                    Creator.get.basic(6, 6, "renban", "region", 2, 3),
+                    Creator.get.basic(6, 6, "renban", "region", 2, 3),
+                    Creator.get.variations.disjointGroups(6),
+                    Creator.get.variations.parquet(6),
+                    Creator.get.variations.nonconsecutiveSpiral(6),
+                    Creator.get.variations.shifted(6),
+                    Creator.get.variations.shifted(6),
+                    Creator.get.variations.splitSquares(4),
+                    Creator.get.variations.splitSquares(4),
+                    Creator.get.variations.halvedSquares(4),
+                    Creator.get.variations.halvedSquares(4),
+                    Creator.get.variations.duodoku(4, true, 2, 2),
+                    Creator.get.variations.duodoku(6, true, 2, 3),
+                    Creator.get.variations.duodoku(6, true, 2, 3),
+                    Creator.get.variations.duodoku(6, true, 2, 3),
+                    */
+
+                    /*
+                    // 6x6 4th paper
+                    Creator.get.basic(6, 6, "skyscraper", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "skyscraper", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "outsideSum", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "outsideSum", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "xSum", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "xSum", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "sandwich", "region", 2, 3, false, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "sandwich", "region", 2, 3, false, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "littleKiller", "region", 2, 3, false, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "littleKiller", "region", 2, 3, false, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "starProduct", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "starProduct", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "nextToSmallest", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "nextToSmallest", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "outside", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "outside", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "firstSeenEven", "region", 2, 3, false, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.BABY_STRATEGY),
+                    Creator.get.basic(6, 6, "firstSeenOdd", "region", 2, 3, false, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.BABY_STRATEGY),
+                    Creator.get.basic(6, 6, "childSudoku", "region", 2, 3, true, true, null, null, null, Rule.flags.NO_FLAG, Solver.flags.BABY_STRATEGY),
+                    Creator.get.basic(6, 6, "childSudoku", "region", 2, 3, true, true, null, null, null, Rule.flags.NO_FLAG, Solver.flags.BABY_STRATEGY),
+                    Creator.get.basic(6, 6, "neighbors", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "neighbors2", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "neighbors3", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    Creator.get.basic(6, 6, "neighbors4", "region", 2, 3, true, false, null, null, null, Rule.flags.NO_FLAG, Solver.flags.CHILD_STRATEGY),
+                    */
+
+                    // other
+                    Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
+                    Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
+                    Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
+                    Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
+                    Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
+                    Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
+                    Creator.get.variations.japaneseArrows(4, 4, 5000, 2, 3),
+                    Creator.get.variations.japaneseArrows(4, 4, 5000, 2, 3),
+                    Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4),
+                    Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4),
+                    Creator.get.variations.japaneseArrows(5, 10, 5000, 10, 4),
+                ];
+
+                let id = 1;
+                for (let i = 0; i < sudokus.length; i++, id++) {
+                    let sudoku = sudokus[i];
+                    if (sudoku.name == null) {
+                        sudoku.name = "normální";
+                    }
+                    sudoku.name = `${id}) ` + sudoku.name;
+                    creator.nextSudoku = sudokus[i];
+                    // creator.setLastDimensions(1, 210, 210);
+                    creator.setLastDimensions(1, id > 6 ? 300 : 280, id > 6 ? 600 : 280);
+                }
+
+                creator.printInBatches(1, true, true);
+            },
+
             all(size: 6 | 9, sudokuCount: number, doSingles: boolean, doDoubles: boolean, includeAnnoying: boolean = false, shuffle: boolean = true, doChildStrategy: boolean = false): void {
                 let creator = new Creator();
                 let subHeight = size === 6 ? 2 : 3;
@@ -850,6 +1016,7 @@ class Main {
         // this.create.themed.regionAndLineSmall66(2);
         // this.create.themed.antiVariants(2);
         // this.create.themed.forSimon();
+        // this.create.themed.forMisa();
         // this.create.themed.all(9, 12, true, false, false, true, true);
         // this.create.themed.variants(2);
         // this.create.themed.japaneseArrows(2);
@@ -864,6 +1031,7 @@ class Main {
 
 
         // creator.nextSudoku = Creator.get.variations.duodoku(9, true, 3, 3);
+        // creator.nextSudoku = Creator.get.variations.multidimensional(5, 3, true);
         // creator.nextSudoku = Creator.get.variations.shifted(9);
         // creator.nextSudoku = Creator.get.variations.inAndOut();
         // creator.nextSudoku = Creator.get.variations.parquet(4, true);
@@ -1051,7 +1219,7 @@ class Main {
 
 
         // creator.nextSudoku = Creator.get.testing._44region22();
-
+        // creator.nextSudoku = Creator.get.testing.onlyOutline(11);
 
         {
             // creator.nextSudoku = Creator.get.samurai.custom(4, 3);
@@ -1067,6 +1235,7 @@ class Main {
             // creator.nextSudoku = Creator.get.mashup.killer6_s();
             // creator.nextSudoku = Creator.get.mashup.differentBinary6_4();
             // creator.nextSudoku = Creator.get.mashup.sizes99to11();
+            // creator.nextSudoku = Creator.get.mashup.fiveConnectedSimon();
 
             // creator.nextSudoku = Creator.get.skyscraper.nonconsecutiveHints66region23();
             // creator.nextSudoku = Creator.get.skyscraper.recursionTopLeft66region23();

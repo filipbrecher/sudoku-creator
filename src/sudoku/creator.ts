@@ -936,6 +936,163 @@ class Creator {
                 Builder.build(sudoku);
                 return sudoku;
             },
+
+            fiveConnectedSimon(): Sudoku {
+                let sudoku = new Sudoku(33, 27);
+                sudoku.name = "Š = vnější trojsoučty, I = sendvič, M = číslo na pozici X, O = mrakodrapy, N = první liché nebo sudé, 3x3 = druhé liché, spojené rozdíly";
+
+                let keys: string[] = ["outsideSumOfThree", "sandwich", "xPositionValue", "skyscraper", "firstSeenEvenOrFirstOdd", "secondSeenOdd"];
+                let areas = {
+                    outsideSumOfThree: RegionUtils.getRectangle([0, 3], sudoku.width, 9, 9),
+                    sandwich: RegionUtils.getRectangle([6, 15], sudoku.width, 9, 9),
+                    xPositionValue: RegionUtils.getRectangle([18, 18], sudoku.width, 9, 9),
+                    skyscraper: RegionUtils.getRectangle([24, 6], sudoku.width, 9, 9),
+                    firstSeenEvenOrFirstOdd: RegionUtils.getRectangle([12, 0], sudoku.width, 9, 9),
+                    secondSeenOdd: RegionUtils.getRectangle([18, 12], sudoku.width, 3, 3),
+                }
+
+                let normalRegions = {
+                    outsideSumOfThree: SudokuUtils.addRegionSudoku(sudoku, 511, [0, 3], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
+                    sandwich: SudokuUtils.addRegionSudoku(sudoku, 511, [6, 15], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
+                    xPositionValue: SudokuUtils.addRegionSudoku(sudoku, 511, [18, 18], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
+                    skyscraper: SudokuUtils.addRegionSudoku(sudoku, 511, [24, 6], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
+                    firstSeenEvenOrFirstOdd: SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
+                    secondSeenOdd: SudokuUtils.addNonRegionSudoku(sudoku, 7, [18, 12], 3, 3, Rule.flags.NO_FLAG, 1),
+                }
+
+                let pairsSmall = [
+                    [174, 176], [201, 203], [228, 230],
+                ];
+                sudoku.addSameCluesDiffRegions(
+                    Solve.pair.difference.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.difference.displayInOneCellGap,
+                    true,
+                    true,
+                    pairsSmall,
+                    true,
+                    null,
+                    [0, 1, 2, 3, 4, 5, 6, 7, 8]
+                )
+                sudoku.updateBoardPreset("task", [174, 176, 201, 203, 228, 230], 0);
+                let pairs = [
+                    [246, 300], [247, 301], [248, 302], [249, 303], [250, 304],
+                    [251, 305], [423, 477], [424, 478], [425, 479], [426, 480], [427, 481], [428, 482], [495, 497],
+                    [522, 524], [549, 551], [501, 503], [528, 530], [555, 557], [573, 627], [574, 628], [575, 629],
+                    [579, 633], [580, 634], [581, 635], [663, 665], [690, 692], [717, 719],
+                ];
+                sudoku.addSameCluesDiffRegions(
+                    Solve.pair.difference.solveDigitsRepeat,
+                    null,
+                    Display.orthogonal.difference.displayInOneCellGap,
+                    false,
+                    true,
+                    pairs,
+                    true
+                )
+
+                let hints = {
+                    outsideSumOfThree: [174, 201, 228, 246, 247, 248, 249, 250, 251],
+                    sandwich: [176, 203, 230, 423, 424, 425, 426, 427, 428],
+                    xPositionValue: [477, 478, 479, 480, 481, 482, 503, 530, 557, 665, 692, 719],
+                    skyscraper: [627, 628, 629, 633, 634, 635, 663, 690, 717],
+                    firstSeenEvenOrFirstOdd: [300, 301, 302, 303, 304, 305, 495, 522, 549, 573, 574, 575],
+                    secondSeenOdd: [497, 524, 551, 501, 528, 555, 579, 580, 581],
+                }
+                sudoku.updateBoardPreset("fullBinary", hints.sandwich, (1 << 30) - 1);
+                sudoku.updateBoardPreset("fullBinary", hints.outsideSumOfThree, (1 << 24) - 1);
+                sudoku.updateBoardPreset("fullBinary", hints.xPositionValue, (1 << 9) - 1);
+                sudoku.updateBoardPreset("fullBinary", hints.skyscraper, (1 << 9) - 1);
+                sudoku.updateBoardPreset("fullBinary", hints.firstSeenEvenOrFirstOdd, (1 << 9) - 1);
+                sudoku.updateBoardPreset("fullBinary", hints.secondSeenOdd, (1 << 3) - 1);
+
+                let lineParams = {
+                    outsideSumOfThree: [
+                        [173, 3, RegionUtils.LEFT], [200, 3, RegionUtils.LEFT], [227, 3, RegionUtils.LEFT],
+                        [219, 3, RegionUtils.UP], [220, 3, RegionUtils.UP], [221, 3, RegionUtils.UP],
+                        [222, 3, RegionUtils.UP], [223, 3, RegionUtils.UP], [224, 3, RegionUtils.UP],
+                    ],
+                    sandwich: [
+                        [177, 9, RegionUtils.RIGHT], [204, 9, RegionUtils.RIGHT], [231, 9, RegionUtils.RIGHT],
+                        [396, 9, RegionUtils.UP], [397, 9, RegionUtils.UP], [398, 9, RegionUtils.UP],
+                        [399, 9, RegionUtils.UP], [400, 9, RegionUtils.UP], [401, 9, RegionUtils.UP],
+                    ],
+                    xPositionValue: [
+                        [504, 9, RegionUtils.DOWN], [505, 9, RegionUtils.DOWN], [506, 9, RegionUtils.DOWN],
+                        [507, 9, RegionUtils.DOWN], [508, 9, RegionUtils.DOWN], [509, 9, RegionUtils.DOWN],
+                        [504, 9, RegionUtils.RIGHT], [531, 9, RegionUtils.RIGHT], [558, 9, RegionUtils.RIGHT],
+                        [666, 9, RegionUtils.RIGHT], [693, 9, RegionUtils.RIGHT], [720, 9, RegionUtils.RIGHT],
+                    ],
+                    skyscraper: [
+                        [654, 9, RegionUtils.DOWN], [655, 9, RegionUtils.DOWN], [656, 9, RegionUtils.DOWN],
+                        [660, 9, RegionUtils.DOWN], [661, 9, RegionUtils.DOWN], [662, 9, RegionUtils.DOWN],
+                        [662, 9, RegionUtils.LEFT], [689, 9, RegionUtils.LEFT], [716, 9, RegionUtils.LEFT],
+                    ],
+                    firstSeenEvenOrFirstOdd: [
+                        [327, 9, RegionUtils.DOWN], [328, 9, RegionUtils.DOWN], [329, 9, RegionUtils.DOWN],
+                        [330, 9, RegionUtils.DOWN], [331, 9, RegionUtils.DOWN], [332, 9, RegionUtils.DOWN],
+                        [494, 9, RegionUtils.LEFT], [521, 9, RegionUtils.LEFT], [548, 9, RegionUtils.LEFT],
+                        [546, 9, RegionUtils.UP], [547, 9, RegionUtils.UP], [548, 9, RegionUtils.UP],
+                    ],
+                    secondSeenOdd: [
+                        [498, 3, RegionUtils.RIGHT], [525, 3, RegionUtils.RIGHT], [552, 3, RegionUtils.RIGHT],
+                        [500, 3, RegionUtils.LEFT], [527, 3, RegionUtils.LEFT], [554, 3, RegionUtils.LEFT],
+                        [552, 3, RegionUtils.UP], [553, 3, RegionUtils.UP], [554, 3, RegionUtils.UP],
+                    ],
+                }
+
+                let lines: {
+                    [key: string]: number[][];
+                } = {
+                    outsideSumOfThree: [],
+                    sandwich: [],
+                    xPositionValue: [],
+                    skyscraper: [],
+                    firstSeenEvenOrFirstOdd: [],
+                    secondSeenOdd: [],
+                }
+
+                for (const keyStr of keys) {
+                    const key =  <"outsideSumOfThree" | "sandwich" | "xPositionValue" | "skyscraper" | "firstSeenEvenOrFirstOdd" | "secondSeenOdd">keyStr;
+                    for (let i = 0; i < hints[key].length; i++) {
+                        const parameters = lineParams[key][i];
+                        lines[key].push(RegionUtils.getStraightLineByDirection(parameters[0], sudoku.width, parameters[1], parameters[2]));
+                    }
+                    const solveKey = key == "outsideSumOfThree" ? "outsideSum" : key;
+                    sudoku.addClues(
+                        hints[key].length,
+                        Solve.line[solveKey].solve,
+                        null,
+                        Display.none,
+                        true,
+                        true,
+                        lines[key],
+                        true,
+                        hints[key],
+                        null,
+                        2
+                    );
+                    // sudoku.updateBoardPreset("task", areas[key], 0);
+                }
+
+                sudoku.updateBoardPreset("task", areas.secondSeenOdd, 0);
+
+                let forcedGivens: number[] = [
+                    6, 8, 34, 86, 87, 88, 89, 90, 113, 140, 141, 142, 143, 144, 171, 194, 195, 196, 197, 198, // Š
+                    207, 208, 209, 235, 262, 289, 316, 343, 369, 370, 371, // I
+                    532, 538, 559, 560, 564, 565, 586, 588, 590, 592, 613, 616, 619, 640, 646, 667, 673, 694, 700, // M
+                    683, 684, 685, 686, 687, 710, 714, 737, 741, 764, 768, 791, 795, 818, 822, 845, 846, 847, 848, 849, // O
+                    352, 358, 379, 380, 385, 406, 408, 412, 433, 436, 439, 460, 464, 466, 487, 492, 493, 514, 520 // N
+                ];
+                sudoku.updateBoardPreset("task", forcedGivens, 1);
+                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, forcedGivens);
+
+                sudoku.updateBuilderTries(10, 1, 10);
+                Builder.doPrintEach = true;
+                Builder.build(sudoku);
+                Builder.doPrintEach = false;
+                return sudoku;
+            },
         },
 
         fourConnected: {
@@ -1692,6 +1849,106 @@ class Creator {
                 }
 
                 sudoku.updateBuilderTries(10, 1, 1);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            multidimensional(size: number, dimensions: 3 | 4, diagonal: boolean = false): Sudoku {
+                if (size < 2) {
+                    throw "Can't create a multidimensional sudoku of size smaller than 2.";
+                }
+
+                let height = dimensions == 3 ? size : size * (size + 1) - 1;
+                let width = size * (size + 1) - 1;
+                let sudoku = new Sudoku(height, width);
+                sudoku.name = `${size}`;
+                for (let i = 1; i < dimensions; i++) {
+                    sudoku.name += `x${size}`;
+                }
+                sudoku.name += " sudoku";
+                if (diagonal) {
+                    sudoku.name += " diagonální";
+                }
+                let fullBinary = (1 << size) - 1;
+
+                let incrementsByDir = [1, sudoku.width, size + 1, sudoku.width * (size + 1)];
+                let indexes = ArrayUtils.createArray1d(dimensions, 0);
+                indexes[0] = -1;
+                let end = false;
+                let edgeCount = dimensions; // count of indexes which values are 0 or size-1
+                while (true) {
+                    // iterates through indexes
+                    for (let i = 0; i < dimensions; i++) {
+                        indexes[i] += 1;
+                        if (indexes[i] == 1 && indexes[i] < size - 1) {
+                            edgeCount--;
+                        } else if (indexes[i] == size - 1 && indexes[i] > 1) {
+                            edgeCount++;
+                        }
+                        if (indexes[i] != size) {
+                            break;
+                        } else if (i == dimensions - 1) {
+                            end = true;
+                            break;
+                        }
+                        indexes[i] = 0;
+                    }
+                    if (end) {
+                        break;
+                    }
+
+                    let cellId = 0;
+                    for (let dir = 0; dir < dimensions; dir++) {
+                        cellId += indexes[dir] * incrementsByDir[dir];
+                    }
+                    sudoku.updateBoardPreset("fullBinary", [cellId], fullBinary);
+
+                    for (let dir = 0; dir < dimensions; dir++) {
+                        if (indexes[dir] != 0) {
+                            continue;
+                        }
+
+                        let line = ArrayUtils.createArray1dIncremented(size, cellId, incrementsByDir[dir]);
+                        sudoku.addClue(
+                            Solve.region.normal.solve,
+                            Rule.flags.NORMAL_DOUBLE,
+                            Display.none,
+                            true,
+                            true,
+                            line,
+                            false
+                        );
+                    }
+
+                    if ( !diagonal || edgeCount != dimensions || indexes[dimensions - 1] != 0) {
+                        continue;
+                    }
+                    // do diagonal and this is one of the half of the vertices
+                    let increment = 0;
+                    for (let i = 0; i < dimensions; i++) {
+                        increment += (indexes[i] == 0 ? 1 : -1) * incrementsByDir[i];
+                    }
+                    let line = ArrayUtils.createArray1dIncremented(size, cellId, increment);
+                    sudoku.addClue(
+                        Solve.region.normal.solve,
+                        Rule.flags.NORMAL_DOUBLE,
+                        Display.region.normal.displayGreyBackground,
+                        true,
+                        true,
+                        line,
+                        false
+                    );
+                }
+
+                let max = size ** (dimensions - 2);
+                for (let i = 0; i < max; i++) {
+                    let rowId = Math.floor(i / size);
+                    let colId = i % size;
+                    let region = RegionUtils.getRectangle([rowId * (size + 1), colId * (size + 1)], sudoku.width, size, size);
+                    sudoku.addCustomDisplay(Display.border.displayArea, region);
+                }
+
+                sudoku.updateBuilderTries(1000 * size, 1, 100);
                 Builder.build(sudoku);
                 return sudoku;
             },
