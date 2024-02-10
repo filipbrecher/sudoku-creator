@@ -127,7 +127,7 @@ class BinaryUtils {
         let fromShifts = BinaryUtils.binary32ToShifts(fromFullBinary);
         let toShifts = BinaryUtils.binary32ToShifts(toFullBinary);
         if (binaries.length !== toShifts.length) {
-            throw "Can not diagonally reflect binaries to a different binary count than the binaries length.";
+            throw "Can not diagonally reflect binaries to a different binary count than the binaries' length.";
         }
         let reflection = ArrayUtils.createArray1d(fromShifts.length, 0);
         for (let i = 0; i < binaries.length; i++) {

@@ -133,7 +133,7 @@ class SudokuUtils {
                     irregularRegionSize = height;
                 }
                 if (irregularRegionSize === null) {
-                    throw "IrregularRegionSize must not be null when creating an irregular region sudoku.";
+                    throw "IrregularRegionSize must not be null when creating irregular regions for a scattered region sudoku.";
                 }
                 normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, ruleFlags, binRemovePties);
 
@@ -394,7 +394,7 @@ class SudokuUtils {
                 break;
             case "littleKiller":
                 regions = [];
-                let littleKillerRegions = RegionUtils.getLittleKillerLinesForRectangle(area, area[0], sudoku.width, height, width, directions, 2, null, true);
+                let littleKillerRegions = RegionUtils.getLittleKillerLinesForRectangle(area[0], sudoku.width, height, width, directions, 2, null, true);
                 let singleRegionIds = [];
                 for (let i = 0; i < littleKillerRegions.length; i++) {
                     if (littleKillerRegions[i].length === 2) {

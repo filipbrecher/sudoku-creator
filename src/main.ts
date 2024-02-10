@@ -1226,6 +1226,8 @@ class Main {
             // creator.nextSudoku = Creator.get.samurai._66666region23_32();
             // creator.nextSudoku = Creator.get.samurai._99699();
             // creator.nextSudoku = Creator.get.samurai._99999();
+            // creator.nextSudoku = Creator.get.samurai._6666Circle();
+            // creator.nextSudoku = Creator.get.samurai._66444Circle();
             // creator.nextSudoku = Creator.get.samurai.stretched6666();
             // creator.nextSudoku = Creator.get.samurai.stretched9999();
             // creator.nextSudoku = Creator.get.samurai.skyscraperMiddleRecursion9999region33();
@@ -1235,6 +1237,7 @@ class Main {
             // creator.nextSudoku = Creator.get.mashup.killer6_s();
             // creator.nextSudoku = Creator.get.mashup.differentBinary6_4();
             // creator.nextSudoku = Creator.get.mashup.sizes99to11();
+            // creator.nextSudoku = Creator.get.mashup.sizes99to11n2();
             // creator.nextSudoku = Creator.get.mashup.fiveConnectedSimon();
 
             // creator.nextSudoku = Creator.get.skyscraper.nonconsecutiveHints66region23();

@@ -26,7 +26,7 @@ class RegionUtils {
     public static PAIR_VARIANTS: {
         [key: string]: { y: number, x: number }[];
     } = {
-        ferz: [{y: 1, x: -1}, {y: 1, x: 1}], // for binarySize !== size
+        ferz: [{y: 1, x: -1}, {y: 1, x: 1}], // for binarySize !== size (for normal Sudokus)
         king: [{y: 0, x: 1}, {y: 1, x: -1}, {y: 1, x: 0}, {y: 1, x: 1}],
         knight: [{y: 1, x: -2}, {y: 1, x: 2}, {y: 2, x: -1}, {y: 2, x: 1}],
         camel: [{y: 1, x: -3}, {y: 1, x: 3}, {y: 3, x: -1}, {y: 3, x: 1}],
@@ -45,7 +45,7 @@ class RegionUtils {
     // CELL IDS - id's of cells in a 1d array
     // RECTANGLE - id's of cells in a 1d array that would make a rectangle in a 2d array with the width of masterWidth
     //              - can be an area
-    // GRIDLINE - a row and a column / a row or a column
+    // GRIDLINE - a row and a column / a row or a column, or diagonals
     // REGION - an array of cell ids
     // REGIONS - an array of arrays of a region ( number[][] === REGION[] )
     // AREA - an array of cell ids - usually meaning that there are regionCreator inside
@@ -81,7 +81,7 @@ class RegionUtils {
         return opposite;
     }
 
-    public static getNextDir(direction: number, isClockwise: boolean): number{
+    public static getNextDir(direction: number, isClockwise: boolean): number {
         if (isClockwise) {
             if ((direction & RegionUtils.ALL_DIRS_DIAGONAL) !== 0) {
                 return direction >>> 4;
@@ -650,6 +650,10 @@ class RegionUtils {
         return false;
     }
 
+    // TODO make the regions generate like this: first we get the amount of regions we need to generate and generate those regions +
+    //  as many 1-block regions as needed to fill the rest of the area (just set n forced regions to size of 1)
+    //  After that we just dump the 1-block regions randomly until we
+    //  have only our desired regions left (if we wanted to generate 1-block regions, they must be left)
     public static getExtraRegionsForArea(
         ids: number[], masterWidth: number, normalRegions: number[][], minSize: number, maxSize: number, fillInPercent: number, allowSubregions: boolean
     ): number[][] {
@@ -694,7 +698,7 @@ class RegionUtils {
 
     // get a clone shape that is of a different shape from some other clones (rotation and reflection changes the shape)
     // the clone must fit in a desired rectangle and is of a specified size
-    // otherClones are saved with ids according to masterWidth
+    // forbiddenClones are saved with ids according to masterWidth
     private static getCloneShape(masterWidth: number, maxHeight: number, maxWidth: number, size: number, forbiddenClones: number[][]): number[] | null {
         if (size > maxHeight * maxWidth) {
             throw "Can't get a clone shape of a size bigger than maxHeight * maxWidth";
@@ -828,7 +832,7 @@ class RegionUtils {
     ): [number[], number[]][] {
         let pairs: [number[], number[]][] = [];
         if (minSize * count * 2 > ids.length) {
-            throw "Can't get a clone pairs for a region that isn't big enough for the clone pairs to fit in.";
+            throw "Can't get clone pairs for a region that isn't big enough for the clone pairs to fit in.";
         }
         let freeIds = ids;
         let forbiddenClones = [];
@@ -884,7 +888,7 @@ class RegionUtils {
 
     // return little killer regions - hintPos included - diagonal direction returns the diagonal region
     public static getLittleKillerLinesForRectangle(
-        ids: number[], upLeftCornerId: number | [y: number, x: number], masterWidth: number, height: number, width: number,
+        upLeftCornerId: number | [y: number, x: number], masterWidth: number, height: number, width: number,
         directions: number, minLength: number, maxLength: number | null = null, isClockwise: boolean = true
     ): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
@@ -1419,6 +1423,10 @@ class RegionUtils {
 
     // JAPANESE ARROW LINES
 
+    // TODO improve getJapaneseArrowLines and getRaysForArea by including an option to jump
+    //  because the lines will end at an empty cell even though there may be more cells further on in that direction
+
+    // the lines only go to the first edge, so this wouldn't work for a donut
     public static getJapaneseArrowLines(ids: number[], masterWidth: number): number[][] {
         let lines: number[][] = [];
         let directions = [];
@@ -1465,7 +1473,7 @@ class RegionUtils {
 
     // RAY
 
-    // for each id gets lines starting from that id going in the specified direction for each direction
+    // for each id gets lines starting from that id going in the specified direction for each direction, but up to the first edge
     public static getRaysForArea(ids: number[], masterWidth: number, directions: number): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
             throw "Invalid directions for rays: " + directions;
@@ -1504,7 +1512,7 @@ class RegionUtils {
     // for each id gets its neighbors in specified directions(if it has any) and can include the center id as the first id
     public static getNeighborsForIdsOfArea(ids: number[], masterWidth: number, includeOrigin: boolean, directions: number): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
-            throw "Invalid directions for rays: " + directions;
+            throw "Invalid directions for neighboring cells: " + directions;
         }
         let dirs = [];
         for (let i = 0; i < 8; i++) {

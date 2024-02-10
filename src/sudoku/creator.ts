@@ -443,19 +443,6 @@ class Creator {
                 return sudoku;
             },
 
-            _66666region23_32(): Sudoku {
-                let sudoku = new Sudoku(14, 14);
-
-                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 8], 6, 6, 2, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 63, [4, 4], 6, 6, 3, 2);
-                SudokuUtils.addRegionSudoku(sudoku, 63, [8, 0], 6, 6, 2, 3);
-                SudokuUtils.addRegionSudoku(sudoku, 63, [8, 8], 6, 6, 2, 3);
-
-                Builder.build(sudoku);
-                return sudoku;
-            },
-
             _99699(): Sudoku {
                 let sudoku = new Sudoku(20, 20);
 
@@ -560,6 +547,50 @@ class Creator {
                 ], 63);
                 sudoku.updateBoardPreset("fullBinary", [180], 30);
                 // sudoku.updateGivens("binaries", 85, null);
+
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            _66666region23_32(): Sudoku {
+                let sudoku = new Sudoku(14, 14);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 8], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [4, 4], 6, 6, 3, 2);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [8, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [8, 8], 6, 6, 2, 3);
+
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            _6666Circle(): Sudoku {
+                let sudoku = new Sudoku(14, 14);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 4], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [8, 4], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [4, 0], 6, 6, 3, 2);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [4, 8], 6, 6, 3, 2);
+
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            _66444Circle(): Sudoku {
+                let sudoku = new Sudoku(24, 21);
+
+                SudokuUtils.addRegionSudoku(sudoku, 63, [0, 9], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [4, 6], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [6, 15], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [10, 0], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [11, 14], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [16, 6], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 63, [16, 13], 6, 6, 2, 3);
+                SudokuUtils.addRegionSudoku(sudoku, 15, [4, 13], 4, 4, 2, 2);
+                SudokuUtils.addRegionSudoku(sudoku, 15, [8, 4], 4, 4, 2, 2);
+                SudokuUtils.addRegionSudoku(sudoku, 15, [15, 3], 4, 4, 2, 2);
+                SudokuUtils.addRegionSudoku(sudoku, 15, [20, 10], 4, 4, 2, 2);
 
                 Builder.build(sudoku);
                 return sudoku;
@@ -845,6 +876,98 @@ class Creator {
 
                 let onePos: [number, number][] = [
                     [31, 31]
+                ];
+                for (let i = 0; i < onePos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 1, onePos[i], 1, 1);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                sudoku.updateFlags("rule", Rule.flags.NO_FLAG);
+                sudoku.updateBuilderTries(2000, null, null);
+                Builder.build(sudoku);
+                return sudoku;
+            },
+
+            sizes99to11n2(): Sudoku {
+                let sudoku = new Sudoku(50, 40);
+
+                let ninePos: [number, number][] = [
+                    [11, 7], [4, 31], [21, 11], [40, 18]
+                ];
+                for (let i = 0; i < ninePos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let eightPos: [number, number][] = [
+                    [0, 5], [9, 19], [25, 29], [33, 6]
+                ];
+                let eightOtherDir: boolean[] = [
+                    false, true, false, false
+                ];
+                for (let i = 0; i < eightPos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 255, eightPos[i], 8, 8, eightOtherDir[i] ? 4 : 2, eightOtherDir[i] ? 2 : 4);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let sevenPos: [number, number][] = [
+                    [6, 11], [11, 32], [16, 17], [28, 21], [43, 30], [38, 11]
+                ];
+                for (let i = 0; i < sevenPos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 127, sevenPos[i], 7, 7);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let sixPos: [number, number][] = [
+                    [5, 2], [4, 26], [16, 25], [26, 3], [37, 34], [31, 16], [39, 3]
+                ];
+                let sixOtherDir: boolean[] = [
+                    true, false, true, false, true, false, true
+                ];
+                for (let i = 0; i < sixPos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, sixOtherDir[i] ? 3 : 2, sixOtherDir[i] ? 2 : 3);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let fivePos: [number, number][] = [
+                    [5, 19], [0, 14], [0, 29], [19, 5], [21, 22], [19, 35], [31, 26], [42, 35], [36, 17], [45, 13]
+                ];
+                for (let i = 0; i < fivePos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 31, fivePos[i], 5, 5);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let fourPos: [number, number][] = [
+                    [12, 15], [12, 2], [3, 0], [2, 23], [0, 21], [11, 24], [15, 30], [17, 3], [23, 8], [20, 32],
+                    [32, 35], [25, 19], [35, 27], [38, 28], [38, 31], [46, 28], [38, 26], [30, 1], [33, 0], [40, 1],
+                    [46, 2], [45, 5], [46, 8]
+                ];
+                for (let i = 0; i < fourPos.length; i++) {
+                    let regs = SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let threePos: [number, number][] = [
+                    [4, 18], [1, 12], [10, 5], [15, 1], [1, 1], [0, 3], [0, 33], [23, 26], [23, 28], [21, 30], [35, 37],
+                    [47, 26], [29, 14], [36, 21], [31, 12], [43, 0], [44, 10], [46, 12], [35, 3], [35, 4]
+                ];
+                for (let i = 0; i < threePos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 7, threePos[i], 3, 3);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let twoPos: [number, number][] = [
+                    [5, 17], [8, 1], [9, 0], [10, 0], [11, 0], [12, 0], [13, 0], [14, 0], [13, 18], [3, 20], [2, 35],
+                    [3, 36], [13, 27], [19, 6], [20, 2], [21, 1], [22, 0], [23, 0], [24, 1], [25, 2], [25, 3], [24, 4],
+                    [23, 4], [18, 18], [17, 36], [18, 37], [37, 23], [37, 24], [37, 25], [43, 17], [45, 1]
+                ];
+                for (let i = 0; i < twoPos.length; i++) {
+                    let regs = SudokuUtils.addNonRegionSudoku(sudoku, 3, twoPos[i], 2, 2);
+                    sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+                }
+
+                let onePos: [number, number][] = [
+                    [15, 11], [10, 22], [20, 27], [48, 22]
                 ];
                 for (let i = 0; i < onePos.length; i++) {
                     let regs = SudokuUtils.addNonRegionSudoku(sudoku, 1, onePos[i], 1, 1);
@@ -1605,10 +1728,10 @@ class Creator {
                                 break;
                             case "littleKiller":
                                 let lilKillerRegions = [
-                                    RegionUtils.getLittleKillerLinesForRectangle(data.areas[0], [sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6, RegionUtils.RIGHT | RegionUtils.DOWN, 2, 4),
-                                    RegionUtils.getLittleKillerLinesForRectangle(data.areas[1], [sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6, RegionUtils.DOWN | RegionUtils.LEFT, 2, 4, false),
-                                    RegionUtils.getLittleKillerLinesForRectangle(data.areas[2], [sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6, RegionUtils.LEFT | RegionUtils.UP, 2, 4),
-                                    RegionUtils.getLittleKillerLinesForRectangle(data.areas[3], [sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6, RegionUtils.UP | RegionUtils.RIGHT, 2, 4, false),
+                                    RegionUtils.getLittleKillerLinesForRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6, RegionUtils.RIGHT | RegionUtils.DOWN, 2, 4),
+                                    RegionUtils.getLittleKillerLinesForRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6, RegionUtils.DOWN | RegionUtils.LEFT, 2, 4, false),
+                                    RegionUtils.getLittleKillerLinesForRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6, RegionUtils.LEFT | RegionUtils.UP, 2, 4),
+                                    RegionUtils.getLittleKillerLinesForRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6, RegionUtils.UP | RegionUtils.RIGHT, 2, 4, false),
                                 ];
 
                                 let oneBin = [(1 << 12) - 1 - 0b1, (1 << 18) - 1 - 0b11, (1 << 24) - 1 - 0b111];
@@ -1853,10 +1976,11 @@ class Creator {
                 return sudoku;
             },
 
-            multidimensional(size: number, dimensions: 3 | 4, diagonal: boolean = false): Sudoku {
+            multidimensional(size: number, dimensions: 3 | 4, diagonal: boolean = false, doDoubles: boolean = false): Sudoku {
                 if (size < 2) {
                     throw "Can't create a multidimensional sudoku of size smaller than 2.";
                 }
+                let ruleFlags = doDoubles ? Rule.flags.NORMAL_DOUBLE : Rule.flags.NO_FLAG;
 
                 let height = dimensions == 3 ? size : size * (size + 1) - 1;
                 let width = size * (size + 1) - 1;
@@ -1911,7 +2035,7 @@ class Creator {
                         let line = ArrayUtils.createArray1dIncremented(size, cellId, incrementsByDir[dir]);
                         sudoku.addClue(
                             Solve.region.normal.solve,
-                            Rule.flags.NORMAL_DOUBLE,
+                            ruleFlags,
                             Display.none,
                             true,
                             true,
@@ -1931,7 +2055,7 @@ class Creator {
                     let line = ArrayUtils.createArray1dIncremented(size, cellId, increment);
                     sudoku.addClue(
                         Solve.region.normal.solve,
-                        Rule.flags.NORMAL_DOUBLE,
+                        ruleFlags,
                         Display.region.normal.displayGreyBackground,
                         true,
                         true,
