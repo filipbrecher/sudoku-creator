@@ -590,7 +590,7 @@ class SudokuUtils {
                     ruleFlags,
                     Display.line.xLoopLengths.display,
                     hasHintPos,
-                    false,
+                    areForced,
                     regions,
                     true,
                     hintPos);

@@ -32,6 +32,30 @@ class ArrayUtils {
         return array;
     }
 
+    // array and minus must be sorted in ascending order and with no duplicates
+    public static sortedArray1dDifference(array: number[], minus: number[]): number[] {
+        let difference: number[] = [];
+
+        let i = 0;
+        let j = 0;
+        while (i < array.length) {
+            if (j >= minus.length) {
+                difference.push(array[i]);
+                i++;
+            } else if (array[i] > minus[j]) {
+                j++;
+            } else if (array[i] < minus[j]) {
+                difference.push(array[i]);
+                i++;
+            } else {
+                i++;
+                j++;
+            }
+        }
+
+        return difference;
+    }
+
     public static mapArray1d(size: number, method: (i: number) => any): any[] {
         let array = [];
         for (let i = 0; i < size; i++) {

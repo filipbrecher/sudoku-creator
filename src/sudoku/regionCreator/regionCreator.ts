@@ -55,6 +55,9 @@ class RegionCreator {
         this._forcedRegionSizes = sizes === null ? [] : RegionCreatorUtils.arrayDeepcopy(sizes);
     }
     private baseRegionSizes: number[] = [1];
+    public get getRegionSizes(): number[] {
+        return RegionCreatorUtils.arrayDeepcopy(this.baseRegionSizes);
+    }
     private baseRegionCount: number = 1;
 
     // region conditions

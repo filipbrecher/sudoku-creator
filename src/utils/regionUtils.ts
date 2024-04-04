@@ -650,46 +650,93 @@ class RegionUtils {
         return false;
     }
 
-    // TODO make the regions generate like this: first we get the amount of regions we need to generate and generate those regions +
-    //  as many 1-block regions as needed to fill the rest of the area (just set n forced regions to size of 1)
-    //  After that we just dump the 1-block regions randomly until we
-    //  have only our desired regions left (if we wanted to generate 1-block regions, they must be left)
+    // onesCount is the number of one-sized regions that should be removed after region generation, return -1 for error
+    public static setRegCreatorRegionSizes(regCreator: RegionCreator, cellCount: number, minSize: number, maxSize: number, fillInPercent: number): number {
+        regCreator.forcedRegionSizes = null;
+
+        let sizes: number[] = [];
+        let cellsLeft: number = cellCount;
+        let triesLeft = cellCount * 10;
+        while (triesLeft > 0) {
+            triesLeft--;
+
+            regCreator.createNewRegionSizes();
+            sizes = regCreator.getRegionSizes;
+            ArrayUtils.shuffle(sizes);
+            cellsLeft = cellCount;
+            while (cellsLeft / cellCount > fillInPercent && sizes.length > 0) {
+                cellsLeft -= sizes.pop()!;
+            }
+            if (sizes.length > 0) {
+                break;
+            }
+            fillInPercent += 0.05;
+        }
+        if (sizes.length === 0) {
+            return -1;
+        }
+
+        let onesCount = cellCount - cellsLeft;
+        regCreator.forcedRegionSizes = ArrayUtils.createArray1d(onesCount, 1).concat(sizes);
+        regCreator.createNewRegionSizes();
+
+        return onesCount;
+    }
+
     public static getExtraRegionsForArea(
         ids: number[], masterWidth: number, normalRegions: number[][], minSize: number, maxSize: number, fillInPercent: number, allowSubregions: boolean
     ): number[][] {
         let regCreator = new RegionCreator(ids, masterWidth);
         regCreator.setRegionConditions(0, 0, true, minSize, minSize, maxSize);
-        regCreator.createNewRegionSizes();
 
         let triesLeft = 100;
         while (triesLeft > 0) {
             triesLeft--;
-            regCreator.createNewBoard();
-            if ( !regCreator.hasBoard) {
+
+            let onesCount = this.setRegCreatorRegionSizes(regCreator, ids.length, minSize, maxSize, fillInPercent);
+            if (onesCount === -1) {
                 continue;
             }
-            let regions = regCreator.regions;
 
-            if ( !allowSubregions) {
-                let allowedRegs = [];
+            let secondTriesLeft = 100;
+            let regions: number[][] = [];
+            while (secondTriesLeft > 0) {
+                secondTriesLeft--;
+
+                regCreator.createNewBoard();
+                if ( !regCreator.hasBoard) {
+                    continue;
+                }
+
+                regions = regCreator.regions;
+                if (allowSubregions) {
+                    break;
+                }
+                let doBreak = true;
                 for (let i = 0; i < regions.length; i++) {
-                    if ( !RegionUtils.isRegionSubregion(normalRegions, regions[i])) {
-                        allowedRegs.push(regions[i]);
+                    if (RegionUtils.isRegionSubregion(normalRegions, regions[i])) {
+                        doBreak = false;
+                        break;
                     }
                 }
-                regions = allowedRegs;
-            }
-
-            let filledCellsCount = ids.length;
-            ArrayUtils.shuffle(regions);
-            while (filledCellsCount / ids.length > fillInPercent && regions.length > 0) {
-                filledCellsCount -= regions.pop()!.length;
+                if (doBreak) {
+                    break;
+                }
             }
             if (regions.length === 0) {
-                fillInPercent += 0.02;
                 continue;
             }
-            return regions;
+
+            let finalRegions: number[][] = [];
+            ArrayUtils.shuffle(regions);
+            for (let i = 0; i < regions.length; i++) {
+                if (regions[i].length === 1 && onesCount > 0) {
+                    onesCount--;
+                    continue;
+                }
+                finalRegions.push(regions[i]);
+            }
+            return finalRegions;
         }
         return [];
     }
