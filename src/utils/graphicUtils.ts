@@ -135,4 +135,35 @@ class GraphicUtils {
             return dir - 5;
         }
     }
+
+    // there are still some characters that it will incorrectly recognize as not rendering, but it is only a minimal amount of them
+    public static unicodeCharacterRenders(char: string): boolean {
+        if (char.length !== 1) {
+            throw "unicodeCharacterRenders: Input must be a single character.";
+        }
+
+        const tmpEl = document.createElement('span');
+        document.body.appendChild(tmpEl);
+
+        tmpEl.style.visibility = 'hidden';
+        tmpEl.style.fontFamily = 'Arial, sans-serif';
+
+        tmpEl.innerText = '঱';
+        const defaultWidth = tmpEl.offsetWidth;
+        const defaultHeight = tmpEl.offsetHeight;
+
+        tmpEl.innerText = char;
+        const charWidth = tmpEl.offsetWidth;
+        const charHeight = tmpEl.offsetHeight;
+
+        document.body.removeChild(tmpEl);
+        const placeholder = document.createElement('span');
+        const testChar = document.createElement('span');
+        document.body.appendChild(placeholder);
+        document.body.appendChild(testChar);
+
+        document.body.removeChild(placeholder);
+        document.body.removeChild(testChar);
+        return charWidth !== defaultWidth || charHeight !== defaultHeight;
+    }
 }
