@@ -184,7 +184,7 @@ class Main {
         // this.create.simonSlitherlink();
         // this.create.smallXLoopLengths();
 
-        PuzzleBatches.create.fourConnected(1, 1, true);
+        // PuzzleBatches.create.fourConnected(1, 1, true);
         // PuzzleBatches.create.small66(2);
         // PuzzleBatches.create.regionAndLineSmall66(2);
         // PuzzleBatches.create.antiVariants(2);
