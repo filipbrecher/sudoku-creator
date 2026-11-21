@@ -1,31 +1,33 @@
+// state shared by the packability check
+type RegionCreatorPacking = {
+    fieldSizes: number[];       // free cells left in each field
+    sizesToPack: number[];      // sizes of the regions that still have to fit
+    necessaryFields: number[];  // fields that must be filled exactly
+    optionalFields: number[];   // fields that may keep space left over
+};
+
+// fields a region fits in, grouped by field size: fields[i] all have sizes[i] free cells
+type RegionCreatorFieldGroups = {
+    sizes: number[];
+    fields: number[][];
+    space: number;  // how many regions of the checked size fit into all of the fields together
+};
+
+type RegionCreatorMode =
+    "default" |   // randomly choose the next cell of a region from all possible neighbors
+    "spaghetti" | // minimize cell neighbors from the same regions
+    "blob";       // generate circle/clump-like regions
+
 class RegionCreator {
 
     public doLog: boolean = false;
     public maxOneTime: number = 1;
     public maxTime: number = 10;
     public maxTries: number = 100;
+    public maxRegionSizeTries: number = 10000; // how many times createNewRegionSizes may retry before giving up
     public generateFaster: boolean = true; // if true, generates the first cell of each region in the spot starting from the smallest ids,
                                      // if false, generates the first cell in a random free spot
-    public static modes: { [key: string]: (0 | 1 | 2) } = {
-        DEFAULT: 0, // randomly choose the next cell of a region from all possible neighbors
-        SPAGHETTI: 1, // minimize cell neighbors from the same regions
-        BLOB: 2, // generate circle/clump-like regions
-    }
-    private _mode: (0 | 1 | 2) = RegionCreator.modes.DEFAULT;
-    public set mode(value: ("default" | "spaghetti" | "blob")) {
-        switch (value) {
-            case "default": this._mode = RegionCreator.modes.DEFAULT; break;
-            case "spaghetti": this._mode = RegionCreator.modes.SPAGHETTI; break;
-            case "blob": this._mode = RegionCreator.modes.BLOB; break;
-        }
-    }
-    public get mode(): ("default" | "spaghetti" | "blob") {
-        switch (this._mode) {
-            case 0: return "default";
-            case 1: return "spaghetti";
-            case 2: return "blob";
-        }
-    }
+    public mode: RegionCreatorMode = "default";
 
     private readonly masterWidth: number | null = null;
     private readonly givenPairs: [number, number][] | null = null;
@@ -55,7 +57,7 @@ class RegionCreator {
         this._forcedRegionSizes = sizes === null ? [] : RegionCreatorUtils.arrayDeepcopy(sizes);
     }
     private baseRegionSizes: number[] = [1];
-    public get getRegionSizes(): number[] {
+    public get regionSizes(): number[] {  // the sizes created by createNewRegionSizes
         return RegionCreatorUtils.arrayDeepcopy(this.baseRegionSizes);
     }
     private baseRegionCount: number = 1;
@@ -71,7 +73,7 @@ class RegionCreator {
     private then: number = new Date().getTime();
     private thenOne: number = new Date().getTime();
     // variables to help with the generation
-    private regionSizes: number[] = [];
+    private regionSizesLeft: number[] = [];  // sizes of the regions that still need to be placed
     private regionCount: number = 1;
     private freeNeighbors: number[][] = [[]];
     private regionForCell: number[] = [];
@@ -89,7 +91,7 @@ class RegionCreator {
     constructor(cellIdentifier: number[] | number, pairIdentifier: number | [number, number][]) {
         if (typeof cellIdentifier === "number") {
             if (cellIdentifier < 1) {
-                throw "OutOfRangeValue: cellIdentifier - cellCount can't be of a value smaller than 1";
+                throw new RangeError("RegionCreator: cellCount (cellIdentifier) can't be smaller than 1.");
             }
             this.originalCellIds = RegionCreatorUtils.createArrayIncremented(0, cellIdentifier);
             this.cellCount = this.originalCellIds.length;
@@ -99,7 +101,7 @@ class RegionCreator {
         }
         if (typeof pairIdentifier === "number") {
             if (pairIdentifier < 1) {
-                throw "OutOfRangeValue: pairIdentifier - masterWidth can't be of a value smaller than 1";
+                throw new RangeError("RegionCreator: masterWidth (pairIdentifier) can't be smaller than 1.");
             }
             this.masterWidth = pairIdentifier;
         } else {
@@ -117,32 +119,28 @@ class RegionCreator {
 
     private static getBaseFields(baseNeighbors: number[][]): [number[], number[][]] {
         let cellCount = baseNeighbors.length;
-        let leftCells = RegionCreatorUtils.createArrayIncremented(0, cellCount);
+        let baseFieldForCell: number[] = RegionCreatorUtils.createArray1d(cellCount, -1);
+        let baseCellsForFields: number[][] = [];
+        let reached: boolean[] = RegionCreatorUtils.createArray1d(cellCount, false);
 
-        let baseFieldForCell = RegionCreatorUtils.createArray1d(cellCount, -1);
-        let baseCellsForFields = [];
-
-        let nextField: number[];
-        let cellsToCheck: number[];
-        let cellId: number;
-        let neighborId: number;
-        while (leftCells.length > 0) {
-            nextField = [];
-            cellsToCheck = [leftCells.pop()!];
+        for (let startCell = cellCount - 1; startCell >= 0; startCell--) {  // fields are started from the highest unreached cell
+            if (reached[startCell]) {
+                continue;
+            }
+            let fieldId = baseCellsForFields.length;
+            let nextField: number[] = [];
+            let cellsToCheck = [startCell];
+            reached[startCell] = true;
             while (cellsToCheck.length > 0) {
-                cellId = cellsToCheck.pop()!;
-                leftCells = RegionCreatorUtils.arrayRemoveOne(leftCells, cellId);
+                let cellId = cellsToCheck.pop()!;
                 nextField.push(cellId);
-                for (let i = 0; i < baseNeighbors[cellId].length; i++) {
-                    neighborId = baseNeighbors[cellId][i];
-                    if (nextField.indexOf(neighborId) === -1 && cellsToCheck.indexOf(neighborId) === -1) {
+                baseFieldForCell[cellId] = fieldId;
+                for (const neighborId of baseNeighbors[cellId]) {
+                    if ( !reached[neighborId]) {
+                        reached[neighborId] = true;
                         cellsToCheck.push(neighborId);
                     }
                 }
-            }
-
-            for (let i = 0; i < nextField.length; i++) {
-                baseFieldForCell[nextField[i]] = baseCellsForFields.length;
             }
             baseCellsForFields.push(nextField);
         }
@@ -156,9 +154,16 @@ class RegionCreator {
             neighbors.push([]);
         }
 
+        let indexForCellId = new Map<number, number>();
+        for (let i = 0; i < originalCellIds.length; i++) {
+            if ( !indexForCellId.has(originalCellIds[i])) {
+                indexForCellId.set(originalCellIds[i], i);
+            }
+        }
+
         for (let i = 0; i < pairs.length; i++) {
-            let newIdFirst = originalCellIds.indexOf(pairs[i][0]);
-            let newIdSecond = originalCellIds.indexOf(pairs[i][1]);
+            let newIdFirst = indexForCellId.get(pairs[i][0]) ?? -1;
+            let newIdSecond = indexForCellId.get(pairs[i][1]) ?? -1;
             if (newIdFirst === -1 || newIdSecond === -1 || newIdFirst === newIdSecond) {
                 continue;
             }
@@ -187,7 +192,7 @@ class RegionCreator {
                     continue;
                 }
                 for (let k = i + 1; k <= i + spacings[j]; k++) {
-                    if (k < 0 || k > originalCellIds.length) {
+                    if (k < 0 || k >= originalCellIds.length) {
                         break;
                     }
                     if (originalCellIds[k] - originalCellIds[i] === spacings[j]) {
@@ -238,14 +243,28 @@ class RegionCreator {
             this.avgRegionSize = Math.floor((this.minRegionSize + this.maxRegionSize)/2);
         }
         if ( !this.includeAvgRegionSize && (this.minRegionSize === this.avgRegionSize || this.maxRegionSize === this.avgRegionSize)) {
-            throw "UnexpectedValue: If you don't want to include avgRegionSize, you can't have the minRegionSize or the maxRegionSize equal its value.";
+            throw new RangeError("RegionCreator: if includeAvgRegionSize is false, minRegionSize and maxRegionSize can't equal avgRegionSize.");
         }
         return;
     }
 
     private setBaseRegionSizes(): void {
+        for (const size of this._forcedRegionSizes) {
+            if ( !Number.isInteger(size) || size < 1) {
+                throw new RangeError(`RegionCreator: forced region sizes must be integers bigger than 0, got ${size}.`);
+            }
+        }
+        if (RegionCreatorUtils.arrayGetSum(this._forcedRegionSizes) > this.cellCount) {
+            throw new RangeError("RegionCreator: the forced region sizes add up to more than the cell count.");
+        }
+
         let tryAgain = true;
+        let tries = 0;
         while (tryAgain) {
+            if (tries >= this.maxRegionSizeTries) {
+                throw new Error(`RegionCreator: couldn't generate region sizes in ${this.maxRegionSizeTries} tries, the region conditions may be impossible to meet.`);
+            }
+            tries += 1;
             tryAgain = false;
             this.baseRegionSizes = RegionCreatorUtils.arrayDeepcopy(this._forcedRegionSizes);
             let sizeLeft = this.cellCount - RegionCreatorUtils.arrayGetSum(this.baseRegionSizes);
@@ -274,6 +293,9 @@ class RegionCreator {
                     }
                 } else if (sizeLeft - newSize < this.minRegionSize && sizeLeft < this.maxRegionSize) {
                     newSize = sizeLeft;
+                    if (newSize === this.avgRegionSize && !this.includeAvgRegionSize) {
+                        tryAgain = true;
+                    }
                 }
                 sizeLeft -= newSize;
                 this.baseRegionSizes.push(newSize);
@@ -305,11 +327,9 @@ class RegionCreator {
         this._board = RegionCreatorUtils.createArray1d(this.cellCount, -1);
         this._hasBoard = false;
         while ( !this._hasBoard) {
-            // console.log("NEW BOARD");
             this.thenOne = new Date().getTime();
             this.copyBaseValues();
             this.placeNextRegion();
-            // this.print();
 
             let now = new Date().getTime();
             if (((now - this.then) / 1000) >= this.maxTime) {
@@ -331,7 +351,7 @@ class RegionCreator {
     }
 
     private copyBaseValues(): void {
-        this.regionSizes = RegionCreatorUtils.arrayDeepcopy(this.baseRegionSizes);
+        this.regionSizesLeft = RegionCreatorUtils.arrayDeepcopy(this.baseRegionSizes);
         this.regionCount = this.baseRegionCount;
         this.freeNeighbors = RegionCreatorUtils.arrayDeepcopy(this.baseNeighbors);
         this.regionForCell = RegionCreatorUtils.createArray1d(this.cellCount, -1);
@@ -356,41 +376,27 @@ class RegionCreator {
     // PLACE NEXT REGION
 
     private placeNextRegion(): void {
-
-        // console.log("NEXT region DOWN");
-        // console.log("region num", this.regionSizes.length);
-        // console.log(this.regionSizes[this.regionSizes.length - 1]);
-        // this.print();
-
-        if (this.regionSizes.length === 0) {
+        if (this.regionSizesLeft.length === 0) {
             this._hasBoard = true;
             return;
         }
 
-        let currRegionSize = <number>this.regionSizes.pop();
-        let currRegionId = this.regionCount - this.regionSizes.length - 1;
+        let currRegionSize = this.regionSizesLeft.pop()!;
+        let currRegionId = this.regionCount - this.regionSizesLeft.length - 1;
         this.neighboringFields = [];
         this.neighboringCells = [];
         this.neighborsToExclude = [];
 
         let cellsPlaced = this.tryPlaceNextCell(currRegionSize, currRegionId, currRegionSize);
-        // console.log("VALIDITY", cellsPlaced);
         if (cellsPlaced) {
             this.placeNextRegion();
         }
-        // console.log("UP UP UP UP");
-        // console.log("UP UP UP UP");
-        // console.log("UP UP UP UP");
-        // console.log("UP UP UP UP");
-        // console.log("UP UP UP UP");
         return;
     }
 
     // PLACE NEXT CELL
 
     private tryPlaceNextCell(regionSize: number, regionId: number, cellsLeftToPlace: number): boolean {
-        // console.log(regionSize - cellsLeftToPlace);
-
         if (cellsLeftToPlace === 0) {
             return true;
         }
@@ -405,7 +411,6 @@ class RegionCreator {
 
         for (let i = 0; i < starterCells.length; i++) {
             let cellId = starterCells[i];
-            // console.log("TRYING", cellId);
 
             // place the cell
             let prevFieldId = this.placeCell(regionId, cellId);
@@ -416,14 +421,10 @@ class RegionCreator {
 
             // check packability
             let isPackable = this.checkPackability(regionSize, cellsLeftToPlace);
-            // console.log("isPackable", isPackable);
             // place next cell
             if (isPackable) {
                 cellsLeftToPlace -= 1;
-                // console.log("PLACED", cellId);
                 let isPlaceable = this.tryPlaceNextCell(regionSize, regionId, cellsLeftToPlace);
-                // console.log("previously placed", cellId);
-                // console.log("isPlaceable", isPlaceable);
                 cellsLeftToPlace += 1;
                 if (isPlaceable) {
                     return true;
@@ -439,7 +440,7 @@ class RegionCreator {
             // undo cell
             this.undoPlaceCell(cellId, prevFieldId);
         }
-        this.neighborsToExclude = this.neighborsToExclude.slice(0, neighborsExcluded * -1);
+        this.neighborsToExclude.length -= neighborsExcluded;
 
         return false;
     }
@@ -467,32 +468,26 @@ class RegionCreator {
                     starterCells.push(this.neighboringCells[i]);
                 }
             }
-            if (this._mode === RegionCreator.modes.BLOB) {
+            if (this.mode === "blob") {
                 if (Math.random() < 0.4) {
                     RegionCreatorUtils.arrayShuffle(starterCells);
                 }
             } else {
                 RegionCreatorUtils.arrayShuffle(starterCells);
             }
-            if (this._mode === RegionCreator.modes.SPAGHETTI) {
-                let neighborCountForCell: number[][] = [[], [], [], [], []];  // how many neighbors of a starterCell are in the current field
-                for (let i = 0; i < starterCells.length; i++) {
-                    let cellId = starterCells[i];
+            if (this.mode === "spaghetti") {
+                let neighborCounts = new Map<number, number>();  // how many neighbors of a starterCell are in the current region
+                for (const cellId of starterCells) {
                     let neighborCount = 0;
-                    for (let j = 0; j < this.baseNeighbors[cellId].length; j++) {
-                        let neighborId = this.baseNeighbors[cellId][j];
+                    for (const neighborId of this.baseNeighbors[cellId]) {
                         if (this.regionForCell[neighborId] === regionId) {
                             neighborCount += 1;
                         }
                     }
-                    neighborCountForCell[neighborCount].push(cellId);
+                    neighborCounts.set(cellId, neighborCount);
                 }
-                starterCells = [];
-                for (let i = 0; i < neighborCountForCell.length; i++) {
-                    for (let j = 0; j < neighborCountForCell[i].length; j++) {
-                        starterCells.push(neighborCountForCell[i][j]);
-                    }
-                }
+                // stable sort: cells with fewer neighbors in the region first, shuffled order kept within equal counts
+                starterCells.sort((a, b) => neighborCounts.get(a)! - neighborCounts.get(b)!);
             }
         }
         return starterCells;
@@ -538,15 +533,12 @@ class RegionCreator {
                     let fieldId = this.cellsForFields.length;
                     addedFields.push(fieldId);
                     this.neighboringFields.push(fieldId);
-                    let addedFieldCells: number[];
-                    addedFieldCells = [];
-                    let neighborsForField = neighborsForFields[i];
-                    for (let j = 0; j < neighborsForField.length; j++) {
-                        let neighbor = neighborsForField[j];
+                    let addedFieldCells = neighborsForFields[i];
+                    for (const neighbor of addedFieldCells) {
                         this.fieldForCell[neighbor] = fieldId;
-                        this.cellsForFields[prevFieldId] = RegionCreatorUtils.arrayRemoveOne(this.cellsForFields[prevFieldId], neighbor);
-                        addedFieldCells.push(neighbor);
                     }
+                    let movedCells = new Set(addedFieldCells);
+                    this.cellsForFields[prevFieldId] = this.cellsForFields[prevFieldId].filter(cell => !movedCells.has(cell));
                     this.cellsForFields.push(addedFieldCells);
                 }
             }
@@ -555,39 +547,24 @@ class RegionCreator {
         return addedFields;
     }
 
+    // splits the free neighbors of cellId into the fields (connected groups of free cells) they belong to,
+    // each field listed in breadth-first order
     private getFieldsForCells(cellId: number): number[][] {
-        let toCheck = RegionCreatorUtils.arrayDeepcopy(this.freeNeighbors[cellId]);
-        let fields: number[][];
-        fields = [];
-        let currField: number[];
-        currField = [];
-        let neighborsInCurrentField = [];
-        neighborsInCurrentField.push(toCheck[0]);
-        let doContinue = true;
-        let freeNeighbor: number;
-        let neighborToCheck: number;
-        while (doContinue) {
-            if (neighborsInCurrentField.length === 0) {
-                fields.push(currField);
-                if (toCheck.length === 0) {
-                    doContinue = false;
-                    continue;
-                }
-                currField = [];
-                neighborsInCurrentField.push(toCheck[0]);
-            }
-            neighborToCheck = neighborsInCurrentField[0];
-            for (let i = 0; i < this.freeNeighbors[neighborToCheck].length; i++) {
-                freeNeighbor = this.freeNeighbors[neighborToCheck][i];
-                if (neighborsInCurrentField.indexOf(freeNeighbor) === -1 && currField.indexOf(freeNeighbor) === -1) {
-                    neighborsInCurrentField.push(freeNeighbor);
+        let toCheck: number[] = RegionCreatorUtils.arrayDeepcopy(this.freeNeighbors[cellId]);  // neighbors not reached yet
+        let fields: number[][] = [];
+        while (toCheck.length > 0) {
+            let currField: number[] = [toCheck[0]];  // also the queue: cells from `head` on are not processed yet
+            let reached = new Set<number>(currField);
+            for (let head = 0; head < currField.length; head++) {
+                for (const freeNeighbor of this.freeNeighbors[currField[head]]) {
+                    if ( !reached.has(freeNeighbor)) {
+                        reached.add(freeNeighbor);
+                        currField.push(freeNeighbor);
+                    }
                 }
             }
-            if (toCheck.indexOf(neighborToCheck) >= 0) {
-                toCheck = RegionCreatorUtils.arrayRemoveOne(toCheck, neighborToCheck);
-            }
-            currField.push(neighborToCheck);
-            neighborsInCurrentField.shift();
+            toCheck = toCheck.filter(cell => !reached.has(cell));
+            fields.push(currField);
         }
         return fields;
     }
@@ -632,6 +609,10 @@ class RegionCreator {
     }
 
     // PACKABILITY
+    // After a cell is placed, the free cells split into fields (connected groups of free cells).
+    // Every "necessary" field (one the current region can't reach anymore) must be filled exactly
+    // by the regions that are left; "optional" fields (next to the current region) may keep space
+    // left over, because the current region can still grow into them.
 
     private checkPackability(regionSize: number, cellsLeftToPlace: number): boolean {
         let isPackable = true;
@@ -641,8 +622,8 @@ class RegionCreator {
                 fieldSizes.push(this.cellsForFields[i].length);
             }
             let sizesToPack = [];
-            for (let i = 0; i < this.regionSizes.length; i++) {
-                sizesToPack.push(this.regionSizes[i]);
+            for (let i = 0; i < this.regionSizesLeft.length; i++) {
+                sizesToPack.push(this.regionSizesLeft[i]);
             }
             let optionalFields = RegionCreatorUtils.arrayDeepcopy(this.neighboringFields);
             isPackable = RegionCreator.getIsPackable(fieldSizes, sizesToPack, optionalFields);
@@ -651,243 +632,122 @@ class RegionCreator {
     }
 
     private static getIsPackable(fieldSizes: number[], sizesToPack: number[], optionalFields: number[]): boolean {
+        let isOptional = new Set(optionalFields);
         let necessaryFields = [];
         for (let i = 0; i < fieldSizes.length; i++) {
-            if (optionalFields.indexOf(i) === -1) {
+            if ( !isOptional.has(i)) {
                 necessaryFields.push(i);
             }
         }
-        return RegionCreator.packNext(fieldSizes, sizesToPack, necessaryFields, optionalFields);
+        return RegionCreator.packNext({ fieldSizes, sizesToPack, necessaryFields, optionalFields });
     }
 
-    // PACK NECESSARY
-
-    private static packNext(fieldSizes: number[], sizesToPack: number[], necessaryFields: number[], optionalFields: number[]): boolean {
+    // Takes all regions of the size at the end of sizesToPack and tries every way of splitting them
+    // between the necessary and the optional fields, then continues with the next size.
+    // fieldSizes and sizesToPack are restored when it returns false.
+    private static packNext(packing: RegionCreatorPacking): boolean {
+        let { fieldSizes, sizesToPack, necessaryFields, optionalFields } = packing;
         if (sizesToPack.length === 0) {
-            if (necessaryFields.length === 0) {
-                return true;
-            } else if (RegionCreatorUtils.arrayGetSumOnElements(fieldSizes, necessaryFields) === 0) {
-                return true;
-            } else {
-                return false;
-            }
+            return RegionCreatorUtils.arrayGetSumOnElements(fieldSizes, necessaryFields) === 0;
         }
         let size = sizesToPack[sizesToPack.length - 1];
         let count = 0;
-        while (sizesToPack[sizesToPack.length - 1] === size) {
+        while (sizesToPack.length > 0 && sizesToPack[sizesToPack.length - 1] === size) {
             count += 1;
             sizesToPack.pop();
-            if (sizesToPack.length === 0) {
-                break;
-            }
         }
 
-        let values = this.getFittableFields(fieldSizes, necessaryFields, size);
-        let necFitSizes = values[0];  // necessary fittable sizes
-        let necFitFields = values[1];  // necessary fittable fields
-        let necFieldSpace = values[2];
-        values = this.getFittableFields(fieldSizes, optionalFields, size);
-        let optFieldSpace = values[2];
+        let necessary = RegionCreator.getFittableFields(fieldSizes, necessaryFields, size);
+        let optional = RegionCreator.getFittableFields(fieldSizes, optionalFields, size);
 
-        if (count > necFieldSpace + optFieldSpace) {
-            for (let i = 0; i < count; i++) {
-                sizesToPack.push(size);
-            }
-            return false;
-        }
-        let necessaryMin = Math.max(0, count - Math.min(count, optFieldSpace));
-        let necessaryMax = Math.min(count, necFieldSpace);
-
-        for (let i = necessaryMin; i < necessaryMax + 1; i++) {
-            let depth = 0;
-            let optCount = count - i;
-            let isPackable = RegionCreator.nextFieldSize(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optCount, necFitSizes, depth, necFitFields, necFieldSpace, i);
-            if (isPackable) {
-                return true;
+        if (count <= necessary.space + optional.space) {
+            let necessaryMin = Math.max(0, count - optional.space);
+            let necessaryMax = Math.min(count, necessary.space);
+            for (let necessaryCount = necessaryMin; necessaryCount <= necessaryMax; necessaryCount++) {
+                let isPackable = RegionCreator.fillGroups(packing, size, necessary, 0, necessary.space, necessaryCount,
+                    () => RegionCreator.fillGroups(packing, size, optional, 0, optional.space, count - necessaryCount,
+                        () => RegionCreator.packNext(packing)
+                    )
+                );
+                if (isPackable) {
+                    return true;
+                }
             }
         }
 
         for (let i = 0; i < count; i++) {
             sizesToPack.push(size);
         }
-
         return false;
     }
 
-    private static nextFieldSize(
-        fieldSizes: number[], sizesToPack: number[], necessaryFields: number[],
-        optionalFields: number[], size: number, optToFit: number, necFitSizes: number[],
-        necDepth: number, necFitFields: number[][], necLeftTotal: number, necLeftToUse: number
+    // Decides how many of the toPlace regions go into each group of equally sized fields (from groupId on),
+    // then calls next. spaceLeft is how many regions fit into the groups from groupId on.
+    private static fillGroups(
+        packing: RegionCreatorPacking, size: number, groups: RegionCreatorFieldGroups,
+        groupId: number, spaceLeft: number, toPlace: number, next: () => boolean
     ): boolean {
-        if (necDepth === necFitSizes.length) {
-            return this.optPackNext(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optToFit);
+        if (groupId === groups.sizes.length) {
+            return next();
         }
-
-        let fieldCount = necFitFields[necDepth].length;
-        let fitsInField = Math.floor(necFitSizes[necDepth] / size);
-        let fittableCount = fieldCount * fitsInField;
-        let maxUsable = Math.min(fittableCount, necLeftToUse);
-        let minUsable = Math.max(0, necLeftToUse + fittableCount - necLeftTotal);
-        for (let i = minUsable; i < maxUsable + 1; i++) {
-            necLeftTotal -= fittableCount;
-            necLeftToUse -= i;
-            let prevUse = i + 1;
-            let useLeft = i;
-            let depthTwo = 0;
-
-            let isPackable = RegionCreator.nextFieldSizePossibility(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optToFit, necFitSizes, necDepth, necFitFields, necLeftTotal, necLeftToUse, i, prevUse, useLeft, depthTwo);
+        let fitsInField = Math.floor(groups.sizes[groupId] / size);
+        let groupSpace = groups.fields[groupId].length * fitsInField;
+        let minUse = Math.max(0, toPlace + groupSpace - spaceLeft);  // what the later groups can't take
+        let maxUse = Math.min(groupSpace, toPlace);
+        for (let use = minUse; use <= maxUse; use++) {
+            let isPackable = RegionCreator.fillFields(packing, size, groups, groupId, spaceLeft - groupSpace, toPlace - use, next, 0, use, use);
             if (isPackable) {
                 return true;
             }
-            necLeftTotal += fittableCount;
-            necLeftToUse += i;
         }
-
         return false;
     }
 
-    private static nextFieldSizePossibility(
-        fieldSizes: number[], sizesToPack: number[], necessaryFields: number[],
-        optionalFields: number[], size: number, optToFit: number, necFitSizes: number[],
-        necDepth: number, necFitFields: number[][], necLeftTotal: number, necLeftToUse: number,
-        useInField: number, prevUse: number, useLeft: number, depthTwo: number
+    // Spreads useLeft regions over the fields of one group (from fieldIndex on), then moves on to the next group.
+    // The fields of a group are interchangeable, so each field gets at most as many regions as the one before it
+    // (maxPerField), which skips permutations of the same split.
+    private static fillFields(
+        packing: RegionCreatorPacking, size: number, groups: RegionCreatorFieldGroups, groupId: number,
+        spaceLeft: number, toPlace: number, next: () => boolean,
+        fieldIndex: number, useLeft: number, maxPerField: number
     ): boolean {
         if (useLeft === 0) {
-            return RegionCreator.nextFieldSize(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optToFit, necFitSizes, necDepth + 1, necFitFields, necLeftTotal, necLeftToUse);
+            return RegionCreator.fillGroups(packing, size, groups, groupId + 1, spaceLeft, toPlace, next);
         }
-
-        for (let i = 1; i < Math.min(useLeft, prevUse) + 1; i++) {
-            let maxUsableSize = necFitFields[necDepth].length - depthTwo;
-            if (i * maxUsableSize < useLeft) {
-                continue
+        let fields = groups.fields[groupId];
+        let fitsInField = Math.floor(groups.sizes[groupId] / size);
+        let fieldsLeft = fields.length - fieldIndex;
+        for (let use = 1; use <= Math.min(useLeft, maxPerField, fitsInField); use++) {
+            if (use * fieldsLeft < useLeft) {  // the remaining fields (each getting at most `use`) couldn't take the rest
+                continue;
             }
-            useLeft -= i;
-            let fieldId = necFitFields[necDepth][depthTwo];
-            fieldSizes[fieldId] -= size * i;
-            depthTwo += 1;
-            let isPackable = RegionCreator.nextFieldSizePossibility(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optToFit, necFitSizes, necDepth, necFitFields, necLeftTotal, necLeftToUse, useInField, i, useLeft, depthTwo);
-            depthTwo -= 1;
+            let fieldId = fields[fieldIndex];
+            packing.fieldSizes[fieldId] -= size * use;
+            let isPackable = RegionCreator.fillFields(packing, size, groups, groupId, spaceLeft, toPlace, next, fieldIndex + 1, useLeft - use, use);
             if (isPackable) {
                 return true;
             }
-            useLeft += i;
-            fieldSizes[fieldId] += size * i
+            packing.fieldSizes[fieldId] += size * use;
         }
-
         return false;
     }
 
-    // PACK OPTIONAL
-
-    private static optPackNext(
-        fieldSizes: number[], sizesToPack: number[], necessaryFields: number[],
-        optionalFields: number[], size: number, optToFit: number
-    ): boolean {
-        let values = this.getFittableFields(fieldSizes, optionalFields, size);
-        let optFitSizes = values[0];  // optional fittable sizes
-        let optFitFields = values[1];  // optional fittable fields
-        let optFieldSpace = values[2];
-
-        let depth = 0;
-        return RegionCreator.optNextFieldSize(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optFitSizes, depth, optFitFields, optFieldSpace, optToFit);
-    }
-
-    private static optNextFieldSize(
-        fieldSizes: number[], sizesToPack: number[], necessaryFields: number[],
-        optionalFields: number[], size: number, optFitSizes: number[], optDepth: number,
-        optFitFields: number[][], optLeftTotal: number, optLeftToUse: number
-    ): boolean {
-        if (optDepth === optFitSizes.length) {
-            return this.packNext(fieldSizes, sizesToPack, necessaryFields, optionalFields);
-        }
-
-        let fieldCount = optFitFields[optDepth].length;
-        let fitsInField = Math.floor(optFitSizes[optDepth] / size);
-        let fittableCount = fieldCount * fitsInField;
-        let maxUsable = Math.min(fittableCount, optLeftToUse);
-        let minUsable = Math.max(0, optLeftToUse + fittableCount - optLeftTotal);
-        for (let i = minUsable; i < maxUsable + 1; i++) {
-            optLeftTotal -= fittableCount;
-            optLeftToUse -= i;
-            let prevUse = i + 1;
-            let useLeft = i;
-            let depthTwo = 0;
-
-            let isPackable = RegionCreator.optNextFieldSizePossibility(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optFitSizes, optDepth, optFitFields, optLeftTotal, optLeftToUse, i, prevUse, useLeft, depthTwo);
-            if (isPackable) {
-                return true;
-            }
-            optLeftTotal += fittableCount;
-            optLeftToUse += i;
-        }
-
-        return false;
-    }
-
-    private static optNextFieldSizePossibility(
-        fieldSizes: number[], sizesToPack: number[], necessaryFields: number[],
-        optionalFields: number[], size: number, optFitSizes: number[],
-        optDepth: number, optFitFields: number[][], optLeftTotal: number, optLeftToUse: number,
-        useInField: number, prevUse: number, useLeft: number, depthTwo: number
-    ): boolean {
-        if (useLeft === 0) {
-            return RegionCreator.optNextFieldSize(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optFitSizes, optDepth + 1, optFitFields, optLeftTotal, optLeftToUse);
-        }
-
-        for (let i = 1; i < Math.min(useLeft, prevUse) + 1; i++) {
-            let maxUsableSize = optFitFields[optDepth].length - depthTwo;
-            if (i * maxUsableSize < useLeft) {
-                continue
-            }
-            useLeft -= i;
-            let fieldId = optFitFields[optDepth][depthTwo];
-            fieldSizes[fieldId] -= size * i;
-            depthTwo += 1;
-            let isPackable = RegionCreator.optNextFieldSizePossibility(fieldSizes, sizesToPack, necessaryFields, optionalFields, size, optFitSizes, optDepth, optFitFields, optLeftTotal, optLeftToUse, useInField, i, useLeft, depthTwo);
-            depthTwo -= 1;
-            if (isPackable) {
-                return true;
-            }
-            useLeft += i;
-            fieldSizes[fieldId] += size * i
-        }
-
-        return false;
-    }
-
-    private static getFittableFields(
-        fieldSizes: number[], fromFields: number[], size:number
-    ): [number[], number[][], number] {
-        let fittableSizes: number[];
-        fittableSizes = [];
-        let fittableFields: number[][];
-        fittableFields = [];
-        let fieldSpace = 0;
-        for (let i = 0; i < fromFields.length; i++) {
-            let field = fromFields[i];
+    // Groups the fields (from fromFields) that a region of the given size fits in by their size.
+    private static getFittableFields(fieldSizes: number[], fromFields: number[], size: number): RegionCreatorFieldGroups {
+        let groups: RegionCreatorFieldGroups = { sizes: [], fields: [], space: 0 };
+        for (const field of fromFields) {
             let fieldSize = fieldSizes[field];
             if (fieldSize >= size) {
-                if (fittableSizes.indexOf(fieldSize) === -1) {
-                    fittableSizes.push(fieldSize);
+                let sizeIndex = groups.sizes.indexOf(fieldSize);
+                if (sizeIndex === -1) {
+                    sizeIndex = groups.sizes.length;
+                    groups.sizes.push(fieldSize);
+                    groups.fields.push([]);
                 }
-                if (fittableFields.length < fittableSizes.length) {
-                    fittableFields.push([]);
-                }
-                fittableFields[fittableFields.length - 1].push(field);
-                fieldSpace += Math.floor(fieldSize / size);
+                groups.fields[sizeIndex].push(field);
+                groups.space += Math.floor(fieldSize / size);
             }
         }
-
-        return [fittableSizes, fittableFields, fieldSpace]
+        return groups;
     }
-
-    // private print(): void {
-    //     for (let y = 0; y < this.height; y++) {
-    //         let h = [];
-    //         for (let x = 0; x < this.width; x++) {
-    //             h.push(this.regionForCell[y * this.width + x]);
-    //         }
-    //         console.log(h);
-    //     }
-    // }
 }

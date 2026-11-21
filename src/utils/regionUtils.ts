@@ -713,7 +713,7 @@ class RegionUtils {
             triesLeft--;
 
             regCreator.createNewRegionSizes();
-            sizes = regCreator.getRegionSizes;
+            sizes = regCreator.regionSizes;
             ArrayUtils.shuffle(sizes);
             cellsLeft = cellCount;
             while (cellsLeft / cellCount > fillInPercent && sizes.length > 0) {
