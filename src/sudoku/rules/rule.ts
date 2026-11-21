@@ -10,8 +10,6 @@ class Rule {
         NORMAL_DOUBLE: 32,
         NORMAL_TRIPLE: 64,
         DEFAULT_NORMAL_REGION_FLAG: 64, // Rule.flags.NORMAL_TRIPLE - flag set by default to regions with Solve.region.normal.solve in SudokuUtils
-        PRINT: 128,
-        PRINT_LOCAL: 256, // print trough code, that will never be on github
     }
 
     // CLUE WITH HINT

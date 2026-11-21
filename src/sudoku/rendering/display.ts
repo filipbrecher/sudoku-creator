@@ -71,32 +71,6 @@ class Display {
             },
         },
 
-        fromZero: {
-            display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean, parameters: any[] | null): void {
-                if (square.binary === null || notRenderOne) {
-                    return;
-                }
-                let binaryCount = BinaryUtils.countBits32(square.binary);
-                if (binaryCount > 1 && square.binary === square.fullBinary) {
-                    return;
-                }
-                let text: (number | string)[] | (number | string);
-                let color: string;
-                let textShadow: boolean;
-                if (binaryCount <= 1) {
-                    text = binaryCount === 0 ? "☒" : BinaryUtils.getFirstBitShift(square.binary);
-                    color = isNotSameInTask ? Style.color.darkgray : Style.color.black;
-                    textShadow = isNotSameInTask;
-                } else {
-                    text = BinaryUtils.binary32ToShifts(square.binary);
-                    color = Style.color.darkgray;
-                    textShadow = true;
-                }
-                let div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
-                square.addContent(div);
-            },
-        },
-
         testing: {
             displayIdText(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
                 let text = square.y * square.frame.sudokuWidth + square.x;
@@ -408,45 +382,6 @@ class Display {
                 let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, type, width, color, style, opacity);
                 square.addContent(div);
             },
-        },
-
-        logic: {
-            backgroundColors: {
-                display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: string[] | null): void {
-                    if (parameters === null) {
-                        throw "Parameters cannot be null.";
-                    }
-
-                    let board = frame.state.board;
-                    let width = frame.state.sudoku.width;
-
-                    for (const [y, x] of region) {
-                        frame.squares[y][x].setBackgroundColor(parameters[board[y * width + x]!]);
-                    }
-                }
-            },
-
-            loopEdgeCombination: {
-                display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null, parameters: any[] | null): void {
-                    let board = frame.state.board;
-                    let width = frame.state.sudoku.width;
-
-                    for (const [y, x] of region) {
-                        let shifts = BinaryUtils.binary32ToShifts(board[y * width + x]!);
-                        let square = frame.squares[y][x];
-                        if (shifts.length === 1) {
-                            let text = ArrayUtils.createArray1d(9, "");
-                            for (let shift2 = 0; shift2 < 4; shift2++) {
-                                text[[1, 5, 7, 3][shift2]] = (shifts[0] & 1 << shift2) !== 0 ? "■" : "□";
-                            }
-                            let div = CellContent.getText(square, text, "#000", null, null, null, Style.color.white, 2);
-                            square.addContent(div);
-                        } else {
-                            Display.binary.fromZero.display(square, false, false, null);
-                        }
-                    }
-                }
-            }
         },
     }
 

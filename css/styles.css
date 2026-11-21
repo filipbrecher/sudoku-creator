@@ -2,7 +2,6 @@
 
 @import "cell.css";
 @import "shapes.css";
-@import "logic.css";
 
 * {
     font-family: "Courier New", "Liberation Mono", "Source Code Pro", "Fira Code", "DejaVu Sans Mono", Inconsolata, "Droid Sans Mono", serif;

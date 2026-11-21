@@ -1,17 +1,6 @@
 class Main {
 
     public static create = {
-        simonSlitherlink(): void {
-            let height = 4;
-            let width = 5;
-
-            let sudoku = LoopClue.createSlitherlink(height, width);
-            sudoku.setRenderScope({ from: { y: 0, x: 0 }, to: { y: 4 * height + 3, x: width + 1 } });
-            Builder.build(sudoku);
-            Renderer.render(sudoku.solution, 800);
-            Renderer.render(sudoku.task, 800);
-        },
-
         testRule(rule: BasicRuleType, noGivens: boolean, maxSolutionTries: number): void {
             console.log("TEST RULE: " + rule, ", noGivens: " + noGivens, ", maxSolutionTries: " + maxSolutionTries);
 
@@ -202,7 +191,6 @@ class Main {
         // return;
         // this.create.testRule("evenPlusOddSum", false, 1000);
 
-        // this.create.simonSlitherlink();
         // this.create.smallXLoopLengths();
 
         Tournaments.turnaj4.roundTwo(1);

@@ -56,25 +56,6 @@ class ArrayUtils {
         return difference;
     }
 
-    public static mapArray1d(size: number, method: (i: number) => any): any[] {
-        let array = [];
-        for (let i = 0; i < size; i++) {
-            array.push(method(i));
-        }
-        return array;
-    }
-
-    public static mapArray2d(height: number, width: number, method: (y: number, x: number) => any): any[][] {
-        let array: any[][] = [];
-        for (let y = 0; y < height; y++) {
-            array.push([]);
-            for (let x = 0; x < width; x++) {
-                array[y].push(method(y, x));
-            }
-        }
-        return array;
-    }
-
     public static createArray2d(height: number, width: number, value: any): any[][] {
         let array = [];
         for (let y = 0; y < height; y++) {
@@ -312,17 +293,5 @@ class ArrayUtils {
 
     public static deepcopyArray2d(array: any[][]): any[][] {
         return array.map(row => row.slice());
-    }
-
-    // push all non-array elements to output ; return output
-    public static flatten(array: any, output: any[] = []): any[] {
-        if (Array.isArray(array)) {
-            for (const element of array) {
-                this.flatten(element, output);
-            }
-        } else {
-            output.push(array);
-        }
-        return output;
     }
 }
