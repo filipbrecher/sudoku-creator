@@ -4,7 +4,7 @@ class BinaryUtils {
         if (size > 32 || size <= 0) {
             throw `Invalid size of fullBinary ${size}`;
         }
-        if (size == 32) {
+        if (size===32) {
             return ~ 0;
         }
         return (1 << size) - 1

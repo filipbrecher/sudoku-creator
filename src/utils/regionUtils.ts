@@ -40,6 +40,20 @@ class RegionUtils {
         wizard: [{y: 1, x: -3}, {y: 1, x: -1}, {y: 1, x: 1}, {y: 1, x: 3}, {y: 3, x: -1}, {y: 3, x: 1}], // ferz + camel
     }
 
+    // paired up, so that the pairs are {origin,1st}<->{2nd,3rd} and {origin,3rd}<->{1st,2nd} where lines are in order of 1st,2nd,3rd
+    public static ANTI_ANTIKNIGHT_LINES: { y: number, x: number }[][] = [
+        [{y: 1, x: -2}, {y: 2, x: -4}, {y: 1, x: -2}],
+        [{y: 2, x: -1}, {y: 4, x: -2}, {y: 2, x: -1}],
+        [{y: 2, x: 1}, {y: 4, x: 2}, {y: 2, x: 1}],
+        [{y: 1, x: 2}, {y: 2, x: 4}, {y: 1, x: 2}],
+        [{y: 1, x: -2}, {y: 2, x: 0}, {y: 1, x: 2}],
+        [{y: 2, x: -1}, {y: 4, x: 0}, {y: 2, x: 1}],
+        [{y: 1, x: -2}, {y: 3, x: -1}, {y: 2, x: 1}],
+        [{y: 2, x: -1}, {y: 3, x: 1}, {y: 1, x: 2}],
+        [{y: 1, x: -2}, {y: 3, x: -3}, {y: 2, x: -1}],
+        [{y: 2, x: 1}, {y: 3, x: 3}, {y: 1, x: 2}],
+    ]
+
 
     // an area, a region, or a rectangle should always have cellIds sorted;
     // CELL IDS - id's of cells in a 1d array
@@ -448,6 +462,44 @@ class RegionUtils {
         return spiral;
     }
 
+    // assumes variant isn't sorted, returns all regions that fit in the area, the regions get interpreted as [origin, origin+variant[0], ...]
+    public static getUnsortedRegionsForArea(ids: number[], masterWidth: number, variant: { x: number; y: number }[]): number[][] {
+        const idSet = new Set(ids);
+        const regions: number[][] = [];
+
+        for (const origin of ids) {
+            const ox = origin % masterWidth;
+            const oy = Math.floor(origin / masterWidth);
+
+            const region: number[] = [origin];
+            let valid = true;
+
+            for (const { x, y } of variant) {
+                const nx = ox + x;
+                const ny = oy + y;
+
+                if (nx < 0 || nx >= masterWidth || ny < 0) {
+                    valid = false;
+                    break;
+                }
+
+                const nid = ny * masterWidth + nx;
+                if (!idSet.has(nid)) {
+                    valid = false;
+                    break;
+                }
+
+                region.push(nid);
+            }
+
+            if (valid) {
+                regions.push(region);
+            }
+        }
+
+        return regions;
+    }
+
     // PAIRS
 
     private static getPairsByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
@@ -516,15 +568,15 @@ class RegionUtils {
             let dir = -1;
             let nextId = -1;
             for (let j = i + 1; j < ids.length; j++) {
-                let tryindId = ids[j];
-                if (tryindId > nextId) {
+                let tryingId = ids[j];
+                if (tryingId > nextId) {
                     dir++;
                     if (dir === variant.length) {
                         break;
                     }
                     nextId = thisId + variant[dir].y * masterWidth + variant[dir].x;
                     j--;
-                } else if (tryindId === nextId) {
+                } else if (tryingId === nextId) {
                     if (variant[dir].x + (thisId % masterWidth) < 0 || variant[dir].x + (thisId % masterWidth) >= masterWidth) {
                         j--;
                         nextId = -1;

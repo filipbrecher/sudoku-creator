@@ -845,6 +845,19 @@ class SudokuUtils {
                     regions
                 );
                 break;
+            case "antiAntiknight":
+                RegionUtils.ANTI_ANTIKNIGHT_LINES.forEach(line => {
+                    regions = RegionUtils.getUnsortedRegionsForArea(area, sudoku.width, line).concat(regions);
+                });
+                sudoku.addSameCluesDiffRegions(
+                    Solve.line.antianti.solve,
+                    ruleFlags,
+                    null,
+                    true,
+                    true,
+                    regions
+                );
+                break;
             case "disparity":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 let outlinedRegions: number[][] = [];
@@ -1743,6 +1756,9 @@ class SudokuUtils {
                 fillInPercent = 0.25;
                 let maxCloneCount = Math.floor(area.length * fillInPercent / ((min + max) / 2));
                 count = Math.floor(Math.random() * (maxCloneCount - minCloneCount + 1)) + minCloneCount;
+                if (count===0) {
+                    count = 1;
+                }
 
                 sudoku.updateBuilderTries(10, 2, 20);
                 sudoku.hasSolution = false;

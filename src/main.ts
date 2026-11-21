@@ -123,6 +123,27 @@ class Main {
                 Renderer.render(sudokus[i].solution, null, maxWidth);
             }
         },
+
+        test(): void {
+            let sudoku = new Sudoku(7, 9);
+            let fullBinary = 0b11111111;
+
+            let normalRegions = SudokuUtils.addNormalRegions(sudoku, [0, 0], fullBinary, 7, 9, "none");
+
+            // let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+            //sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "skyscraper", true, false, RegionUtils.ALL_DIRS_DIAGONAL, false, false);
+
+            // let left = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 3);
+            // let right = ArrayUtils.sortedArray1dDifference(area, left);
+            // sudoku.addBinaryDisplay(Display.binary.default.displayMapped, left, ["a", "b", "c", "d", "e", "FFFF", "xx"]);
+            // sudoku.addBinaryDisplay(Display.binary.default.display, right);
+
+            sudoku.updateBuilderTries(1, null, null);
+
+            Builder.build(sudoku, sudoku.flags.builder);
+            Renderer.renderStandardized(sudoku.solutionWithTaskClues);
+            Renderer.renderStandardized(sudoku.task);
+        },
     }
 
     public static testing(): void {
@@ -184,7 +205,9 @@ class Main {
         // this.create.simonSlitherlink();
         // this.create.smallXLoopLengths();
 
-        PuzzleBatches.create.fourConnected(1, 1, true);
+        Tournaments.turnaj4.roundTwo(1);
+
+        // PuzzleBatches.create.fourConnected(1, 2, true);
         // PuzzleBatches.create.small66(2);
         // PuzzleBatches.create.regionAndLineSmall66(2);
         // PuzzleBatches.create.antiVariants(2);
@@ -202,6 +225,33 @@ class Main {
         // creator.nextSudoku = Creator.get.normal._99region33BruteforceTest();
         // creator.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
 
+        {
+            // creator.nextSudoku = Creator.get.normal.irregularBySolutionCount(4, 1);
+            // creator.nextSudoku = Creator.get.normal.irregularBySolutionCount(5, 1);
+            // creator.nextSudoku = Creator.get.normal.irregularBySolutionCount(6, 1);
+            // creator.nextSudoku = Creator.get.normal.irregularBySolutionCount(6, 1);
+            // creator.setLastDimensions(4, 330, 330);
+
+            // for (let i = 0; i < 24; i++) {
+            //     const rule = i < 12 ? "clone" : "antiking";
+            //     let sudoku = Creator.get.basic(6, 6, rule, "region", 2, 3);
+            //     let chars = [];
+            //     let namePrefix = "";
+            //     for (let j = 0; j < 6; j++) {
+            //         const codepoint = Math.floor(Math.random() * 14000) + 21;
+            //         const char = String.fromCodePoint(codepoint);
+            //         if ( !GraphicUtils.unicodeCharacterRenders(char)) {
+            //             j -= 1;
+            //             continue;
+            //         }
+            //         chars.push(char);
+            //         namePrefix += ` ${char}`;
+            //     }
+            //     sudoku.name = `( ${namePrefix} ) ${rule}`;
+            //     sudoku.addBinaryDisplay(Display.binary.default.displayMapped, RegionUtils.getRectangle(0, 6, 6, 6), Array.from(chars));
+            //     creator.nextSudoku = sudoku;
+            // }
+        }
 
         // creator.nextSudoku = Creator.get.variations.duodoku(9, true, 3, 3);
         // creator.nextSudoku = Creator.get.variations.multidimensional(5, 3, true);
@@ -235,6 +285,17 @@ class Main {
         // creator.nextSudoku = Creator.get.variations.mokunarabe(10, 10, "gomoku", true, true);
         // creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4);
 
+
+        // creator.nextSudoku = Creator.get.basic(8, 9, ["antiknight", "antizebra"], "none", null, null, false, null, null, 85, 64);
+        // creator.setLastDimensions(1, 999, 666);
+        // creator.setLastRelativeSizes(1, {height: 3, width: 2});
+
+        // creator.nextSudoku = Creator.get.basic(5, 5, "antiAntiknight", "none", null, null, null, null, null, 1);
+        // creator.nextSudoku = Creator.get.basic(4, 4, "antiAntiknight", "region", 2, 2);
+        // creator.nextSudoku = Creator.get.basic(4, 4, "antiAntiknight", "region", 2, 2);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "antiAntiknight", "region", 3, 3);
+
+        // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(4, 4, "diagonal", "region", 2, 2);
         // creator.nextSudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(16, 16, null, "region", 4, 4);
@@ -377,7 +438,8 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "differencePyramid", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumOrDifferencePyramid", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "sumThenDifferencePyramid", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "extraRegion", "irregular", 3, 3);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "extraRegion", "irregular");
+        // creator.nextSudoku = Creator.get.basic(9, 9, "extraRegion", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "clone", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(4, 4, "killer", "none");
         // creator.nextSudoku = Creator.get.basic(6, 5, "killer", "region", 2, 3, false);
@@ -389,10 +451,13 @@ class Main {
 
         // creator.nextSudoku = Creator.get.figural.beer10x10();
         // creator.nextSudoku = Creator.get.figural.mario16x12();
+        // creator.nextSudoku = Creator.get.figural.fish12x12();
+        // creator.nextSudoku = Creator.get.figural.knight16x16();
 
+        // creator.nextSudoku = Creator.get.samurai.surplusDeficit();
 
-        // creator.nextSudoku = Creator.get.testing._44region22();
-        // creator.nextSudoku = Creator.get.testing.onlyOutline(11);
+        // creator.nextSudoku = Creator.get.testing._66Irreg();
+        // creator.nextSudoku = Creator.get.testing.onlyOutline(6, 6, 2, 3);
 
         {
             // creator.nextSudoku = Creator.get.samurai.custom(4, 3);
@@ -456,6 +521,7 @@ class Main {
 
         }
 
+        // creator.nextSudoku = Creator.get.normal.testing();
 
         // creator.printOnce(true, true);
         creator.printInBatches(1, true, true);

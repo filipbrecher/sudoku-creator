@@ -1080,13 +1080,13 @@ class Display {
             },
         },
 
-        diagonal: {
+        straightDashed: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (region.length < 2) {
                     return;
                 }
-                let lengthDown = region[1][0] > region[0][0] ? 1 : -1;
-                let lengthRight = region[1][1] > region[0][1] ? 1 : -1;
+                let lengthDown = region[1][0] - region[0][0];
+                let lengthRight = region[1][1] - region[0][1];
                 let moveDown = -lengthDown / 2;
                 let moveRight = -lengthRight / 2;
                 for (let i = 0; i < region.length; i++) {
@@ -1095,6 +1095,11 @@ class Display {
                     square.addContent(div);
                 }
             },
+        },
+        diagonal: {
+            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+                Display.line.straightDashed.display(frame, region, null, null);
+            }
         },
         palindrome: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

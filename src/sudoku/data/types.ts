@@ -38,7 +38,7 @@ type BasicRuleType = InsideRuleType | OutsideRuleType;
 
 type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstimate" | "upperEstimate" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
-    "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" |
+    "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" | "antiAntiknight" |
     "disparity" | "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
     "kropki" | "antikropki" | "fadedKropki" | "twoThreeKropki" | "doubleKropki" | "kropkiSquared" | "romanIntersection" |
     "XV" | "XVIXV" | "sum" | "difference" | "sumOrDifference" | "sumThenDifference" | "plusMinusLine" | "product" | "quotient" |

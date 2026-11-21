@@ -54,6 +54,11 @@ class Solve {
     }
 
     public static line = {
+        antianti: {
+            solve(flags: number, binaries: number[], fullBinary: number): void {
+                LineRule.antiAnti.solve(binaries);
+            },
+        },
         skyscraper: {
             solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
                 return LineRule.skyscraper.solve(binaries, fullBinary, hintValues, solveType, false);

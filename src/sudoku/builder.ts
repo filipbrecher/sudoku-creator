@@ -17,7 +17,7 @@ class Builder {
         TASK: 500,
     }
 
-    public static doPrintEach: boolean = false;
+    public static doPrintEach: boolean = true;
     public static doPrint: boolean = true;
 
     public static solution = {
@@ -270,32 +270,32 @@ class Builder {
                 return 0;
             } else if ( !canRemoveBins && canRemoveClues) {
                 return 1;
-            } else if (canRemoveBins && canRemoveClues) {
-                let binPriorityIndex = toRemoveIndexes[0];
-                let cluePriorityIndex = toRemoveIndexes[1];
-                let binCount = toRemoveByPriorities[binPriorityIndex][0].length;
-                let clueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
-                while (binCount === 0 || clueCount === 0) {
-                    if (binCount === 0) {
-                        binPriorityIndex++;
-                        binCount = toRemoveByPriorities[binPriorityIndex][0].length;
-                    }
-                    if (clueCount === 0) {
-                        cluePriorityIndex++;
-                        clueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
-                    }
+            } else if ( !canRemoveBins || !canRemoveClues) {
+                return -1;
+            }
+            let binPriorityIndex = toRemoveIndexes[0];
+            let cluePriorityIndex = toRemoveIndexes[1];
+            let lastBinCount = toRemoveByPriorities[binPriorityIndex][0].length;
+            let lastClueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
+            while (lastBinCount === 0 || lastClueCount === 0) {
+                if (lastBinCount === 0) {
+                    binPriorityIndex++;
+                    lastBinCount = toRemoveByPriorities[binPriorityIndex][0].length;
                 }
-                let binPriority = priorities[binPriorityIndex];
-                let cluePriority = priorities[cluePriorityIndex];
-                if (binPriority === cluePriority || (binPriority < 0 && cluePriority < 0)) {
-                    return Math.random() < binCount / (binCount + clueCount) ? 0 : 1;
-                } else if (cluePriority < 0 || (binPriority >= 0 && binPriority < cluePriority)) {
-                    return 0;
-                } else {
-                    return 1;
+                if (lastClueCount === 0) {
+                    cluePriorityIndex++;
+                    lastClueCount = toRemoveByPriorities[cluePriorityIndex][1].length;
                 }
             }
-            return -1;
+            let binPriority = priorities[binPriorityIndex];
+            let cluePriority = priorities[cluePriorityIndex];
+            if (binPriority === cluePriority || (binPriority < 0 && cluePriority < 0)) {
+                return Math.random() < lastBinCount / (lastBinCount + lastClueCount) ? 0 : 1;
+            } else if (cluePriority < 0 || (binPriority >= 0 && binPriority < cluePriority)) {
+                return 0;
+            } else {
+                return 1;
+            }
         },
 
         checkForFinalGivensValidity(binMax: number | null, binCount: number, cluesMax: number | null, clueCount: number,): boolean {

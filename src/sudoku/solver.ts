@@ -125,10 +125,12 @@ class Solver {
     }
 
     // preferably set the first row (by board preset) to desired numbers to count only a portion of all solutions
-    public static countAllSolutions(sudoku: Sudoku, printSolutions: boolean): void {
+    public static countAllSolutions(sudoku: Sudoku, printSolutions: boolean): number {
         let state = Builder.solution.getEmptyState(sudoku);
 
-        console.log("ALL solutions count", Solver.countSolutionsBruteforce(state, true, printSolutions));
+        const solutionCount = Solver.countSolutionsBruteforce(state, true, printSolutions);
+        console.log("ALL solutions count", solutionCount);
+        return solutionCount
     }
 
     public static countSolutionsSolved(state: State): number {
