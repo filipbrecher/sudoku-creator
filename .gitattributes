@@ -1,0 +1,3 @@
+# Store text files with LF line endings in the repository; each checkout uses
+# its platform's line endings (CRLF on Windows, LF on Linux and macOS).
+* text=auto
