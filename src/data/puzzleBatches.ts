@@ -373,7 +373,7 @@ class PuzzleBatches {
             let id = 1;
             for (let i = 0; i < sudokus.length; i++, id++) {
                 let sudoku = sudokus[i];
-                if (sudoku.name == null) {
+                if (sudoku.name===null) {
                     sudoku.name = "normální";
                 }
                 sudoku.name = `${id}) ` + sudoku.name;

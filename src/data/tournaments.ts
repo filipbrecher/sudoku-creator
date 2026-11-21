@@ -70,14 +70,14 @@ class Tournaments {
             points.push(31);
 
             for (let i = 0; i < sudokus.length; i++) {
-            let sudoku = sudokus[i];
-            sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-            creator.nextSudoku = sudokus[i];
-        }
-        creator.setLastDimensions(6, 290, 290);
+                let sudoku = sudokus[i];
+                sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
+                creator.nextSudoku = sudokus[i];
+            }
+            creator.setLastDimensions(6, 290, 290);
 
-        creator.printInBatches(copyCount, true);
-    },
+            creator.printInBatches(copyCount, true);
+        },
 
         // 15 minutes
         sprint(copyCount: number): void {
@@ -343,7 +343,7 @@ class Tournaments {
                 } else if (i < 8) {
                     creator.setLastDimensions(1, 340, 340);
                 } else if (i < 14) {
-                    if (i == 13) {
+                    if (i===13) {
                         creator.setLastDimensions(1, 330, 460);
                         continue;
                     }
@@ -555,6 +555,384 @@ class Tournaments {
             creator.setLastDimensions(sudokuCount * 2, 450, null);
 
             creator.printInBatches(2, true);
+        },
+    };
+
+    public static turnaj3 = {
+        // 30 minutes - normal difficulty round TODO
+        roundOne(copyCount: number): void {
+            let creator = new Creator();
+            let sudoku: Sudoku;
+            let sudokus: Sudoku[] = [];
+
+            sudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "skyscraper", "region", 3, 3, false, true, false, null, {min: 15, max: null});
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "neighbors5", "region", 3, 3, true, false);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "meanArrow", "region", 3, 3, true, null, false, null, {min: 25, max: null});
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "renban", "region", 3, 3, true, null, false, null, {min: 25, max: null});
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "xSum", "region", 3, 3, false, true, false, null, {min: 5, max: null});
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "quadruple", "region", 3, 3, true);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "firstSeenEvenFirstOdd", "region", 3, 3, false, true, false, null, {min: 5, max: null});
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "differencePyramid", "region", 3, 3, true, null, false, null, {min: 27, max: null});
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "sum", "region", 3, 3, true);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "XV", "region", 3, 3, false, true, false, null, {min: 6, max: null});
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "thermometerUnoriented", "region", 3, 3, true, null, false, null, {min: 22, max: null});
+            sudokus.push(sudoku);
+
+            sudoku = Creator.get.basic(9, 9, null, "irregular", null, null, false, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "killer", "region", 3, 3, true, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "neighbors2", "region", 3, 3, false, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "sumOrDifferencePyramid", "region", 3, 3, true, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "clockface", "region", 3, 3, false, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+            sudokus.push(sudoku);
+            sudoku = Creator.get.basic(9, 9, "starProduct", "irregular", 3, 3, false, false, false, 10000, null, null, Solver.flags.BRUTEFORCE, Builder.flags.TASK_REQUIRE);
+            sudokus.push(sudoku);
+
+            for (let i = 0; i < sudokus.length; i++) {
+                let sudoku = sudokus[i];
+                let points = i < 12 ? 12 : 36;
+                sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points);
+                creator.nextSudoku = sudokus[i];
+                if (i < 100) {
+                    creator.setLastDimensions(1, 300, 300);
+                } else {
+                    creator.setLastDimensions(1, 670, 670);
+                }
+            }
+
+            creator.printInBatches(copyCount, true);
+        },
+
+        // 15 minutes - some quick easy and fun puzzles
+        roundTwo(copyCount: number): void {
+
+            let creator = new Creator();
+
+            let taskDefaults: number[][] = [
+                [
+                    0, 0, 1, 1, 0, 0,
+                    0, 1, 1, 1, 0, 0,
+                    1, 0, 1, 1, 0, 0,
+                    0, 0, 1, 1, 0, 0,
+                    0, 0, 1, 1, 0, 0,
+                    0, 1, 1, 1, 1, 0,
+                ],
+                [
+                    0, 0, 1, 1, 0, 0,
+                    0, 1, 0, 1, 1, 0,
+                    0, 0, 0, 1, 1, 0,
+                    0, 0, 1, 1, 0, 0,
+                    0, 1, 1, 0, 0, 0,
+                    1, 1, 1, 1, 1, 0,
+                ],
+                [
+                    0, 0, 1, 1, 0, 0,
+                    0, 1, 0, 0, 1, 0,
+                    0, 0, 0, 1, 0, 0,
+                    0, 0, 0, 0, 1, 0,
+                    0, 1, 0, 0, 1, 0,
+                    0, 0, 1, 1, 0, 0,
+                ],
+                [
+                    1, 0, 1, 0, 1, 0, 1, 0,
+                    0, 1, 0, 1, 0, 1, 0, 1,
+                    1, 0, 1, 0, 1, 0, 1, 0,
+                    0, 1, 0, 1, 0, 1, 0, 1,
+                    1, 0, 1, 0, 1, 0, 1, 0,
+                    0, 1, 0, 1, 0, 1, 0, 1,
+                    1, 0, 1, 0, 1, 0, 1, 0,
+                    0, 1, 0, 1, 0, 1, 0, 1,
+                ],
+                [
+                    1, 0, 0, 1, 1, 1, 1, 1, 1,
+                    0, 1, 0, 1, 0, 1, 0, 1, 0,
+                    0, 1, 1, 1, 0, 1, 0, 1, 0,
+                    0, 1, 0, 1, 0, 1, 0, 1, 0,
+                    0, 1, 0, 1, 1, 1, 0, 1, 0,
+                    0, 1, 0, 1, 0, 1, 0, 1, 0,
+                    0, 1, 0, 1, 0, 1, 1, 1, 0,
+                    0, 1, 0, 1, 0, 1, 0, 1, 0,
+                    1, 1, 1, 1, 1, 1, 0, 0, 1,
+                ],
+            ];
+            let params: [number, number, number, number, boolean, boolean][] = [ // [size, fullBinary, subHeight, subWidth, isDiagonal, taskRequire]
+                [6, 63, 2, 3, false, false],
+                [6, 63, 2, 3, false, false],
+                [6, 63, 2, 3, false, false],
+                [8, 255, 2, 4, false, false],
+                [9, 511, 3, 3, false, false],
+            ];
+            let points: number[] = [
+                3, 3, 3, 5, 12
+            ]
+            let heights: number[] = [
+                170, 170, 170, 280, 280
+            ];
+            let mapping: [boolean, string, string[], string][] = [
+                [true, "1 ¹ ႞ ① ⑴ ⺅", ["1", "¹", "႞", "①", "⑴", "⺅"], "jedna"],
+                [true, "2 ² ↊ ➁ ⑵ ೩", ["2", "²", "↊", "➁", "⑵", "೩"], "dva"],
+                [true, "3 ³ ↋ ③ ⑶ ३", ["3", "³", "↋", "③", "⑶", "३"], "tři"],
+                [true, "✶ ⧠ ∰ ⋰ ⅏ ⎳ Ω Ñ", ["✶", "⧠", "∰", "⋰", "⅏", "⎳", "Ω", "Ñ"], "lehká"],
+                [true, "⸺ │ ╲ ╱ 〈 〲 〉 〢 〣", ["⸺", "│", "╲", "╱", "〈", "〲", "〉", "〢", "〣"], "čáry"],
+            ];
+
+            let symbolSets: string[] = [
+                "Ⓡ⧳␠⏞ⱇ", "⢤╢⩨⌱⛷", "ⵕ❼⫡♆⸕", "ⓁↃ⼇┶⮆", "≿™◅⚦⟢", "⦗⚕◱⫾⛠"
+            ];
+            for (let i = 0; i < 6; i++) {
+                let sudoku = Creator.get.basic(5, 5, null, "irregular");
+                sudoku.name = `(${symbolSets[i][0]} ${symbolSets[i][1]} ${symbolSets[i][2]} ${symbolSets[i][3]} ${symbolSets[i][4]}) normální`;
+                sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, 3);
+                sudoku.addBinaryDisplay(
+                    Display.binary.default.displayMapped,
+                    ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
+                    [...symbolSets[i]]
+                );
+                creator.nextSudoku = sudoku;
+                creator.setLastDimensions(1, 170, null);
+            }
+
+            for (let i = 0; i < taskDefaults.length; i++) {
+                let sudoku = Creator.get.normal.withSetGivens(...params[i], taskDefaults[i]);
+                let name = (mapping[i][0] ? `(${mapping[i][1]}) ` : "") + mapping[i][3];
+                sudoku.name = Tournaments.getNameWithPoints(i + 6 + 1, name, points[i]);
+                if (mapping[i][0]) {
+                    sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), mapping[i][2]);
+                }
+                creator.nextSudoku = sudoku;
+                creator.setLastDimensions(1, heights[i], null);
+            }
+
+            creator.printInBatches(copyCount, true);
+        },
+
+        // 50 minutes - puzzles combined from multiples sudokus and easy puzzles with weird values inside
+        roundThree(copyCount: number): void {
+            let creator = new Creator();
+            let sudoku: Sudoku | null;
+            let sudokus: Sudoku[] = [];
+            let points: (number | string)[] = [];
+
+            sudoku = Creator.get.basic(6, 6, "antiknight", "region", 2, 3, null, null, null, null, null, Rule.flags.NO_FLAG);
+            sudoku.addBinaryDisplay(
+                Display.binary.default.displayMapped,
+                ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
+                ["﷽", "𒐫", "𒈙", "⸻", "꧅", "ဪ", "௵", "௸", "‱"]
+            );
+            sudoku.name = "(﷽ 𒐫 𒈙 ⸻ ꧅ ဪ) antiknight";
+            sudokus.push(sudoku);
+            points.push(10);
+
+            sudoku = Creator.get.basic(5, 5, "clone", "none", null, null, true, false, false, null, null, Rule.flags.NO_FLAG);
+            sudoku.addBinaryDisplay(
+                Display.binary.default.displayMapped,
+                ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
+                ["ඞ", "ᑈ", "㋡", "〠", "᧫"]
+            );
+            sudoku.name = "(ඞ ᑈ ㋡ 〠 ᧫) klony";
+            sudokus.push(sudoku);
+            points.push(5);
+
+            sudoku = Creator.get.basic(6, 6, "diagonal", "region", 2, 3, false, null, null, null, null, Rule.flags.NAKED_SINGLE);
+            sudoku.addBinaryDisplay(
+                Display.binary.default.displayMapped,
+                ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
+                ["⺌", "㋉", "㌧", "㉛", "𒊹", "𒆳"]
+            );
+            sudoku.name = "(⺌ ㋉ ㌧ ㉛ 𒊹 𒆳) diagonální, pouze naked single";
+            sudokus.push(sudoku);
+            points.push(8);
+
+            sudoku = Creator.get.basic(6, [1, 2, 3, 4, 5, 7], "arithmeticSequence", "region", 2, 3, true,null, null, null, null, Rule.flags.NO_FLAG);
+            sudokus.push(sudoku);
+            points.push(11);
+
+            sudoku = Creator.get.basic(6, 4, "antiferz", "none", null, null, false,null, null, null, null, Rule.flags.NO_FLAG);
+            sudoku.name = "(1-4) antiferz(1-1)"
+            sudokus.push(sudoku);
+            points.push(7);
+
+            sudoku = Creator.get.basic(6, [1, 3, 5], "quadSum", "region", 2, 3, null, null, null, null, null, Rule.flags.NO_FLAG);
+            sudokus.push(sudoku);
+            points.push(6);
+
+            sudoku = Creator.get.basic(6, [2, 3], "xSum", "irregular", null, null, false, false);
+            sudokus.push(sudoku);
+            points.push(6);
+
+            sudoku = Creator.get.basic(6, [1, 2, 3, 5, 8, 13], "firstPairOfSameParitySum", "region", 2, 3, false, false, null, null, null, Rule.flags.NO_FLAG);
+            sudokus.push(sudoku);
+            points.push(12);
+
+            sudoku = Creator.get.basic(4, [1, 3, 4, 7, 9], "prime", "none", null, null, false, false, null, null, null, Rule.flags.NO_FLAG);
+            sudokus.push(sudoku);
+            points.push(3);
+
+            sudoku = Creator.get.basic(6, [1, 2, 3, 7, 8, 9], "offset", "region", 2, 3, false, null, null, null, null, Rule.flags.NO_FLAG);
+            sudokus.push(sudoku);
+            points.push(8);
+
+            sudoku = Creator.get.mashup.threeSideBySide6x6("killerRepeat", "japaneseArrowDiagonal", "extraRegion", Solve.pair.sum.solveDigitsRepeat, Display.orthogonal.sum.displayInOneCellGap, "sum");
+            sudokus.push(sudoku);
+            points.push("5 + 5 + 5");
+
+            sudokus.push(Creator.get.figural.fish12x12());
+            points.push(20);
+
+            for (let i = 0; i < 2; i++) {
+                sudoku = null;
+                while (sudoku === null) {
+                    sudoku = Creator.get.fourConnected.random6666();
+                }
+                sudokus.push(sudoku);
+                points.push("14+14+9+9");
+            }
+
+            for (let i = 0; i < sudokus.length; i++) {
+                let sudoku = sudokus[i];
+                sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
+                creator.nextSudoku = sudokus[i];
+                if (i < 1) {
+                    creator.setLastDimensions(1, 300, 700);
+                    creator.setLastRelativeSizes(1, { height: 2, width: 9 });
+                } else if (i < 10) {
+                    creator.setLastDimensions(1, 210, null);
+                } else if (i < 12) {
+                    creator.setLastDimensions(1, 660, null);
+                } else if (i < 14) {
+                    creator.setLastDimensions(1, 430, null);
+                }
+            }
+
+            creator.printInBatches(copyCount, true);
+        },
+
+        // 15 minutes - logic
+        roundFour(copyCount: number): void {
+            let creator = new Creator();
+            let sudoku: Sudoku | null;
+            let sudokus: Sudoku[] = [];
+            let points: (number | string)[] = [];
+
+            sudoku = Creator.get.variations.suguru(9, 9, 4, 6, 100, true);
+            sudokus.push(sudoku);
+            points.push(7);
+
+            sudoku = Creator.get.variations.mokunarabe(10, 10, "sanmoku", true, false, 3);
+            sudokus.push(sudoku);
+            points.push(3);
+
+            sudoku = Creator.get.variations.mokunarabe(10, 10, "sanmoku", true, false, 7);
+            sudokus.push(sudoku);
+            points.push(1);
+
+            sudoku = Creator.get.variations.mokunarabe(20, 5, "sanmoku", true, true, 7);
+            sudokus.push(sudoku);
+            points.push(30);
+
+            sudoku = Creator.get.variations.mokunarabe(10, 10, "yonmoku", true, true, 3);
+            sudokus.push(sudoku);
+            points.push(12);
+
+            sudoku = Creator.get.variations.mokunarabe(10, 20, "yonmoku", true, true, 7);
+            sudokus.push(sudoku);
+            points.push(6);
+
+            for (let i = 0; i < 6; i++) {
+                sudoku = Creator.get.variations.japaneseArrows(4, 4, 1000, 4, Math.floor(Math.random() * 2) + 2);
+                sudokus.push(sudoku);
+                points.push(1);
+            }
+
+            for (let i = 0; i < sudokus.length; i++) {
+                let sudoku = sudokus[i];
+                sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
+                creator.nextSudoku = sudokus[i];
+                if (i < 1) {
+                    creator.setLastDimensions(1, 200, null);
+                } else if (i < 3) {
+                    creator.setLastDimensions(1, 210, null);
+                } else if (i < 4) {
+                    creator.setLastDimensions(1, 300, 700);
+                    creator.setLastRelativeSizes(1, { height: 1, width: 9 });
+                } else if (i < 5) {
+                    creator.setLastDimensions(1, 210, null);
+                } else if (i < 6) {
+                    creator.setLastDimensions(1, 240, 480);
+                } else {
+                    creator.setLastDimensions(1, 110, null);
+                }
+            }
+
+            creator.printInBatches(copyCount, true);
+        },
+
+        // racing against each other
+        roundFive(peopleCount: number): void {
+            let sudokuCount = (peopleCount * (peopleCount - 1)) / 2;
+            let sudoku: Sudoku;
+
+            let creator = new Creator();
+            for (let i = 0; i < sudokuCount; i++) {
+                sudoku = new Sudoku(6, 6);
+                let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG);
+                sudoku = SudokuUtils.addBasicInsideRule(sudoku, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), 6, 6, normalRegs, "antiking", false, false);
+                sudoku.updateGivens("binaries", 8, null);
+                Builder.build(sudoku);
+                sudoku.name = `${i + 1}) 6x6 antiking`;
+                creator.nextSudoku = sudoku;
+            }
+            for (let i = 0; i < sudokuCount; i++) {
+                sudoku = Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, null, Rule.flags.NO_FLAG);
+                sudoku.name = `${i + 1}) 9x9`;
+                creator.nextSudoku = sudoku;
+            }
+            creator.setLastDimensions(sudokuCount * 2, 450, null);
+
+            creator.printInBatches(2, true);
+        },
+    };
+
+    public static turnaj4 = {
+
+        // quick and easy puzzles
+        roundTwo(copyCount: number): void {
+
+            let creator = new Creator();
+
+            let symbolSets: string[] = [
+                "⑨ⷉ⽫⋂≸", "⌦⎣ⷁ⩪⏔ⷭ", "☲⑶ⴤ⁆☛", "⭰ⱍⶩⷨ⏣⧦", "⥦↰ₜ⭽⣗", "័ώਚᦚౡ",
+                "ꕻ㱦⠞蚇砦", "ሄ⼷쳀珬亓", "꜂फ़尙ᖵɆ", "ǋ྅沴⏬㍝", "ಥ슿𐎅⤯𐋋", "⛬⛁⌏凤ṹ"
+            ];
+            for (let i = 0; i < symbolSets.length; i++) {
+                let sudoku = Creator.get.basic(5, 5, null, "irregular");
+                sudoku.name = `${symbolSets[i][0]} ${symbolSets[i][1]} ${symbolSets[i][2]} ${symbolSets[i][3]} ${symbolSets[i][4]}`;
+                // sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, 3);
+                sudoku.addBinaryDisplay(
+                    Display.binary.default.displayMapped,
+                    ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
+                    [...symbolSets[i]]
+                );
+                creator.nextSudoku = sudoku;
+                creator.setLastDimensions(1, 170, null);
+            }
+
+            creator.printInBatches(copyCount, true);
         },
     };
 }
