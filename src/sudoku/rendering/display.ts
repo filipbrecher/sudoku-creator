@@ -44,8 +44,8 @@ class Display {
                     return;
                 }
                 let bitCount = BinaryUtils.countBits32(square.binary);
-                if (parameters === null || parameters.length < bitCount) {
-                    throw "Cannot display mapped binary because parameters are either null or their length is smaller than square.bitCount.";
+                if (parameters === null || parameters.length <= BinaryUtils.getLastBitShift(square.binary)) {
+                    throw "Cannot display mapped binary because parameters are either null or don't have a value for every bit of square.binary.";
                 }
                 if (bitCount > 1 && square.binary === square.fullBinary) {
                     return;
