@@ -1,4 +1,11 @@
 {
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "tsc && node tools/test.js",
+    "test:slow": "tsc && node tools/test.js --slow",
+    "test:update": "tsc && node tools/test.js --update"
+  },
   "dependencies": {
     "typescript": "^5.8.3"
   }
