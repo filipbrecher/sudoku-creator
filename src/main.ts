@@ -191,8 +191,6 @@ class Main {
         // return;
         // this.create.testRule("evenPlusOddSum", false, 1000);
 
-        // this.create.smallXLoopLengths();
-
         Tournaments.turnaj4.roundTwo(1);
 
         // PuzzleBatches.create.fourConnected(1, 2, true);
@@ -293,12 +291,12 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 7, null, "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "skyscraper", "region", 2, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraper", "region", 3, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 5, "skyscraperVisible", "region", 2, 3, false, false, 1000, 8);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "skyscraperVisible", "region", 2, 3, true, false, 2000);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperVisible", "region", 3, 3, false, false, 500, 10);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperFirstHidden", "region", 3, 3, true, false, 1000);
-        // creator.nextSudoku = Creator.get.basic(7, 7, "xSkyscraperVisible", "irregular", null, null, null, null, 100, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "xSkyscraperVisible", "region", 2, 3, null, null, 1000, 2);
+        // creator.nextSudoku = Creator.get.basic(6, 5, "skyscraperVisible", "region", 2, 3, false, false, null, 1000, 8);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "skyscraperVisible", "region", 2, 3, true, false, null, 2000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperVisible", "region", 3, 3, false, false, null, 500, 10);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperFirstHidden", "region", 3, 3, true, false, null, 1000);
+        // creator.nextSudoku = Creator.get.basic(7, 7, "xSkyscraperVisible", "irregular", null, null, null, null, null, 100, 3);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "xSkyscraperVisible", "region", 2, 3, null, null, null, 1000, 2);
         // creator.nextSudoku = Creator.get.basic(6, 6, "outsideSum", "irregular", 2, 3, true, false, null, 100);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfTwo", "region", 3, 3, null, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "outsideSumOfThree", "region", 3, 3, true, false);
@@ -328,7 +326,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenSameParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "firstSeenOtherParity", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "secondSeenOtherParity", "region", 3, 3, true, false);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "childSudoku", "region", 3, 3, true, true, null, null, Rule.flags.EASY_STRATEGY_OUTPUT);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "childSudoku", "region", 3, 3, true, true, null, null, null, Rule.flags.EASY_STRATEGY_OUTPUT);
         // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors2", "region", 3, 3, true, false);
         // creator.nextSudoku = Creator.get.basic(9, 9, "neighbors3", "region", 3, 3, true, false);
@@ -347,24 +345,24 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 6, "antiknight", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "antiknight", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "anticamel", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "anticamel", "region", 3, 3, false, null, 1000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "anticamel", "region", 3, 3, false, null, null, 1000);
         // creator.nextSudoku = Creator.get.basic(6, 6, "antignu", "none");
         // creator.nextSudoku = Creator.get.basic(10, 10, "antignu", "none");
         // creator.nextSudoku = Creator.get.basic(6, 6, "antielephant", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "antielephant", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(8, 8, "antikangaroo", "none");
-        // creator.nextSudoku = Creator.get.basic(9, 9, "antikangaroo", "region", 3, 3, false, null, 1000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "antikangaroo", "region", 3, 3, false, null, null, 1000);
         // creator.nextSudoku = Creator.get.basic(6, 6, "antigiraffe", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "antigiraffe", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "antizebra", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "antizebra", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "antibison", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "antibison", "region", 3, 3, false, null, 500);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "antibison", "region", 3, 3, false, null, null, 500);
         // creator.nextSudoku = Creator.get.basic(6, 6, "antiantelope", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "antiantelope", "region", 3, 3, false, null, 500);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "antiwizard", "region", 3, 3, false, null, 500);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "antiantelope", "region", 3, 3, false, null, null, 500);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "antiwizard", "region", 3, 3, false, null, null, 500);
         // creator.nextSudoku = Creator.get.basic(6, 6, "disparity", "region", 2, 3);
-        // creator.nextSudoku = Creator.get.basic(6, 6, "disparity", "irregular", null, null, null, null, 50);
+        // creator.nextSudoku = Creator.get.basic(6, 6, "disparity", "irregular", null, null, null, null, null, 50);
         // creator.nextSudoku = Creator.get.basic(6, 6, "nonconsecutive", "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, ["nonconsecutive", "skyscraper"], "region", 2, 3);
         // creator.nextSudoku = Creator.get.basic(6, 6, "consecutive", "region", 2, 3);
@@ -413,12 +411,12 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(9, 9, "skyscraperArrow", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countTheEvenOnes", "region", 3, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countTheOddOnes", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, true, false, 1000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, true, false, null, 1000);
         // creator.nextSudoku = Creator.get.basic(9, 9, "japaneseArrowDiagonal", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 8, "japaneseArrowAllDirs", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "detection", "region", 3, 3);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "pointToSmallest", "region", 3, 3, true, null, 10000);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "pointToBiggest", "region", 3, 3, true, null, 10000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "pointToSmallest", "region", 3, 3, true, null, null, 10000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "pointToBiggest", "region", 3, 3, true, null, null, 10000);
         // creator.nextSudoku = Creator.get.basic(9, 9, "countNeighbors", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "mines", "region", 3, 3);
         // creator.nextSudoku = Creator.get.basic(9, 9, "plusMinusLine", "region", 3, 3);
@@ -434,7 +432,7 @@ class Main {
         // creator.nextSudoku = Creator.get.basic(6, 6, "killer", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(6, 6, "killerRepeat", "region", 2, 3, true);
         // creator.nextSudoku = Creator.get.basic(9, 9, "renban", "region", 3, 3, true);
-        // creator.nextSudoku = Creator.get.basic(9, 9, "offset", "region", 3, 3, true, null, 2000);
+        // creator.nextSudoku = Creator.get.basic(9, 9, "offset", "region", 3, 3, true, null, null, 2000);
 
 
         // creator.nextSudoku = Creator.get.figural.beer10x10();
@@ -451,7 +449,6 @@ class Main {
             // creator.nextSudoku = Creator.get.samurai.custom(4, 3);
             // creator.nextSudoku = Creator.get.samurai._66666region23_32();
             // creator.nextSudoku = Creator.get.samurai._99699();
-            // creator.nextSudoku = Creator.get.samurai._99999();
             // creator.nextSudoku = Creator.get.samurai._6666Circle();
             // creator.nextSudoku = Creator.get.samurai._66444Circle();
             // creator.nextSudoku = Creator.get.samurai.stretched6666();
