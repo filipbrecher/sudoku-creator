@@ -144,7 +144,7 @@ class Rule {
         {type: "evenPlusOddSum", en: "outside sum of evens+odds", cz: "vnější sudé+liché součty"},
         {type: "firstPairOfSameParitySum", en: "sum of the first pair of the same parity", cz: "součet první stejnoparitní dvojice"},
         {type: "sandwich", en: "sandwich", cz: "sendvič"}, {type: "littleKiller", en: "little killer", cz: "zabijáček"},
-        {type: "starProduct", en: "star producct", cz: "hvězdné součiny"}, {type: "rossini", en: "rossini", cz: "rossini"},
+        {type: "starProduct", en: "star product", cz: "hvězdné součiny"}, {type: "rossini", en: "rossini", cz: "rossini"},
         {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"}, {type: "xLoopLengths", en: "lengths of X loops", cz: "délky X cyklů"},
         {type: "nextToSmallest", en: "next to smallest", cz: "vedle nejmenšího"}, {type: "nextToBiggest", en: "next to biggest", cz: "vedle největšího"},
         {type: "outside", en: "outside", cz: "outside"},
