@@ -1544,7 +1544,7 @@ class LineRule {
                     }
                 }
                 if (hintValues.length === 0) {
-                    binaries[0] = 0;
+                    return [];
                 }
                 return determinate ? [ArrayUtils.getRandomElement(hintValues)] : hintValues;
             } else {
@@ -1570,7 +1570,6 @@ class LineRule {
                         }
                     }
                     if (count !== position) {
-                        binaries[0] = 0;
                         return [];
                     }
                 }

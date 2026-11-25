@@ -94,6 +94,14 @@ class Builder {
             }
             // solve ALL clues (and calculate their hintValues) - non-default ones could have multiple default hintValues
             Solver.solveOnce(sudoku.task, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
+            // leave out clues that have no hint for this solution (e.g. firstSeenEven in a row without an even digit)
+            for (let i = 0; i < sudoku.clues.length; i++) {
+                let hint = sudoku.task.hints[i];
+                if ( !sudoku.clues[i].isDefault && hint !== null && !hint.isSavedInBoard && hint.getHintValues(sudoku.task.board, null)?.length === 0) {
+                    sudoku.task.cluesArePresent[i] = false;
+                    sudoku.task.hints[i] = null;
+                }
+            }
 
             sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
 
