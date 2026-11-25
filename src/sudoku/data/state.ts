@@ -32,7 +32,8 @@ class State {
         }
     }
 
-    public deepcopy(): State {
+    // sudoku: the Sudoku the copy belongs to (when copying a whole Sudoku, the new one)
+    public deepcopy(sudoku: Sudoku = this.sudoku): State {
         let newHints: (Hint | null)[] = [];
         for (let i = 0; i < this.hints.length; i++) {
             let hint = this.hints[i];
@@ -43,7 +44,7 @@ class State {
             }
         }
         return new State(
-            this.sudoku,
+            sudoku,
             ArrayUtils.deepcopy(this.board),
             ArrayUtils.deepcopy(this.cluesArePresent),
             newHints

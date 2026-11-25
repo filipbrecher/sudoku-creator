@@ -316,9 +316,9 @@ class Sudoku {
 
         sudoku.hasSolution = this.hasSolution;
         sudoku.hasTask = this.hasTask;
-        sudoku.solution = this.solution.deepcopy();
-        sudoku.task = this.task.deepcopy();
-        sudoku.solutionWithTaskClues = this.solutionWithTaskClues.deepcopy();
+        sudoku.solution = this.solution.deepcopy(sudoku);
+        sudoku.task = this.task.deepcopy(sudoku);
+        sudoku.solutionWithTaskClues = this.solutionWithTaskClues.deepcopy(sudoku);
 
         let area = ArrayUtils.createArray1dIncremented(this.height * this.width, 0, 1);
         sudoku.updateBoardPreset("fullBinary", area, this.board.fullBinaries);
