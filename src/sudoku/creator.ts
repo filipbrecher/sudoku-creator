@@ -4038,7 +4038,8 @@ class Creator {
                 sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, areaOut);
 
                 sudoku.updateBuilderTries(100, 30, 3000);
-                Builder.build(sudoku, Builder.flags.TASK_REQUIRE);
+                sudoku.updateFlags("builder", Builder.flags.TASK_REQUIRE);
+                Builder.build(sudoku);
                 return sudoku;
             },
 
@@ -4096,7 +4097,8 @@ class Creator {
 
                 sudoku.updateBoardPreset("task", [109], 0);
                 sudoku.updateBuilderTries(100, 30, 3000);
-                Builder.build(sudoku, Builder.flags.TASK_REQUIRE);
+                sudoku.updateFlags("builder", Builder.flags.TASK_REQUIRE);
+                Builder.build(sudoku);
                 return sudoku;
             },
         },
