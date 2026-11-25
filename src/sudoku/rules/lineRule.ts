@@ -28,11 +28,11 @@ class LineRule {
 
             const [a, b, c] = solved;
             if (binaries[a] === binaries[b]) {
-                binaries[missing] ^= binaries[c];
+                binaries[missing] &= ~binaries[c];
             } else if (binaries[a] === binaries[c]) {
-                binaries[missing] ^= binaries[b];
+                binaries[missing] &= ~binaries[b];
             } else if (binaries[b] === binaries[c]) {
-                binaries[missing] ^= binaries[a];
+                binaries[missing] &= ~binaries[a];
             }
         }
     }
