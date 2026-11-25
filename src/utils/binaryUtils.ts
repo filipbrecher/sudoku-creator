@@ -86,7 +86,7 @@ class BinaryUtils {
 
     // leftSide 2 and rightSide 10 gives 210, lS 5 + rS 2 gives 52, lS 0 + rS 2 gives 2, lS 2 + rS 0 gives 20
     public static concatenateTwoDigitNumbers(leftSide: number, rightSide: number): number {
-        if (leftSide > 100 || leftSide < 0 || rightSide > 100 || rightSide < 0) {
+        if (leftSide >= 100 || leftSide < 0 || rightSide >= 100 || rightSide < 0) {
             throw "Cannot concatenate two numbers if one of them is 100 or more, or smaller than 0.";
         }
         return leftSide * (rightSide < 10 ? 10 : 100) + rightSide;
