@@ -117,7 +117,7 @@ class Sudoku {
                 parameters = null;
             } else if (parameterss.length === 0) {
                 throw "addBinaryDisplaysError: parameterss cannot be an empty array [].";
-            } else if (ArrayUtils.isArrayToDepth(parameterss[0], 0) && parameterss[0] !== null) {
+            } else if (parameterss[0] !== null && !Array.isArray(parameterss[0])) { // one list of parameters for all regions
                 parameters = parameterss;
             } else {
                 parameters = parameterss[i];
@@ -148,7 +148,7 @@ class Sudoku {
                 parameters = null;
             } else if (parameterss.length === 0) {
                 throw "addCustomDisplaysError: parameterss cannot be an empty array [].";
-            } else if (ArrayUtils.isArrayToDepth(parameterss[0], 0) && parameterss[0] !== null) {
+            } else if (parameterss[0] !== null && !Array.isArray(parameterss[0])) { // one list of parameters for all regions
                 parameters = parameterss;
             } else {
                 parameters = parameterss[i];
