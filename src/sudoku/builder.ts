@@ -4,7 +4,7 @@ class Builder {
         NO_FLAG: 0,
         BUILD_ONLY_SOLUTION: 1,
         BUILD_ONLY_TASK: 2,
-        TASK_REQUIRE: 16, // task must not be solvable by Solver.flags.NO_FLAG
+        TASK_REQUIRE: 16, // the task must not be solvable without the specified flags, see Builder.task.getBasicRuleFlags
     }
 
     public static defaultTries: {
@@ -109,6 +109,25 @@ class Builder {
             sudoku.task.setEmptySquares(sudoku.board.defaults.task.map(
                 (value: number | null) => { return value === 0; }
             ));
+        },
+
+        // TASK_REQUIRE: the rule flags of the basic solve (always Solver.flags.NO_FLAG), which must not solve the task.
+        // With a solver flag (e.g. BRUTEFORCE) only the solver flag is dropped and the rule flags are kept;
+        // without one, the basic solve uses Rule.flags.NO_FLAG (singles only).
+        // Throws if no task could ever meet the requirement.
+        getBasicRuleFlags(sudoku: Sudoku): number {
+            let solverFlags = sudoku.flags.solver;
+            let ruleFlags = sudoku.flags.rule;
+            if ((solverFlags & (Solver.flags.BABY_STRATEGY | Solver.flags.CHILD_STRATEGY)) !== 0) {
+                throw "TaskRequireError: TASK_REQUIRE can't be used with BABY_STRATEGY or CHILD_STRATEGY, they are easier than the basic solve.";
+            }
+            if (solverFlags !== Solver.flags.NO_FLAG) {
+                return ruleFlags;
+            }
+            if ((ruleFlags & (Rule.flags.DEFAULT | Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) === 0) {
+                throw "TaskRequireError: TASK_REQUIRE needs a solver flag (e.g. BRUTEFORCE) or rule flags harder than singles (DEFAULT, NORMAL_DOUBLE or NORMAL_TRIPLE).";
+            }
+            return Rule.flags.NO_FLAG;
         },
 
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
@@ -433,8 +452,9 @@ class Builder {
                 }
             }
 
-            if ((sudoku.flags.builder & Builder.flags.TASK_REQUIRE) !== 0 && sudoku.flags.solver !== Solver.flags.NO_FLAG) {
-                if (Solver.countSolutionsUnsolved(sudoku.task, Solver.flags.NO_FLAG, sudoku.flags.rule) !== 2) {
+            if ((sudoku.flags.builder & Builder.flags.TASK_REQUIRE) !== 0) {
+                let basicRuleFlags = Builder.task.getBasicRuleFlags(sudoku);
+                if (Solver.countSolutionsUnsolved(sudoku.task, Solver.flags.NO_FLAG, basicRuleFlags) !== 2) {
                     return false;
                 }
             }
@@ -532,6 +552,9 @@ class Builder {
     }
 
     public static build(sudoku: Sudoku, builderFlags: number = Builder.flags.NO_FLAG): void {
+        if ((sudoku.flags.builder & Builder.flags.TASK_REQUIRE) !== 0) {
+            Builder.task.getBasicRuleFlags(sudoku); // throws before building if TASK_REQUIRE can never be met
+        }
         if ((builderFlags & Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
             Builder.buildOnlySolution(sudoku);
         } else if ((builderFlags & Builder.flags.BUILD_ONLY_TASK) !== 0) {
