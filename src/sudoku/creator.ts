@@ -3,6 +3,8 @@ import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { BasicRuleType, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, InsideRuleType, NormalRegionType, OutsideRuleType } from "../model/types.js";
+import { Rule } from "../rules/rule.js";
+import { Solve } from "../rules/solve.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
@@ -12,8 +14,6 @@ import { RegionCreator } from "./regionCreator/regionCreator.js";
 import { Renderer } from "./renderer.js";
 import { Display } from "./rendering/display.js";
 import { Style } from "./rendering/style.js";
-import { Rule } from "./rules/rule.js";
-import { Solve } from "./rules/solve.js";
 
 export class Creator {
     private _sudokus: Sudoku[] = [];

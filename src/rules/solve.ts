@@ -1,4 +1,4 @@
-import { HintValues } from "../../model/types.js";
+import { HintValues } from "../model/types.js";
 import { LineRule } from "./lineRule.js";
 import { PairRule } from "./pairRule.js";
 import { QuadRule } from "./quadRule.js";

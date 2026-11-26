@@ -1,6 +1,6 @@
-import { CommonSolveAllPairRule, HintValues, NullFreeHintValues } from "../../model/types.js";
-import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { CommonSolveAllPairRule, HintValues, NullFreeHintValues } from "../model/types.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Rule } from "./rule.js";
 
 export class PairRule {
