@@ -1,6 +1,16 @@
 import { DisplayByName, SolveByName } from "../constraints/byName.js";
 import { EstimateVariation } from "../constraints/cell/estimateVariation.js";
 import { Parity } from "../constraints/cell/parity.js";
+import { Anti } from "../constraints/pair/anti.js";
+import { Consecutive } from "../constraints/pair/consecutive.js";
+import { Difference } from "../constraints/pair/difference.js";
+import { Disparity } from "../constraints/pair/disparity.js";
+import { GreaterThanConsecutive } from "../constraints/pair/greaterThanConsecutive.js";
+import { GreaterThanOrEqual } from "../constraints/pair/greaterThanOrEqual.js";
+import { Makodoku } from "../constraints/pair/makodoku.js";
+import { Nonconsecutive } from "../constraints/pair/nonconsecutive.js";
+import { SquarePrime } from "../constraints/pair/squarePrime.js";
+import { Sum } from "../constraints/pair/sum.js";
 import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
@@ -1196,8 +1206,8 @@ export class Creator {
                     sudoku.updateBoardPreset("task", pairs[i], 0);
                 }
                 sudoku.addClues(pairs, {
-                    solve: Solve.pair.greaterThanOrEqual.solve,
-                    display: Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
+                    solve: GreaterThanOrEqual.solve,
+                    display: GreaterThanOrEqual.displayInOneCellGap,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -1334,8 +1344,8 @@ export class Creator {
                     [333, 352], [334, 353], [336, 355], [337, 356], [338, 357], [339, 358], [340, 359], [341, 360],
                 ];
                 sudoku.addClues(pairs, {
-                    solve: Solve.pair.difference.solveDigitsRepeat,
-                    display: Display.orthogonal.difference.display,
+                    solve: Difference.solveDigitsRepeat,
+                    display: Difference.display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -1416,8 +1426,8 @@ export class Creator {
                     [174, 176], [201, 203], [228, 230],
                 ];
                 sudoku.addClues(pairsSmall, {
-                    solve: Solve.pair.difference.solveDigitsRepeat,
-                    display: Display.orthogonal.difference.displayInOneCellGap,
+                    solve: Difference.solveDigitsRepeat,
+                    display: Difference.displayInOneCellGap,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -1431,8 +1441,8 @@ export class Creator {
                     [579, 633], [580, 634], [581, 635], [663, 665], [690, 692], [717, 719],
                 ];
                 sudoku.addClues(pairs, {
-                    solve: Solve.pair.difference.solveDigitsRepeat,
-                    display: Display.orthogonal.difference.displayInOneCellGap,
+                    solve: Difference.solveDigitsRepeat,
+                    display: Difference.displayInOneCellGap,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -2112,7 +2122,7 @@ export class Creator {
                                 break;
                             case "disparity":
                             case "nonconsecutive":
-                                solve = data.glue === "disparity" ? Solve.pair.disparity.solve : Solve.pair.nonconsecutive.solveDigitsRepeat;
+                                solve = data.glue === "disparity" ? Disparity.solve : Nonconsecutive.solveDigitsRepeat;
                                 sudoku.addClues(glueOrthogonals, {
                                     solve,
                                     isDefault: true,
@@ -2121,8 +2131,8 @@ export class Creator {
                                 break;
                             case "consecutive":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: Solve.pair.consecutive.solveDigitsRepeat,
-                                    display: Display.orthogonal.consecutive.displayInOneCellGap,
+                                    solve: Consecutive.solveDigitsRepeat,
+                                    display: Consecutive.displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
                                     hasHint: true,
@@ -2130,8 +2140,8 @@ export class Creator {
                                 break;
                             case "greaterThanConsecutive":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: Solve.pair.greaterThanConsecutive.solveDigitsRepeat,
-                                    display: Display.orthogonal.greaterThanConsecutive.displayInOneCellGap,
+                                    solve: GreaterThanConsecutive.solveDigitsRepeat,
+                                    display: GreaterThanConsecutive.displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
                                     hasHint: true,
@@ -2139,8 +2149,8 @@ export class Creator {
                                 break;
                             case "greaterThanOrEqual":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: Solve.pair.greaterThanOrEqual.solve,
-                                    display: Display.orthogonal.greaterThanOrEqual.displayInOneCellGap,
+                                    solve: GreaterThanOrEqual.solve,
+                                    display: GreaterThanOrEqual.displayInOneCellGap,
                                     isDefault: false,
                                     isForced: false,
                                     hasHint: true,
@@ -2182,7 +2192,7 @@ export class Creator {
                             case "squarePrime":
                                 sudoku.addClues(glueOrthogonals, {
                                     solve: SolveByName.pair[data.glue].solveDigitsRepeat,
-                                    display: Display.orthogonal.squarePrime.displayInOneCellGap,
+                                    display: SquarePrime.displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
                                     hasHint: true,
@@ -2190,8 +2200,8 @@ export class Creator {
                                 break;
                             case "makodoku":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: Solve.pair.makodoku.solveDigitsRepeat,
-                                    display: Display.orthogonal.makodoku.displayInOneCellGap,
+                                    solve: Makodoku.solveDigitsRepeat,
+                                    display: Makodoku.displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
                                     hasHint: true,
@@ -2953,7 +2963,7 @@ export class Creator {
 
                         pairs = [[0, 16], [2, 18], [5, 17], [7, 19], [8, 20], [10, 22], [13, 21], [15, 23]]; // first is smaller
                         sudoku.addClues(pairs, {
-                            solve: Solve.pair.greaterThanOrEqual.solve,
+                            solve: GreaterThanOrEqual.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -3011,7 +3021,7 @@ export class Creator {
                             [19, 43], [21, 45], [23, 47], [24, 48], [26, 50], [28, 52], [31, 49], [33, 51], [35, 53],
                         ]; // first is smaller
                         sudoku.addClues(pairs, {
-                            solve: Solve.pair.greaterThanOrEqual.solve,
+                            solve: GreaterThanOrEqual.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -3077,7 +3087,7 @@ export class Creator {
                             [48, 88], [50, 90], [52, 92], [54, 94], [57, 89], [59, 91], [61, 93], [63, 95],
                         ]; // first is smaller
                         sudoku.addClues(pairs, {
-                            solve: Solve.pair.greaterThanOrEqual.solve,
+                            solve: GreaterThanOrEqual.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -3469,7 +3479,7 @@ export class Creator {
                 let spiral = RegionUtils.getSpiralForRectangle(0, sudoku.width, size, size);
                 for (let i = 0; i < spiral.length - 1; i++) {
                     sudoku.addClue([spiral[i], spiral[i + 1]], {
-                        solve: Solve.pair.nonconsecutive.solve,
+                        solve: Nonconsecutive.solve,
                         isDefault: true,
                         isForced: true,
                     });
@@ -3524,7 +3534,7 @@ export class Creator {
                     sumPairs.push([hintPoss[0][i], hintPoss[2][i]]);
                 }
                 sudoku.addClues(sumPairs, {
-                    solve: Solve.pair.sum.solveDigitsRepeat,
+                    solve: Sum.solveDigitsRepeat,
                     display: Display.pair.displayWithHintPos,
                     isDefault: true,
                     isForced: true,
@@ -3864,7 +3874,7 @@ export class Creator {
                     isForced: true,
                 });
                 sudoku.addClues(pairs, {
-                    solve: Solve.pair.anti.solve,
+                    solve: Anti.solve,
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -3912,7 +3922,7 @@ export class Creator {
                     isForced: true,
                 });
                 sudoku.addClues(pairs, {
-                    solve: Solve.pair.anti.solve,
+                    solve: Anti.solve,
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -3955,7 +3965,7 @@ export class Creator {
 
                 let nonconsecRegs = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [7, 14], [14, 21], [21, 28], [28, 35], [35, 42]];
                 sudoku.addClues(nonconsecRegs, {
-                    solve: Solve.pair.nonconsecutive.solve,
+                    solve: Nonconsecutive.solve,
                     isDefault: true,
                     isForced: true,
                 });
@@ -4514,8 +4524,8 @@ export class Creator {
                     normalRegions,
                     false,
                     true,
-                    Solve.pair.nonconsecutive.solve,
-                    Solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Nonconsecutive.solve,
+                    Nonconsecutive.solveDigitsRepeat,
                     lines,
                     {
                         display: Display.orthogonal.displayLineNormal,
@@ -4549,7 +4559,7 @@ export class Creator {
 
                 let orthogonalRegs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.RIGHT);
                 sudoku.addClues(orthogonalRegs, {
-                    solve: Solve.pair.nonconsecutive.solve,
+                    solve: Nonconsecutive.solve,
                     isDefault: true,
                     isForced: true,
                 });
@@ -4569,7 +4579,7 @@ export class Creator {
                 let sudokuRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
                 let orthogonalRegs = RegionUtils.getNeighborPairsForRegions(sudokuRegions, sudoku.width);
                 sudoku.addClues(orthogonalRegs, {
-                    solve: Solve.pair.nonconsecutive.solve,
+                    solve: Nonconsecutive.solve,
                     isDefault: true,
                     isForced: true,
                 });
@@ -4591,8 +4601,8 @@ export class Creator {
                     regions,
                     false,
                     true,
-                    Solve.pair.nonconsecutive.solve,
-                    Solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Nonconsecutive.solve,
+                    Nonconsecutive.solveDigitsRepeat,
                     diagonalPairs,
                     {
                         isDefault: true,
@@ -4618,8 +4628,8 @@ export class Creator {
                     regions,
                     false,
                     true,
-                    Solve.pair.nonconsecutive.solve,
-                    Solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Nonconsecutive.solve,
+                    Nonconsecutive.solveDigitsRepeat,
                     diagonalPairs,
                     {
                         isDefault: true,
@@ -4644,8 +4654,8 @@ export class Creator {
                     regions,
                     false,
                     true,
-                    Solve.pair.nonconsecutive.solve,
-                    Solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Nonconsecutive.solve,
+                    Nonconsecutive.solveDigitsRepeat,
                     diagonalPairs,
                     {
                         isDefault: true,
@@ -4670,8 +4680,8 @@ export class Creator {
                     regions,
                     false,
                     true,
-                    Solve.pair.nonconsecutive.solve,
-                    Solve.pair.nonconsecutive.solveDigitsRepeat,
+                    Nonconsecutive.solve,
+                    Nonconsecutive.solveDigitsRepeat,
                     diagonalPairs,
                     {
                         isDefault: true,
@@ -4691,7 +4701,7 @@ export class Creator {
                 let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
                 let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
                 sudoku.addClues(pairs, {
-                    solve: Solve.pair.nonconsecutive.solveDigitsRepeat,
+                    solve: Nonconsecutive.solveDigitsRepeat,
                     isDefault: true,
                     isForced: true,
                 });
@@ -4709,7 +4719,7 @@ export class Creator {
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
                 let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
                 sudoku.addClues(pairs, {
-                    solve: Solve.pair.nonconsecutive.solveDigitsRepeat,
+                    solve: Nonconsecutive.solveDigitsRepeat,
                     isDefault: true,
                     isForced: true,
                 });
@@ -4751,8 +4761,8 @@ export class Creator {
                         normalRegions,
                         false,
                         true,
-                        Solve.pair.consecutive.solve,
-                        Solve.pair.consecutive.solveDigitsRepeat,
+                        Consecutive.solve,
+                        Consecutive.solveDigitsRepeat,
                         pairs,
                         {
                             isDefault: true,
@@ -4802,8 +4812,8 @@ export class Creator {
                         normalRegions,
                         false,
                         true,
-                        Solve.pair.consecutive.solve,
-                        Solve.pair.consecutive.solveDigitsRepeat,
+                        Consecutive.solve,
+                        Consecutive.solveDigitsRepeat,
                         pairs,
                         {
                             isDefault: true,

@@ -1,6 +1,19 @@
 import { DisplayByName, SolveByName } from "../constraints/byName.js";
 import { Estimate } from "../constraints/cell/estimate.js";
 import { Parity } from "../constraints/cell/parity.js";
+import { Anti } from "../constraints/pair/anti.js";
+import { AntiAnti } from "../constraints/pair/antiAnti.js";
+import { Consecutive } from "../constraints/pair/consecutive.js";
+import { Difference } from "../constraints/pair/difference.js";
+import { Disparity } from "../constraints/pair/disparity.js";
+import { GreaterThanConsecutive } from "../constraints/pair/greaterThanConsecutive.js";
+import { GreaterThanOrEqual } from "../constraints/pair/greaterThanOrEqual.js";
+import { Makodoku } from "../constraints/pair/makodoku.js";
+import { Nonconsecutive } from "../constraints/pair/nonconsecutive.js";
+import { PlusMinusLine } from "../constraints/pair/plusMinusLine.js";
+import { SquarePrime } from "../constraints/pair/squarePrime.js";
+import { SumOrDifference } from "../constraints/pair/sumOrDifference.js";
+import { SumThenDifference } from "../constraints/pair/sumThenDifference.js";
 import { Builder } from "../engine/builder.js";
 import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
@@ -790,7 +803,7 @@ export class SudokuUtils {
                 regions = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS[variant]);
                 SudokuUtils.addAntiRulePairs(
                     sudoku, normalRegions, digitsRepeatInNormalRegions,
-                    Solve.pair.anti.solve,
+                    Anti.solve,
                     regions
                 );
                 break;
@@ -799,7 +812,7 @@ export class SudokuUtils {
                     regions = RegionUtils.getUnsortedRegionsForArea(area, sudoku.width, line).concat(regions);
                 });
                 sudoku.addClues(regions, {
-                    solve: Solve.line.antianti.solve,
+                    solve: AntiAnti.solve,
                     ruleFlags,
                     isDefault: true,
                     isForced: true,
@@ -847,7 +860,7 @@ export class SudokuUtils {
                 sudoku.hasSolution = false;
                 copy = sudoku.deepcopy();
                 sudoku.addClues(regions, {
-                    solve: Solve.pair.disparity.solve,
+                    solve: Disparity.solve,
                     ruleFlags,
                     isDefault: true,
                     isForced: true,
@@ -861,7 +874,7 @@ export class SudokuUtils {
                 break;
             case "nonconsecutive":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Solve.pair.nonconsecutive.solveDigitsRepeat : Solve.pair.nonconsecutive.solve;
+                solve = digitsRepeatInNormalRegions ? Nonconsecutive.solveDigitsRepeat : Nonconsecutive.solve;
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
@@ -873,11 +886,11 @@ export class SudokuUtils {
             case "greaterThanConsecutive":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 if (rule === "consecutive") {
-                    solve = digitsRepeatInNormalRegions ? Solve.pair.consecutive.solveDigitsRepeat : Solve.pair.consecutive.solve;
-                    display = Display.orthogonal.consecutive.display;
+                    solve = digitsRepeatInNormalRegions ? Consecutive.solveDigitsRepeat : Consecutive.solve;
+                    display = Consecutive.display;
                 } else {
-                    solve = digitsRepeatInNormalRegions ? Solve.pair.greaterThanConsecutive.solveDigitsRepeat : Solve.pair.greaterThanConsecutive.solve;
-                    display = Display.orthogonal.greaterThanConsecutive.display;
+                    solve = digitsRepeatInNormalRegions ? GreaterThanConsecutive.solveDigitsRepeat : GreaterThanConsecutive.solve;
+                    display = GreaterThanConsecutive.display;
                 }
                 sudoku.addClues(regions, {
                     solve,
@@ -891,9 +904,9 @@ export class SudokuUtils {
             case "greaterThanOrEqual":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 sudoku.addClues(regions, {
-                    solve: Solve.pair.greaterThanOrEqual.solve,
+                    solve: GreaterThanOrEqual.solve,
                     ruleFlags,
-                    display: Display.orthogonal.greaterThanOrEqual.display,
+                    display: GreaterThanOrEqual.display,
                     isDefault: false,
                     isForced: false,
                     hasHint: true,
@@ -970,12 +983,12 @@ export class SudokuUtils {
                     normalRegions,
                     digitsRepeatInNormalRegions,
                     true,
-                    Solve.pair.plusLine.solve,
-                    Solve.pair.plusLine.solveDigitsRepeat,
+                    PlusMinusLine.plusLine.solve,
+                    PlusMinusLine.plusLine.solveDigitsRepeat,
                     correctedPlus,
                     {
                         ruleFlags,
-                        display: Display.orthogonal.plusMinusLine.displayPlus,
+                        display: PlusMinusLine.displayPlus,
                         isDefault: false,
                         isForced: true,
                         hasHint: true,
@@ -986,12 +999,12 @@ export class SudokuUtils {
                     normalRegions,
                     digitsRepeatInNormalRegions,
                     true,
-                    Solve.pair.minusLine.solve,
-                    Solve.pair.minusLine.solveDigitsRepeat,
+                    PlusMinusLine.minusLine.solve,
+                    PlusMinusLine.minusLine.solveDigitsRepeat,
                     correctedMinus,
                     {
                         ruleFlags,
-                        display: Display.orthogonal.plusMinusLine.displayMinus,
+                        display: PlusMinusLine.displayMinus,
                         isDefault: false,
                         isForced: true,
                         hasHint: true,
@@ -1006,7 +1019,7 @@ export class SudokuUtils {
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
-                    display: Display.orthogonal.squarePrime.display,
+                    display: SquarePrime.display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -1014,11 +1027,11 @@ export class SudokuUtils {
                 break;
             case "makodoku":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Solve.pair.makodoku.solveDigitsRepeat : Solve.pair.makodoku.solve
+                solve = digitsRepeatInNormalRegions ? Makodoku.solveDigitsRepeat : Makodoku.solve
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
-                    display: Display.orthogonal.makodoku.display,
+                    display: Makodoku.display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -1291,8 +1304,8 @@ export class SudokuUtils {
                         normalRegions,
                         false,
                         true,
-                        Solve.pair.consecutive.solve,
-                        Solve.pair.consecutive.solveDigitsRepeat,
+                        Consecutive.solve,
+                        Consecutive.solveDigitsRepeat,
                         pairs,
                         {
                             ruleFlags,
@@ -1602,7 +1615,7 @@ export class SudokuUtils {
                     }
                     sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, fortressArea);
                     sudoku.addClues(fortressPairs, {
-                        solve: Solve.pair.greaterThanOrEqual.solve,
+                        solve: GreaterThanOrEqual.solve,
                         ruleFlags,
                         isDefault: true,
                         isForced: true,
@@ -1620,14 +1633,14 @@ export class SudokuUtils {
             case "sumOrDifferencePyramid":
             case "sumThenDifferencePyramid":
                 if (rule === "differencePyramid") {
-                    solve = Solve.pair.difference.solve;
-                    solveDigitsRepeat = Solve.pair.difference.solveDigitsRepeat;
+                    solve = Difference.solve;
+                    solveDigitsRepeat = Difference.solveDigitsRepeat;
                 } else if (rule === "sumOrDifferencePyramid") {
-                    solve = Solve.pair.sumOrDifference.solve;
-                    solveDigitsRepeat = Solve.pair.sumOrDifference.solveDigitsRepeat;
+                    solve = SumOrDifference.solve;
+                    solveDigitsRepeat = SumOrDifference.solveDigitsRepeat;
                 } else {
-                    solve = Solve.pair.sumThenDifference.solve;
-                    solveDigitsRepeat = Solve.pair.sumThenDifference.solveDigitsRepeat;
+                    solve = SumThenDifference.solve;
+                    solveDigitsRepeat = SumThenDifference.solveDigitsRepeat;
                 }
                 count = Math.floor(Math.random() * Math.floor(area.length**0.27)) + 1;
                 max = Math.max(2, Math.floor(Math.min(height, width) / 2));

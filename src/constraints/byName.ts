@@ -3,6 +3,30 @@ import { Solve } from "../rules/solve.js";
 import { Estimate } from "./cell/estimate.js";
 import { EstimateVariation } from "./cell/estimateVariation.js";
 import { Parity } from "./cell/parity.js";
+import { Anti } from "./pair/anti.js";
+import { AntiAnti } from "./pair/antiAnti.js";
+import { Antikropki } from "./pair/antikropki.js";
+import { Consecutive } from "./pair/consecutive.js";
+import { Difference } from "./pair/difference.js";
+import { Disparity } from "./pair/disparity.js";
+import { DoubleKropki } from "./pair/doubleKropki.js";
+import { FadedKropki } from "./pair/fadedKropki.js";
+import { GreaterThanConsecutive } from "./pair/greaterThanConsecutive.js";
+import { GreaterThanOrEqual } from "./pair/greaterThanOrEqual.js";
+import { Kropki } from "./pair/kropki.js";
+import { KropkiSquared } from "./pair/kropkiSquared.js";
+import { Makodoku } from "./pair/makodoku.js";
+import { Nonconsecutive } from "./pair/nonconsecutive.js";
+import { PlusMinusLine } from "./pair/plusMinusLine.js";
+import { Product } from "./pair/product.js";
+import { Quotient } from "./pair/quotient.js";
+import { RomanIntersection } from "./pair/romanIntersection.js";
+import { RomanSum } from "./pair/romanSum.js";
+import { SquarePrime } from "./pair/squarePrime.js";
+import { Sum } from "./pair/sum.js";
+import { SumOrDifference } from "./pair/sumOrDifference.js";
+import { SumThenDifference } from "./pair/sumThenDifference.js";
+import { TwoThreeKropki } from "./pair/twoThreeKropki.js";
 
 // Temporary: finds a constraint by its former Solve/Display name, for the code that picks it by a variant's name
 // (SudokuUtils.addBasicInsideRule/addBasicOutsideRule and a few puzzles in Creator). Removed when the variants reference
@@ -17,9 +41,40 @@ export const SolveByName = {
         lowerEstimateVariation: EstimateVariation.lowerEstimateVariation,
         upperEstimateVariation: EstimateVariation.upperEstimateVariation,
     },
-    pair: Solve.pair,
+    pair: {
+        anti: Anti,
+        disparity: Disparity,
+        nonconsecutive: Nonconsecutive,
+        consecutive: Consecutive,
+        greaterThanConsecutive: GreaterThanConsecutive,
+        greaterThanOrEqual: GreaterThanOrEqual,
+        kropki: Kropki,
+        antikropki: Antikropki,
+        fadedKropki: FadedKropki,
+        twoThreeKropki: TwoThreeKropki,
+        doubleKropki: DoubleKropki,
+        kropkiSquared: KropkiSquared,
+        romanIntersection: RomanIntersection,
+        XV: RomanSum.XV,
+        XVIXV: RomanSum.XVIXV,
+        sum: Sum,
+        difference: Difference,
+        sumOrDifference: SumOrDifference,
+        sumThenDifference: SumThenDifference,
+        plusLine: PlusMinusLine.plusLine,
+        minusLine: PlusMinusLine.minusLine,
+        product: Product,
+        quotient: Quotient,
+        square: SquarePrime.square,
+        prime: SquarePrime.prime,
+        squarePrime: SquarePrime.squarePrime,
+        makodoku: Makodoku,
+    },
     quad: Solve.quad,
-    line: Solve.line,
+    line: {
+        ...Solve.line,
+        antianti: AntiAnti,
+    },
     region: Solve.region,
 };
 
@@ -32,7 +87,29 @@ export const DisplayByName = {
         lowerUpperEstimate: Estimate,
         lowerUpperEstimateVariation: EstimateVariation,
     },
-    orthogonal: Display.orthogonal,
+    orthogonal: {
+        consecutive: Consecutive,
+        greaterThanConsecutive: GreaterThanConsecutive,
+        greaterThanOrEqual: GreaterThanOrEqual,
+        kropki: Kropki,
+        antikropki: Antikropki,
+        fadedKropki: FadedKropki,
+        twoThreeKropki: TwoThreeKropki,
+        doubleKropki: DoubleKropki,
+        kropkiSquared: KropkiSquared,
+        romanIntersection: RomanIntersection,
+        XV: RomanSum.XV,
+        XVIXV: RomanSum.XVIXV,
+        sum: Sum,
+        difference: Difference,
+        sumOrDifference: SumOrDifference,
+        sumThenDifference: SumThenDifference,
+        plusMinusLine: PlusMinusLine,
+        product: Product,
+        quotient: Quotient,
+        squarePrime: SquarePrime,
+        makodoku: Makodoku,
+    },
     quad: Display.quad,
     line: Display.line,
     region: Display.region,

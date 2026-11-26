@@ -1,0 +1,91 @@
+import { HintValues } from "../../model/types.js";
+import { Frame } from "../../rendering/frame.js";
+import { Rule } from "../../rules/rule.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { Kropki } from "./kropki.js";
+import { PairCommon } from "./pairCommon.js";
+
+// with hint - 0 means nothing, 1 means difference of two, 2 means one is four times bigger
+export const DoubleKropki = {
+    logic: {
+        getHint(binaries: number[]): number {
+            let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+            let second = BinaryUtils.getFirstBitShift(binaries[1]) + 1;
+            if (first === second + 2 || first + 2 === second) {
+                return 1;
+            } else if (first === second * 4 || first * 4 === second) {
+                return 2;
+            }
+            return 0;
+        },
+
+        solveBinaries(binaries: number[], hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
+            if (hintValue === 1) {
+                binaries[1] &= (binaries[0] << 2) | (binaries[0] >>> 2);
+                binaries[0] &= (binaries[1] << 2) | (binaries[1] >>> 2);
+            } else {
+                let newFirst = 0;
+                let newSecond = 0;
+                let first = BinaryUtils.binary32ToNumbers(binaries[0]);
+                let second = BinaryUtils.binary32ToNumbers(binaries[1]);
+                for (let i = 0; i < first.length; i++) {
+                    let one = first[i];
+                    for (let j = 0; j < second.length; j++) {
+                        let two = second[j];
+                        if (one === two && !digitsRepeat) {
+                            continue;
+                        }
+                        let isValid: boolean;
+                        if (hintValue === 0) {
+                            isValid = (one !== two + 2 && one + 2 !== two && one !== two * 4 && one * 4 !== two);
+                        } else { // hintValue === 2
+                            isValid = one === two * 4 || one * 4 === two;
+                        }
+                        if (isValid) {
+                            newFirst |= 1 << (one - 1);
+                            newSecond |= 1 << (two - 1);
+                        }
+                    }
+                }
+                binaries[0] = newFirst;
+                binaries[1] = newSecond;
+            }
+        },
+
+        solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
+            let _this = DoubleKropki.logic;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    if (hintValues!.length === 3) {
+                        return null;
+                    }
+                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
+                default:
+                    return null;
+            }
+        },
+    },
+
+    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return DoubleKropki.logic.solve(binaries, hintValues, solveType, false);
+    },
+    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return DoubleKropki.logic.solve(binaries, hintValues, solveType, true);
+    },
+
+    display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+        Kropki.display(frame, region, hintValues, hintPos);
+    },
+    displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+        Kropki.displayInOneCellGap(frame, region, hintValues, hintPos);
+    },
+};

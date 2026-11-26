@@ -1,0 +1,28 @@
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+
+// no hint - the numbers have opposite parity
+export const Disparity = {
+    logic: {
+        solve(binaries: number[]): void {
+            if (BinaryUtils.getOddBits(binaries[0]) === 0) {
+                binaries[1] &= BinaryUtils.getOddMask();
+            }
+            if (BinaryUtils.getEvenBits(binaries[0]) === 0) {
+                binaries[1] &= BinaryUtils.getEvenMask();
+            }
+            if (BinaryUtils.getOddBits(binaries[1]) === 0) {
+                binaries[0] &= BinaryUtils.getOddMask();
+            }
+            if (BinaryUtils.getEvenBits(binaries[1]) === 0) {
+                binaries[0] &= BinaryUtils.getEvenMask();
+            }
+            if (binaries[1] === 0) {
+                binaries[0] = 0;
+            }
+        },
+    },
+
+    solve(flags: number, binaries: number[], fullBinary: number): void {
+        Disparity.logic.solve(binaries);
+    },
+};

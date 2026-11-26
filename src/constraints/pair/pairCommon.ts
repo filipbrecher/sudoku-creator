@@ -1,0 +1,21 @@
+import { CommonSolveAllPairRule, NullFreeHintValues } from "../../model/types.js";
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+
+export const PairCommon = {
+    solveAllCommon(rule: CommonSolveAllPairRule, binaries: number[], hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
+        let newBinaries = [0, 0];
+        let newHintValues = [];
+        for (let i = 0; i < hintValues.length; i++) {
+            let copy = ArrayUtils.deepcopy(binaries);
+            rule.solveBinaries(copy, hintValues[i], parameters);
+            if (copy[0] !== 0) {
+                newHintValues.push(hintValues[i]);
+                newBinaries[0] |= copy[0];
+                newBinaries[1] |= copy[1];
+            }
+        }
+        binaries[0] &= newBinaries[0];
+        binaries[1] &= newBinaries[1];
+        return <NullFreeHintValues>newHintValues;
+    },
+};

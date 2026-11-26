@@ -1,3 +1,4 @@
+import { Sum } from "../constraints/pair/sum.js";
 import { Creator } from "../creation/creator.js";
 import { SudokuUtils } from "../creation/sudokuUtils.js";
 import { Builder } from "../engine/builder.js";
@@ -5,7 +6,6 @@ import { Solver } from "../engine/solver.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Display } from "../rendering/display.js";
 import { Rule } from "../rules/rule.js";
-import { Solve } from "../rules/solve.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 
 
@@ -797,7 +797,7 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(8);
 
-            sudoku = Creator.get.mashup.threeSideBySide6x6("killerRepeat", "japaneseArrowDiagonal", "extraRegion", Solve.pair.sum.solveDigitsRepeat, Display.orthogonal.sum.displayInOneCellGap, "sum");
+            sudoku = Creator.get.mashup.threeSideBySide6x6("killerRepeat", "japaneseArrowDiagonal", "extraRegion", Sum.solveDigitsRepeat, Sum.displayInOneCellGap, "sum");
             sudokus.push(sudoku);
             points.push("5 + 5 + 5");
 
