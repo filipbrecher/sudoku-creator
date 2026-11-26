@@ -22,7 +22,8 @@ const GOLDEN_FILE = path.join(TOOLS, "golden.json");
 
 // ---- worker: loads the project once, then runs the cases it is sent ----
 
-// every .ts file under src/ except the page's entry point; compiled .js files without a .ts file are ignored
+// the compiled build/ file of every .ts file under src/ except the page's entry point;
+// stale files in build/ without a .ts file are ignored
 function moduleFiles(dir) {
     const files = [];
     for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
@@ -30,7 +31,7 @@ function moduleFiles(dir) {
         if (entry.isDirectory()) {
             files.push(...moduleFiles(full));
         } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts") && full !== path.join(ROOT, "src", "index.ts")) {
-            files.push(full.slice(0, -3) + ".js");
+            files.push(path.join(ROOT, "build", path.relative(path.join(ROOT, "src"), full)).slice(0, -3) + ".js");
         }
     }
     return files;
