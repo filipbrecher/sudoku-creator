@@ -4,15 +4,16 @@ import { Creator } from "./creation/creator.js";
 import { SudokuUtils } from "./creation/sudokuUtils.js";
 import { Builder } from "./engine/builder.js";
 import { Sudoku } from "./model/sudoku.js";
-import { BasicRuleType, NormalRegionType } from "./model/types.js";
+import { NormalRegionType } from "./model/types.js";
 import { Renderer } from "./rendering/renderer.js";
 import { ArrayUtils } from "./utils/arrayUtils.js";
 import { GraphicUtils } from "./utils/graphicUtils.js";
+import { VariantName } from "./variants/index.js";
 
 export class Main {
 
     public static create = {
-        testRule(rule: BasicRuleType, noGivens: boolean, maxSolutionTries: number): void {
+        testRule(rule: VariantName, noGivens: boolean, maxSolutionTries: number): void {
             console.log("TEST RULE: " + rule, ", noGivens: " + noGivens, ", maxSolutionTries: " + maxSolutionTries);
 
             let failed = false;
@@ -131,7 +132,7 @@ export class Main {
             let normalRegions = SudokuUtils.addNormalRegions(sudoku, [0, 0], fullBinary, 7, 9, "none");
 
             // let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-            //sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "skyscraper", true, false, RegionUtils.ALL_DIRS_DIAGONAL, false, false);
+            //sudoku = Variants.add(sudoku, "skyscraper", {area, height: 6, width: 6, normalRegions, digitsRepeat: true, hasHintPos: false, directions: RegionUtils.ALL_DIRS_DIAGONAL, noGivens: false, areForced: false});
 
             // let left = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 3);
             // let right = ArrayUtils.sortedArray1dDifference(area, left);

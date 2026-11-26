@@ -1,0 +1,205 @@
+import { Sudoku } from "../model/sudoku.js";
+import { RegionUtils } from "../regions/regionUtils.js";
+import { EstimateVariants } from "./cell/estimate.js";
+import { ParityVariants } from "./cell/parity.js";
+import { ArrowVariants } from "./line/arrow.js";
+import { CountVariants } from "./line/count.js";
+import { DetectionVariants } from "./line/detection.js";
+import { DiagonalVariants } from "./line/diagonal.js";
+import { JapaneseArrowVariants } from "./line/japaneseArrow.js";
+import { OffsetVariants } from "./line/offset.js";
+import { PalindromeVariants } from "./line/palindrome.js";
+import { PointToVariants } from "./line/pointTo.js";
+import { SequenceVariants } from "./line/sequence.js";
+import { ThermometerVariants } from "./line/thermometer.js";
+import { ChildSudokuVariants } from "./outside/childSudoku.js";
+import { FirstSeenVariants } from "./outside/firstSeen.js";
+import { NeighborsVariants } from "./outside/neighbors.js";
+import { NextToVariants } from "./outside/nextTo.js";
+import { OutsideVariants } from "./outside/outside.js";
+import { OutsideSumVariants } from "./outside/outsideSum.js";
+import { RossiniVariants } from "./outside/rossini.js";
+import { SandwichVariants } from "./outside/sandwich.js";
+import { SkyscraperVariants } from "./outside/skyscraper.js";
+import { XLoopLengthsVariants } from "./outside/xLoopLengths.js";
+import { XPositionValueVariants } from "./outside/xPositionValue.js";
+import { AntiVariants } from "./pair/anti.js";
+import { ConsecutiveVariants } from "./pair/consecutive.js";
+import { DisparityVariants } from "./pair/disparity.js";
+import { GreaterThanOrEqualVariants } from "./pair/greaterThanOrEqual.js";
+import { KropkiVariants } from "./pair/kropki.js";
+import { MakodokuVariants } from "./pair/makodoku.js";
+import { ProductQuotientVariants } from "./pair/productQuotient.js";
+import { RomanVariants } from "./pair/roman.js";
+import { SquarePrimeVariants } from "./pair/squarePrime.js";
+import { SumDifferenceVariants } from "./pair/sumDifference.js";
+import { ClockfaceVariants } from "./quad/clockface.js";
+import { FullOrHalfVariants } from "./quad/fullOrHalf.js";
+import { GroupSumVariants } from "./quad/groupSum.js";
+import { ProductInASquareVariants } from "./quad/productInASquare.js";
+import { QuadSumVariants } from "./quad/quadSum.js";
+import { QuadroVariants } from "./quad/quadro.js";
+import { QuadrupleVariants } from "./quad/quadruple.js";
+import { CloneVariants } from "./region/clone.js";
+import { CountNeighborsVariants } from "./region/countNeighbors.js";
+import { ExtraRegionVariants } from "./region/extraRegion.js";
+import { FortressVariants } from "./region/fortress.js";
+import { KillerVariants } from "./region/killer.js";
+import { MinesVariants } from "./region/mines.js";
+import { PyramidVariants } from "./region/pyramid.js";
+import { RenbanVariants } from "./region/renban.js";
+import { StarProductVariants } from "./region/starProduct.js";
+import { Variant } from "./variant.js";
+
+// All variants by name. Each file of src/variants exports a record of variants; adding a variant means adding it
+// to such a record (and the record here, for a new file).
+export class Variants {
+    // the order of the inside and of the outside variants is the order of Variants.names
+    public static all = {
+        ...ParityVariants,
+        ...EstimateVariants,
+        ...AntiVariants,
+        ...DisparityVariants,
+        ...ConsecutiveVariants,
+        ...GreaterThanOrEqualVariants,
+        ...KropkiVariants,
+        ...RomanVariants,
+        ...SumDifferenceVariants,
+        ...ProductQuotientVariants,
+        ...SquarePrimeVariants,
+        ...MakodokuVariants,
+        ...QuadrupleVariants,
+        ...QuadroVariants,
+        ...FullOrHalfVariants,
+        ...GroupSumVariants,
+        ...QuadSumVariants,
+        ...ClockfaceVariants,
+        ...ProductInASquareVariants,
+        ...DiagonalVariants,
+        ...PalindromeVariants,
+        ...SequenceVariants,
+        ...ThermometerVariants,
+        ...ArrowVariants,
+        ...CountVariants,
+        ...JapaneseArrowVariants,
+        ...DetectionVariants,
+        ...PointToVariants,
+        ...CountNeighborsVariants,
+        ...MinesVariants,
+        ...FortressVariants,
+        ...PyramidVariants,
+        ...OffsetVariants,
+        ...ExtraRegionVariants,
+        ...CloneVariants,
+        ...SkyscraperVariants,
+        ...OutsideSumVariants,
+        ...SandwichVariants,
+        ...KillerVariants,
+        ...RenbanVariants,
+        ...StarProductVariants,
+        ...RossiniVariants,
+        ...XPositionValueVariants,
+        ...XLoopLengthsVariants,
+        ...NextToVariants,
+        ...OutsideVariants,
+        ...FirstSeenVariants,
+        ...ChildSudokuVariants,
+        ...NeighborsVariants,
+    };
+
+    private static allNames = <VariantName[]>Object.keys(Variants.all);
+    public static insideNames = <InsideVariantName[]>Variants.allNames.filter(name => Variants.all[name].placement === "inside");
+    public static outsideNames = <OutsideVariantName[]>Variants.allNames.filter(name => Variants.all[name].placement === "outside");
+    public static names: VariantName[] = (<VariantName[]>Variants.insideNames).concat(Variants.outsideNames); // was Rule.BASIC_RULES
+
+    private static get(name: string): Variant | undefined {
+        return (<{[name: string]: Variant}>Variants.all)[name];
+    }
+
+    public static isInside(name: string): boolean {
+        return Variants.get(name)?.placement === "inside";
+    }
+
+    public static isOutside(name: string): boolean {
+        return Variants.get(name)?.placement === "outside";
+    }
+
+    public static canHaveNoGivens(name: string): boolean {
+        return Variants.get(name)?.canHaveNoGivens === true;
+    }
+
+    public static requiresSolution(name: string): boolean {
+        return Variants.get(name)?.requiresSolution === true;
+    }
+
+    public static requiresTask(name: string): boolean {
+        return Variants.get(name)?.requiresTask === true;
+    }
+
+    public static increasesMargin(name: string): boolean {
+        const variant = Variants.get(name);
+        return variant?.placement === "outside" && variant.increasesMargin === true;
+    }
+
+    public static translate(name: VariantName, language: "en" | "cz"): string {
+        return Variants.all[name].names[language];
+    }
+
+    // adds the variant to the sudoku in the area (was SudokuUtils.addBasicInsideRule and addBasicOutsideRule)
+    public static add(sudoku: Sudoku, name: VariantName, options: AddVariantOptions): Sudoku {
+        const variant = Variants.get(name);
+        if (variant === undefined) {
+            throw "Invalid rule type:" + name;
+        }
+        const {area, height, width, normalRegions, digitsRepeat} = options;
+        const noGivens = options.noGivens ?? false;
+        const ruleFlags = options.ruleFlags ?? null;
+        const removePriority = options.removePriority ?? 2;
+        if (variant.placement === "inside") {
+            return variant.add({sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags, removePriority});
+        }
+
+        const hasHintPos = options.hasHintPos ?? false;
+        const directions = options.directions ?? RegionUtils.ALL_DIRS_4;
+        let areForced = options.areForced ?? true;
+        const orthogonals = directions & RegionUtils.ALL_DIRS_4;
+        const diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
+
+        const regions = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.getOppositeDirs(orthogonals));
+        const diagonalRegions = RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, RegionUtils.getOppositeDirs(diagonals));
+
+        let hintPos: number[] | null = null;
+        if (hasHintPos) {
+            hintPos = RegionUtils.getHintPosForDirectionalRegions(regions);
+        }
+        let diagonalHintPos: number[] | null = null;
+        if (hasHintPos) {
+            diagonalHintPos = RegionUtils.getHintPosForDirectionalRegions(diagonalRegions);
+        }
+        areForced = hasHintPos ? true : areForced;
+        return variant.add({
+            sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags, removePriority,
+            regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, directions, areForced, orthogonals,
+        });
+    }
+}
+
+export type VariantName = keyof typeof Variants.all;
+export type InsideVariantName = { [K in VariantName]: (typeof Variants.all)[K] extends {placement: "inside"} ? K : never }[VariantName];
+export type OutsideVariantName = { [K in VariantName]: (typeof Variants.all)[K] extends {placement: "outside"} ? K : never }[VariantName];
+
+// a missing or null option gets its default
+export type AddVariantOptions = {
+    area: number[];
+    height: number;
+    width: number;
+    normalRegions: number[][];
+    digitsRepeat: boolean; // do digits repeat in the normal regions?
+    noGivens?: boolean | null; // default: false
+    ruleFlags?: number | null;
+    removePriority?: number | null; // default: 2
+    // only for outside variants:
+    hasHintPos?: boolean | null; // default: false
+    directions?: number | null; // default: RegionUtils.ALL_DIRS_4
+    areForced?: boolean | null; // default: true
+};

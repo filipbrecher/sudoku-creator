@@ -2,9 +2,8 @@ import { Creator } from "../creation/creator.js";
 import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
 import { Sudoku } from "../model/sudoku.js";
-import { BasicRuleType } from "../model/types.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
+import { VariantName, Variants } from "../variants/index.js";
 
 export class PuzzleBatches {
 
@@ -125,32 +124,32 @@ export class PuzzleBatches {
             // // (evenOrOdd, fortress), (antiking, antiknight), (nonconsecutive, consecutive)
             // // (greaterThanConsecutive, greaterThanOrEqual),  (sum, difference), (product, quotient), (quadro, fullOrHalf)
             // // (palindrome, thermometer), (arithmeticSequence, consecutiveLine), (sumArrow, renban)
-            // let two: [BasicRuleType, BasicRuleType][] = [["evenOrOdd", "fortress"], ["antiking", "antiknight"], ["nonconsecutive", "consecutive"],
+            // let two: [VariantName, VariantName][] = [["evenOrOdd", "fortress"], ["antiking", "antiknight"], ["nonconsecutive", "consecutive"],
             //     ["greaterThanConsecutive", "greaterThanOrEqual"], ["sum", "difference"], ["product", "quotient"], ["quadro", "fullOrHalf"],
             //     ["palindrome", "thermometer"], ["arithmeticSequence", "consecutiveLine"], ["sumArrow", "renban"]];
             // for (let i = 0; i < two.length; i++) {
-            //     let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][0]) !== -1;
+            //     let noGivens = Variants.canHaveNoGivens(two[i][0]);
             //     for (let j = 0; j < 6; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 6, rules: two[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
-            //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][1]) !== -1;
+            //     noGivens = Variants.canHaveNoGivens(two[i][1]);
             //     for (let j = 0; j < 6; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 6, rules: two[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
-            //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][0]) !== -1;
+            //     noGivens = Variants.canHaveNoGivens(two[i][0]);
             //     for (let j = 0; j < 3; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 9, rules: two[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
-            //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(two[i][1]) !== -1;
+            //     noGivens = Variants.canHaveNoGivens(two[i][1]);
             //     for (let j = 0; j < 3; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 9, rules: two[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             // }
 
             // // kropki, XV, killer
-            // let one: BasicRuleType[] = ["kropki", "XV", "killer"];
+            // let one: VariantName[] = ["kropki", "XV", "killer"];
             // for (let i = 2; i < 3; i++) {
-            //     let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(one[i]) !== -1;
+            //     let noGivens = Variants.canHaveNoGivens(one[i]);
             //     for (let j = 0; j < 12; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 6, rules: one[i], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
@@ -194,31 +193,31 @@ export class PuzzleBatches {
             // for (let i = 0; i < 6; i++) {
             //     creator.nextSudoku = Creator.get.basic({size: 9, regionType: "scattered", subHeight: 3, subWidth: 3});
             // }
-            // let twoExtra: [BasicRuleType, BasicRuleType][] = [["even", "odd"], ["groupSum", "squarePrime"],
+            // let twoExtra: [VariantName, VariantName][] = [["even", "odd"], ["groupSum", "squarePrime"],
             //     ["thermometerUnoriented", "thermometerUnoriented"], ["skyscraper", "xSkyscraperVisible"], ["outsideSumOfTwo", "outsideSumOfThree"],
             //     ["xSum", "xPositionValue"], ["rossini", "rossini"], ["firstSeenEvenFirstOdd", "firstSeenOtherParity"]];
             // for (let i = 3; i < 8; i++) {
             // // for (let i = 0; i < twoExtra.length; i++) {
             //     let count = i < 3 ? 6 : 3;
-            //     let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][0]) !== -1;
+            //     let noGivens = Variants.canHaveNoGivens(twoExtra[i][0]);
             //     if (twoExtra[i][0] === "outsideSumOfThree") {
             //         noGivens = false;
             //     }
             //     for (let j = 0; j < count; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
-            //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][1]) !== -1;
+            //     noGivens = Variants.canHaveNoGivens(twoExtra[i][1]);
             //     if (twoExtra[i][1] === "outsideSumOfThree") {
             //         noGivens = false;
             //     }
             //     for (let j = 0; j < count; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
-            //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][0]) !== -1;
+            //     noGivens = Variants.canHaveNoGivens(twoExtra[i][0]);
             //     for (let j = 0; j < 3; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
-            //     noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(twoExtra[i][1]) !== -1;
+            //     noGivens = Variants.canHaveNoGivens(twoExtra[i][1]);
             //     for (let j = 0; j < 3; j++) {
             //         creator.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
@@ -399,9 +398,9 @@ export class PuzzleBatches {
             let subWidth = 3;
             let solverFlags = doChildStrategy ? Solver.flags.CHILD_STRATEGY : Solver.flags.NO_FLAG;
 
-            let rules: BasicRuleType[][] = [];
+            let rules: VariantName[][] = [];
 
-            let rulesToExclude: BasicRuleType[] = includeAnnoying ? [] : [
+            let rulesToExclude: VariantName[] = includeAnnoying ? [] : [
                 "xLoopLengths", "secondSeenEven", "secondSeenOdd", "secondSeenEvenOrSecondOdd",
                 "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenOrSecondOdd", "secondSeenOtherParity",
                 "antiferz", "anticamel", "antignu", "antielephant",
@@ -412,8 +411,8 @@ export class PuzzleBatches {
 
             let sudokus: Sudoku[] = [];
             if (doSingles) {
-                for (let i = 0; i < Rule.BASIC_RULES.length; i++) {
-                    let rule = Rule.BASIC_RULES[i];
+                for (let i = 0; i < Variants.names.length; i++) {
+                    let rule = Variants.names[i];
                     if (rulesToExclude.indexOf(rule) !== -1) {
                         continue;
                     }
@@ -423,13 +422,13 @@ export class PuzzleBatches {
 
             if (doDoubles) {
                 let data = Creator.get.fourConnected.functions.getData();
-                for (let i = 0; i < Rule.BASIC_RULES.length; i++) {
-                    let firstRule = Rule.BASIC_RULES[i];
+                for (let i = 0; i < Variants.names.length; i++) {
+                    let firstRule = Variants.names[i];
                     if (rulesToExclude.indexOf(firstRule) !== -1) {
                         continue;
                     }
-                    for (let j = i + 1; j < Rule.BASIC_RULES.length; j++) {
-                        let secondRule = Rule.BASIC_RULES[j];
+                    for (let j = i + 1; j < Variants.names.length; j++) {
+                        let secondRule = Variants.names[j];
                         if (rulesToExclude.indexOf(secondRule) !== -1) {
                             continue;
                         }
@@ -453,10 +452,10 @@ export class PuzzleBatches {
                 ArrayUtils.shuffle(rules);
             }
             while (sudokus.length < sudokuCount && rules.length > 0) {
-                let nextRules = <BasicRuleType[]>rules.pop();
+                let nextRules = <VariantName[]>rules.pop();
                 let noGivens = false;
                 for (let i = 0; i < nextRules.length; i++) {
-                    if (Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRules[i]) !== -1) {
+                    if (Variants.canHaveNoGivens(nextRules[i])) {
                         noGivens = true;
                         break;
                     }

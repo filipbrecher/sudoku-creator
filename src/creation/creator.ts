@@ -33,7 +33,7 @@ import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
-import { BasicOptions, BasicRuleType, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, InsideRuleType, NormalRegionType, OutsideRuleType } from "../model/types.js";
+import { BasicOptions, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, NormalRegionType } from "../model/types.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { Renderer } from "../rendering/renderer.js";
@@ -42,6 +42,8 @@ import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
+import { InsideVariantName, OutsideVariantName, VariantName, Variants } from "../variants/index.js";
+import { Variant } from "../variants/variant.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { SudokuUtils } from "./sudokuUtils.js";
 
@@ -199,8 +201,8 @@ export class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 4, 4, normalRegions, "sum", false, true);
-                // sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "firstSeenEvenFirstOdd", false, false, null, true);
+                sudoku = Variants.add(sudoku, "sum", {area, height: 4, width: 4, normalRegions, digitsRepeat: false, noGivens: true});
+                // sudoku = Variants.add(sudoku, "firstSeenEvenFirstOdd", {area, height: 4, width: 4, normalRegions, digitsRepeat: false, hasHintPos: false, noGivens: true});
 
                 sudoku.addCustomDisplay(Display.custom.testing.displayLine, [7]);
                 sudoku.updateBoardPreset("task", [7], 0);
@@ -319,7 +321,7 @@ export class Creator {
                 }
                 for (let i = 0; i < rules.length; i++) {
                     let rule: any = rules[i];
-                    if (Rule.OUTSIDE_RULES.indexOf(rule) !== -1) {
+                    if (Variants.isOutside(rule)) {
                         additionalSize = 2;
                         break;
                     }
@@ -360,40 +362,37 @@ export class Creator {
             }
             let normalRegions = SudokuUtils.addNormalRegions(sudoku, from, fullBinary, size, size, regionType, subHeight, subWidth, size);
 
-            let noRuleCanHaveNoGivens = true; // no rules are in Rule.CAN_HAVE_NO_GIVENS;
+            let noRuleCanHaveNoGivens = true; // none of the variants can have no givens
             if (rules !== null) {
                 for (let i = 0; i < rules.length; i++) {
-                    let nextRule: BasicRuleType = rules[i];
-                    let thisNoGivens = noGivens ? Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1 : false;
+                    let nextRule: VariantName = rules[i];
+                    let variant: Variant = Variants.all[nextRule];
+                    let thisNoGivens = noGivens ? Variants.canHaveNoGivens(nextRule) : false;
                     if (thisNoGivens) {
                         noRuleCanHaveNoGivens = false;
                     }
-                    if (Rule.INSIDE_RULES.indexOf(<InsideRuleType>nextRule) !== -1) {
-                        sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, <InsideRuleType>nextRule, digitsRepeat, thisNoGivens);
-                    } else if (Rule.OUTSIDE_RULES.indexOf(<OutsideRuleType>nextRule) !== -1) {
+                    if (variant.placement === "inside") {
+                        sudoku = Variants.add(sudoku, nextRule, {area, height: size, width: size, normalRegions, digitsRepeat, noGivens: thisNoGivens});
+                    } else {
                         let dirs = diagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
-                        if (nextRule === "childSudoku") {
-                            dirs &= RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT;
-                        } else if (nextRule === "neighbors" || nextRule === "neighbors5" || nextRule === "neighbors4") {
-                            dirs &= RegionUtils.RIGHT | RegionUtils.DOWN | RegionUtils.DOWN_RIGHT;
+                        if (variant.directions !== undefined) {
+                            dirs &= variant.directions;
                         }
-                        sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, size, size, normalRegions, <OutsideRuleType>nextRule, digitsRepeat, false, dirs, thisNoGivens, outsideCluesAreForced);
-                        if (noGivens && nextRule !== "starProduct") {
+                        sudoku = Variants.add(sudoku, nextRule, {area, height: size, width: size, normalRegions, digitsRepeat, hasHintPos: false, directions: dirs, noGivens: thisNoGivens, areForced: outsideCluesAreForced});
+                        if (noGivens && variant.keepsGivens !== true) {
                             sudoku.updateBoardPreset("task", area, 0);
                         }
-                    } else {
-                        throw "UnknownRuleType: It is neither INSIDE or OUTSIDE rule: " + nextRule;
                     }
-                    if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
+                    if ( !sudoku.hasSolution && Variants.requiresSolution(nextRule)) {
                         return sudoku;
                     }
-                    if ( !sudoku.hasTask && SudokuUtils.REQUIRE_HAS_TASK_RULES.indexOf(nextRule) !== -1) {
+                    if ( !sudoku.hasTask && Variants.requiresTask(nextRule)) {
                         return sudoku;
                     }
                     if (i !== 0) {
                         sudoku.name += ", ";
                     }
-                    sudoku.name += Rule.translateRule(rules[i], "cz");
+                    sudoku.name += Variants.translate(rules[i], "cz");
                 }
             }
             if (noGivens && noRuleCanHaveNoGivens) {
@@ -483,7 +482,7 @@ export class Creator {
                 SudokuUtils.addRegionSudoku(sudoku, fullBinary, 0, size, size, subHeight, subWidth);
                 let area = RegionUtils.getRectangle(0, sudoku.width, size, size);
                 if (isDiagonal) {
-                    SudokuUtils.addBasicInsideRule(sudoku, area, size, size, [], "diagonal", false, false);
+                    Variants.add(sudoku, "diagonal", {area, height: size, width: size, normalRegions: [], digitsRepeat: false, noGivens: false});
                 }
 
                 sudoku.updateBoardPreset("task", area, taskDefaults);
@@ -1207,11 +1206,11 @@ export class Creator {
                     fourth: SudokuUtils.addRegionSudoku(sudoku, 63, [10, 3], 6, 6, 2, 3, Rule.flags.NORMAL_TRIPLE, 1),
                 }
 
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.fourth, 6, 6, normalRegions.fourth, "renban", false, true);
+                sudoku = Variants.add(sudoku, "renban", {area: areas.fourth, height: 6, width: 6, normalRegions: normalRegions.fourth, digitsRepeat: false, noGivens: true});
 
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.first, 9, 9, normalRegions.first, "antiknight", false, false);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.second, 6, 6, normalRegions.second, "nonconsecutive", false, false);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.third, 9, 9, normalRegions.third, "diagonal", false, true);
+                sudoku = Variants.add(sudoku, "antiknight", {area: areas.first, height: 9, width: 9, normalRegions: normalRegions.first, digitsRepeat: false, noGivens: false});
+                sudoku = Variants.add(sudoku, "nonconsecutive", {area: areas.second, height: 6, width: 6, normalRegions: normalRegions.second, digitsRepeat: false, noGivens: false});
+                sudoku = Variants.add(sudoku, "diagonal", {area: areas.third, height: 9, width: 9, normalRegions: normalRegions.third, digitsRepeat: false, noGivens: true});
 
                 let pairs = [
                     [65, 67], [103, 105], [122, 124], [160, 162],
@@ -1291,12 +1290,12 @@ export class Creator {
                 ];
 
                 // INDIVIDUAL
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas[5], 6, 6, normalRegions[5], "palindrome", false, true);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas[6], 6, 6, normalRegions[6], "palindrome", false, true);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas[0], 6, 6, normalRegions[0], "antiking", false, false);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas[1], 6, 6, normalRegions[1], "antiking", false, false);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, areas[2], 5, 5, normalRegions[2], "xLoopLengths", false, false, RegionUtils.UP, false, true);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, areas[7], 5, 5, normalRegions[7], "childSudoku", false, false, RegionUtils.DOWN, false, true);
+                sudoku = Variants.add(sudoku, "palindrome", {area: areas[5], height: 6, width: 6, normalRegions: normalRegions[5], digitsRepeat: false, noGivens: true});
+                sudoku = Variants.add(sudoku, "palindrome", {area: areas[6], height: 6, width: 6, normalRegions: normalRegions[6], digitsRepeat: false, noGivens: true});
+                sudoku = Variants.add(sudoku, "antiking", {area: areas[0], height: 6, width: 6, normalRegions: normalRegions[0], digitsRepeat: false, noGivens: false});
+                sudoku = Variants.add(sudoku, "antiking", {area: areas[1], height: 6, width: 6, normalRegions: normalRegions[1], digitsRepeat: false, noGivens: false});
+                sudoku = Variants.add(sudoku, "xLoopLengths", {area: areas[2], height: 5, width: 5, normalRegions: normalRegions[2], digitsRepeat: false, hasHintPos: false, directions: RegionUtils.UP, noGivens: false, areForced: true});
+                sudoku = Variants.add(sudoku, "childSudoku", {area: areas[7], height: 5, width: 5, normalRegions: normalRegions[7], digitsRepeat: false, hasHintPos: false, directions: RegionUtils.DOWN, noGivens: false, areForced: true});
 
                 // INNER
                 let lines: number[][] = [
@@ -1563,7 +1562,7 @@ export class Creator {
                 return sudoku;
             },
 
-            threeSideBySide6x6(rule1: InsideRuleType | "none", rule2: InsideRuleType | "none", rule3: InsideRuleType | "none", pairSolve: ClueSolve, pairDisplay: ClueDisplay, ruleName: string): Sudoku {
+            threeSideBySide6x6(rule1: InsideVariantName | "none", rule2: InsideVariantName | "none", rule3: InsideVariantName | "none", pairSolve: ClueSolve, pairDisplay: ClueDisplay, ruleName: string): Sudoku {
                 let sudoku = new Sudoku(6, 20);
                 sudoku.name = `${rule1} - ${rule2} - ${rule3} joined with ${ruleName}`;
 
@@ -1579,13 +1578,13 @@ export class Creator {
                 }
 
                 if (rule1 !== "none") {
-                    sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.one, 6, 6, normalRegs.one, rule1, false, false);
+                    sudoku = Variants.add(sudoku, rule1, {area: areas.one, height: 6, width: 6, normalRegions: normalRegs.one, digitsRepeat: false, noGivens: false});
                 }
                 if (rule2 !== "none") {
-                    sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.two, 6, 6, normalRegs.two, rule2, false, false);
+                    sudoku = Variants.add(sudoku, rule2, {area: areas.two, height: 6, width: 6, normalRegions: normalRegs.two, digitsRepeat: false, noGivens: false});
                 }
                 if (rule3 !== "none") {
-                    sudoku = SudokuUtils.addBasicInsideRule(sudoku, areas.three, 6, 6, normalRegs.three, rule3, false, false);
+                    sudoku = Variants.add(sudoku, rule3, {area: areas.three, height: 6, width: 6, normalRegions: normalRegs.three, digitsRepeat: false, noGivens: false});
                 }
 
                 let pairs: [number, number][] = [
@@ -1614,7 +1613,7 @@ export class Creator {
                     let ruleCounts: {count: number, weight: number}[] = [ // rule counts in each sudoku separately
                         {count: 0, weight: 3}, {count: 1, weight: 14}, {count: 2, weight: 1},
                     ];
-                    let rules: [BasicRuleType, number][] = [
+                    let rules: [VariantName, number][] = [
                         ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
                         ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3],
                         ["evenOddSum", 3], ["evenPlusOddSum", 3], ["firstPairOfSameParitySum", 3],
@@ -1776,7 +1775,7 @@ export class Creator {
 
                 setRulesAndSizeIncrease(sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
                     let tooSame = true;
-                    let rulesToAdd: BasicRuleType[][] = [[], [], [], []];
+                    let rulesToAdd: VariantName[][] = [[], [], [], []];
                     while (tooSame) {
                         data.sizeIncrease = [0, 0, 0, 0];
                         for (let i = 0; i < sudokus.length; i++) {
@@ -1809,7 +1808,7 @@ export class Creator {
                                 }
 
                                 rulesToAdd[i].push(nextRule);
-                                if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
+                                if (Variants.isOutside(nextRule)) {
                                     data.sizeIncrease[i] = 1;
                                     data.sizeIncrease[(i + 3) % 4] = 1;
                                 }
@@ -1850,7 +1849,7 @@ export class Creator {
                             if (j !== 0) {
                                 sudokuName += " + ";
                             }
-                            sudokuName += Rule.translateRule(rules[j], "cz");
+                            sudokuName += Variants.translate(rules[j], "cz");
                         }
                         sudokuName += " ・ ";
                     }
@@ -1898,23 +1897,21 @@ export class Creator {
 
                         for (let j = 0; j < oneSudoku.rules.length; j++) {
                             let nextRule: any = oneSudoku.rules[j];
-                            let noGivens = Rule.CAN_HAVE_NO_GIVENS.indexOf(nextRule) !== -1;
-                            if (Rule.OUTSIDE_RULES.indexOf(nextRule) !== -1) {
+                            let noGivens = Variants.canHaveNoGivens(nextRule);
+                            if (Variants.isOutside(nextRule)) {
                                 let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
                                 let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
-                                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, nextRule,
-                                    false, false, dirs, noGivens, false, null, data.removePriorities.outsideRule);
+                                sudoku = Variants.add(sudoku, nextRule, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: dirs, noGivens, areForced: false, removePriority: data.removePriorities.outsideRule});
                             } else {
-                                if (Rule.INSIDE_RULES.indexOf(nextRule) === -1) {
+                                if (!Variants.isInside(nextRule)) {
                                     throw "Invalid rule type:" + nextRule;
                                 }
-                                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, nextRule,
-                                    false, noGivens, null, data.removePriorities.insideRule);
+                                sudoku = Variants.add(sudoku, nextRule, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, noGivens, removePriority: data.removePriorities.insideRule});
                             }
-                            if ( !sudoku.hasSolution && SudokuUtils.REQUIRE_HAS_SOLUTION_RULES.indexOf(nextRule) !== -1) {
+                            if ( !sudoku.hasSolution && Variants.requiresSolution(nextRule)) {
                                 return [sudoku, false];
                             }
-                            if ( !sudoku.hasTask && SudokuUtils.REQUIRE_HAS_TASK_RULES.indexOf(nextRule) !== -1) {
+                            if ( !sudoku.hasTask && Variants.requiresTask(nextRule)) {
                                 return [sudoku, false];
                             }
                         }
@@ -2284,7 +2281,7 @@ export class Creator {
                 sudoku = _this.tryBuildGlue(sudoku, sudokus, data);
 
                 if (sudoku.hasTask) {
-                    let rules: BasicRuleType[] = [];
+                    let rules: VariantName[] = [];
                     for (let i = 0; i < sudokus.length; i++) {
                         rules = rules.concat(sudokus[i].rules);
                     }
@@ -3577,7 +3574,7 @@ export class Creator {
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, height, width, [], "antiking", true, false);
+                sudoku = Variants.add(sudoku, "antiking", {area, height, width, normalRegions: [], digitsRepeat: true, noGivens: false});
 
                 let regionCreator = new RegionCreator(area, sudoku.width);
                 regionCreator.setRegionConditions(0.8, 1, true, maxSize, minSize, maxSize);
@@ -4140,7 +4137,7 @@ export class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "skyscraper", false, true);
+                sudoku = Variants.add(sudoku, "skyscraper", {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: true});
 
                 let skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
@@ -4233,7 +4230,7 @@ export class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.UP | RegionUtils.LEFT);
+                sudoku = Variants.add(sudoku, "xSkyscraperVisible", {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: RegionUtils.UP | RegionUtils.LEFT});
 
                 Builder.build(sudoku);
                 return sudoku;
@@ -4246,7 +4243,7 @@ export class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 63, [1, 1], 6, 6);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = Variants.add(sudoku, "xSkyscraperVisible", {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: RegionUtils.ALL_DIRS_4});
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(2000, 1, 2000);
@@ -4273,8 +4270,8 @@ export class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 6, 6, normalRegions, "diagonal", false, true);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 6, 6, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
+                sudoku = Variants.add(sudoku, "diagonal", {area, height: 6, width: 6, normalRegions, digitsRepeat: false, noGivens: true});
+                sudoku = Variants.add(sudoku, "xSkyscraperVisible", {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: RegionUtils.ALL_DIRS_8});
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(3000, 1, 3000);
@@ -4289,7 +4286,7 @@ export class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 31, [1, 1], 5, 5);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = Variants.add(sudoku, "xSkyscraperVisible", {area, height: 5, width: 5, normalRegions, digitsRepeat: false, hasHintPos: false, directions: RegionUtils.ALL_DIRS_4});
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(1000, 1, 1000);
@@ -4304,8 +4301,8 @@ export class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 31, [1, 1], 5, 5);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 5, 5);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, 5, 5, normalRegions, "diagonal", false, true);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 5, 5, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_8);
+                sudoku = Variants.add(sudoku, "diagonal", {area, height: 5, width: 5, normalRegions, digitsRepeat: false, noGivens: true});
+                sudoku = Variants.add(sudoku, "xSkyscraperVisible", {area, height: 5, width: 5, normalRegions, digitsRepeat: false, hasHintPos: false, directions: RegionUtils.ALL_DIRS_8});
 
                 sudoku.updateBoardPreset("task", area, 0);
                 Builder.build(sudoku);
@@ -4319,7 +4316,7 @@ export class Creator {
                 let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4)
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = Variants.add(sudoku, "xSkyscraperVisible", {area, height: 4, width: 4, normalRegions, digitsRepeat: false, hasHintPos: false, directions: RegionUtils.ALL_DIRS_4});
 
                 sudoku.updateBoardPreset("task", area, 0);
                 Builder.build(sudoku);
@@ -4333,7 +4330,7 @@ export class Creator {
                 let normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, 15, [1, 1], 4, 4);
 
                 let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
-                sudoku = SudokuUtils.addBasicOutsideRule(sudoku, area, 4, 4, normalRegions, "xSkyscraperVisible", false, false, RegionUtils.ALL_DIRS_4);
+                sudoku = Variants.add(sudoku, "xSkyscraperVisible", {area, height: 4, width: 4, normalRegions, digitsRepeat: false, hasHintPos: false, directions: RegionUtils.ALL_DIRS_4});
 
                 sudoku.updateBoardPreset("task", area, 0);
                 Builder.build(sudoku);

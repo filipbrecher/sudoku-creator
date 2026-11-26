@@ -7,6 +7,7 @@ import { Sudoku } from "../model/sudoku.js";
 import { Display } from "../rendering/display.js";
 import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
+import { Variants } from "../variants/index.js";
 
 
 export class Tournaments {
@@ -551,7 +552,7 @@ export class Tournaments {
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
                 let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), 6, 6, normalRegs, "antiknight", false, false);
+                sudoku = Variants.add(sudoku, "antiknight", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegs, digitsRepeat: false, noGivens: false});
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
                 sudoku.name = `${i + 1}) 6x6 antiknight`;
@@ -901,7 +902,7 @@ export class Tournaments {
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
                 let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG);
-                sudoku = SudokuUtils.addBasicInsideRule(sudoku, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), 6, 6, normalRegs, "antiking", false, false);
+                sudoku = Variants.add(sudoku, "antiking", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegs, digitsRepeat: false, noGivens: false});
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
                 sudoku.name = `${i + 1}) 6x6 antiking`;

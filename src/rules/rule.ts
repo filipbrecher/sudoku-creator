@@ -1,8 +1,8 @@
 import { Normal } from "../constraints/region/normal.js";
-import { BasicRuleType, ClueDisplay, CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, InsideRuleType, NullFreeHintValues, OutsideRuleType } from "../model/types.js";
-import { Display } from "../rendering/display.js";
+import { ClueDisplay, CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, NullFreeHintValues } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
+import { InsideVariantName, OutsideVariantName, VariantName } from "../variants/index.js";
 
 export class Rule {
 
@@ -88,143 +88,6 @@ export class Rule {
         [1, 1, 1, 1, 0, 1, 1, 1, 11, 10, 11, 11, 11, 11, 10, 11, 11, 11, 21, 20, 21, 21, 21, 21, 20, 21, 21, 21, 31, 30, 31, 31],
         [1, 2, 2, 1, 0, 1, 2, 2, 11, 10, 11, 12, 12, 11, 10, 11, 12, 12, 21, 20, 21, 22, 22, 21, 20, 21, 22, 22, 31, 30, 31, 32]
     ];
-
-
-    public static INCREASE_MARGIN_RULES: BasicRuleType[] = [
-        "outside", "childSudoku", "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
-    ]
-
-    // a getter, so that reading Display doesn't depend on the order in which the modules are loaded
-    public static get INCREASES_MARGIN_DISPLAY_FUNCTION(): ClueDisplay {
-        return Display.line.displayIncreaseMarginRule;
-    }
-
-    // "groupSum" only when digits do not repeat
-    public static CAN_HAVE_NO_GIVENS: BasicRuleType[] = [
-        "skyscraperFirstHidden", "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "evenPlusOddSum",
-        "starProduct", "xPositionValue", "nextToSmallest", "nextToBiggest", "outside",
-        "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
-        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
-        "childSudoku", "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
-        "lowerEstimate", "upperEstimate",
-        "greaterThanConsecutive", "greaterThanOrEqual", "kropki", "kropkiSquared",
-        "sum", "sumOrDifference", "sumThenDifference", "product", "quotient",
-        "makodoku", "quadruple", "groupSum",
-        "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-        "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "pointToSmallest", "pointToBiggest", "countNeighbors", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
-        "clone", "killer", "killerRepeat", "renban"
-    ];
-
-    public static INSIDE_RULES: InsideRuleType[] = [
-        "evenOrOdd", "evenAndOdd", "even", "odd", "lowerEstimate", "upperEstimate",
-        "antiferz", "antiking", "antiknight", "anticamel", "antignu", "antielephant",
-        "antikangaroo", "antigiraffe", "antizebra", "antibison", "antiantelope", "antiwizard", "antiAntiknight",
-        "disparity", "nonconsecutive", "consecutive", "greaterThanConsecutive", "greaterThanOrEqual",
-        "kropki", "antikropki", "fadedKropki", "twoThreeKropki", "doubleKropki", "kropkiSquared", "romanIntersection", "XV", "XVIXV",
-        "sum", "difference", "sumOrDifference", "sumThenDifference", "plusMinusLine", "product", "quotient",
-        "square", "prime", "squarePrime", "makodoku",
-        "quadruple", "quadro", "fullOrHalf", "groupSum", "quadSum", "clockface", "productInASquare",
-        "diagonal", "palindrome", "arithmeticSequence", "geometricSequence", "consecutiveLine", "thermometer", "thermometerUnoriented", "upAndDown",
-        "skyscraperArrow", "sumArrow", "meanArrow", "countTheEvenOnes", "countTheOddOnes", "countDifferentOnes",
-        "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection", "pointToSmallest", "pointToBiggest", "countNeighbors", "mines",
-        "fortress", "differencePyramid", "sumOrDifferencePyramid", "sumThenDifferencePyramid", "offset",
-        "extraRegion", "clone", "killer", "killerRepeat", "renban"
-    ];
-    public static OUTSIDE_RULES: OutsideRuleType[] = [
-        "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
-        "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "evenPlusOddSum", "firstPairOfSameParitySum",
-        "sandwich", "littleKiller", "starProduct",
-        "rossini", "xPositionValue", "xLoopLengths", "nextToSmallest", "nextToBiggest", "outside",
-        "firstSeenEven", "secondSeenEven", "firstSeenOdd", "secondSeenOdd", "firstSeenEvenOrFirstOdd", "secondSeenEvenOrSecondOdd",
-        "firstSeenEvenFirstOdd", "firstSeenEvenSecondOdd", "secondSeenEvenFirstOdd", "secondSeenEvenSecondOdd",
-        "secondSeenSameParity", "firstSeenOtherParity", "secondSeenOtherParity",
-        "childSudoku", "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
-    ];
-    public static BASIC_RULES: BasicRuleType[] = (<BasicRuleType[]>Rule.INSIDE_RULES).concat(<BasicRuleType[]>Rule.OUTSIDE_RULES);
-    
-    private static RULE_TRANSLATIONS: {type: BasicRuleType, en: string, cz: string}[] = [
-        {type: "skyscraper", en: "skyscraper", cz: "mrakodrapy"}, {type: "skyscraperVisible", en: "visible skyscraper", cz: "viditelné mrakodrapy"},
-        {type: "skyscraperFirstHidden", en: "first hidden skyscraper", cz: "první skryté mrakodrapy"},
-        {type: "xSkyscraperVisible", en: "X visible skyscraper", cz: "X viditelné mrakodrapy"},
-        {type: "outsideSum", en: "outside sum", cz: "vnější součty"}, {type: "outsideSumOfTwo", en: "outside sum of two", cz: "vnější dvojsoučty"},
-        {type: "outsideSumOfThree", en: "outside sum of three", cz: "vnější trojsoučty"}, {type: "xSum", en: "X sum", cz: "X sumy"},
-        {type: "evenOddSum", en: "outside sum of evens/odds", cz: "vnější sudé/liché součty"},
-        {type: "evenPlusOddSum", en: "outside sum of evens+odds", cz: "vnější sudé+liché součty"},
-        {type: "firstPairOfSameParitySum", en: "sum of the first pair of the same parity", cz: "součet první stejnoparitní dvojice"},
-        {type: "sandwich", en: "sandwich", cz: "sendvič"}, {type: "littleKiller", en: "little killer", cz: "zabijáček"},
-        {type: "starProduct", en: "star product", cz: "hvězdné součiny"}, {type: "rossini", en: "rossini", cz: "rossini"},
-        {type: "xPositionValue", en: "number at the Xth position", cz: "číslo na pozici X"}, {type: "xLoopLengths", en: "lengths of X loops", cz: "délky X cyklů"},
-        {type: "nextToSmallest", en: "next to smallest", cz: "vedle nejmenšího"}, {type: "nextToBiggest", en: "next to biggest", cz: "vedle největšího"},
-        {type: "outside", en: "outside", cz: "outside"},
-        {type: "firstSeenEven", en: "first seen even", cz: "první sudé"}, {type: "secondSeenEven", en: "second seen even", cz: "druhé sudé"},
-        {type: "firstSeenOdd", en: "first seen odd", cz: "první liché"}, {type: "secondSeenOdd", en: "second seen odd", cz: "druhé liché"},
-        {type: "firstSeenEvenOrFirstOdd", en: "first seen even or odd", cz: "první liché nebo sudé"},
-        {type: "secondSeenEvenOrSecondOdd", en: "second seen even or odd", cz: "druhé liché nebo sudé"},
-        {type: "firstSeenEvenFirstOdd", en: "first seen even and first seen odd", cz: "první sudé a první liché"},
-        {type: "firstSeenEvenSecondOdd", en: "first seen even and second seen odd", cz: "první sudé a druhé liché"},
-        {type: "secondSeenEvenFirstOdd", en: "second seen even and first seen odd", cz: "druhé sudé a první liché"},
-        {type: "secondSeenEvenSecondOdd", en: "second seen even and second seen odd", cz: "druhé sudé a druhé liché"},
-        {type: "secondSeenSameParity", en: "second seen same parity", cz: "druhé stejné parity"},
-        {type: "firstSeenOtherParity", en: "first seen other parity", cz: "první opačné parity"},
-        {type: "secondSeenOtherParity", en: "second seen other parity", cz: "druhé opačné parity"},
-        {type: "childSudoku", en: "child sudoku", cz: "dětské sudoku"}, {type: "neighbors", en: "neighbors", cz: "sousedi"},
-        {type: "neighbors2", en: "neighbors", cz: "sousedi"}, {type: "neighbors3", en: "neighbors", cz: "sousedi"},
-        {type: "neighbors4", en: "neighbors", cz: "sousedi"}, {type: "neighbors5", en: "neighbors", cz: "sousedi"},
-        {type: "evenOrOdd", en: "all even", cz: "sudoliché"}, {type: "evenAndOdd", en: "even and odd", cz: "sudé a liché"},
-        {type: "even", en: "even", cz: "sudé"}, {type: "odd", en: "odd", cz: "liché"},
-        {type: "lowerEstimate", en: "lower limit", cz: "spodní odhad"}, {type: "upperEstimate", en: "upper limit", cz: "horní odhad"},
-        {type: "antiferz", en: "antiferz", cz: "antiferz"}, {type: "antiking", en: "antiking", cz: "antiking"}, {type: "antiknight", en: "antiknight", cz: "antiknight"},
-        {type: "anticamel", en: "anticamel", cz: "anticamel"}, {type: "antignu", en: "antignu", cz: "antignu"}, {type: "antielephant", en: "antielephant", cz: "antielephant"},
-        {type: "antikangaroo", en: "antikangaroo", cz: "antikangaroo"}, {type: "antigiraffe", en: "antigiraffe", cz: "antigiraffe"},
-        {type: "antizebra", en: "antizebra", cz: "antizebra"}, {type: "antibison", en: "antibison", cz: "antibison"},
-        {type: "antiantelope", en: "antiantelope", cz: "antiantelope"}, {type: "antiwizard", en: "antiwizard", cz: "antiwizard"},
-        {type: "antiAntiknight", en: "anti-antiknight", cz: "anti-antiknight"},
-        {type: "disparity", en: "disparity", cz: "disparita"},
-        {type: "nonconsecutive", en: "non-consecutive", cz: "nesousledné"}, {type: "consecutive", en: "consecutive", cz: "sousledné"},
-        {type: "greaterThanConsecutive", en: "greater than consecutive", cz: "sousledné zobáčky"}, {type: "greaterThanOrEqual", en: "greater than or equal", cz: "(ne)rovnosti"},
-        {type: "kropki", en: "kropki", cz: "kropki"}, {type: "antikropki", en: "antikropki", cz: "antikropki"},
-        {type: "fadedKropki", en: "faded kropki", cz: "vybledlé kropki"},
-        {type: "twoThreeKropki", en: "2+3* kropki", cz: "2+3* kropki"}, {type: "doubleKropki", en: "double kropki", cz: "dvojnásobné kropki"},
-        {type: "kropkiSquared", en: "kropki squared", cz: "kropki na druhou"}, {type: "romanIntersection", en: "roman intersections", cz: "římské průniky"},
-        {type: "XV", en: "XV", cz: "XV"}, {type: "XVIXV", en: "X+VI+XV", cz: "X+VI+XV"}, {type: "sum", en: "sums", cz: "součty"},
-        {type: "difference", en: "differences", cz: "rozdíly"}, {type: "sumOrDifference", en: "sums or differences", cz: "součty nebo rozdíly"},
-        {type: "sumThenDifference", en: "sums then differences", cz: "součty potom rozdíly"}, {type: "plusMinusLine", en: "plus| minus- lines", cz: "plus| mínus- čáry"},
-        {type: "product", en: "products", cz: "součiny"}, {type: "quotient", en: "quotients", cz: "podíly"},
-        {type: "square", en: "squares", cz: "druhé mocniny"}, {type: "prime", en: "primes", cz: "prvočísla"},
-        {type: "squarePrime", en: "squares and primes", cz: "druhé mocniny a prvočísla"}, {type: "makodoku", en: "makodoku", cz: "makodoku"},
-        {type: "quadruple", en: "quadruples", cz: "čtveřice"}, {type: "quadro", en: "quadro", cz: "quadro"},
-        {type: "fullOrHalf", en: "full or half", cz: "full or half"}, {type: "groupSum", en: "2x2 sums", cz: "2x2 součty"},
-        {type: "quadSum", en: "quad sum", cz: "součtovka"}, {type: "clockface", en: "clockfaces ○↻ ●↺", cz: "ciferníky ○↻ ●↺"},
-        {type: "productInASquare", en: "product in a square", cz: "součiny ve čtverci"},
-        {type: "diagonal", en: "diagonal", cz: "diagonální"}, {type: "palindrome", en: "palindromes", cz: "palindromy"},
-        {type: "arithmeticSequence", en: "arithmetic sequences", cz: "aritmetické posloupnosti"},
-        {type: "geometricSequence", en: "geometric sequences", cz: "geometrické posloupnosti"},
-        {type: "consecutiveLine", en: "consecutive lines", cz: "sousledné na čáře"}, {type: "thermometer", en: "thermometers", cz: "teploměry"},
-        {type: "thermometerUnoriented", en: "unoriented thermometers", cz: "bezbaněčné teploměry"}, {type: "upAndDown", en: "up and down", cz: "nahoru a dolů"},
-        {type: "skyscraperArrow", en: "skyscraper arrows", cz: "mrakodrapové šipky"}, {type: "sumArrow", en: "sum arrows", cz: "součtové šipky"},
-        {type: "meanArrow", en: "mean arrows", cz: "průměrové šipky"},
-        {type: "countTheEvenOnes", en: "count the even ones", cz: "počet sudých"}, {type: "countTheOddOnes", en: "count the odd ones", cz: "počet lichých"},
-        {type: "countDifferentOnes", en: "count the different ones", cz: "počet různých"}, {type: "japaneseArrowDiagonal", en: "diagonal japanese arrows", cz: "diagonální japonské šipky"},
-        {type: "japaneseArrowAllDirs", en: "japanese arrows", cz: "japonské šipky"}, {type: "detection", en: "detection", cz: "detekce"},
-        {type: "pointToSmallest", en: "point to smallest", cz: "kde je nejmenší?"}, {type: "pointToBiggest", en: "point to biggest", cz: "kde je největší?"},
-        {type: "countNeighbors", en: "count neighbors", cz: "počet různých sousedů"}, {type: "mines", en: "mines", cz: "miny"},
-        {type: "fortress", en: "fortress", cz: "pevnosti"},
-        {type: "differencePyramid", en: "difference pyramid", cz: "rozdílová pyramida"}, {type: "sumOrDifferencePyramid", en: "sum or difference pyramid", cz: "pyramida součtů nebo rozdílů"},
-        {type: "sumThenDifferencePyramid", en: "sum then difference pyramid", cz: "pyramida součtů potom rozdílů"}, {type: "offset", en: "offset", cz: "odsazení"},
-        {type: "extraRegion", en: "extra regions", cz: "extra regiony"}, {type: "clone", en: "clones", cz: "klony"},
-        {type: "killer", en: "killer", cz: "killer"}, {type: "killerRepeat", en: "killer repeat", cz: "killer repeat"},
-        {type: "renban", en: "renban", cz: "renban"},
-    ];
-
-    public static translateRule(ruleType: BasicRuleType, language: "en" | "cz"): string {
-        for (let i = 0; i < Rule.RULE_TRANSLATIONS.length; i++) {
-            if (Rule.RULE_TRANSLATIONS[i].type === ruleType) {
-                return Rule.RULE_TRANSLATIONS[i][language];
-            }
-        }
-        throw "Translation doesn't exist for this basic rule: " + ruleType;
-    }
 
 
     public static getSolveType(binaries: number[], hintValues: HintValues): number {

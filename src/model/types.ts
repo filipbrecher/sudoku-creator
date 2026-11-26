@@ -1,14 +1,15 @@
 import { Frame } from "../rendering/frame.js";
 import { Square } from "../rendering/square.js";
+import { VariantName } from "../variants/index.js";
 
 
 
 // Creator.get.fourConnected
-export type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: BasicRuleType[], y: number, x: number};
+export type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: VariantName[], y: number, x: number};
 export type FourConnectDataType = {
     regionTypes: string[], regionTypeWeights: number[],
     ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,
-    rules: BasicRuleType[], ruleWeights: number[], noRulesName: string, incompatibleRules: BasicRuleType[][],
+    rules: VariantName[], ruleWeights: number[], noRulesName: string, incompatibleRules: VariantName[][],
     glues: string[], glueTranslations: string[], glueWeights: number[], checkForConnectionGlues: string[], glue: string,
     removePriorities: {sudokuBinary: number, insideRule: number, outsideRule: number, glueBinary: number},
     sizeIncrease: number[],
@@ -65,7 +66,7 @@ export type PerClueOptions = { [K in keyof ClueOptions]?: Required<ClueOptions>[
 export type BasicOptions = {
     size: number;
     binarySize?: number | number[] | null; // a number n means the digits 1-n, an array lists the digits; default: size
-    rules?: BasicRuleType[] | BasicRuleType | null; // default: no rules
+    rules?: VariantName[] | VariantName | null; // default: no rules
     regionType: NormalRegionType;
     subHeight?: number | null;
     subWidth?: number | null;
@@ -78,31 +79,6 @@ export type BasicOptions = {
     solverFlags?: number | null;
     builderFlags?: number | null;
 };
-
-export type BasicRuleType = InsideRuleType | OutsideRuleType;
-
-export type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstimate" | "upperEstimate" |
-    "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
-    "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" | "antiAntiknight" |
-    "disparity" | "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
-    "kropki" | "antikropki" | "fadedKropki" | "twoThreeKropki" | "doubleKropki" | "kropkiSquared" | "romanIntersection" |
-    "XV" | "XVIXV" | "sum" | "difference" | "sumOrDifference" | "sumThenDifference" | "plusMinusLine" | "product" | "quotient" |
-    "square" | "prime" | "squarePrime" | "makodoku" |
-    "quadruple" | "quadro" | "fullOrHalf" | "groupSum" | "quadSum" | "clockface" | "productInASquare" |
-    "diagonal" | "palindrome" | "arithmeticSequence" | "geometricSequence" | "consecutiveLine" | "thermometer" | "thermometerUnoriented" | "upAndDown" |
-    "skyscraperArrow" | "sumArrow" | "meanArrow" | "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes" |
-    "japaneseArrowDiagonal" | "japaneseArrowAllDirs" | "detection" | "pointToSmallest" | "pointToBiggest" | "countNeighbors" | "mines" |
-    "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" | "offset" |
-    "extraRegion" | "clone" | "killer" | "killerRepeat" | "renban";
-
-export type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
-    "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "evenPlusOddSum" | "firstPairOfSameParitySum" |
-    "sandwich" | "littleKiller" | "starProduct" |
-    "rossini" | "xPositionValue" | "xLoopLengths" | "nextToSmallest" | "nextToBiggest" | "outside" |
-    "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" |
-    "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" |
-    "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity" |
-    "childSudoku" | "neighbors" | "neighbors2" | "neighbors3" | "neighbors4" | "neighbors5";
 
 export type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
