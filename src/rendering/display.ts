@@ -829,9 +829,6 @@ export class Display {
         },
     }
 
-    public static single = {
-    }
-
     public static orthogonal = {
         displayLineNormal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             let square = frame.squares[region[0][0]][region[0][1]];

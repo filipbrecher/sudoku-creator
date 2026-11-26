@@ -1,5 +1,3 @@
-import { Display } from "../rendering/display.js";
-import { Solve } from "../rules/solve.js";
 import { Estimate } from "./cell/estimate.js";
 import { EstimateVariation } from "./cell/estimateVariation.js";
 import { Parity } from "./cell/parity.js";
@@ -119,7 +117,6 @@ export const SolveByName = {
         makodoku: Makodoku,
     },
     quad: {
-        ...Solve.quad,
         quadruple: Quadruple,
         quadro: Quadro,
         fullOrHalf: FullOrHalf,
@@ -129,7 +126,6 @@ export const SolveByName = {
         productInASquare: ProductInASquare,
     },
     line: {
-        ...Solve.line,
         antianti: AntiAnti,
         skyscraper: Skyscraper,
         skyscraperArrow: SkyscraperArrow,
@@ -188,7 +184,6 @@ export const SolveByName = {
         offset: Offset,
     },
     region: {
-        ...Solve.region,
         normal: Normal,
         clone: Clone,
         killer: Killer,
@@ -232,7 +227,6 @@ export const DisplayByName = {
         makodoku: Makodoku,
     },
     quad: {
-        ...Display.quad,
         quadruple: Quadruple,
         fullOrHalf: FullOrHalf,
         groupSum: GroupSum,
@@ -241,7 +235,6 @@ export const DisplayByName = {
         productInASquare: ProductInASquare,
     },
     line: {
-        ...Display.line,
         skyscraper: Skyscraper,
         skyscraperArrow: SkyscraperArrow,
         skyscraperVisible: SkyscraperVisible,
@@ -269,7 +262,6 @@ export const DisplayByName = {
         offset: Offset,
     },
     region: {
-        ...Display.region,
         normal: Normal,
         clone: Clone,
         killer: Killer,

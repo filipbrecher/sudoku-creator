@@ -1,14 +1,18 @@
 import { Display } from "../rendering/display.js";
 import { Frame } from "../rendering/frame.js";
 import { Rule } from "../rules/rule.js";
-import { Solve } from "../rules/solve.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Hint } from "./hint.js";
 import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
 
 export class Clue {
-    public _solve: ClueSolve = Solve.doNothing;
+    // the solve of a clue that doesn't restrict anything (was Solve.doNothing)
+    private static doNothing(flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null = null): null {
+        return null;
+    }
+
+    public _solve: ClueSolve = Clue.doNothing;
     private ruleFlags: number = Rule.flags.NO_FLAG;
     public _display: ClueDisplay = Display.none;
 

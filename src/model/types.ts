@@ -19,6 +19,13 @@ export type FourConnectDataType = {
 
 
 // Clue[clueType][rule].solve
+// The binaries a clue's solve gets are the cells of its region. What the region is depends on the folder of the constraint
+// (src/constraints/...):
+//   cell - one cell
+//   pair - always a pair of two cells
+//   quad - always four squares in the order from top left in the clockwise direction
+//   line - a line of cells which is considered to be in order (but the order may not matter for some rules), has length bigger than 1
+//   region - cells can be in any order and form an area of interconnected cells
 export type ClueSolve =
 // => number[] are values of possible hints. If it returns null, then nothing changed
     ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => HintValues) |
