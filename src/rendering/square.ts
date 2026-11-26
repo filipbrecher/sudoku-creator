@@ -1,4 +1,4 @@
-import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Frame } from "./frame.js";
 import { Style } from "./style.js";
 

@@ -1,4 +1,4 @@
-import { Style } from "../sudoku/rendering/style.js";
+import { Style } from "../rendering/style.js";
 import { ArrayUtils } from "./arrayUtils.js";
 import { RegionUtils } from "./regionUtils.js";
 

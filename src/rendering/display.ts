@@ -1,6 +1,6 @@
-import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
+import { GraphicUtils } from "../utils/graphicUtils.js";
 import { CellContent } from "./cellContent.js";
 import { Frame } from "./frame.js";
 import { Square } from "./square.js";

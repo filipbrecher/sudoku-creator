@@ -1,5 +1,5 @@
 import { BasicRuleType, ClueDisplay, CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, InsideRuleType, NullFreeHintValues, OutsideRuleType } from "../model/types.js";
-import { Display } from "../sudoku/rendering/display.js";
+import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { RegionRule } from "./regionRule.js";

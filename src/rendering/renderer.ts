@@ -1,10 +1,10 @@
 import { State } from "../model/state.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { CustomBinaryDisplay } from "./rendering/customBinaryDisplay.js";
-import { Display } from "./rendering/display.js";
-import { Frame } from "./rendering/frame.js";
-import { Style } from "./rendering/style.js";
+import { CustomBinaryDisplay } from "./customBinaryDisplay.js";
+import { Display } from "./display.js";
+import { Frame } from "./frame.js";
+import { Style } from "./style.js";
 
 export class Renderer {
 

@@ -1,5 +1,5 @@
-import { ClueDisplay } from "../../model/types.js";
-import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { ClueDisplay } from "../model/types.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Frame } from "./frame.js";
 
 export class CustomDisplay {

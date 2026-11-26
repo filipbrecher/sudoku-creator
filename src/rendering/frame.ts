@@ -1,4 +1,4 @@
-import { State } from "../../model/state.js";
+import { State } from "../model/state.js";
 import { Square } from "./square.js";
 
 export class Frame {
