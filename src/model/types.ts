@@ -1,5 +1,5 @@
-import { Frame } from "../rendering/frame.js";
-import { Square } from "../rendering/square.js";
+import { Frame } from "../sudoku/rendering/frame.js";
+import { Square } from "../sudoku/rendering/square.js";
 
 
 

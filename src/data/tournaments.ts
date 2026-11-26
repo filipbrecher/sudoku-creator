@@ -1,6 +1,6 @@
+import { Sudoku } from "../model/sudoku.js";
 import { Builder } from "../sudoku/builder.js";
 import { Creator } from "../sudoku/creator.js";
-import { Sudoku } from "../sudoku/data/sudoku.js";
 import { Display } from "../sudoku/rendering/display.js";
 import { Rule } from "../sudoku/rules/rule.js";
 import { Solve } from "../sudoku/rules/solve.js";

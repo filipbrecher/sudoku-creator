@@ -1,8 +1,8 @@
+import { Clue } from "../model/clue.js";
+import { Hint } from "../model/hint.js";
+import { Sudoku } from "../model/sudoku.js";
+import { BasicRuleType, ClueDisplay, ClueSolve, InsideRuleType, NormalRegionType, NullFreeHintValues, OutsideRuleType } from "../model/types.js";
 import { Builder } from "../sudoku/builder.js";
-import { Clue } from "../sudoku/data/clue.js";
-import { Hint } from "../sudoku/data/hint.js";
-import { Sudoku } from "../sudoku/data/sudoku.js";
-import { BasicRuleType, ClueDisplay, ClueSolve, InsideRuleType, NormalRegionType, NullFreeHintValues, OutsideRuleType } from "../sudoku/data/types.js";
 import { RegionCreator } from "../sudoku/regionCreator/regionCreator.js";
 import { Display } from "../sudoku/rendering/display.js";
 import { Rule } from "../sudoku/rules/rule.js";

@@ -1,7 +1,7 @@
+import { Sudoku } from "../model/sudoku.js";
+import { BasicRuleType } from "../model/types.js";
 import { Builder } from "../sudoku/builder.js";
 import { Creator } from "../sudoku/creator.js";
-import { Sudoku } from "../sudoku/data/sudoku.js";
-import { BasicRuleType } from "../sudoku/data/types.js";
 import { Rule } from "../sudoku/rules/rule.js";
 import { Solver } from "../sudoku/solver.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";

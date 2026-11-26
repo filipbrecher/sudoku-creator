@@ -1,6 +1,6 @@
+import { BasicRuleType, ClueDisplay, CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, InsideRuleType, NullFreeHintValues, OutsideRuleType } from "../../model/types.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { BasicRuleType, ClueDisplay, CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, InsideRuleType, NullFreeHintValues, OutsideRuleType } from "../data/types.js";
 import { Display } from "../rendering/display.js";
 import { RegionRule } from "./regionRule.js";
 

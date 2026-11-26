@@ -1,9 +1,9 @@
-import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { Builder } from "../builder.js";
-import { CustomBinaryDisplay } from "../rendering/customBinaryDisplay.js";
-import { CustomDisplay } from "../rendering/customDisplay.js";
-import { Rule } from "../rules/rule.js";
-import { Solver } from "../solver.js";
+import { Builder } from "../sudoku/builder.js";
+import { CustomBinaryDisplay } from "../sudoku/rendering/customBinaryDisplay.js";
+import { CustomDisplay } from "../sudoku/rendering/customDisplay.js";
+import { Rule } from "../sudoku/rules/rule.js";
+import { Solver } from "../sudoku/solver.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Clue } from "./clue.js";
 import { State } from "./state.js";
 import { BinaryDisplay, ClueDisplay, ClueSolve, HintValues } from "./types.js";

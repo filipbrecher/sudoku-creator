@@ -1,8 +1,8 @@
+import { State } from "../model/state.js";
+import { Sudoku } from "../model/sudoku.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Builder } from "./builder.js";
-import { State } from "./data/state.js";
-import { Sudoku } from "./data/sudoku.js";
 import { Renderer } from "./renderer.js";
 import { Rule } from "./rules/rule.js";
 import { Solve } from "./rules/solve.js";

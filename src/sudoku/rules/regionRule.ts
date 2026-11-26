@@ -1,6 +1,6 @@
+import { HintValues } from "../../model/types.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { HintValues } from "../data/types.js";
 import { Rule } from "./rule.js";
 
 export class RegionRule {

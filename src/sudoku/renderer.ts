@@ -1,6 +1,6 @@
+import { State } from "../model/state.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { State } from "./data/state.js";
 import { CustomBinaryDisplay } from "./rendering/customBinaryDisplay.js";
 import { Display } from "./rendering/display.js";
 import { Frame } from "./rendering/frame.js";

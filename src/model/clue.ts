@@ -1,9 +1,9 @@
-import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { Display } from "../rendering/display.js";
-import { Frame } from "../rendering/frame.js";
-import { Rule } from "../rules/rule.js";
-import { Solve } from "../rules/solve.js";
+import { Display } from "../sudoku/rendering/display.js";
+import { Frame } from "../sudoku/rendering/frame.js";
+import { Rule } from "../sudoku/rules/rule.js";
+import { Solve } from "../sudoku/rules/solve.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Hint } from "./hint.js";
 import { ClueDisplay, ClueSolve, HintValues } from "./types.js";
 

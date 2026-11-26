@@ -1,5 +1,5 @@
+import { BinaryDisplay } from "../../model/types.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { BinaryDisplay } from "../data/types.js";
 import { Square } from "./square.js";
 
 export class CustomBinaryDisplay {

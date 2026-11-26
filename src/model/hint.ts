@@ -1,5 +1,5 @@
-import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
 import { HintValues } from "./types.js";
 
 export class Hint {
