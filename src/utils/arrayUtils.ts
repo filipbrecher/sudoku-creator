@@ -1,4 +1,6 @@
-class ArrayUtils {
+import { BinaryUtils } from "./binaryUtils.js";
+
+export class ArrayUtils {
 
     public static createArray1d(length: number, value: any): any[] {
         let array = [];

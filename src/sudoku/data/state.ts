@@ -1,4 +1,8 @@
-class State {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { Hint } from "./hint.js";
+import { Sudoku } from "./sudoku.js";
+
+export class State {
     public sudoku: Sudoku;
 
     public board: (number | null)[]; // instance of binaries

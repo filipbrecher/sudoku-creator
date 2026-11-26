@@ -1,4 +1,8 @@
-class SingleRule {
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintValues } from "../data/types.js";
+import { Rule } from "./rule.js";
+
+export class SingleRule {
     // region - one cell
 
     // 1 means odd, 2 means even

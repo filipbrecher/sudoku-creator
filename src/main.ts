@@ -1,4 +1,15 @@
-class Main {
+import { Tournaments } from "./data/tournaments.js";
+import { Builder } from "./sudoku/builder.js";
+import { Creator } from "./sudoku/creator.js";
+import { Sudoku } from "./sudoku/data/sudoku.js";
+import { BasicRuleType, NormalRegionType } from "./sudoku/data/types.js";
+import { Renderer } from "./sudoku/renderer.js";
+import { LineRule } from "./sudoku/rules/lineRule.js";
+import { ArrayUtils } from "./utils/arrayUtils.js";
+import { GraphicUtils } from "./utils/graphicUtils.js";
+import { SudokuUtils } from "./utils/sudokuUtils.js";
+
+export class Main {
 
     public static create = {
         testRule(rule: BasicRuleType, noGivens: boolean, maxSolutionTries: number): void {

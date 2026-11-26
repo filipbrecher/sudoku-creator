@@ -1,4 +1,21 @@
-class Creator {
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
+import { GraphicUtils } from "../utils/graphicUtils.js";
+import { RegionUtils } from "../utils/regionUtils.js";
+import { SudokuUtils } from "../utils/sudokuUtils.js";
+import { Builder } from "./builder.js";
+import { State } from "./data/state.js";
+import { Sudoku } from "./data/sudoku.js";
+import { BasicRuleType, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, InsideRuleType, NormalRegionType, OutsideRuleType } from "./data/types.js";
+import { RegionCreator } from "./regionCreator/regionCreator.js";
+import { Renderer } from "./renderer.js";
+import { Display } from "./rendering/display.js";
+import { Style } from "./rendering/style.js";
+import { Rule } from "./rules/rule.js";
+import { Solve } from "./rules/solve.js";
+import { Solver } from "./solver.js";
+
+export class Creator {
     private _sudokus: Sudoku[] = [];
     public set nextSudoku(sudoku: Sudoku) {
         this._sudokus.push(sudoku);

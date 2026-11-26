@@ -1,4 +1,11 @@
-class Solve {
+import { HintValues } from "../data/types.js";
+import { LineRule } from "./lineRule.js";
+import { PairRule } from "./pairRule.js";
+import { QuadRule } from "./quadRule.js";
+import { RegionRule } from "./regionRule.js";
+import { SingleRule } from "./singleRule.js";
+
+export class Solve {
     public static doNothing(flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null = null): null {
         return null;
     }

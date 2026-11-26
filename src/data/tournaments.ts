@@ -1,5 +1,15 @@
+import { Builder } from "../sudoku/builder.js";
+import { Creator } from "../sudoku/creator.js";
+import { Sudoku } from "../sudoku/data/sudoku.js";
+import { Display } from "../sudoku/rendering/display.js";
+import { Rule } from "../sudoku/rules/rule.js";
+import { Solve } from "../sudoku/rules/solve.js";
+import { Solver } from "../sudoku/solver.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { SudokuUtils } from "../utils/sudokuUtils.js";
 
-class Tournaments {
+
+export class Tournaments {
 
     public static getNameWithPoints(position: number | null, name: string | null, point: number | string): string {
         let cz: string;

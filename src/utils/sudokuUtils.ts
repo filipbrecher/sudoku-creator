@@ -1,4 +1,17 @@
-class SudokuUtils {
+import { Builder } from "../sudoku/builder.js";
+import { Clue } from "../sudoku/data/clue.js";
+import { Hint } from "../sudoku/data/hint.js";
+import { Sudoku } from "../sudoku/data/sudoku.js";
+import { BasicRuleType, ClueDisplay, ClueSolve, InsideRuleType, NormalRegionType, NullFreeHintValues, OutsideRuleType } from "../sudoku/data/types.js";
+import { RegionCreator } from "../sudoku/regionCreator/regionCreator.js";
+import { Display } from "../sudoku/rendering/display.js";
+import { Rule } from "../sudoku/rules/rule.js";
+import { Solve } from "../sudoku/rules/solve.js";
+import { ArrayUtils } from "./arrayUtils.js";
+import { BinaryUtils } from "./binaryUtils.js";
+import { RegionUtils } from "./regionUtils.js";
+
+export class SudokuUtils {
 
     public static REQUIRE_HAS_SOLUTION_RULES: BasicRuleType[] = [
         "disparity", "productInASquare",

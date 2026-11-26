@@ -1,4 +1,14 @@
-class Builder {
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
+import { Clue } from "./data/clue.js";
+import { Hint } from "./data/hint.js";
+import { State } from "./data/state.js";
+import { Sudoku } from "./data/sudoku.js";
+import { Renderer } from "./renderer.js";
+import { Rule } from "./rules/rule.js";
+import { Solver } from "./solver.js";
+
+export class Builder {
 
     public static flags = {
         NO_FLAG: 0,

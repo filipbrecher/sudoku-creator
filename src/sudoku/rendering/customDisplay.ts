@@ -1,4 +1,8 @@
-class CustomDisplay {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { ClueDisplay } from "../data/types.js";
+import { Frame } from "./frame.js";
+
+export class CustomDisplay {
     private _display: ClueDisplay;
     private region: number[]; // cellIds
     private parameters: any[] | null; // any must not be null

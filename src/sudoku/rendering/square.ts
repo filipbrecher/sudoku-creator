@@ -1,4 +1,8 @@
-class Square {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { Frame } from "./frame.js";
+import { Style } from "./style.js";
+
+export class Square {
     public frame: Frame;
     private td: HTMLElement;
     private masterDiv: HTMLDivElement;

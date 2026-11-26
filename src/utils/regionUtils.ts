@@ -1,4 +1,8 @@
-class RegionUtils {
+import { RegionCreator } from "../sudoku/regionCreator/regionCreator.js";
+import { ArrayUtils } from "./arrayUtils.js";
+import { BinaryUtils } from "./binaryUtils.js";
+
+export class RegionUtils {
 
     public static readonly UP = 1;
     public static readonly RIGHT = RegionUtils.UP << 1;

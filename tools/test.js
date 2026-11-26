@@ -9,63 +9,82 @@
 //
 // Options: --slow (include the slow cases), --update, --verbose (list every case), --jobs N (cases run in
 // parallel, default: one per CPU core). Every case resets the seed, so the results don't depend on --jobs.
-"use strict";
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const vm = require("vm");
-const crypto = require("crypto");
-const {Worker, isMainThread, parentPort} = require("worker_threads");
+import fs from "fs";
+import os from "os";
+import path from "path";
+import crypto from "crypto";
+import {fileURLToPath, pathToFileURL} from "url";
+import {Worker, isMainThread, parentPort} from "worker_threads";
 
-const ROOT = path.join(__dirname, "..");
-const GOLDEN_FILE = path.join(__dirname, "golden.json");
+const TOOLS = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(TOOLS, "..");
+const GOLDEN_FILE = path.join(TOOLS, "golden.json");
 
 // ---- worker: loads the project once, then runs the cases it is sent ----
 
-// Loads the compiled scripts in the order index.html lists them, into one sandbox.
-// The sandbox gets a stand-in DOM (any property or call returns itself), a quiet console,
+// every .ts file under src/ except the page's entry point; compiled .js files without a .ts file are ignored
+function moduleFiles(dir) {
+    const files = [];
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            files.push(...moduleFiles(full));
+        } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts") && full !== path.join(ROOT, "src", "index.ts")) {
+            files.push(full.slice(0, -3) + ".js");
+        }
+    }
+    return files;
+}
+
+// The worker's own globals get a stand-in DOM (any property or call returns itself), a quiet console,
 // a seedable Math.random and a fake clock, so the results don't depend on the browser or the machine's speed.
-function loadProject() {
+// Then all modules are imported, and the cases run with every exported name in scope.
+async function loadProject() {
     const dom = new Proxy(function () {}, {
         get: (target, key) => key === Symbol.toPrimitive ? () => 0 : key === "length" ? 0 : dom,
         apply: () => dom,
         construct: () => dom,
         set: () => true,
     });
-    const quietConsole = {log() {}, info() {}, warn() {}, error() {}, table() {}, time() {}, timeEnd() {}};
-    const context = vm.createContext({console: quietConsole, document: dom, window: dom, getComputedStyle: dom});
-
-    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-    for (const [, file] of html.matchAll(/<script src="(src\/[^"]+\.js)"/g)) {
-        vm.runInContext(fs.readFileSync(path.join(ROOT, file), "utf8"), context, {filename: file});
+    globalThis.document = dom;
+    globalThis.window = dom;
+    globalThis.getComputedStyle = dom;
+    for (const method of ["log", "info", "warn", "error", "table", "time", "timeEnd"]) {
+        console[method] = () => {};
     }
-    vm.runInContext(`
-        // RegionCreator stops by elapsed time; every clock read advances the fake clock by 0.01 ms instead
-        let __clock = 0;
-        Date = class FakeDate {
-            constructor() { __clock += 0.01; this.time = __clock; }
-            getTime() { return this.time; }
-            static now() { return __clock += 0.01; }
-        };
-        globalThis.__reset = function (seed) {
-            __clock = 0;
-            let state = seed >>> 0;
-            Math.random = () => {
-                state = (state * 1664525 + 1013904223) >>> 0;
-                return state / 4294967296;
-            };
-            globalThis.__captured = [];
-        };
-        // batch functions don't return their sudokus, they hand them to a Creator
-        const __nextSudoku = Object.getOwnPropertyDescriptor(Creator.prototype, "nextSudoku");
-        Object.defineProperty(Creator.prototype, "nextSudoku", {
-            set(sudoku) { globalThis.__captured.push(sudoku); __nextSudoku.set.call(this, sudoku); },
-            configurable: true,
-        });
-        Builder.doPrint = false;
-        Builder.doPrintEach = false;
-    `, context, {filename: "tools/test.js (setup)"});
-    return context;
+    // RegionCreator stops by elapsed time; every clock read advances the fake clock by 0.01 ms instead
+    globalThis.Date = class FakeDate {
+        constructor() { clock.now += 0.01; this.time = clock.now; }
+        getTime() { return this.time; }
+        static now() { return clock.now += 0.01; }
+    };
+
+    const scope = {};
+    for (const file of moduleFiles(path.join(ROOT, "src"))) {
+        Object.assign(scope, await import(pathToFileURL(file).href));
+    }
+    // batch functions don't return their sudokus, they hand them to a Creator
+    const nextSudoku = Object.getOwnPropertyDescriptor(scope.Creator.prototype, "nextSudoku");
+    Object.defineProperty(scope.Creator.prototype, "nextSudoku", {
+        set(sudoku) { captured.push(sudoku); nextSudoku.set.call(this, sudoku); },
+        configurable: true,
+    });
+    scope.Builder.doPrint = false;
+    scope.Builder.doPrintEach = false;
+    return scope;
+}
+
+const clock = {now: 0};
+let captured = [];
+
+function reset(seed) {
+    clock.now = 0;
+    let state = seed >>> 0;
+    Math.random = () => {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+    };
+    captured = [];
 }
 
 function snapshotState(state) {
@@ -86,13 +105,13 @@ function snapshotSudoku(sudoku) {
     };
 }
 
-function runCase(context, code) {
-    context.__reset(1);
-    const start = Date.now();
+function runCase(scope, code) {
+    reset(1);
+    const start = performance.now();
     let snapshot;
     try {
-        const result = vm.runInContext(code, context, {filename: "case"});
-        const sudokus = context.__captured.slice();
+        const result = new Function(...Object.keys(scope), `return (${code});`)(...Object.values(scope));
+        const sudokus = captured.slice();
         if (result && result.clues && !sudokus.includes(result)) {
             sudokus.push(result);
         }
@@ -105,14 +124,14 @@ function runCase(context, code) {
         puzzles: snapshot.sudokus ? snapshot.sudokus.length : 0,
         built: snapshot.sudokus ? snapshot.sudokus.filter(sudoku => sudoku.hasTask).length : 0,
         error: snapshot.error,
-        ms: Date.now() - start,
+        ms: Math.round(performance.now() - start),
     };
 }
 
-function workerMain() {
-    const context = loadProject();
+async function workerMain() {
+    const scope = await loadProject();
     parentPort.on("message", ({index, code}) => {
-        parentPort.postMessage({index, result: runCase(context, code)});
+        parentPort.postMessage({index, result: runCase(scope, code)});
     });
     parentPort.postMessage({ready: true});
 }
@@ -124,8 +143,8 @@ function formatTime(ms) {
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function main() {
-    const cases = require("./cases.js");
+async function main() {
+    const {cases} = await import("./cases.js");
     const args = process.argv.slice(2);
     const update = args.includes("--update");
     const withSlow = update || args.includes("--slow");
@@ -228,7 +247,7 @@ function main() {
     const timer = setInterval(drawProgress, 1000);
     const workers = [];
     for (let i = 0; i < jobs; i++) {
-        const worker = new Worker(__filename);
+        const worker = new Worker(new URL(import.meta.url));
         workers.push(worker);
         worker.on("message", message => {
             if ( !message.ready) {

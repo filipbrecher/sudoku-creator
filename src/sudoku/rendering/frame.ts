@@ -1,4 +1,7 @@
-class Frame {
+import { State } from "../data/state.js";
+import { Square } from "./square.js";
+
+export class Frame {
     public state: State;
 
     public readonly sudokuHeight: number;

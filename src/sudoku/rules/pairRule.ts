@@ -1,4 +1,9 @@
-class PairRule {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { CommonSolveAllPairRule, HintValues, NullFreeHintValues } from "../data/types.js";
+import { Rule } from "./rule.js";
+
+export class PairRule {
     // region - always a pair of two cells
     
 

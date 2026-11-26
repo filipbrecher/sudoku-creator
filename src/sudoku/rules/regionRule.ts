@@ -1,4 +1,9 @@
-class RegionRule {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintValues } from "../data/types.js";
+import { Rule } from "./rule.js";
+
+export class RegionRule {
     // region - cells can be in any order and form an area of interconnected cells
 
 

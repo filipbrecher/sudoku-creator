@@ -1,4 +1,9 @@
-class CellContent {
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { Square } from "./square.js";
+import { Style } from "./style.js";
+
+export class CellContent {
     // these methods make a div to be inserted into masterDiv
 
     // b is border, bg is background

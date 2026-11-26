@@ -1,4 +1,8 @@
-class CustomBinaryDisplay {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryDisplay } from "../data/types.js";
+import { Square } from "./square.js";
+
+export class CustomBinaryDisplay {
     private _display: BinaryDisplay;
     private region: number[]; // cellIds
     private parameters: any[] | null; // any must not be null

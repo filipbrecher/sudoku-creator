@@ -1,4 +1,10 @@
-class LineRule {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintValues } from "../data/types.js";
+import { RegionRule } from "./regionRule.js";
+import { Rule } from "./rule.js";
+
+export class LineRule {
     // region - a line of cells which is considered to be in order (but the order may not matter for some rules), has length bigger than 1
 
 

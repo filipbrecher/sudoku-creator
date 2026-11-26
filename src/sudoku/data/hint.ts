@@ -1,4 +1,8 @@
-class Hint {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintValues } from "./types.js";
+
+export class Hint {
 
     public readonly isSavedInBoard: boolean;
     // hintValues saved in this object, hint values saved in the board are not saved here

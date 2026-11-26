@@ -1,4 +1,4 @@
-class Style {
+export class Style {
     public static readonly DEFAULT_CELL_SIZE = 50;
 
     public static readonly DEFAULT_NAME_FONT_SIZE = 13;

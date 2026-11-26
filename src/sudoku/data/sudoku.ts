@@ -1,4 +1,14 @@
-class Sudoku {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { Builder } from "../builder.js";
+import { CustomBinaryDisplay } from "../rendering/customBinaryDisplay.js";
+import { CustomDisplay } from "../rendering/customDisplay.js";
+import { Rule } from "../rules/rule.js";
+import { Solver } from "../solver.js";
+import { Clue } from "./clue.js";
+import { State } from "./state.js";
+import { BinaryDisplay, ClueDisplay, ClueSolve, HintValues } from "./types.js";
+
+export class Sudoku {
     public name: string | null = null;
     public renderScope: {from: {y: number, x: number}, to: {y: number, x: number}} | null = null; // anything outside the renderScope won't be rendered
     public renderMargin: [number, number, number, number] | null = null; // [up, right, down, left] - units in square cell widths

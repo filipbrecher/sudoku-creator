@@ -1,7 +1,7 @@
 // Cases for tools/test.js: each is code that builds puzzles (it returns a Sudoku or hands Sudokus to a Creator).
 // Taken from the puzzle calls in Main.main. Add new puzzles here, then run `npm run test:update`.
 
-module.exports = {
+export const cases = {
     // under 5 s each; run by `npm test`
     fast: [
         "PuzzleBatches.create.regionAndLineSmall66(2)",

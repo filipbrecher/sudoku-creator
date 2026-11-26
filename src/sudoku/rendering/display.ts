@@ -1,4 +1,12 @@
-class Display {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { CellContent } from "./cellContent.js";
+import { Frame } from "./frame.js";
+import { Square } from "./square.js";
+import { Style } from "./style.js";
+
+export class Display {
     
     // binary displays must be of type: 
     //      (square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null) => void;

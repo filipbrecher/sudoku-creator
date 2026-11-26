@@ -1,4 +1,8 @@
-class GraphicUtils {
+import { Style } from "../sudoku/rendering/style.js";
+import { ArrayUtils } from "./arrayUtils.js";
+import { RegionUtils } from "./regionUtils.js";
+
+export class GraphicUtils {
     private static romanNumeralLookup: {size: number, symbol: string}[] = [
         {size: 1000, symbol: "M"},{size: 900, symbol: "CM"},{size: 500, symbol: "D"},{size: 400, symbol: "CD"},
         {size: 100, symbol: "C"},{size: 90, symbol: "XC"},{size: 50, symbol: "L"},{size: 40, symbol: "XL"},

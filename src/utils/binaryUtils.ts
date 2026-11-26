@@ -1,4 +1,6 @@
-class BinaryUtils {
+import { ArrayUtils } from "./arrayUtils.js";
+
+export class BinaryUtils {
 
     public static countBits32(binary: number): number {
         binary = binary - ((binary >>> 1) & 0x55555555);

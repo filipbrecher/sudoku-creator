@@ -1,4 +1,13 @@
-class Clue {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { Display } from "../rendering/display.js";
+import { Frame } from "../rendering/frame.js";
+import { Rule } from "../rules/rule.js";
+import { Solve } from "../rules/solve.js";
+import { Hint } from "./hint.js";
+import { ClueDisplay, ClueSolve, HintValues } from "./types.js";
+
+export class Clue {
     public _solve: ClueSolve = Solve.doNothing;
     private ruleFlags: number = Rule.flags.NO_FLAG;
     public _display: ClueDisplay = Display.none;

@@ -1,4 +1,10 @@
-class QuadRule {
+import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { CommonSolveAllQuadRule, HintValues, NullFreeHintValues } from "../data/types.js";
+import { RegionRule } from "./regionRule.js";
+import { Rule } from "./rule.js";
+
+export class QuadRule {
     // region - always four squares in the order from top left in the clockwise direction
     
 

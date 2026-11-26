@@ -1,4 +1,4 @@
-class RegionCreatorUtils {
+export class RegionCreatorUtils {
 
     public static createArray1d(length: number, value: any): any[] {
         let array = [];

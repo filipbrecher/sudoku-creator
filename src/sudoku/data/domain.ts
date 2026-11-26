@@ -1,4 +1,4 @@
-class Domain {
+export class Domain {
 
     
 

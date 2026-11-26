@@ -1,5 +1,7 @@
+import { RegionCreatorUtils } from "./regionCreatorUtils.js";
+
 // state shared by the packability check
-type RegionCreatorPacking = {
+export type RegionCreatorPacking = {
     fieldSizes: number[];       // free cells left in each field
     sizesToPack: number[];      // sizes of the regions that still have to fit
     necessaryFields: number[];  // fields that must be filled exactly
@@ -7,18 +9,18 @@ type RegionCreatorPacking = {
 };
 
 // fields a region fits in, grouped by field size: fields[i] all have sizes[i] free cells
-type RegionCreatorFieldGroups = {
+export type RegionCreatorFieldGroups = {
     sizes: number[];
     fields: number[][];
     space: number;  // how many regions of the checked size fit into all of the fields together
 };
 
-type RegionCreatorMode =
+export type RegionCreatorMode =
     "default" |   // randomly choose the next cell of a region from all possible neighbors
     "spaghetti" | // minimize cell neighbors from the same regions
     "blob";       // generate circle/clump-like regions
 
-class RegionCreator {
+export class RegionCreator {
 
     public doLog: boolean = false;
     public maxOneTime: number = 1;

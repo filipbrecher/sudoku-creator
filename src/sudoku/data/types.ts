@@ -1,8 +1,11 @@
+import { Frame } from "../rendering/frame.js";
+import { Square } from "../rendering/square.js";
+
 
 
 // Creator.get.fourConnected
-type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: BasicRuleType[], y: number, x: number};
-type FourConnectDataType = {
+export type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: BasicRuleType[], y: number, x: number};
+export type FourConnectDataType = {
     regionTypes: string[], regionTypeWeights: number[],
     ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,
     rules: BasicRuleType[], ruleWeights: number[], noRulesName: string, incompatibleRules: BasicRuleType[][],
@@ -16,27 +19,27 @@ type FourConnectDataType = {
 
 
 // Clue[clueType][rule].solve
-type ClueSolve =
+export type ClueSolve =
 // => number[] are values of possible hints. If it returns null, then nothing changed
     ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => HintValues) |
     ((flags: number, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => HintValues) |
     ((flags: number, binaries: number[], maxBinary: number) => void);
 
 // Clue[clueType][rule].display and custom sudoku renders
-type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
+export type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
 // for renderer
-type BinaryDisplay = (square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null) => void;
+export type BinaryDisplay = (square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null) => void;
 
 // Hint
-type NullFreeHintValues = number[] | string[];
-type HintValues = number[] | string[] | null;
-type HintValue = number | string;
+export type NullFreeHintValues = number[] | string[];
+export type HintValues = number[] | string[] | null;
+export type HintValue = number | string;
 
 
 // Rule
-type BasicRuleType = InsideRuleType | OutsideRuleType;
+export type BasicRuleType = InsideRuleType | OutsideRuleType;
 
-type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstimate" | "upperEstimate" |
+export type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstimate" | "upperEstimate" |
     "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" |
     "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard" | "antiAntiknight" |
     "disparity" | "nonconsecutive" | "consecutive" | "greaterThanConsecutive" | "greaterThanOrEqual" |
@@ -50,7 +53,7 @@ type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstima
     "fortress" | "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid" | "offset" |
     "extraRegion" | "clone" | "killer" | "killerRepeat" | "renban";
 
-type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
+export type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible" |
     "outsideSum" | "outsideSumOfTwo" | "outsideSumOfThree" | "xSum" | "evenOddSum" | "evenPlusOddSum" | "firstPairOfSameParitySum" |
     "sandwich" | "littleKiller" | "starProduct" |
     "rossini" | "xPositionValue" | "xLoopLengths" | "nextToSmallest" | "nextToBiggest" | "outside" |
@@ -59,13 +62,13 @@ type OutsideRuleType = "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidd
     "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity" |
     "childSudoku" | "neighbors" | "neighbors2" | "neighbors3" | "neighbors4" | "neighbors5";
 
-type NormalRegionType = "none" | "region" | "irregular" | "scattered";
+export type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
 // Rule.common
-type CommonBruteforceRule = { getHint(binaries: number[]): HintValue, assessHintLimit(binaries: number[], hintValue: HintValue): boolean };
-type CommonSolveHintRule = { getHint(binaries: number[]): HintValue };
-type CommonSolveAllRule = { solveBinaries(binaries: number[], fullBinary: number, hintValue: HintValue, parameters: any[]): void };
+export type CommonBruteforceRule = { getHint(binaries: number[]): HintValue, assessHintLimit(binaries: number[], hintValue: HintValue): boolean };
+export type CommonSolveHintRule = { getHint(binaries: number[]): HintValue };
+export type CommonSolveAllRule = { solveBinaries(binaries: number[], fullBinary: number, hintValue: HintValue, parameters: any[]): void };
 
-type CommonSolveAllQuadRule = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
-type CommonSolveAllPairRule = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
+export type CommonSolveAllQuadRule = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
+export type CommonSolveAllPairRule = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
 
