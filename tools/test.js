@@ -3,23 +3,24 @@
 // tools/golden.json, so a refactor can be checked to not change any generated puzzle.
 //
 //   npm test                    compile, then run the fast cases
-//   npm run test:slow           also run the slow cases (takes several minutes)
+//   npm run test:slow           also run the slow cases
 //   npm run test:update         compile, then write the current results of all cases into tools/golden.json
-//   node tools/test.js <text>   only run the cases whose code contains <text> (add --slow to include slow ones)
+//   node tools/test.js <text>   only run the cases whose code contains <text>
+//
+// Options: --slow (include the slow cases), --update, --verbose (list every case), --jobs N (cases run in
+// parallel, default: one per CPU core). Every case resets the seed, so the results don't depend on --jobs.
 "use strict";
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const vm = require("vm");
 const crypto = require("crypto");
+const {Worker, isMainThread, parentPort} = require("worker_threads");
 
 const ROOT = path.join(__dirname, "..");
 const GOLDEN_FILE = path.join(__dirname, "golden.json");
-const cases = require("./cases.js");
 
-const args = process.argv.slice(2);
-const update = args.includes("--update");
-const withSlow = update || args.includes("--slow");
-const filter = args.find(arg => !arg.startsWith("--"));
+// ---- worker: loads the project once, then runs the cases it is sent ----
 
 // Loads the compiled scripts in the order index.html lists them, into one sandbox.
 // The sandbox gets a stand-in DOM (any property or call returns itself), a quiet console,
@@ -99,9 +100,8 @@ function runCase(context, code) {
     } catch (error) {
         snapshot = {error: String(error)};
     }
-    const json = JSON.stringify(snapshot);
     return {
-        hash: crypto.createHash("sha1").update(json).digest("hex").slice(0, 16),
+        hash: crypto.createHash("sha1").update(JSON.stringify(snapshot)).digest("hex").slice(0, 16),
         puzzles: snapshot.sudokus ? snapshot.sudokus.length : 0,
         built: snapshot.sudokus ? snapshot.sudokus.filter(sudoku => sudoku.hasTask).length : 0,
         error: snapshot.error,
@@ -109,16 +109,70 @@ function runCase(context, code) {
     };
 }
 
+function workerMain() {
+    const context = loadProject();
+    parentPort.on("message", ({index, code}) => {
+        parentPort.postMessage({index, result: runCase(context, code)});
+    });
+    parentPort.postMessage({ready: true});
+}
+
+// ---- main thread: hands out the cases, shows progress, compares with golden.json ----
+
+function formatTime(ms) {
+    const seconds = Math.floor(ms / 1000);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 function main() {
+    const cases = require("./cases.js");
+    const args = process.argv.slice(2);
+    const update = args.includes("--update");
+    const withSlow = update || args.includes("--slow");
+    const verbose = args.includes("--verbose");
+    const jobsIndex = args.indexOf("--jobs");
+    const jobsArg = jobsIndex >= 0 ? Number(args[jobsIndex + 1]) : NaN;
+    const filter = args.find((arg, i) => !arg.startsWith("--") && !(jobsIndex >= 0 && i === jobsIndex + 1));
+
     const golden = fs.existsSync(GOLDEN_FILE) ? JSON.parse(fs.readFileSync(GOLDEN_FILE, "utf8")) : {};
     const selected = cases.fast.concat(withSlow ? cases.slow : []).filter(code => !filter || code.includes(filter));
-    const context = loadProject();
+    const jobs = Math.max(1, Math.min(selected.length, jobsArg > 0 ? jobsArg : os.availableParallelism()));
 
-    const results = {};
-    let changed = 0, added = 0;
+    const results = new Array(selected.length);
+    const running = new Map(); // worker -> {code, start}
+    let next = 0, done = 0, changed = 0, added = 0;
     const totalStart = Date.now();
-    for (const code of selected) {
-        const result = results[code] = runCase(context, code);
+    const interactive = process.stdout.isTTY;
+
+    // the progress line is redrawn in place; other output is printed above it
+    function progressLine() {
+        let longest = null;
+        for (const run of running.values()) {
+            if (longest === null || run.start < longest.start) {
+                longest = run;
+            }
+        }
+        let line = `[${String(done).padStart(String(selected.length).length)}/${selected.length}] ${formatTime(Date.now() - totalStart)}`;
+        if (longest !== null) {
+            line += `  running ${((Date.now() - longest.start) / 1000).toFixed(0)} s: ${longest.code}`;
+        }
+        return line.slice(0, (process.stdout.columns || 120) - 1);
+    }
+    function drawProgress() {
+        if (interactive) {
+            process.stdout.write("\r\x1b[2K" + progressLine());
+        }
+    }
+    function print(text) {
+        if (interactive) {
+            process.stdout.write("\r\x1b[2K");
+        }
+        console.log(text);
+        drawProgress();
+    }
+
+    function report(index, result) {
+        const code = selected[index];
         const expected = golden[code];
         let status = "ok";
         if ( !expected) {
@@ -128,30 +182,80 @@ function main() {
             status = "CHANGED";
             changed++;
         }
-        const details = result.error ? `error: ${result.error.slice(0, 100)}` : `${result.built}/${result.puzzles} built`;
-        if (status !== "ok" || args.includes("--verbose")) {
-            console.log(`${status.padEnd(8)} ${String(result.ms).padStart(6)} ms  ${code}  (${details})`);
+        if (status !== "ok" || verbose) {
+            const details = result.error ? `error: ${result.error.slice(0, 100)}` : `${result.built}/${result.puzzles} built`;
+            print(`${status.padEnd(8)} ${String(result.ms).padStart(6)} ms  ${code}  (${details})`);
         }
     }
-    const seconds = ((Date.now() - totalStart) / 1000).toFixed(1);
 
-    if (update) {
-        const merged = {};
-        for (const code of cases.fast.concat(cases.slow)) {
-            const result = results[code] || golden[code];
-            if (result) {
-                merged[code] = {hash: result.hash, puzzles: result.puzzles, built: result.built, ...(result.error ? {error: result.error} : {})};
-            }
+    function finish(workers) {
+        clearInterval(timer);
+        workers.forEach(worker => worker.terminate());
+        if (interactive) {
+            process.stdout.write("\r\x1b[2K");
         }
-        fs.writeFileSync(GOLDEN_FILE, JSON.stringify(merged, null, 2) + "\n");
-        console.log(`Wrote ${Object.keys(merged).length} cases to tools/golden.json (${seconds} s).`);
-        return;
+        const seconds = ((Date.now() - totalStart) / 1000).toFixed(1);
+        if (update) {
+            const merged = {};
+            for (const code of cases.fast.concat(cases.slow)) {
+                const index = selected.indexOf(code);
+                const result = index >= 0 ? results[index] : golden[code];
+                if (result) {
+                    merged[code] = {hash: result.hash, puzzles: result.puzzles, built: result.built, ...(result.error ? {error: result.error} : {})};
+                }
+            }
+            fs.writeFileSync(GOLDEN_FILE, JSON.stringify(merged, null, 2) + "\n");
+            console.log(`Wrote ${Object.keys(merged).length} cases to tools/golden.json (${seconds} s, ${jobs} jobs).`);
+            return;
+        }
+        const unchanged = selected.length - changed - added;
+        console.log(`${unchanged} unchanged, ${changed} changed, ${added} without a golden result, in ${seconds} s (${jobs} jobs).`);
+        if (changed > 0 || added > 0) {
+            process.exitCode = 1;
+        }
     }
-    const unchanged = selected.length - changed - added;
-    console.log(`${unchanged} unchanged, ${changed} changed, ${added} without a golden result, in ${seconds} s.`);
-    if (changed > 0 || added > 0) {
-        process.exitCode = 1;
+
+    function sendNext(worker) {
+        if (next >= selected.length) {
+            running.delete(worker);
+            return;
+        }
+        const index = next++;
+        running.set(worker, {code: selected[index], start: Date.now()});
+        worker.postMessage({index, code: selected[index]});
+    }
+
+    const timer = setInterval(drawProgress, 1000);
+    const workers = [];
+    for (let i = 0; i < jobs; i++) {
+        const worker = new Worker(__filename);
+        workers.push(worker);
+        worker.on("message", message => {
+            if ( !message.ready) {
+                results[message.index] = message.result;
+                done++;
+                report(message.index, message.result);
+            }
+            sendNext(worker);
+            drawProgress();
+            if (done === selected.length) {
+                finish(workers);
+            }
+        });
+        worker.on("error", error => {
+            clearInterval(timer);
+            workers.forEach(other => other.terminate());
+            console.error("\n" + (error && error.stack || error));
+            process.exitCode = 1;
+        });
+    }
+    if (selected.length === 0) {
+        finish(workers);
     }
 }
 
-main();
+if (isMainThread) {
+    main();
+} else {
+    workerMain();
+}
