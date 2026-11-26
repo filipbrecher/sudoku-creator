@@ -313,7 +313,7 @@ export class Creator {
 
         basic(options: BasicOptions): Sudoku {
             let {size, rules = null, regionType, subHeight = null, subWidth = null, noGivens = null, outsideCluesAreForced = null,
-                diagonalOutsideClues = null, solutionTries = null, givens = null, levels = null, builderFlags = null} = options;
+                diagonalOutsideClues = null, solutionTries = null, givens = null, levels = null, require = null} = options;
             const binarySize = options.binarySize ?? size;
             if (noGivens === null) {
                 noGivens = false;
@@ -416,8 +416,8 @@ export class Creator {
                 sudoku.name = null;
             }
 
-            if (builderFlags !== null) {
-                sudoku.updateBuilderFlags(builderFlags);
+            if (require !== null) {
+                sudoku.updateRequire(require);
             }
             if (levels !== null) {
                 sudoku.updateLevels(levels);
@@ -498,7 +498,7 @@ export class Creator {
                 sudoku.updateBoardPreset("task", area, taskDefaults);
                 sudoku.updateLevels({normal: "triples"});
                 if (taskRequire) {
-                    sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
+                    sudoku.updateRequire([{normal: "doubles"}]);
                 }
                 sudoku.updateBuilderTries(10000, 1, 10000);
                 Builder.build(sudoku);
@@ -3918,7 +3918,7 @@ export class Creator {
                 sudoku.addCustomDisplay(Normal.displayGreyBackground, areaOut);
 
                 sudoku.updateBuilderTries(100, 30, 3000);
-                sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
+                sudoku.updateRequire([{normal: "doubles"}]);
                 Builder.build(sudoku);
                 return sudoku;
             },
@@ -3972,7 +3972,7 @@ export class Creator {
 
                 sudoku.updateBoardPreset("task", [109], 0);
                 sudoku.updateBuilderTries(100, 30, 3000);
-                sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
+                sudoku.updateRequire([{normal: "doubles"}]);
                 Builder.build(sudoku);
                 return sudoku;
             },
@@ -4578,7 +4578,7 @@ export class Creator {
                 sudoku.updateBoardPreset("task", linesArea, 0);
 
                 sudoku.updateLevels({normal: "doubles"});
-                sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
+                sudoku.updateRequire([{normal: "doubles"}]);
                 sudoku.updateBuilderTries(10000, 1, 10000);
                 Builder.build(sudoku);
                 return sudoku;

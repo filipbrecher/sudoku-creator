@@ -77,7 +77,7 @@ export type BasicOptions = {
     solutionTries?: number | null; // default: 200
     givens?: {min: number | null, max: number | null} | number | null; // maxGivens by default, you need to use {..} to give min givens
     levels?: Levels | null; // strategy levels of the sudoku (see engine/levels.ts)
-    builderFlags?: number | null;
+    require?: Levels[] | null; // levels the task must need (see Sudoku.require)
 };
 
 export type NormalRegionType = "none" | "region" | "irregular" | "scattered";

@@ -14,7 +14,7 @@ export class Clue {
     }
 
     public _solve: ClueSolve = Clue.doNothing;
-    private levels: Levels = {};
+    public readonly levels: Levels = {}; // the strategy levels of this clue (the sudoku's levels win)
     private lastSudokuLevels: Levels | null = null; // resolveLevels is cached for the last sudoku levels object
     private lastResolvedLevels: ResolvedLevels | null = null;
     public _display: ClueDisplay = Display.none;

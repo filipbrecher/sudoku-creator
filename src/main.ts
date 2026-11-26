@@ -141,7 +141,7 @@ export class Main {
 
             sudoku.updateBuilderTries(1, null, null);
 
-            Builder.build(sudoku, sudoku.builderFlags);
+            Builder.build(sudoku);
             Renderer.renderStandardized(sudoku.solutionWithTaskClues);
             Renderer.renderStandardized(sudoku.task);
         },

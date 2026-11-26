@@ -1,5 +1,4 @@
 import { Creator } from "../creation/creator.js";
-import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
 import { Sudoku } from "../model/sudoku.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
@@ -109,7 +108,7 @@ export class PuzzleBatches {
                 creator.nextSudoku = sudoku;
             }
             for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
+                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
                 sudoku.name += " - nejtěžší";
                 creator.nextSudoku = sudoku;
             }

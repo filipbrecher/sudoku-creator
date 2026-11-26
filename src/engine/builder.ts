@@ -5,7 +5,7 @@ import { Sudoku } from "../model/sudoku.js";
 import { Renderer } from "../rendering/renderer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { Levels, levelOf } from "./levels.js";
+import { LevelAxes, LevelAxis, Levels } from "./levels.js";
 import { Solver } from "./solver.js";
 
 export class Builder {
@@ -14,7 +14,6 @@ export class Builder {
         NO_FLAG: 0,
         BUILD_ONLY_SOLUTION: 1,
         BUILD_ONLY_TASK: 2,
-        TASK_REQUIRE: 16, // the task must not be solvable with easier levels, see Builder.task.getBasicLevels
     }
 
     public static defaultTries: {
@@ -121,23 +120,46 @@ export class Builder {
             ));
         },
 
-        // TASK_REQUIRE: the levels of the basic solve, which must not solve the task.
-        // With the bruteforce solver only the solver goes back to "normal" and the other levels are kept;
-        // otherwise the basic solve uses singles only.
-        // Throws if no task could ever meet the requirement.
-        getBasicLevels(sudoku: Sudoku): Levels {
-            let solverLevel = levelOf(sudoku.levels, "solver");
-            if (solverLevel === "baby" || solverLevel === "child") {
-                throw "TaskRequireError: TASK_REQUIRE can't be used with the baby or child solver, they are easier than the basic solve.";
+        // sudoku.require: the levels the task is checked with, one for each required level that isn't the easiest of its
+        // axis: the sudoku's levels with that axis lowered to the level before the required one. The task must not be
+        // solved with any of them. Throws if a required level is harder than the level that is set.
+        getRequireFallbacks(sudoku: Sudoku): Levels[] {
+            let fallbacks: Levels[] = [];
+            for (const requirement of sudoku.require) {
+                for (const axis of <LevelAxis[]>Object.keys(requirement)) {
+                    const order: readonly string[] = LevelAxes[axis].order;
+                    const required = requirement[axis]!;
+                    const index = order.indexOf(required);
+                    if (index === -1) {
+                        throw `RequireError: "${required}" is not a level of ${axis}.`;
+                    }
+                    const setIndex = Builder.task.getSetLevelIndex(sudoku, axis);
+                    if (index > setIndex) {
+                        throw `RequireError: the required ${axis} level "${required}" is harder than the level that is set ("${order[setIndex]}").`;
+                    }
+                    if (index === 0) {
+                        continue; // there is no easier level
+                    }
+                    fallbacks.push({...sudoku.levels, [axis]: order[index - 1]});
+                }
             }
-            if (solverLevel === "bruteforce") {
-                return {...sudoku.levels, solver: "normal"};
+            return fallbacks;
+        },
+
+        // the index (in the axis order) of the level a sudoku uses: its own, or the hardest of its clues
+        getSetLevelIndex(sudoku: Sudoku, axis: LevelAxis): number {
+            const order: readonly string[] = LevelAxes[axis].order;
+            if (sudoku.levels[axis] !== undefined) {
+                return order.indexOf(sudoku.levels[axis]!);
             }
-            let normal = sudoku.levels.normal;
-            if (normal !== undefined && normal !== "doubles" && normal !== "triples") {
-                throw "TaskRequireError: TASK_REQUIRE needs the bruteforce solver or the clue levels (no normal level set) or normal levels harder than singles (doubles or triples).";
+            let hardest = order.indexOf(LevelAxes[axis].default);
+            for (const clue of sudoku.clues) {
+                const level = clue.levels[axis];
+                if (level !== undefined) {
+                    hardest = Math.max(hardest, order.indexOf(level));
+                }
             }
-            return {solver: "normal", normal: "singles", clueInput: "all", clueOutput: "all"};
+            return hardest;
         },
 
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
@@ -462,9 +484,8 @@ export class Builder {
                 }
             }
 
-            if ((sudoku.builderFlags & Builder.flags.TASK_REQUIRE) !== 0) {
-                let basicLevels = Builder.task.getBasicLevels(sudoku);
-                if (Solver.countSolutionsUnsolved(sudoku.task, basicLevels) !== 2) {
+            for (const fallback of Builder.task.getRequireFallbacks(sudoku)) {
+                if (Solver.countSolutionsUnsolved(sudoku.task, fallback) !== 2) {
                     return false;
                 }
             }
@@ -562,9 +583,7 @@ export class Builder {
     }
 
     public static build(sudoku: Sudoku, builderFlags: number = Builder.flags.NO_FLAG): void {
-        if ((sudoku.builderFlags & Builder.flags.TASK_REQUIRE) !== 0) {
-            Builder.task.getBasicLevels(sudoku); // throws before building if TASK_REQUIRE can never be met
-        }
+        Builder.task.getRequireFallbacks(sudoku); // throws before building if a requirement can never be met
         if ((builderFlags & Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
             Builder.buildOnlySolution(sudoku);
         } else if ((builderFlags & Builder.flags.BUILD_ONLY_TASK) !== 0) {

@@ -26,9 +26,10 @@ export class Sudoku {
     public task: State;
     public solutionWithTaskClues: State;
 
-    public builderFlags: number = Builder.flags.NO_FLAG;
     // the strategy levels of the sudoku (see engine/levels.ts); an axis set here wins over the levels of the clues
     public levels: Levels = {};
+    // levels the task must need: for each, the task must not be solvable with that axis one level easier (see Builder)
+    public require: Levels[] = [];
 
     public board: {
         fullBinaries: (number | null)[], // binary value of each cell, null means there is no cell
@@ -161,8 +162,8 @@ export class Sudoku {
         }
     }
 
-    public updateBuilderFlags(flags: number): void {
-        this.builderFlags = flags;
+    public updateRequire(require: Levels[]): void {
+        this.require = require;
     }
 
     // sets the given axes, the others stay
@@ -289,7 +290,7 @@ export class Sudoku {
         sudoku.updateGivens("binaries", this.givens.binaries.min, this.givens.binaries.max);
         sudoku.updateGivens("clues", this.givens.clues.min, this.givens.clues.max);
 
-        sudoku.updateBuilderFlags(this.builderFlags);
+        sudoku.updateRequire(this.require);
         sudoku.updateLevels(this.levels);
         sudoku.updateBuilderTries(this.builderTries.solution, this.builderTries.taskPerSolution, this.builderTries.task);
 

@@ -65,7 +65,7 @@ export class Tournaments {
             points.push(7);
             sudokus.push(Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
             points.push(7);
-            sudokus.push(Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "triples"}, builderFlags: Builder.flags.TASK_REQUIRE}));
+            sudokus.push(Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "triples"}, require: [{normal: "doubles"}]}));
             points.push(13);
             sudokus.push(Creator.get.basic({size: 9, rules: "clone", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, levels: {normal: "singles"}}));
             points.push(31);
@@ -599,17 +599,17 @@ export class Tournaments {
             sudoku = Creator.get.basic({size: 9, rules: "thermometerUnoriented", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 22, max: null}});
             sudokus.push(sudoku);
 
-            sudoku = Creator.get.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "killer", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "killer", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "sumOrDifferencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "sumOrDifferencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "clockface", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "clockface", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "starProduct", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "starProduct", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
 
             for (let i = 0; i < sudokus.length; i++) {

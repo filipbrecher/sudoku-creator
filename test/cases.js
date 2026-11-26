@@ -215,6 +215,10 @@ export const cases = {
         "Creator.get.consecutive.line66region23()",
         "Creator.get.normal.testing()",
         "Creator.get.basic({size: 6, rules: \"childSudoku\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})",
+        "Creator.get.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, levels: {solver: \"child\"}, require: [{solver: \"child\"}]})",
+        "Creator.get.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, levels: {normal: \"triples\"}, require: [{normal: \"doubles\"}, {solver: \"normal\"}]})",
+        "Creator.get.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, require: [{normal: \"nakedSingles\"}]})",
+        "Creator.get.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, levels: {normal: \"singles\"}, require: [{normal: \"doubles\"}]})",
     ],
 
     // 5-60 s each; run by `npm run test:slow`
