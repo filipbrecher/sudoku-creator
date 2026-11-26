@@ -1,8 +1,8 @@
-import { Builder } from "../sudoku/builder.js";
+import { Builder } from "../engine/builder.js";
+import { Solver } from "../engine/solver.js";
 import { CustomBinaryDisplay } from "../sudoku/rendering/customBinaryDisplay.js";
 import { CustomDisplay } from "../sudoku/rendering/customDisplay.js";
 import { Rule } from "../sudoku/rules/rule.js";
-import { Solver } from "../sudoku/solver.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Clue } from "./clue.js";
 import { State } from "./state.js";

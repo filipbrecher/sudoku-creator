@@ -2,10 +2,10 @@ import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
+import { Renderer } from "../sudoku/renderer.js";
+import { Rule } from "../sudoku/rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { Renderer } from "./renderer.js";
-import { Rule } from "./rules/rule.js";
 import { Solver } from "./solver.js";
 
 export class Builder {

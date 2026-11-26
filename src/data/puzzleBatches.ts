@@ -1,9 +1,9 @@
+import { Builder } from "../engine/builder.js";
+import { Solver } from "../engine/solver.js";
 import { Sudoku } from "../model/sudoku.js";
 import { BasicRuleType } from "../model/types.js";
-import { Builder } from "../sudoku/builder.js";
 import { Creator } from "../sudoku/creator.js";
 import { Rule } from "../sudoku/rules/rule.js";
-import { Solver } from "../sudoku/solver.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 
 export class PuzzleBatches {

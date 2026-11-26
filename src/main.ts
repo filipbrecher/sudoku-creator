@@ -1,7 +1,7 @@
 import { Tournaments } from "./data/tournaments.js";
+import { Builder } from "./engine/builder.js";
 import { Sudoku } from "./model/sudoku.js";
 import { BasicRuleType, NormalRegionType } from "./model/types.js";
-import { Builder } from "./sudoku/builder.js";
 import { Creator } from "./sudoku/creator.js";
 import { Renderer } from "./sudoku/renderer.js";
 import { LineRule } from "./sudoku/rules/lineRule.js";

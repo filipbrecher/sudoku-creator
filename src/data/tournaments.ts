@@ -1,10 +1,10 @@
+import { Builder } from "../engine/builder.js";
+import { Solver } from "../engine/solver.js";
 import { Sudoku } from "../model/sudoku.js";
-import { Builder } from "../sudoku/builder.js";
 import { Creator } from "../sudoku/creator.js";
 import { Display } from "../sudoku/rendering/display.js";
 import { Rule } from "../sudoku/rules/rule.js";
 import { Solve } from "../sudoku/rules/solve.js";
-import { Solver } from "../sudoku/solver.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { SudokuUtils } from "../utils/sudokuUtils.js";
 

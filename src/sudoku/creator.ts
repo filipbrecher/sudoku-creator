@@ -1,3 +1,5 @@
+import { Builder } from "../engine/builder.js";
+import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { BasicRuleType, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, InsideRuleType, NormalRegionType, OutsideRuleType } from "../model/types.js";
@@ -6,14 +8,12 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
 import { RegionUtils } from "../utils/regionUtils.js";
 import { SudokuUtils } from "../utils/sudokuUtils.js";
-import { Builder } from "./builder.js";
 import { RegionCreator } from "./regionCreator/regionCreator.js";
 import { Renderer } from "./renderer.js";
 import { Display } from "./rendering/display.js";
 import { Style } from "./rendering/style.js";
 import { Rule } from "./rules/rule.js";
 import { Solve } from "./rules/solve.js";
-import { Solver } from "./solver.js";
 
 export class Creator {
     private _sudokus: Sudoku[] = [];
