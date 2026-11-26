@@ -1,3 +1,6 @@
+import { DisplayByName, SolveByName } from "../constraints/byName.js";
+import { EstimateVariation } from "../constraints/cell/estimateVariation.js";
+import { Parity } from "../constraints/cell/parity.js";
 import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
@@ -1504,7 +1507,7 @@ export class Creator {
                     }
                     const solveKey = key === "outsideSumOfThree" ? "outsideSum" : key;
                     sudoku.addClues(lines[key], {
-                        solve: Solve.line[solveKey].solve,
+                        solve: SolveByName.line[solveKey].solve,
                         display: Display.none,
                         isDefault: true,
                         isForced: true,
@@ -2039,7 +2042,7 @@ export class Creator {
                                         } else {
                                             sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
                                         }
-                                        solve = Solve.line[data.glue].solve;
+                                        solve = SolveByName.line[data.glue].solve;
                                         break;
                                     case "outsideSumOfTwo":
                                     case "outsideSumOfThree":
@@ -2152,8 +2155,8 @@ export class Creator {
                             case "XV":
                             case "XVIXV":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: Solve.pair[data.glue].solveDigitsRepeat,
-                                    display: Display.orthogonal[data.glue].displayInOneCellGap,
+                                    solve: SolveByName.pair[data.glue].solveDigitsRepeat,
+                                    display: DisplayByName.orthogonal[data.glue].displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
                                     hasHint: true,
@@ -2167,8 +2170,8 @@ export class Creator {
                             case "product":
                             case "quotient":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: Solve.pair[data.glue].solveDigitsRepeat,
-                                    display: Display.orthogonal[data.glue].displayInOneCellGap,
+                                    solve: SolveByName.pair[data.glue].solveDigitsRepeat,
+                                    display: DisplayByName.orthogonal[data.glue].displayInOneCellGap,
                                     isDefault: false,
                                     isForced: false,
                                     hasHint: true,
@@ -2178,7 +2181,7 @@ export class Creator {
                             case "prime":
                             case "squarePrime":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: Solve.pair[data.glue].solveDigitsRepeat,
+                                    solve: SolveByName.pair[data.glue].solveDigitsRepeat,
                                     display: Display.orthogonal.squarePrime.displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
@@ -3361,7 +3364,7 @@ export class Creator {
                     removePriority: 0,
                 });
 
-                let solve: ClueSolve = isUpper ? Solve.single.upperEstimateVariation.solve : Solve.single.lowerEstimateVariation.solve;
+                let solve: ClueSolve = isUpper ? EstimateVariation.upperEstimateVariation.solve : EstimateVariation.lowerEstimateVariation.solve;
                 for (let i = 0; i < size; i++) {
                     let startId = size**2 * (i + 1);
                     let area = RegionUtils.getRectangle(startId, sudoku.width, size, size);
@@ -3373,7 +3376,7 @@ export class Creator {
                         let removePriority = isUpper ? i + 2 : size - i + 1;
                         sudoku.addClue(region, {
                             solve,
-                            display: Display.single.lowerUpperEstimateVariation.display,
+                            display: EstimateVariation.display,
                             isDefault: true,
                             isForced: false,
                             hasHint: true,
@@ -3620,7 +3623,7 @@ export class Creator {
                 if (doOrthogonal) {
                     let orthogonals = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
                     sudoku.addClues(orthogonals, {
-                        solve: Solve.line[type].solve,
+                        solve: SolveByName.line[type].solve,
                         isDefault: true,
                         isForced: true,
                     });
@@ -3628,7 +3631,7 @@ export class Creator {
                 if (doDiagonal) {
                     let diagonals = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
                     sudoku.addClues(diagonals, {
-                        solve: Solve.line[type].solve,
+                        solve: SolveByName.line[type].solve,
                         isDefault: true,
                         isForced: true,
                     });
@@ -3732,8 +3735,8 @@ export class Creator {
                 let odd = [39, 48, 57, 66, 75];
                 for (let i = 0; i < odd.length; i++) {
                     sudoku.addClue([odd[i]], {
-                        solve: Solve.single.odd.solve,
-                        display: Display.single.odd.display,
+                        solve: Parity.odd.solve,
+                        display: Parity.odd.display,
                         isDefault: true,
                         isForced: true,
                         hasHint: true,
@@ -3743,8 +3746,8 @@ export class Creator {
                 let even = [43, 52, 61, 70, 79];
                 for (let i = 0; i < even.length; i++) {
                     sudoku.addClue([even[i]], {
-                        solve: Solve.single.even.solve,
-                        display: Display.single.even.display,
+                        solve: Parity.even.solve,
+                        display: Parity.even.display,
                         isDefault: true,
                         isForced: true,
                         hasHint: true,

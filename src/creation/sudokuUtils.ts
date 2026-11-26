@@ -1,3 +1,6 @@
+import { DisplayByName, SolveByName } from "../constraints/byName.js";
+import { Estimate } from "../constraints/cell/estimate.js";
+import { Parity } from "../constraints/cell/parity.js";
 import { Builder } from "../engine/builder.js";
 import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
@@ -221,8 +224,8 @@ export class SudokuUtils {
                 hintPos = rule === "xSkyscraperVisible" ? null : hintPos;
                 diagonalHintPos = rule === "xSkyscraperVisible" ? null : diagonalHintPos;
 
-                solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
-                display = Display.line[rule].display;
+                solve = digitsRepeatInNormalRegions ? SolveByName.line[rule].solveDigitsRepeat : SolveByName.line[rule].solve;
+                display = DisplayByName.line[rule].display;
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
@@ -233,7 +236,7 @@ export class SudokuUtils {
                     removePriority,
                 }, {hintPos});
                 sudoku.addClues(diagonalRegions, {
-                    solve: Solve.line[rule].solveDigitsRepeat,
+                    solve: SolveByName.line[rule].solveDigitsRepeat,
                     ruleFlags,
                     display,
                     isDefault: skyscraperIsDefault,
@@ -350,7 +353,7 @@ export class SudokuUtils {
             case "evenOddSum":
             case "evenPlusOddSum":
             case "firstPairOfSameParitySum":
-                solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
+                solve = digitsRepeatInNormalRegions ? SolveByName.line[rule].solveDigitsRepeat : SolveByName.line[rule].solve;
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
@@ -361,7 +364,7 @@ export class SudokuUtils {
                     removePriority,
                 });
                 sudoku.addClues(diagonalRegions, {
-                    solve: Solve.line[rule].solveDigitsRepeat,
+                    solve: SolveByName.line[rule].solveDigitsRepeat,
                     ruleFlags,
                     display: Display.line.outsideSum.display,
                     isDefault: false,
@@ -568,7 +571,7 @@ export class SudokuUtils {
                 regions = RegionUtils.getGridlinesForArea(area, sudoku.width, flattenedDirs & RegionUtils.ALL_DIRS_4);
                 hintPos = hintPos === null ? null : RegionUtils.getHintPosForDirectionalRegions(regions);
 
-                solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
+                solve = digitsRepeatInNormalRegions ? SolveByName.line[rule].solveDigitsRepeat : SolveByName.line[rule].solve;
                 if (rule === "sandwich") {
                     display = Display.line.sandwich.display;
                 } else {
@@ -636,7 +639,7 @@ export class SudokuUtils {
                 if (hasHintPos) {
                     throw `AddBasicOutsideRuleError: ${rule} can't have a hintPos`;
                 }
-                solve = digitsRepeatInNormalRegions ? Solve.line[rule].solveDigitsRepeat : Solve.line[rule].solve;
+                solve = digitsRepeatInNormalRegions ? SolveByName.line[rule].solveDigitsRepeat : SolveByName.line[rule].solve;
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
@@ -661,8 +664,8 @@ export class SudokuUtils {
                     normalRegions,
                     digitsRepeatInNormalRegions,
                     true,
-                    Solve.line[rule].solve,
-                    Solve.line[rule].solveDigitsRepeat,
+                    SolveByName.line[rule].solve,
+                    SolveByName.line[rule].solveDigitsRepeat,
                     regions,
                     {
                         ruleFlags,
@@ -678,8 +681,8 @@ export class SudokuUtils {
                     normalRegions,
                     digitsRepeatInNormalRegions,
                     true,
-                    Solve.line[rule].solve,
-                    Solve.line[rule].solveDigitsRepeat,
+                    SolveByName.line[rule].solve,
+                    SolveByName.line[rule].solveDigitsRepeat,
                     diagonalRegions,
                     {
                         ruleFlags,
@@ -735,19 +738,19 @@ export class SudokuUtils {
             case "odd":
                 let isForced: boolean;
                 if (rule === "evenOrOdd") {
-                    solve = Solve.single.evenOdd.solve;
+                    solve = Parity.evenOdd.solve;
                 } else if (rule === "evenAndOdd") {
-                    solve = Solve.single.evenOdd.solve;
+                    solve = Parity.evenOdd.solve;
                 } else if (rule === "even") {
-                    solve = Solve.single.even.solve;
+                    solve = Parity.even.solve;
                 } else {
-                    solve = Solve.single.odd.solve;
+                    solve = Parity.odd.solve;
                 }
                 for (let i = 0; i < area.length; i++) {
                     sudoku.addClue([area[i]], {
                         solve,
                         ruleFlags,
-                        display: Display.single[rule].display,
+                        display: DisplayByName.single[rule].display,
                         isDefault: false,
                         isForced: rule === "evenOrOdd",
                         hasHint: true,
@@ -760,9 +763,9 @@ export class SudokuUtils {
             case "upperEstimate":
                 for (let i = 0; i < area.length; i++) {
                     sudoku.addClue([area[i]], {
-                        solve: Solve.single[rule].solve,
+                        solve: SolveByName.single[rule].solve,
                         ruleFlags,
-                        display: Display.single.lowerUpperEstimate.display,
+                        display: Estimate.display,
                         isDefault: false,
                         isForced: false,
                         hasHint: true,
@@ -904,11 +907,11 @@ export class SudokuUtils {
             case "doubleKropki":
             case "kropkiSquared":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Solve.pair[rule].solveDigitsRepeat : Solve.pair[rule].solve;
+                solve = digitsRepeatInNormalRegions ? SolveByName.pair[rule].solveDigitsRepeat : SolveByName.pair[rule].solve;
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
-                    display: Display.orthogonal[rule].display,
+                    display: DisplayByName.orthogonal[rule].display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -917,11 +920,11 @@ export class SudokuUtils {
             case "XV":
             case "XVIXV":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Solve.pair[rule].solveDigitsRepeat : Solve.pair[rule].solve;
+                solve = digitsRepeatInNormalRegions ? SolveByName.pair[rule].solveDigitsRepeat : SolveByName.pair[rule].solve;
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
-                    display: Display.orthogonal[rule].display,
+                    display: DisplayByName.orthogonal[rule].display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -935,11 +938,11 @@ export class SudokuUtils {
             case "product":
             case "quotient":
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-                solve = digitsRepeatInNormalRegions ? Solve.pair[rule].solveDigitsRepeat : Solve.pair[rule].solve;
+                solve = digitsRepeatInNormalRegions ? SolveByName.pair[rule].solveDigitsRepeat : SolveByName.pair[rule].solve;
                 sudoku.addClues(regions, {
                     solve,
                     ruleFlags,
-                    display: Display.orthogonal[rule].display,
+                    display: DisplayByName.orthogonal[rule].display,
                     isDefault: false,
                     isForced: false,
                     hasHint: true,
@@ -998,7 +1001,7 @@ export class SudokuUtils {
             case "square":
             case "prime":
             case "squarePrime":
-                solve = digitsRepeatInNormalRegions ? Solve.pair[rule].solveDigitsRepeat : Solve.pair[rule].solve;
+                solve = digitsRepeatInNormalRegions ? SolveByName.pair[rule].solveDigitsRepeat : SolveByName.pair[rule].solve;
                 regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
                 sudoku.addClues(regions, {
                     solve,
@@ -1081,12 +1084,12 @@ export class SudokuUtils {
                     normalRegions,
                     digitsRepeatInNormalRegions,
                     true,
-                    Solve.quad[rule].solve,
-                    Solve.quad[rule].solveDigitsRepeat,
+                    SolveByName.quad[rule].solve,
+                    SolveByName.quad[rule].solveDigitsRepeat,
                     regions,
                     {
                         ruleFlags,
-                        display: Display.quad[rule].display,
+                        display: DisplayByName.quad[rule].display,
                         isDefault: false,
                         isForced: true,
                         hasHint: true,
@@ -1129,12 +1132,12 @@ export class SudokuUtils {
                         normalRegions,
                         digitsRepeatInNormalRegions,
                         true,
-                        Solve.quad[rule].solve,
-                        Solve.quad[rule].solveDigitsRepeat,
+                        SolveByName.quad[rule].solve,
+                        SolveByName.quad[rule].solveDigitsRepeat,
                         defaultRegs,
                         {
                             ruleFlags,
-                            display: Display.quad[rule].display,
+                            display: DisplayByName.quad[rule].display,
                             isDefault: false,
                             isForced: true,
                             hasHint: true,
@@ -1145,12 +1148,12 @@ export class SudokuUtils {
                         normalRegions,
                         digitsRepeatInNormalRegions,
                         true,
-                        Solve.quad[rule].solve,
-                        Solve.quad[rule].solveDigitsRepeat,
+                        SolveByName.quad[rule].solve,
+                        SolveByName.quad[rule].solveDigitsRepeat,
                         forcedBlackDotRegs,
                         {
                             ruleFlags,
-                            display: Display.quad[rule].display,
+                            display: DisplayByName.quad[rule].display,
                             isDefault: true,
                             isForced: true,
                             hasHint: true,
@@ -1245,8 +1248,8 @@ export class SudokuUtils {
                             normalRegions,
                             digitsRepeatInNormalRegions,
                             true,
-                            Solve.line[rule].solve,
-                            Solve.line[rule].solveDigitsRepeat,
+                            SolveByName.line[rule].solve,
+                            SolveByName.line[rule].solveDigitsRepeat,
                             regions,
                             {
                                 ruleFlags,
@@ -1330,9 +1333,9 @@ export class SudokuUtils {
                     regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                     if (regions.length > 0) {
                         sudoku.addClues(regions, {
-                            solve: Solve.line[rule].solve,
+                            solve: SolveByName.line[rule].solve,
                             ruleFlags,
-                            display: Display.line[rule].display,
+                            display: DisplayByName.line[rule].display,
                             isDefault: true,
                             isForced: true,
                         });
@@ -1375,12 +1378,12 @@ export class SudokuUtils {
                             normalRegions,
                             digitsRepeatInNormalRegions,
                             true,
-                            Solve.line[rule].solve,
-                            Solve.line[rule].solveDigitsRepeat,
+                            SolveByName.line[rule].solve,
+                            SolveByName.line[rule].solveDigitsRepeat,
                             [sumRegion],
                             {
                                 ruleFlags,
-                                display: Display.line[rule].display,
+                                display: DisplayByName.line[rule].display,
                                 isDefault: true,
                                 isForced: true,
                                 hasHint: true,
@@ -1439,7 +1442,7 @@ export class SudokuUtils {
                             );
                         } else {
                             sudoku.addClue(sumRegion, {
-                                solve: Solve.line[rule].solve,
+                                solve: SolveByName.line[rule].solve,
                                 ruleFlags,
                                 display: Display.line.countTheParityOnes.display,
                                 isDefault: true,
@@ -1515,8 +1518,8 @@ export class SudokuUtils {
                     normalRegions,
                     digitsRepeatInNormalRegions,
                     true,
-                    Solve.line[rule].solve,
-                    Solve.line[rule].solveDigitsRepeat,
+                    SolveByName.line[rule].solve,
+                    SolveByName.line[rule].solveDigitsRepeat,
                     regions,
                     {
                         ruleFlags,

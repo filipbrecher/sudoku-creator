@@ -3,7 +3,6 @@ import { LineRule } from "./lineRule.js";
 import { PairRule } from "./pairRule.js";
 import { QuadRule } from "./quadRule.js";
 import { RegionRule } from "./regionRule.js";
-import { SingleRule } from "./singleRule.js";
 
 export class Solve {
     public static doNothing(flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null = null): null {
@@ -740,40 +739,5 @@ export class Solve {
     }
 
     public static single = {
-        evenOdd: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.evenOdd.solve(binaries, hintValues, solveType, true, true);
-            }
-        },
-        even: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.evenOdd.solve(binaries, hintValues, solveType, true, false);
-            }
-        },
-        odd: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.evenOdd.solve(binaries, hintValues, solveType, false, true);
-            }
-        },
-        lowerEstimate: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.lowerUpperEstimate.solve(binaries, fullBinary, hintValues, solveType, false);
-            }
-        },
-        upperEstimate: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.lowerUpperEstimate.solve(binaries, fullBinary, hintValues, solveType, true);
-            }
-        },
-        lowerEstimateVariation: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.lowerUpperEstimateVariation.solve(binaries, fullBinary, hintValues, solveType, false);
-            }
-        },
-        upperEstimateVariation: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return SingleRule.lowerUpperEstimateVariation.solve(binaries, fullBinary, hintValues, solveType, true);
-            }
-        },
     }
 }
