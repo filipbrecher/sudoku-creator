@@ -1,0 +1,71 @@
+import { HintValues } from "../../model/types.js";
+import { Rule } from "../../rules/rule.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+
+// the hint is the sum of the first x numbers, where x is the first number
+export const XSum = {
+    logic: {
+        getHint(binaries: number[]): number {
+            let sum = 0;
+            let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+            if (first > binaries.length) {
+                throw "Can't have xSum for binary values that exceed the binaries length.";
+            }
+            for (let i = 0; i < first; i++) {
+                sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+            }
+            return sum;
+        },
+
+        getHintLimit(binaries: number[]): [number, number] {
+            let minCount = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
+            let maxCount = BinaryUtils.getLastBitShift(binaries[0]) + 1;
+            let minSum = minCount;
+            let maxSum = maxCount;
+            for (let i = 1; i < binaries.length; i++) {
+                if (i < minCount) {
+                    minSum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                    maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                } else if (i < maxCount) {
+                    maxSum += BinaryUtils.getLastBitShift(binaries[i]) + 1;
+                } else {
+                    break;
+                }
+            }
+            return [minSum, maxSum];
+        },
+
+        assessHintLimit(binaries: number[], hintValue: number): boolean {
+            let [minHint, maxHint] = XSum.logic.getHintLimit(binaries);
+            if (hintValue < minHint || hintValue > maxHint) {
+                return false;
+            }
+            return true!;
+        },
+
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
+            let _this = XSum.logic;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
+                case (Rule.SOLVE_BINARIES):
+                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return Rule.common.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                default:
+                    return null;
+            }
+        },
+    },
+
+    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return XSum.logic.solve(binaries, fullBinary, hintValues, solveType, false);
+    },
+    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return XSum.logic.solve(binaries, fullBinary, hintValues, solveType, true);
+    },
+};

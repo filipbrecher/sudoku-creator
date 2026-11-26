@@ -1,3 +1,4 @@
+import { Outside } from "../constraints/line/outside.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
@@ -227,7 +228,7 @@ export class Display {
             },
             inAndOut: {
                 displayHintsWithArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                    Display.line.outside.display(frame, region, hintValues, hintPos);
+                    Outside.display(frame, region, hintValues, hintPos);
                     hintPos = GraphicUtils.getHintPosForDirectionalRegion(region);
                     let square = frame.squares[hintPos[0]][hintPos[1]];
                     let dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
@@ -539,7 +540,7 @@ export class Display {
         },
     }
 
-    private static clue = {
+    public static clue = {
         display01BoolValue(square: Square, value: number): void {
             if (value !== 0 && value !== 1) {
                 return;
@@ -901,47 +902,6 @@ export class Display {
             square.addContent(div);
         },
 
-        skyscraper: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-            displayForRecursion(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.skyscraper.display(frame, region, hintValues, hintPos);
-                if (hintPos === null) {
-                    hintPos = GraphicUtils.getHintPosForDirectionalRegion(region);
-                }
-                Display.border.displayNormalBorder(frame.squares[hintPos[0]][hintPos[1]]);
-            },
-        },
-        skyscraperFirstHidden: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
-        skyscraperVisible: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
-        xSkyscraperVisible: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let [y, x] = GraphicUtils.getHintPosForDirectionalRegion(region);
-                Display.clue.display01BoolValue(frame.squares[y][x], hintValues[0]);
-            },
-        },
-        outsideSum: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
-        sandwich: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
         littleKiller: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let dir = 0;
@@ -962,63 +922,6 @@ export class Display {
                 let rotation = GraphicUtils.getRotationByDir(dir);
                 let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrowThin, Style.color.black, {rotation, sizeMultiplier: 0.35, shapeMultiplier: 0.8});
                 square.addContent(div);
-            },
-        },
-        rossini: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null || (hintValues.length === 1 && hintValues[0] === 0)) {
-                    return;
-                }
-                let [y, x] = GraphicUtils.getHintPosForDirectionalRegion(region);
-                let square = frame.squares[y][x];
-                if (hintValues.length > 1) {
-                    let div = CellContent.getText(square, "?");
-                    square.addContent(div);
-                } else {
-                    let dir = GraphicUtils.getDirForTwoPositions([y, x], region[0]);
-                    let rotation = GraphicUtils.getRotationByDir(dir);
-                    let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollowThin : Style.shape.triangleUpHollowThin;
-                    let div = CellContent.getShape(square, shape, Style.color.black, {rotation, shapeMultiplier: 0.7});
-                    square.addContent(div);
-                }
-            },
-        },
-        xPositionValue: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
-            },
-        },
-        xLoopLengths: {
-            display(frame: Frame, region: [number, number][], hintValues: string[] | null, hintPos: [number, number] | null): void {
-                let renderPosition = GraphicUtils.getHintPosForDirectionalRegion(region);
-                let square = frame.squares[renderPosition[0]][renderPosition[1]];
-                let text;
-                if (hintValues === null) {
-                    text = "";
-                }
-                else if (hintValues.length === 1) {
-                    text = hintValues[0].split(" ");
-                }
-                else {
-                    text = "?";
-                }
-                let div = CellContent.getText(square, text, {textMultiplier: 1.7, centerMultiText: true});
-                square.addContent(div);
-            },
-        },
-        nextToSmallestBiggest: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayLikeOutside(frame, region, hintValues, hintPos, false, true);
-            },
-        },
-        outside: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayLikeOutside(frame, region, hintValues, hintPos, true, false);
-            },
-        },
-        firstSeenVariant: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayLikeOutside(frame, region, hintValues, hintPos, false, false);
             },
         },
 
@@ -1043,38 +946,6 @@ export class Display {
                 Display.line.straightDashed.display(frame, region, null, null);
             }
         },
-        palindrome: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                let lineWidth = Style.line.width.wide;
-                for (let i = 0; i < region.length - 1; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-
-                    let lDown = region[i + 1][0] > region[i][0] ? 1.15 : -1.15;
-                    if (region[i + 1][0] === region[i][0]) {
-                        lDown = 0;
-                    }
-                    let lRight = region[i + 1][1] > region[i][1] ? 1.15 : -1.15;
-                    if (region[i + 1][1] === region[i][1]) {
-                        lRight = 0;
-                    }
-                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.2});
-                    square.addContent(div);
-                }
-            },
-
-            displayNumbered(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.palindrome.display(frame, region, hintValues, hintPos);
-                for (let i = 0; i < region.length; i++) {
-                    if (i === (region.length - 1) / 2) {
-                        continue;
-                    }
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let text = i > (region.length - 1) / 2 ? region.length - i : i + 1;
-                    let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, {bgColor: Style.color.transparent, textShadow: true, sizeMultiplier: 0.5, textMultiplier: 1});
-                    square.addContent(div);
-                }
-            },
-        },
         sequence: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 for (let i = 0; i < region.length - 1; i++) {
@@ -1090,144 +961,6 @@ export class Display {
                     let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: Style.line.width.normal, color: Style.color.black, style: Style.line.style.solid, opacity: 0.6});
                     square.addContent(div);
                 }
-            },
-        },
-        thermometer: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                let shapeMultiplier = 0.7;
-                let lineWidth = Style.line.width.fat;
-
-                let firstSquare = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getShape(firstSquare, Style.shape.circle, Style.color.black, {borderColor: Style.color.black, opacity: 0.22, shapeMultiplier});
-                firstSquare.addContent(div);
-
-                let square: Square;
-                for (let i = 0; i < region.length - 1; i++) {
-                    let thisCell = region[i];
-                    let nextCell = region[i + 1];
-                    square = frame.squares[thisCell[0]][thisCell[1]];
-
-                    let downSign = nextCell[0] > thisCell[0] ? 1 : -1;
-                    if (nextCell[0] === thisCell[0]) {
-                        downSign = 0;
-                    }
-                    let rightSign = nextCell[1] > thisCell[1] ? 1 : -1;
-                    if (nextCell[1] === thisCell[1]) {
-                        rightSign = 0;
-                    }
-                    let lDown = downSign;
-                    let lRight = rightSign;
-                    if (i === 0) {
-                        let lToEdge = ((downSign === 0 || rightSign === 0) ? (1 - shapeMultiplier) : (1 - shapeMultiplier / 1.414)) / 2;
-                        lDown *= (lToEdge + 0.5);
-                        lRight *= (lToEdge + 0.5);
-                    }
-                    lDown += downSign * lineWidth * 1.5;
-                    lRight += rightSign * lineWidth * 1.5;
-
-                    let mDown = -1 * downSign * lineWidth * 0.75;
-                    let mRight = -1 * rightSign * lineWidth * 0.75;
-                    if (i === 0) {
-                        let lToCircumference = ((lDown === 0 || lRight === 0) ? shapeMultiplier : shapeMultiplier / 1.414) / 2;
-                        mDown += (lDown === 0 ? 0 : lToCircumference) * downSign;
-                        mRight += (lRight === 0 ? 0 : lToCircumference) * rightSign;
-                    }
-
-                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: mDown, moveRight: mRight}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.22});
-                    square.addContent(div);
-                }
-            },
-        },
-        thermometerUnoriented: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                let lineWidth = Style.line.width.fat;
-
-                let square: Square;
-                for (let i = 0; i < region.length - 1; i++) {
-                    let thisCell = region[i];
-                    let nextCell = region[i + 1];
-                    square = frame.squares[thisCell[0]][thisCell[1]];
-
-                    let downSign = nextCell[0] > thisCell[0] ? 1 : -1;
-                    if (nextCell[0] === thisCell[0]) {
-                        downSign = 0;
-                    }
-                    let rightSign = nextCell[1] > thisCell[1] ? 1 : -1;
-                    if (nextCell[1] === thisCell[1]) {
-                        rightSign = 0;
-                    }
-                    let lDown = downSign;
-                    let lRight = rightSign;
-                    lDown += downSign * lineWidth * 1.5;
-                    lRight += rightSign * lineWidth * 1.5;
-
-                    let mDown = -1 * downSign * lineWidth * 0.75;
-                    let mRight = -1 * rightSign * lineWidth * 0.75;
-
-                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: mDown, moveRight: mRight}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.22});
-                    square.addContent(div);
-                }
-            },
-        },
-        upAndDown: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.thermometerUnoriented.display(frame, region, hintValues, hintPos);
-            },
-        },
-        skyscraperArrow: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayArrow(frame, region, hintValues, hintPos);
-            },
-        },
-        sumArrow: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayArrow(frame, region, hintValues, hintPos);
-            },
-        },
-        meanArrow: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayArrow(frame, region, hintValues, hintPos);
-            },
-        },
-        countTheParityOnes: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayArrow(frame, region, hintValues, hintPos);
-            },
-        },
-        countDifferentOnes: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.clue.displayArrow(frame, region, hintValues, hintPos);
-            },
-        },
-        japaneseArrow: {
-            // for japaneseArrows variation with countDifferentOnes rule
-            displayBigArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos === null || region.length < 1) {
-                    return;
-                }
-                let square = frame.squares[hintPos[0]][hintPos[1]];
-                let dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
-                let rotation = GraphicUtils.getRotationByDir(dir);
-                let div = CellContent.getShape(square, Style.shape.arrowThick, Style.color.black, {opacity: 0.22, rotation, shapeMultiplier: 0.8});
-                square.addContent(div);
-            },
-            displaySmallArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.displaySmallArrowInFirstCell(frame, region, hintValues, hintPos);
-            },
-        },
-        detection: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.displaySmallArrowInFirstCell(frame, region, hintValues, hintPos);
-            },
-        },
-        pointToSmallestBiggest: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.line.displaySmallArrowInFirstCell(frame, region, hintValues, hintPos);
-            },
-        },
-        offset: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
             },
         },
     }

@@ -94,7 +94,10 @@ export class Rule {
         "outside", "childSudoku", "neighbors", "neighbors2", "neighbors3", "neighbors4", "neighbors5",
     ]
 
-    public static INCREASES_MARGIN_DISPLAY_FUNCTION: ClueDisplay = Display.line.displayIncreaseMarginRule;
+    // a getter, so that reading Display doesn't depend on the order in which the modules are loaded
+    public static get INCREASES_MARGIN_DISPLAY_FUNCTION(): ClueDisplay {
+        return Display.line.displayIncreaseMarginRule;
+    }
 
     // "groupSum" only when digits do not repeat
     public static CAN_HAVE_NO_GIVENS: BasicRuleType[] = [

@@ -3,6 +3,40 @@ import { Solve } from "../rules/solve.js";
 import { Estimate } from "./cell/estimate.js";
 import { EstimateVariation } from "./cell/estimateVariation.js";
 import { Parity } from "./cell/parity.js";
+import { ArithmeticSequence } from "./line/arithmeticSequence.js";
+import { ChildSudoku } from "./line/childSudoku.js";
+import { CountDifferentOnes } from "./line/countDifferentOnes.js";
+import { CountTheParityOnes } from "./line/countTheParityOnes.js";
+import { Detection } from "./line/detection.js";
+import { EvenOddSum } from "./line/evenOddSum.js";
+import { EvenPlusOddSum } from "./line/evenPlusOddSum.js";
+import { FirstPairOfSameParitySum } from "./line/firstPairOfSameParitySum.js";
+import { FirstSeen } from "./line/firstSeen.js";
+import { GeometricSequence } from "./line/geometricSequence.js";
+import { JapaneseArrow } from "./line/japaneseArrow.js";
+import { MeanArrow } from "./line/meanArrow.js";
+import { Mokunarabe } from "./line/mokunarabe.js";
+import { Neighbors } from "./line/neighbors.js";
+import { NextToSmallestBiggest } from "./line/nextToSmallestBiggest.js";
+import { Offset } from "./line/offset.js";
+import { Outside } from "./line/outside.js";
+import { OutsideSum } from "./line/outsideSum.js";
+import { Palindrome } from "./line/palindrome.js";
+import { PointToSmallestBiggest } from "./line/pointToSmallestBiggest.js";
+import { Rossini } from "./line/rossini.js";
+import { Sandwich } from "./line/sandwich.js";
+import { Skyscraper } from "./line/skyscraper.js";
+import { SkyscraperArrow } from "./line/skyscraperArrow.js";
+import { SkyscraperFirstHidden } from "./line/skyscraperFirstHidden.js";
+import { SkyscraperVisible } from "./line/skyscraperVisible.js";
+import { SumArrow } from "./line/sumArrow.js";
+import { Thermometer } from "./line/thermometer.js";
+import { ThermometerUnoriented } from "./line/thermometerUnoriented.js";
+import { UpAndDown } from "./line/upAndDown.js";
+import { XLoopLengths } from "./line/xLoopLengths.js";
+import { XPositionValue } from "./line/xPositionValue.js";
+import { XSkyscraperVisible } from "./line/xSkyscraperVisible.js";
+import { XSum } from "./line/xSum.js";
 import { Anti } from "./pair/anti.js";
 import { AntiAnti } from "./pair/antiAnti.js";
 import { Antikropki } from "./pair/antikropki.js";
@@ -90,6 +124,61 @@ export const SolveByName = {
     line: {
         ...Solve.line,
         antianti: AntiAnti,
+        skyscraper: Skyscraper,
+        skyscraperArrow: SkyscraperArrow,
+        skyscraperVisible: SkyscraperVisible,
+        skyscraperFirstHidden: SkyscraperFirstHidden,
+        xSkyscraperVisible: XSkyscraperVisible,
+        outsideSum: OutsideSum,
+        xSum: XSum,
+        evenOddSum: EvenOddSum,
+        evenPlusOddSum: EvenPlusOddSum,
+        firstPairOfSameParitySum: FirstPairOfSameParitySum,
+        sandwich: Sandwich,
+        rossini: Rossini,
+        xPositionValue: XPositionValue,
+        xLoopLengths: XLoopLengths,
+        nextToSmallest: NextToSmallestBiggest.nextToSmallest,
+        nextToBiggest: NextToSmallestBiggest.nextToBiggest,
+        outside: Outside,
+        firstSeenEven: FirstSeen.firstSeenEven,
+        secondSeenEven: FirstSeen.secondSeenEven,
+        firstSeenOdd: FirstSeen.firstSeenOdd,
+        secondSeenOdd: FirstSeen.secondSeenOdd,
+        firstSeenEvenOrFirstOdd: FirstSeen.firstSeenEvenOrFirstOdd,
+        secondSeenEvenOrSecondOdd: FirstSeen.secondSeenEvenOrSecondOdd,
+        firstSeenEvenFirstOdd: FirstSeen.firstSeenEvenFirstOdd,
+        firstSeenEvenSecondOdd: FirstSeen.firstSeenEvenSecondOdd,
+        secondSeenEvenFirstOdd: FirstSeen.secondSeenEvenFirstOdd,
+        secondSeenEvenSecondOdd: FirstSeen.secondSeenEvenSecondOdd,
+        secondSeenSameParity: FirstSeen.secondSeenSameParity,
+        firstSeenOtherParity: FirstSeen.firstSeenOtherParity,
+        secondSeenOtherParity: FirstSeen.secondSeenOtherParity,
+        childSudoku: ChildSudoku,
+        neighbors: Neighbors.neighbors,
+        neighbors2: Neighbors.neighbors2,
+        neighbors3: Neighbors.neighbors3,
+        neighbors4: Neighbors.neighbors4,
+        neighbors5: Neighbors.neighbors5,
+        palindrome: Palindrome,
+        arithmeticSequence: ArithmeticSequence,
+        geometricSequence: GeometricSequence,
+        thermometer: Thermometer,
+        thermometerUnoriented: ThermometerUnoriented,
+        upAndDown: UpAndDown,
+        sumArrow: SumArrow,
+        meanArrow: MeanArrow,
+        countTheEvenOnes: CountTheParityOnes.countTheEvenOnes,
+        countTheOddOnes: CountTheParityOnes.countTheOddOnes,
+        countDifferentOnes: CountDifferentOnes,
+        sanmoku: Mokunarabe.sanmoku,
+        yonmoku: Mokunarabe.yonmoku,
+        gomoku: Mokunarabe.gomoku,
+        japaneseArrow: JapaneseArrow,
+        detection: Detection,
+        pointToSmallest: PointToSmallestBiggest.pointToSmallest,
+        pointToBiggest: PointToSmallestBiggest.pointToBiggest,
+        offset: Offset,
     },
     region: Solve.region,
 };
@@ -135,6 +224,33 @@ export const DisplayByName = {
         clockface: Clockface,
         productInASquare: ProductInASquare,
     },
-    line: Display.line,
+    line: {
+        ...Display.line,
+        skyscraper: Skyscraper,
+        skyscraperArrow: SkyscraperArrow,
+        skyscraperVisible: SkyscraperVisible,
+        skyscraperFirstHidden: SkyscraperFirstHidden,
+        xSkyscraperVisible: XSkyscraperVisible,
+        outsideSum: OutsideSum,
+        sandwich: Sandwich,
+        rossini: Rossini,
+        xPositionValue: XPositionValue,
+        xLoopLengths: XLoopLengths,
+        nextToSmallestBiggest: NextToSmallestBiggest,
+        outside: Outside,
+        firstSeenVariant: FirstSeen,
+        palindrome: Palindrome,
+        thermometer: Thermometer,
+        thermometerUnoriented: ThermometerUnoriented,
+        upAndDown: UpAndDown,
+        sumArrow: SumArrow,
+        meanArrow: MeanArrow,
+        countTheParityOnes: CountTheParityOnes,
+        countDifferentOnes: CountDifferentOnes,
+        japaneseArrow: JapaneseArrow,
+        detection: Detection,
+        pointToSmallestBiggest: PointToSmallestBiggest,
+        offset: Offset,
+    },
     region: Display.region,
 };

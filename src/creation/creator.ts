@@ -1,6 +1,20 @@
 import { DisplayByName, SolveByName } from "../constraints/byName.js";
 import { EstimateVariation } from "../constraints/cell/estimateVariation.js";
 import { Parity } from "../constraints/cell/parity.js";
+import { CountDifferentOnes } from "../constraints/line/countDifferentOnes.js";
+import { EvenOddSum } from "../constraints/line/evenOddSum.js";
+import { FirstSeen } from "../constraints/line/firstSeen.js";
+import { JapaneseArrow } from "../constraints/line/japaneseArrow.js";
+import { Outside } from "../constraints/line/outside.js";
+import { OutsideSum } from "../constraints/line/outsideSum.js";
+import { Palindrome } from "../constraints/line/palindrome.js";
+import { Skyscraper } from "../constraints/line/skyscraper.js";
+import { SkyscraperFirstHidden } from "../constraints/line/skyscraperFirstHidden.js";
+import { SkyscraperVisible } from "../constraints/line/skyscraperVisible.js";
+import { XLoopLengths } from "../constraints/line/xLoopLengths.js";
+import { XPositionValue } from "../constraints/line/xPositionValue.js";
+import { XSkyscraperVisible } from "../constraints/line/xSkyscraperVisible.js";
+import { XSum } from "../constraints/line/xSum.js";
 import { Anti } from "../constraints/pair/anti.js";
 import { Consecutive } from "../constraints/pair/consecutive.js";
 import { Difference } from "../constraints/pair/difference.js";
@@ -693,8 +707,8 @@ export class Creator {
                 let allSkyscraperRegs = skyscraperRegs.first.concat(skyscraperRegs.second, skyscraperRegs.third, skyscraperRegs.fourth);
                 let hintPoss = RegionUtils.getHintPosForDirectionalRegions(allSkyscraperRegs);
                 sudoku.addClues(allSkyscraperRegs, {
-                    solve: Solve.line.skyscraper.solve,
-                    display: Display.line.skyscraper.display,
+                    solve: Skyscraper.solve,
+                    display: Skyscraper.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -707,8 +721,8 @@ export class Creator {
                     [199, 218, 237, 256, 275, 294, 313, 332, 351]
                 ];
                 sudoku.addClues(secondSkyRegs, {
-                    solve: Solve.line.skyscraper.solveDigitsRepeat,
-                    display: Display.line.skyscraper.displayForRecursion,
+                    solve: Skyscraper.solveDigitsRepeat,
+                    display: Skyscraper.displayForRecursion,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -1298,24 +1312,24 @@ export class Creator {
                     [373, 392, 411, 430, 449], [373, 392, 411, 430, 449],
                 ];
                 let hintLines: [number, number, ClueSolve, ClueDisplay, number][] = [ // [length, dir, solve, display, fullBinary]
-                    [6, RegionUtils.LEFT, Solve.line.skyscraperFirstHidden.solve, Display.line.skyscraperFirstHidden.display, (1 << 4) - 1],
-                    [5, RegionUtils.RIGHT, Solve.line.skyscraperFirstHidden.solve, Display.line.skyscraperFirstHidden.display, (1 << 4) - 1],
-                    [5, RegionUtils.LEFT, Solve.line.skyscraperFirstHidden.solve, Display.line.skyscraperFirstHidden.display, (1 << 4) - 1],
-                    [6, RegionUtils.RIGHT, Solve.line.skyscraperFirstHidden.solve, Display.line.skyscraperFirstHidden.display, (1 << 4) - 1],
-                    [6, RegionUtils.UP, Solve.line.firstSeenEvenOrFirstOdd.solve, Display.line.firstSeenVariant.display, (1 << 6) - 1],
-                    [9, RegionUtils.DOWN, Solve.line.firstSeenEvenOrFirstOdd.solve, Display.line.firstSeenVariant.display, (1 << 6) - 1],
-                    [5, RegionUtils.UP, Solve.line.firstSeenEvenOrFirstOdd.solve, Display.line.firstSeenVariant.display, (1 << 5) - 1],
-                    [9, RegionUtils.DOWN, Solve.line.firstSeenEvenOrFirstOdd.solve, Display.line.firstSeenVariant.display, (1 << 5) - 1],
-                    [2, RegionUtils.LEFT, Solve.line.outsideSum.solve, Display.line.outsideSum.display, (1 << 17) - 1 - 0b11111],
-                    [2, RegionUtils.RIGHT, Solve.line.outsideSum.solve, Display.line.outsideSum.display, (1 << 17) - 1 - 0b11111],
-                    [9, RegionUtils.UP, Solve.line.xPositionValue.solve, Display.line.xPositionValue.display, (1 << 6) - 1],
-                    [6, RegionUtils.DOWN, Solve.line.xPositionValue.solve, Display.line.xPositionValue.display, (1 << 6) - 1],
-                    [9, RegionUtils.UP, Solve.line.xPositionValue.solve, Display.line.xPositionValue.display, (1 << 5) - 1],
-                    [5, RegionUtils.DOWN, Solve.line.xPositionValue.solve, Display.line.xPositionValue.display, (1 << 5) - 1],
-                    [6, RegionUtils.LEFT, Solve.line.skyscraperVisible.solve, Display.line.skyscraperVisible.display, (1 << 5) - 1],
-                    [5, RegionUtils.RIGHT, Solve.line.skyscraperVisible.solve, Display.line.skyscraperVisible.display, (1 << 5) - 1],
-                    [5, RegionUtils.LEFT, Solve.line.skyscraperVisible.solve, Display.line.skyscraperVisible.display, (1 << 5) - 1],
-                    [6, RegionUtils.RIGHT, Solve.line.skyscraperVisible.solve, Display.line.skyscraperVisible.display, (1 << 5) - 1],
+                    [6, RegionUtils.LEFT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+                    [5, RegionUtils.RIGHT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+                    [5, RegionUtils.LEFT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+                    [6, RegionUtils.RIGHT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+                    [6, RegionUtils.UP, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 6) - 1],
+                    [9, RegionUtils.DOWN, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 6) - 1],
+                    [5, RegionUtils.UP, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 5) - 1],
+                    [9, RegionUtils.DOWN, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 5) - 1],
+                    [2, RegionUtils.LEFT, OutsideSum.solve, OutsideSum.display, (1 << 17) - 1 - 0b11111],
+                    [2, RegionUtils.RIGHT, OutsideSum.solve, OutsideSum.display, (1 << 17) - 1 - 0b11111],
+                    [9, RegionUtils.UP, XPositionValue.solve, XPositionValue.display, (1 << 6) - 1],
+                    [6, RegionUtils.DOWN, XPositionValue.solve, XPositionValue.display, (1 << 6) - 1],
+                    [9, RegionUtils.UP, XPositionValue.solve, XPositionValue.display, (1 << 5) - 1],
+                    [5, RegionUtils.DOWN, XPositionValue.solve, XPositionValue.display, (1 << 5) - 1],
+                    [6, RegionUtils.LEFT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
+                    [5, RegionUtils.RIGHT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
+                    [5, RegionUtils.LEFT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
+                    [6, RegionUtils.RIGHT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
                 ];
                 for (let i = 0; i < lines.length; i++) {
                     let line = lines[i];
@@ -2020,23 +2034,23 @@ export class Creator {
                                                 sudoku.updateBoardPreset("fullBinary", hints[i], 0b1111);
                                             }
                                         }
-                                        solve = Solve.line.skyscraper.solve;
+                                        solve = Skyscraper.solve;
                                         break;
                                     case "skyscraperVisible":
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
-                                        solve = Solve.line.skyscraperVisible.solve;
+                                        solve = SkyscraperVisible.solve;
                                         break;
                                     case "xSum":
                                         sudoku.updateBoardPreset("fullBinary", allHints, (1 << 21) - 1);
-                                        solve = Solve.line.xSum.solve;
+                                        solve = XSum.solve;
                                         break;
                                     case "evenOddSum":
                                         sudoku.updateBoardPreset("fullBinary", allHints, (1 << 12) - 1);
-                                        solve = Solve.line.evenOddSum.solve;
+                                        solve = EvenOddSum.solve;
                                         break;
                                     case "xPositionValue":
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
-                                        solve = Solve.line.xPositionValue.solve;
+                                        solve = XPositionValue.solve;
                                         break;
                                     case "firstSeenEven":
                                     case "firstSeenOdd":
@@ -2063,7 +2077,7 @@ export class Creator {
                                             outsideSumRegs.push(allRegs[i].slice(0, regionLength));
                                         }
                                         allRegs = outsideSumRegs;
-                                        solve = Solve.line.outsideSum.solve;
+                                        solve = OutsideSum.solve;
                                         break;
                                     case "outside":
                                         sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
@@ -2072,7 +2086,7 @@ export class Creator {
                                             outsideRegs.push(allRegs[i].slice(0, 3));
                                         }
                                         allRegs = outsideRegs;
-                                        solve = Solve.line.outside.solve;
+                                        solve = Outside.solve;
                                         break;
                                     default: throw "Impossible to reach";
                                 }
@@ -2504,7 +2518,7 @@ export class Creator {
                     let region = regions[i];
                     let outsideRegs = RegionUtils.getGridlinesForArea(region, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                     sudoku.addClues(outsideRegs, {
-                        solve: Solve.line.outside.solve,
+                        solve: Outside.solve,
                         display: Display.custom.variations.inAndOut.displayHintsWithArrow,
                         isDefault: false,
                         isForced: false,
@@ -3517,8 +3531,8 @@ export class Creator {
                             isForced: true,
                         });
                         sudoku.addClues(gridlines[i], {
-                            solve: Solve.line.skyscraper.solve,
-                            display: Display.line.skyscraper.display,
+                            solve: Skyscraper.solve,
+                            display: Skyscraper.display,
                             isDefault: true,
                             isForced: true,
                             hasHint: true,
@@ -3677,8 +3691,8 @@ export class Creator {
                     for (let i = 0; i < regions.length; i++) {
                         let hintPos = regions[i].shift();
                         sudoku.addClue(regions[i], {
-                            solve: Solve.line.countDifferentOnes.solveDigitsRepeat,
-                            display: Display.line.japaneseArrow.displayBigArrow,
+                            solve: CountDifferentOnes.solveDigitsRepeat,
+                            display: JapaneseArrow.displayBigArrow,
                             isDefault: true,
                             isForced: true,
                             hasHint: true,
@@ -3956,8 +3970,8 @@ export class Creator {
                 let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width);
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solve,
-                    display: Display.line.skyscraper.display,
+                    solve: Skyscraper.solve,
+                    display: Skyscraper.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -3987,16 +4001,16 @@ export class Creator {
                 let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width);
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solve,
-                    display: Display.line.skyscraper.display,
+                    solve: Skyscraper.solve,
+                    display: Skyscraper.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
                 }, {hintPos: skyscraperHintPoss});
                 skyscraperRegs = [[1, 2, 3, 4, 5, 6], [7, 14, 21, 28, 35, 42]];
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solveDigitsRepeat,
-                    display: Display.line.skyscraper.displayForRecursion,
+                    solve: Skyscraper.solveDigitsRepeat,
+                    display: Skyscraper.displayForRecursion,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4021,8 +4035,8 @@ export class Creator {
                 let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solve,
-                    display: Display.line.skyscraper.display,
+                    solve: Skyscraper.solve,
+                    display: Skyscraper.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4034,8 +4048,8 @@ export class Creator {
                     [111, 112, 113, 114, 115, 116, 117, 118, 119], [99, 88, 77, 66, 55, 44, 33, 22, 11]
                 ];
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solveDigitsRepeat,
-                    display: Display.line.skyscraper.displayForRecursion,
+                    solve: Skyscraper.solveDigitsRepeat,
+                    display: Skyscraper.displayForRecursion,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4058,8 +4072,8 @@ export class Creator {
                 let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solve,
-                    display: Display.line.skyscraper.display,
+                    solve: Skyscraper.solve,
+                    display: Skyscraper.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4067,8 +4081,8 @@ export class Creator {
                 skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solveDigitsRepeat,
-                    display: Display.line.skyscraper.displayForRecursion,
+                    solve: Skyscraper.solveDigitsRepeat,
+                    display: Skyscraper.displayForRecursion,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4092,8 +4106,8 @@ export class Creator {
                 let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solve,
-                    display: Display.line.skyscraper.display,
+                    solve: Skyscraper.solve,
+                    display: Skyscraper.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4101,8 +4115,8 @@ export class Creator {
                 skyscraperRegs = [[6, 12, 18, 24], [1, 2, 3, 4], [4, 3, 2, 1], [11, 17, 23, 29],
                     [29, 23, 17, 11], [34, 33, 32, 31], [31, 32, 33, 34], [24, 18, 12, 6]];
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solveDigitsRepeat,
-                    display: Display.line.skyscraper.displayForRecursion,
+                    solve: Skyscraper.solveDigitsRepeat,
+                    display: Skyscraper.displayForRecursion,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4128,8 +4142,8 @@ export class Creator {
                 let skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
                     [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solveDigitsRepeat,
-                    display: Display.line.skyscraper.displayForRecursion,
+                    solve: Skyscraper.solveDigitsRepeat,
+                    display: Skyscraper.displayForRecursion,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4182,8 +4196,8 @@ export class Creator {
                 let allDiagonals = RegionUtils.getDiagonalsByDirections([1, 1], sudoku.width, 7, 7, RegionUtils.ALL_DIRS_DIAGONAL);
                 xSkyscraperRegs = xSkyscraperRegs.concat(allDiagonals);
                 sudoku.addClues(xSkyscraperRegs, {
-                    solve: Solve.line.xSkyscraperVisible.solve,
-                    display: Display.line.xSkyscraperVisible.display,
+                    solve: XSkyscraperVisible.solve,
+                    display: XSkyscraperVisible.display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -4339,8 +4353,8 @@ export class Creator {
                 let skyscraperRegs = RegionUtils.getGridlinesForArea(sudokuArea, sudoku.width, RegionUtils.ALL_DIRS_4);
                 let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solve,
-                    display: Display.line.skyscraper.display,
+                    solve: Skyscraper.solve,
+                    display: Skyscraper.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4357,8 +4371,8 @@ export class Creator {
                 ];
                 skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
                 sudoku.addClues(skyscraperRegs, {
-                    solve: Solve.line.skyscraper.solveDigitsRepeat,
-                    display: Display.line.skyscraper.displayForRecursion,
+                    solve: Skyscraper.solveDigitsRepeat,
+                    display: Skyscraper.displayForRecursion,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
@@ -4368,8 +4382,8 @@ export class Creator {
                 let xDiagonals = RegionUtils.getDiagonalsByDirections([1, 1], sudoku.width, 8, 8, RegionUtils.ALL_DIRS_DIAGONAL);
                 xRegs = xRegs.concat(xDiagonals);
                 sudoku.addClues(xRegs, {
-                    solve: Solve.line.xSkyscraperVisible.solveDigitsRepeat,
-                    display: Display.line.xSkyscraperVisible.display,
+                    solve: XSkyscraperVisible.solveDigitsRepeat,
+                    display: XSkyscraperVisible.display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -4400,8 +4414,8 @@ export class Creator {
                         let sudoku = new Sudoku(1, size + 1);
                         let line = ArrayUtils.createArray1dIncremented(size, 1, 1);
                         sudoku.addClue(line, {
-                            solve: Solve.line.xLoopLengths.solve,
-                            display: Display.line.xLoopLengths.display,
+                            solve: XLoopLengths.solve,
+                            display: XLoopLengths.display,
                             isDefault: true,
                             isForced: true,
                             hasHint: true,
@@ -4428,8 +4442,8 @@ export class Creator {
                             let secondLine = ArrayUtils.createArray1dIncremented(size, size, -1);
 
                             sudoku.addClues([firstLine, secondLine], {
-                                solve: Solve.line.xLoopLengths.solve,
-                                display: Display.line.xLoopLengths.display,
+                                solve: XLoopLengths.solve,
+                                display: XLoopLengths.display,
                                 isDefault: true,
                                 isForced: true,
                                 hasHint: true,
@@ -4851,8 +4865,8 @@ export class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(palindromeLine, {
-                            solve: Solve.line.palindrome.solve,
-                            display: Display.line.palindrome.displayNumbered,
+                            solve: Palindrome.solve,
+                            display: Palindrome.displayNumbered,
                             isDefault: true,
                             isForced: true,
                         });
@@ -4883,8 +4897,8 @@ export class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(palindromeLine, {
-                            solve: Solve.line.palindrome.solve,
-                            display: Display.line.palindrome.displayNumbered,
+                            solve: Palindrome.solve,
+                            display: Palindrome.displayNumbered,
                             isDefault: true,
                             isForced: true,
                         });
@@ -4915,8 +4929,8 @@ export class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(palindromeLine, {
-                            solve: Solve.line.palindrome.solve,
-                            display: Display.line.palindrome.displayNumbered,
+                            solve: Palindrome.solve,
+                            display: Palindrome.displayNumbered,
                             isDefault: true,
                             isForced: true,
                         });
@@ -4946,8 +4960,8 @@ export class Creator {
                     let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
                     if (palindromeLine.length === length) {
                         sudoku.addClue(palindromeLine, {
-                            solve: Solve.line.palindrome.solve,
-                            display: Display.line.palindrome.displayNumbered,
+                            solve: Palindrome.solve,
+                            display: Palindrome.displayNumbered,
                             isDefault: true,
                             isForced: true,
                         });

@@ -1,11 +1,11 @@
 import { Tournaments } from "./collections/tournaments.js";
+import { ArithmeticSequence } from "./constraints/line/arithmeticSequence.js";
 import { Creator } from "./creation/creator.js";
 import { SudokuUtils } from "./creation/sudokuUtils.js";
 import { Builder } from "./engine/builder.js";
 import { Sudoku } from "./model/sudoku.js";
 import { BasicRuleType, NormalRegionType } from "./model/types.js";
 import { Renderer } from "./rendering/renderer.js";
-import { LineRule } from "./rules/lineRule.js";
 import { ArrayUtils } from "./utils/arrayUtils.js";
 import { GraphicUtils } from "./utils/graphicUtils.js";
 
@@ -176,7 +176,7 @@ export class Main {
         let then = new Date().getTime();
         for (let i = 0; i < 1000; i++) {
             deep = ArrayUtils.deepcopy(arrs[i]);
-            LineRule.arithmeticSequence.solve(deep, false);
+            ArithmeticSequence.logic.solve(deep, false);
         }
         let now = new Date().getTime();
         console.log("bef", arrs[999]);

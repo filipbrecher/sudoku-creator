@@ -1,0 +1,114 @@
+import { HintValues } from "../../model/types.js";
+import { Display } from "../../rendering/display.js";
+import { Frame } from "../../rendering/frame.js";
+import { RegionRule } from "../../rules/regionRule.js";
+import { Rule } from "../../rules/rule.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+
+// hint is the amount of distinct numbers
+export const CountDifferentOnes = {
+    logic: {
+        getHint(binaries: number[]): number {
+            let common = 0;
+            for (let i = 0; i < binaries.length; i++) {
+                common |= binaries[i];
+            }
+            return BinaryUtils.countBits32(common);
+        },
+
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
+            if (digitsRepeat) {
+                if (hintValue > binaries.length) {
+                    binaries[0] = 0;
+                    return;
+                } else if (hintValue === binaries.length) {
+                    RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, fullBinary);
+                    return;
+                }
+
+                let multiple = [];
+                let multipleCount = [];
+                let common = 0;
+                let forcedSeen = 0;
+                for (let i = 0; i < binaries.length; i++) {
+                    let binary = binaries[i];
+                    common |= binary;
+                    if (BinaryUtils.countBits32(binary) === 1) {
+                        forcedSeen |= binary;
+                    } else {
+                        let index = multiple.indexOf(binary);
+                        if (index === -1) {
+                            multiple.push(binary)
+                            multipleCount.push(1);
+                        } else {
+                            multipleCount[index]++;
+                        }
+                    }
+                }
+                if (BinaryUtils.countBits32(common) < hintValue) {
+                    binaries[0] = 0;
+                    return;
+                } else if (BinaryUtils.countBits32(common) === hintValue) {
+                    RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, common);
+                    return;
+                }
+
+                let seenMin = forcedSeen;
+                let minCount = BinaryUtils.countBits32(seenMin);
+                for (let i = 0; i < multiple.length; i++) {
+                    if ((multiple[i] & seenMin) === 0) {
+                        seenMin |= multiple[i];
+                        minCount++;
+                    }
+                }
+                if (minCount > hintValue) {
+                    binaries[0] = 0;
+                    return;
+                } else if (minCount === hintValue) {
+                    for (let i = 0; i < binaries.length; i++) {
+                        binaries[i] &= seenMin;
+                        if (binaries[i] === 0) {
+                            binaries[0] = 0;
+                            return;
+                        }
+                    }
+                }
+            } else {
+                if (hintValue !== binaries.length) {
+                    binaries[0] = 0;
+                    return;
+                }
+            }
+        },
+
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
+            let _this = CountDifferentOnes.logic;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                default:
+                    return null;
+            }
+        },
+    },
+
+    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return CountDifferentOnes.logic.solve(binaries, fullBinary, hintValues, solveType, false);
+    },
+    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return CountDifferentOnes.logic.solve(binaries, fullBinary, hintValues, solveType, true);
+    },
+
+    display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+        Display.clue.displayArrow(frame, region, hintValues, hintPos);
+    },
+};

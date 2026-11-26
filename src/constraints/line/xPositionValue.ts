@@ -1,0 +1,76 @@
+import { HintValues } from "../../model/types.js";
+import { Display } from "../../rendering/display.js";
+import { Frame } from "../../rendering/frame.js";
+import { Rule } from "../../rules/rule.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+
+// the hint is the value that is at the xth position, where x is the first value
+export const XPositionValue = {
+    logic: {
+        getHint(binaries: number[]): number {
+            let position = BinaryUtils.getFirstBitShift(binaries[0]);
+            if (position >= binaries.length) {
+                throw "xPositionValue rule can't be used with some possible values bigger than the sudoku sizes.";
+            }
+            return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
+        },
+
+        solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
+            let digitsRepeat: boolean = parameters[0];
+            let hintBit = 1 << (hintValue - 1);
+            if ( !digitsRepeat && hintValue !== 1) {
+                binaries[0] &= ~hintBit;
+            }
+            let first = binaries[0];
+            let lastPossiblePosition = -1;
+            let possibleCount = 0;
+            let allPositions = BinaryUtils.binary32ToShifts(fullBinary);
+            for (let i = 0; i < allPositions.length; i++) {
+                let position = allPositions[i];
+                let nextBit = 1 << position;
+                if ((first & nextBit) === 0) {
+                    if ( !digitsRepeat) {
+                        binaries[position] &= ~hintBit;
+                    }
+                } else if ((binaries[position] & hintBit) === 0) {
+                    binaries[0] &= ~nextBit;
+                } else {
+                    possibleCount++;
+                    lastPossiblePosition = position;
+                }
+            }
+            if (possibleCount === 1) {
+                binaries[lastPossiblePosition] = hintBit;
+            }
+        },
+
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
+            let _this = XPositionValue.logic;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
+                case (Rule.SOLVE_BINARIES):
+                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                default:
+                    return null;
+            }
+        },
+    },
+
+    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return XPositionValue.logic.solve(binaries, fullBinary, hintValues, solveType, false);
+    },
+    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return XPositionValue.logic.solve(binaries, fullBinary, hintValues, solveType, true);
+    },
+
+    display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+        Display.clue.displayHintValuesForDirectionalRegion(frame, region, hintValues, hintPos);
+    },
+};
