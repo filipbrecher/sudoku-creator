@@ -5,7 +5,7 @@ import { Solve } from "../rules/solve.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Hint } from "./hint.js";
-import { ClueDisplay, ClueSolve, HintValues } from "./types.js";
+import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
 
 export class Clue {
     public _solve: ClueSolve = Solve.doNothing;
@@ -23,18 +23,9 @@ export class Clue {
     public readonly hintPos: number | null; // if this is set, hintValues in Hint is null and is saved as binary in the board at this position instead
     public readonly defaultHintValues: HintValues;
 
-    constructor(
-        solve: ClueSolve,
-        ruleFlags: number | null,
-        display: ClueDisplay | null,
-        isDefault: boolean, // if the solution depends on it, then it needs to be applied to the State for creating solution
-        isForced: boolean, // task must include this clue
-        region: number[], // positions of the binaries
-        hasHint: boolean = false,
-        hintPos: (number | null) = null, // whether we save hintValues in Hint or on the board
-        defaultHintValues: HintValues = null, // this MUST BE SET if isDefault === true && this.hasHint && hintPos === null
-        removePriority: number | null = null, // 2 by default, -1 means it will be removed last
-    ) {
+    constructor(region: number[], options: ClueOptions) { // region: positions of the binaries
+        const {solve, ruleFlags = null, display = null, isDefault, isForced, hasHint = false, hintPos = null, defaultHintValues = null} = options;
+        let removePriority = options.removePriority ?? null;
         this._solve = solve;
         if (ruleFlags !== null) {
             this.ruleFlags = ruleFlags;
@@ -170,17 +161,16 @@ export class Clue {
     }
 
     public deepcopy(): Clue {
-        return new Clue(
-            this._solve,
-            this.ruleFlags,
-            this._display,
-            this.isDefault,
-            this.isForced,
-            this.region,
-            this.hasHint,
-            this.hintPos,
-            this.defaultHintValues,
-            this.removePriority,
-        );
+        return new Clue(this.region, {
+            solve: this._solve,
+            ruleFlags: this.ruleFlags,
+            display: this._display,
+            isDefault: this.isDefault,
+            isForced: this.isForced,
+            hasHint: this.hasHint,
+            hintPos: this.hintPos,
+            defaultHintValues: this.defaultHintValues,
+            removePriority: this.removePriority,
+        });
     }
 }

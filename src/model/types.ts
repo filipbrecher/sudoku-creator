@@ -37,6 +37,23 @@ export type HintValue = number | string;
 
 
 // Rule
+// options of a Clue (Sudoku.addClue, Sudoku.addClues); a missing or null option gets its default
+export type ClueOptions = {
+    solve: ClueSolve;
+    ruleFlags?: number | null; // default: Rule.flags.NO_FLAG
+    display?: ClueDisplay | null; // default: Display.none
+    isDefault: boolean; // if the solution depends on it, then it needs to be applied to the State for creating solution
+    isForced: boolean; // task must include this clue
+    hasHint?: boolean; // default: false
+    hintPos?: number | null; // whether we save hintValues in Hint or on the board
+    defaultHintValues?: HintValues; // this MUST BE SET if isDefault === true && hasHint && hintPos === null
+    removePriority?: number | null; // 2 by default, -1 means it will be removed last
+};
+
+// per-clue values for Sudoku.addClues: arrays parallel to the regions; a given array overrides the shared option
+// (null means the option is not given per clue)
+export type PerClueOptions = { [K in keyof ClueOptions]?: Required<ClueOptions>[K][] | null };
+
 // options of Creator.get.basic; a missing or null option gets its default
 export type BasicOptions = {
     size: number;

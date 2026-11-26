@@ -6,7 +6,7 @@ import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Clue } from "./clue.js";
 import { State } from "./state.js";
-import { BinaryDisplay, ClueDisplay, ClueSolve, HintValues } from "./types.js";
+import { BinaryDisplay, ClueDisplay, ClueOptions, PerClueOptions } from "./types.js";
 
 export class Sudoku {
     public name: string | null = null;
@@ -232,76 +232,28 @@ export class Sudoku {
         }
     }
 
-    public addClue(
-        solve: ClueSolve,
-        ruleFlags: number | null,
-        display: ClueDisplay | null,
-        isDefault: boolean,
-        isForced: boolean,
-        region: number[],
-        hasHint: boolean = false,
-        hintPos: (number | null) = null,
-        defaultHintValues: HintValues = null,
-        removePriority: number | null = null,
-    ): void {
-        let clue = new Clue(solve, ruleFlags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
-        this.clues.push(clue);
+    public addClue(region: number[], options: ClueOptions): void {
+        this.clues.push(new Clue(region, options));
     }
 
-    public addSameCluesDiffRegions(
-        solve: ClueSolve,
-        ruleFlags: number | null,
-        display: ClueDisplay | null,
-        isDefault: boolean,
-        isForced: boolean,
+    // adds one clue per region; the options are shared, perClue gives some of them per clue (arrays parallel to regions).
+    // Options given in perClue can be left out of the shared options.
+    public addClues<P extends PerClueOptions = {}>(
         regions: number[][],
-        hasHint: boolean = false,
-        hintPos: (number | null) = null,
-        defaultHintValues: HintValues = null,
-        removePriority: number | null = null,
+        options: Omit<ClueOptions, keyof P> & Partial<ClueOptions>,
+        perClue?: P,
     ): void {
         for (let i = 0; i < regions.length; i++) {
-            this.addClue(solve, ruleFlags, display, isDefault, isForced, regions[i], hasHint, hintPos, defaultHintValues, removePriority);
-        }
-    }
-
-    public addClues(
-        count: number,
-        solves: ClueSolve[] | ClueSolve,
-        ruleFlagss: (number | null)[] | (number | null),
-        displays: (ClueDisplay | null)[] | ClueDisplay | null,
-        areDefault: boolean[] | boolean,
-        areForced: boolean[] | boolean,
-        regions: number[][] | number[],
-        haveHint: boolean[] | boolean = false,
-        hintPoss: (number | null)[] | (number | null) = null,
-        defaultHintValuess: (HintValues)[] | (HintValues) = null,
-        removePriorities: (number | null)[] | (number | null) = null,
-    ): void {
-        for (let i = 0; i < count; i++) {
-            let solve = Array.isArray(solves) ? solves[i] : solves;
-            let ruleFlags = Array.isArray(ruleFlagss) ? ruleFlagss[i] : ruleFlagss;
-            let display = Array.isArray(displays) ? displays[i] : displays;
-            let isDefault = Array.isArray(areDefault) ? areDefault[i] : areDefault;
-            let isForced = Array.isArray(areForced) ? areForced[i] : areForced;
-
-            let region = <number[]>(ArrayUtils.isArrayToDepth(regions, 2) ? regions[i] : regions);
-            let hasHint = Array.isArray(haveHint) ? haveHint[i] : haveHint;
-            let hintPos = Array.isArray(hintPoss) ? hintPoss[i] : hintPoss;
-            let removePriority = Array.isArray(removePriorities) ? removePriorities[i] : removePriorities;
-
-            let defaultHintValues: HintValues;
-            if (defaultHintValuess === null) {
-                defaultHintValues = null;
-            } else if (defaultHintValuess.length === 0) {
-                throw "addCluesError: defaultHintValuess cannot be an empty array [].";
-            } else if (typeof defaultHintValuess[0] === "number" || typeof defaultHintValuess[0] === "string") {
-                defaultHintValues = <number[] | string[]>defaultHintValuess;
-            } else {
-                defaultHintValues = <HintValues>defaultHintValuess[i];
+            const clueOptions: any = {...options};
+            if (perClue !== undefined) {
+                for (const key of <(keyof ClueOptions)[]>Object.keys(perClue)) {
+                    const values = perClue[key];
+                    if (values !== undefined && values !== null) {
+                        clueOptions[key] = values[i];
+                    }
+                }
             }
-
-            this.addClue(solve, ruleFlags, display, isDefault, isForced, region, hasHint, hintPos, defaultHintValues, removePriority);
+            this.addClue(regions[i], <ClueOptions>clueOptions);
         }
     }
 
