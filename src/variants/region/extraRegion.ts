@@ -11,7 +11,7 @@ export const ExtraRegionVariants = {
         names: {en: "extra regions", cz: "extra regiony"},
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, height, width, normalRegions, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
@@ -39,7 +39,7 @@ export const ExtraRegionVariants = {
 
                 sudoku.addClues(regions, {
                     solve: Normal.solve,
-                    ruleFlags,
+                    levels,
                     display: Display.region.extraRegion.display,
                     isDefault: true,
                     isForced: true,

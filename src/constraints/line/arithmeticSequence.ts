@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
@@ -42,10 +43,10 @@ export const ArithmeticSequence = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         ArithmeticSequence.logic.solve(binaries, false);
     },
-    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number): void {
+    solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         ArithmeticSequence.logic.solve(binaries, true);
     },
 };

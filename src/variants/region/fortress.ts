@@ -11,7 +11,7 @@ export const FortressVariants = {
         names: {en: "fortress", cz: "pevnosti"},
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, ruleFlags} = ctx;
+            let {sudoku, area, levels} = ctx;
             let copy: Sudoku;
             let triesLeft;
             sudoku.updateBuilderTries(5, 2, 10);
@@ -30,7 +30,7 @@ export const FortressVariants = {
                 sudoku.addCustomDisplay(Normal.displayGreyBackground, fortressArea);
                 sudoku.addClues(fortressPairs, {
                     solve: GreaterThanOrEqual.solve,
-                    ruleFlags,
+                    levels,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,

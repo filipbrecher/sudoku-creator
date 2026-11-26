@@ -10,14 +10,14 @@ export const MakodokuVariants = {
         names: {en: "makodoku", cz: "makodoku"},
         canHaveNoGivens: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, digitsRepeat, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let solve: ClueSolve;
             regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
             solve = digitsRepeat ? Makodoku.solveDigitsRepeat : Makodoku.solve
             sudoku.addClues(regions, {
                 solve,
-                ruleFlags,
+                levels,
                 display: Makodoku.display,
                 isDefault: false,
                 isForced: true,

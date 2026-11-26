@@ -11,7 +11,7 @@ export const CloneVariants = {
         canHaveNoGivens: true,
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, height, width, normalRegions, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
@@ -48,7 +48,7 @@ export const CloneVariants = {
 
                 sudoku.addClues(regions, {
                     solve: Clone.solve,
-                    ruleFlags,
+                    levels,
                     display: Clone.display,
                     isDefault: true,
                     isForced: true,

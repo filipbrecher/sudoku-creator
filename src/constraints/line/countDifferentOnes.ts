@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
@@ -23,7 +24,7 @@ export const CountDifferentOnes = {
                     binaries[0] = 0;
                     return;
                 } else if (hintValue === binaries.length) {
-                    Normal.logic.solve(Rule.flags.NO_FLAG, binaries, fullBinary);
+                    Normal.logic.solve("singles", binaries, fullBinary);
                     return;
                 }
 
@@ -50,7 +51,7 @@ export const CountDifferentOnes = {
                     binaries[0] = 0;
                     return;
                 } else if (BinaryUtils.countBits32(common) === hintValue) {
-                    Normal.logic.solve(Rule.flags.NO_FLAG, binaries, common);
+                    Normal.logic.solve("singles", binaries, common);
                     return;
                 }
 
@@ -101,10 +102,10 @@ export const CountDifferentOnes = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return CountDifferentOnes.logic.solve(binaries, fullBinary, hintValues, solveType, false);
     },
-    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return CountDifferentOnes.logic.solve(binaries, fullBinary, hintValues, solveType, true);
     },
 

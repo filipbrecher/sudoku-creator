@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
 // no hint - digits aren't the same - antiknight, antiking, etc.
@@ -13,7 +14,7 @@ export const Anti = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Anti.logic.solve(binaries);
     },
 };

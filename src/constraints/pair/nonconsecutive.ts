@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
 // no hint
@@ -49,11 +50,11 @@ export const Nonconsecutive = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Nonconsecutive.logic.solve(binaries, false);
     },
     // recommended with bruteforce
-    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number): void {
+    solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Nonconsecutive.logic.solve(binaries, true);
     },
 };

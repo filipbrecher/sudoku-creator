@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
@@ -202,7 +203,7 @@ export const Quadruple = {
                     }
                 }
             } else { // numbers do not repeat
-                Normal.logic.solve(Rule.flags.NORMAL_DOUBLE, binaries, once);
+                Normal.logic.solve("doubles", binaries, once);
             }
         },
 
@@ -225,7 +226,7 @@ export const Quadruple = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Quadruple.logic.solve(binaries, hintValues, solveType);
     },
 

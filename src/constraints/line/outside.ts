@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
@@ -88,7 +89,7 @@ export const Outside = {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= commonMask;
                 }
-                Normal.logic.solve(Rule.flags.NO_FLAG, binaries, commonMask);
+                Normal.logic.solve("singles", binaries, commonMask);
             } else if (hintBinary.length === 2) {
                 let counts = [0, 0];
                 let secondLastPos = [-1, -1];
@@ -169,10 +170,10 @@ export const Outside = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Outside.logic.solve(binaries, fullBinary, hintValues, solveType, false);
     },
-    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Outside.logic.solve(binaries, fullBinary, hintValues, solveType, true);
     },
 

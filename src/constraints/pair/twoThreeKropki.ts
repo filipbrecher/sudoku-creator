@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Frame } from "../../rendering/frame.js";
 import { Rule } from "../../rules/rule.js";
@@ -96,10 +97,10 @@ export const TwoThreeKropki = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return TwoThreeKropki.logic.solve(binaries, hintValues, solveType, false);
     },
-    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return TwoThreeKropki.logic.solve(binaries, hintValues, solveType, true);
     },
 

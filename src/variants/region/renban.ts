@@ -11,7 +11,7 @@ export const RenbanVariants = {
         canHaveNoGivens: true,
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
@@ -34,7 +34,7 @@ export const RenbanVariants = {
                     regions = renbanRegions;
                     sudoku.addClues(regions, {
                         solve: Renban.solve,
-                        ruleFlags,
+                        levels,
                         display: Renban.displayGreyBackground,
                         isDefault: true,
                         isForced: true,

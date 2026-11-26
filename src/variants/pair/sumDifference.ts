@@ -41,7 +41,7 @@ export const SumDifferenceVariants = {
         placement: "inside",
         names: {en: "plus| minus- lines", cz: "plus| mínus- čáry"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let plusNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.UP | RegionUtils.DOWN);
             let minusNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.RIGHT | RegionUtils.LEFT);
@@ -67,7 +67,7 @@ export const SumDifferenceVariants = {
                 PlusMinusLine.plusLine.solveDigitsRepeat,
                 correctedPlus,
                 {
-                    ruleFlags,
+                    levels,
                     display: PlusMinusLine.displayPlus,
                     isDefault: false,
                     isForced: true,
@@ -83,7 +83,7 @@ export const SumDifferenceVariants = {
                 PlusMinusLine.minusLine.solveDigitsRepeat,
                 correctedMinus,
                 {
-                    ruleFlags,
+                    levels,
                     display: PlusMinusLine.displayMinus,
                     isDefault: false,
                     isForced: true,

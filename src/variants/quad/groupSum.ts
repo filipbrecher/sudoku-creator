@@ -10,7 +10,7 @@ export const GroupSumVariants = {
         names: {en: "2x2 sums", cz: "2x2 součty"},
         canHaveNoGivens: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags, removePriority} = ctx;
+            let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels, removePriority} = ctx;
             let regions: number[][] = [];
             regions = RegionUtils.getQuadsForArea(area, sudoku.width);
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
@@ -22,7 +22,7 @@ export const GroupSumVariants = {
                 GroupSum.solveDigitsRepeat,
                 regions,
                 {
-                    ruleFlags,
+                    levels,
                     display: GroupSum.display,
                     isDefault: false,
                     isForced: false,

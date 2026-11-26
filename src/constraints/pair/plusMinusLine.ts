@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
@@ -113,19 +114,19 @@ export const PlusMinusLine = {
     },
 
     plusLine: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PlusMinusLine.logic.solve(binaries, hintValues, solveType, false, true);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PlusMinusLine.logic.solve(binaries, hintValues, solveType, true, true);
         },
     },
 
     minusLine: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PlusMinusLine.logic.solve(binaries, hintValues, solveType, false, false);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PlusMinusLine.logic.solve(binaries, hintValues, solveType, true, false);
         },
     },

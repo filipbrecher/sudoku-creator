@@ -6,18 +6,6 @@ import { InsideVariantName, OutsideVariantName, VariantName } from "../variants/
 
 export class Rule {
 
-    public static flags = {
-        NO_FLAG: 0,
-        DEFAULT: 1, // Clue.ruleFlags will be used when calling the _solve function in Clue
-        EASY_STRATEGY_INPUT: 4, // input binaries are fullBinary for each cell, but those with 1 bit are with 1 bit
-        EASY_STRATEGY_OUTPUT: 2, // only saves binaries and clues if the new bitCount/hintValues.length is 1
-        NAKED_SINGLE: 8, // solve only naked single in normal region rule
-        HIDDEN_SINGLE: 16, // solve only hidden single in normal region rule
-        NORMAL_DOUBLE: 32,
-        NORMAL_TRIPLE: 64,
-        DEFAULT_NORMAL_REGION_FLAG: 64, // Rule.flags.NORMAL_TRIPLE - flag set by default to regions with Normal.solve in SudokuUtils
-    }
-
     // CLUE WITH HINT
     public static IMPOSSIBLE = -1; // no possible solution
     public static VERIFY = 0; // is already solved

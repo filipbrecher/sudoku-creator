@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Square } from "../../rendering/square.js";
@@ -18,7 +19,7 @@ export const Thermometer = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Thermometer.logic.solve(binaries);
     },
 

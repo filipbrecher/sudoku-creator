@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
@@ -105,19 +106,19 @@ export const PointToSmallestBiggest = {
     },
 
     pointToSmallest: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PointToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, false, true);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PointToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, true, true);
         },
     },
 
     pointToBiggest: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PointToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, false, false);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PointToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, true, false);
         },
     },

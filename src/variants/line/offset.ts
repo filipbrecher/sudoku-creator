@@ -11,7 +11,7 @@ export const OffsetVariants = {
         canHaveNoGivens: true,
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             let fillInPercent: number;
@@ -30,7 +30,7 @@ export const OffsetVariants = {
                 regions = RegionUtils.getOffsetRegionsForArea(area, sudoku.width, fillInPercent);
                 sudoku.addClues(regions, {
                     solve: Offset.solve,
-                    ruleFlags,
+                    levels,
                     display: Offset.display,
                     isDefault: true,
                     isForced: true,

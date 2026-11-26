@@ -2,28 +2,26 @@ import { Normal } from "../constraints/region/normal.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Renderer } from "../rendering/renderer.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Builder } from "./builder.js";
+import { Levels, levelOf } from "./levels.js";
 
 export class Solver {
 
-    public static flags = {
-        NO_FLAG: 0,
-        BABY_STRATEGY: 1, // easier than child strategy
-        CHILD_STRATEGY: 2, // easier than no_flag strategy
-        BRUTEFORCE: 4,
-    }
+    // what the baby and child solver use for the normal regions (complete, so that they win over the clue levels)
+    private static NAKED_SINGLES: Levels = {normal: "nakedSingles", clueInput: "all", clueOutput: "all"};
+    private static HIDDEN_SINGLES: Levels = {normal: "hiddenSingles", clueInput: "all", clueOutput: "all"};
 
-    public static solveOnce(state: State, solverFlags: number, ruleFlags: number): void {
+    public static solveOnce(state: State, levels: Levels): void {
+        let solverLevel = levelOf(levels, "solver");
         let cluesArePresent = state.cluesArePresent;
         let clues = state.sudoku.clues;
         let hints = state.hints;
-        if ((solverFlags & Solver.flags.BABY_STRATEGY) !== 0) {
+        if (solverLevel === "baby") {
             for (let i = 0; i < cluesArePresent.length; i++) {
                 if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
-                    clues[i].solve(state.board, hints[i], state.fullBinaries, Rule.flags.NAKED_SINGLE);
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.NAKED_SINGLES);
                 }
             }
             let boardCopy = ArrayUtils.deepcopy(state.board);
@@ -38,10 +36,10 @@ export class Solver {
                     if (clue.hasHint) {
                         hintValuesBefore = ArrayUtils.deepcopy(hint!.getHintValues(state.board, clue.hintPos));
                     }
-                    clue.solve(state.board, hint, state.fullBinaries, ruleFlags);
+                    clue.solve(state.board, hint, state.fullBinaries, levels);
                     for (let j = 0; j < cluesArePresent.length; j++) {
                         if (cluesArePresent[j] && clues[j]._solve === Normal.solve) {
-                            clues[j].solve(state.board, hints[j], state.fullBinaries, Rule.flags.HIDDEN_SINGLE);
+                            clues[j].solve(state.board, hints[j], state.fullBinaries, Solver.HIDDEN_SINGLES);
                         }
                     }
                     for (let j = 0; j < state.board.length; j++) {
@@ -54,10 +52,10 @@ export class Solver {
                     }
                 }
             }
-        } else if ((solverFlags & Solver.flags.CHILD_STRATEGY) !== 0) {
+        } else if (solverLevel === "child") {
             for (let i = 0; i < cluesArePresent.length; i++) {
                 if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
-                    clues[i].solve(state.board, hints[i], state.fullBinaries, Rule.flags.NAKED_SINGLE);
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.NAKED_SINGLES);
                 }
             }
             let boardBefore = ArrayUtils.deepcopy(state.board);
@@ -66,7 +64,7 @@ export class Solver {
                 let hint = hints[i];
                 if (cluesArePresent[i] && clue._solve !== Normal.solve) {
                     let boardCopy = ArrayUtils.deepcopy(boardBefore);
-                    clue.solve(boardCopy, hint, state.fullBinaries, ruleFlags);
+                    clue.solve(boardCopy, hint, state.fullBinaries, levels);
                     for (let j = 0; j < boardCopy.length; j++) {
                         if (boardCopy[j] !== null) {
                             state.board[j]! &= boardCopy[j];
@@ -76,7 +74,7 @@ export class Solver {
             }
             for (let i = 0; i < cluesArePresent.length; i++) {
                 if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
-                    clues[i].solve(state.board, hints[i], state.fullBinaries, Rule.flags.HIDDEN_SINGLE);
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.HIDDEN_SINGLES);
                 }
             }
             for (let i = 0; i < state.board.length; i++) {
@@ -87,17 +85,17 @@ export class Solver {
         } else {
             for (let i = 0; i < cluesArePresent.length; i++) {
                 if (cluesArePresent[i]) {
-                    clues[i].solve(state.board, hints[i], state.fullBinaries, ruleFlags);
+                    clues[i].solve(state.board, hints[i], state.fullBinaries, levels);
                 }
             }
         }
     }
 
-    public static solve(state: State, solverFlags: number, ruleFlags: number): void {
+    public static solve(state: State, levels: Levels): void {
         let extraBitCount = BinaryUtils.countExtraBits32(state.board);
         let previousBitCount = -2;
         while (previousBitCount !== extraBitCount) {
-            Solver.solveOnce(state, solverFlags, ruleFlags);
+            Solver.solveOnce(state, levels);
             previousBitCount = extraBitCount;
             extraBitCount = BinaryUtils.countExtraBits32(state.board);
         }
@@ -105,7 +103,7 @@ export class Solver {
 
     public static countSolutionsBruteforce(state: State, countAll: boolean, printSolutions: boolean): number {
         let copy = state.deepcopy();
-        Solver.solve(copy, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
+        Solver.solve(copy, {normal: "doubles"});
 
         let thisSolutionCount = Solver.countSolutionsSolved(copy);
         if (thisSolutionCount === 0) {
@@ -150,12 +148,12 @@ export class Solver {
         }
     }
 
-    public static countSolutionsUnsolved(state: State, solverFlags: number, ruleFlags: number): number {
-        if ((solverFlags & Solver.flags.BRUTEFORCE) !== 0) {
+    public static countSolutionsUnsolved(state: State, levels: Levels): number {
+        if (levelOf(levels, "solver") === "bruteforce") {
             return Solver.countSolutionsBruteforce(state, false, false);
         } else {
             let stateCopy = state.deepcopy();
-            Solver.solve(stateCopy, solverFlags, ruleFlags);
+            Solver.solve(stateCopy, levels);
             return Solver.countSolutionsSolved(stateCopy);
         }
     }

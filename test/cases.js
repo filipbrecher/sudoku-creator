@@ -214,7 +214,7 @@ export const cases = {
         "Creator.get.nonconsecutive.knight66region23()",
         "Creator.get.consecutive.line66region23()",
         "Creator.get.normal.testing()",
-        "Creator.get.basic({size: 6, rules: \"childSudoku\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, ruleFlags: Rule.flags.EASY_STRATEGY_OUTPUT})",
+        "Creator.get.basic({size: 6, rules: \"childSudoku\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})",
     ],
 
     // 5-60 s each; run by `npm run test:slow`
@@ -232,7 +232,7 @@ export const cases = {
         "Creator.get.basic({size: 9, rules: \"evenPlusOddSum\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false})",
         "Creator.get.basic({size: 9, rules: \"firstPairOfSameParitySum\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false})",
         "Creator.get.basic({size: 9, rules: \"sandwich\", regionType: \"region\", subHeight: 3, subWidth: 3, outsideCluesAreForced: false})",
-        "Creator.get.basic({size: 6, rules: \"xLoopLengths\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.EASY_STRATEGY_INPUT})",
+        "Creator.get.basic({size: 6, rules: \"xLoopLengths\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {clueInput: \"solved\", normal: \"singles\"}})",
         "Creator.get.basic({size: 9, rules: \"upperEstimate\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 10000, givens: 5})",
         "Creator.get.basic({size: 9, rules: \"meanArrow\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})",
         "Creator.get.figural.knight16x16()",
@@ -259,7 +259,7 @@ export const cases = {
         "Creator.get.variations.suguru(15, 15, 3, 5, 500)", // over 150 s
         "Creator.get.variations.suguru(20, 20, 3, 6, 500)", // over 150 s
         "Creator.get.variations.suguru(50, 50, 6, 8, 100, true)", // 101 s
-        "Creator.get.basic({size: 9, rules: \"childSudoku\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: true, ruleFlags: Rule.flags.EASY_STRATEGY_OUTPUT})", // over 150 s
+        "Creator.get.basic({size: 9, rules: \"childSudoku\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})", // over 150 s
         "Creator.get.basic({size: 9, rules: \"lowerEstimate\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 10000, givens: 5})", // 82 s
         "Creator.get.samurai.surplusDeficit()", // over 150 s
         "Creator.get.samurai.skyscraperMiddleRecursion9999region33()", // over 150 s

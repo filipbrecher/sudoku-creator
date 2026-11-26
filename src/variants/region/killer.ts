@@ -8,7 +8,7 @@ import { InsideVariant, OutsideContext, Variant, VariantContext, emptyClueRegion
 
 function killerVariant(rule: "killer" | "killerRepeat"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let copy: Sudoku;
         let regions: number[][] = [];
         let triesLeft;
@@ -36,7 +36,7 @@ function killerVariant(rule: "killer" | "killerRepeat"): InsideVariant["add"] {
                     Killer.solveDigitsRepeat,
                     regions,
                     {
-                        ruleFlags,
+                        levels,
                         display: Killer.display,
                         isDefault: false,
                         isForced: true,
@@ -76,7 +76,7 @@ export const KillerVariants = {
         placement: "outside",
         names: {en: "little killer", cz: "zabijáček"},
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, directions, areForced} = ctx;
+            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, directions, areForced} = ctx;
             regions = [];
             let littleKillerRegions = RegionUtils.getLittleKillerLinesForRectangle(area[0], sudoku.width, height, width, directions, 2, null, true);
             let singleRegionIds = [];
@@ -97,7 +97,7 @@ export const KillerVariants = {
                 Killer.solveDigitsRepeat,
                 regions,
                 {
-                    ruleFlags,
+                    levels,
                     display: Display.line.littleKiller.display,
                     isDefault: false,
                     isForced: areForced,
@@ -114,7 +114,7 @@ export const KillerVariants = {
             }
             sudoku.addClues(singleRegions, {
                 solve: Killer.solve,
-                ruleFlags,
+                levels,
                 display: Display.line.littleKiller.display,
                 isDefault: true,
                 isForced: areForced,

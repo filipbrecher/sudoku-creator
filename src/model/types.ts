@@ -1,3 +1,4 @@
+import { Levels, ResolvedLevels } from "../engine/levels.js";
 import { Frame } from "../rendering/frame.js";
 import { Square } from "../rendering/square.js";
 import { VariantName } from "../variants/index.js";
@@ -29,9 +30,9 @@ export type FourConnectDataType = {
 //   region - cells can be in any order and form an area of interconnected cells
 export type ClueSolve =
 // => number[] are values of possible hints. If it returns null, then nothing changed
-    ((flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => HintValues) |
-    ((flags: number, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => HintValues) |
-    ((flags: number, binaries: number[], maxBinary: number) => void);
+    ((levels: ResolvedLevels, binaries: number[], maxBinary: number, hintValues: number[] | null, solveType: number) => HintValues) |
+    ((levels: ResolvedLevels, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => HintValues) |
+    ((levels: ResolvedLevels, binaries: number[], maxBinary: number) => void);
 
 // Clue[clueType][rule].display and custom sudoku renders
 export type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
@@ -48,7 +49,7 @@ export type HintValue = number | string;
 // options of a Clue (Sudoku.addClue, Sudoku.addClues); a missing or null option gets its default
 export type ClueOptions = {
     solve: ClueSolve;
-    ruleFlags?: number | null; // default: Rule.flags.NO_FLAG
+    levels?: Levels | null; // strategy levels of this clue (see engine/levels.ts); the sudoku's levels win
     display?: ClueDisplay | null; // default: Display.none
     isDefault: boolean; // if the solution depends on it, then it needs to be applied to the State for creating solution
     isForced: boolean; // task must include this clue
@@ -75,8 +76,7 @@ export type BasicOptions = {
     diagonalOutsideClues?: boolean | null; // default: false
     solutionTries?: number | null; // default: 200
     givens?: {min: number | null, max: number | null} | number | null; // maxGivens by default, you need to use {..} to give min givens
-    ruleFlags?: number | null;
-    solverFlags?: number | null;
+    levels?: Levels | null; // strategy levels of the sudoku (see engine/levels.ts)
     builderFlags?: number | null;
 };
 

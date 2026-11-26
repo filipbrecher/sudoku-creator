@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
@@ -5,10 +6,10 @@ import { Style } from "../../rendering/style.js";
 import { Killer } from "../region/killer.js";
 
 export const GroupSum = {
-    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Killer.logic.solve(binaries, fullBinary, hintValues, solveType, false);
     },
-    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+    solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Killer.logic.solve(binaries, fullBinary, hintValues, solveType, true);
     },
 

@@ -43,6 +43,7 @@ import { Killer } from "../constraints/region/killer.js";
 import { Normal } from "../constraints/region/normal.js";
 import { Renban } from "../constraints/region/renban.js";
 import { Builder } from "../engine/builder.js";
+import { Levels } from "../engine/levels.js";
 import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
@@ -51,7 +52,6 @@ import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { Renderer } from "../rendering/renderer.js";
 import { Style } from "../rendering/style.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
@@ -219,7 +219,7 @@ export class Creator {
 
                 sudoku.addCustomDisplay(Display.custom.testing.displayLine, [7]);
                 sudoku.updateBoardPreset("task", [7], 0);
-                sudoku.updateFlags("solver", Solver.flags.CHILD_STRATEGY);
+                sudoku.updateLevels({solver: "child"});
 
                 Builder.build(sudoku);
                 return sudoku;
@@ -313,7 +313,7 @@ export class Creator {
 
         basic(options: BasicOptions): Sudoku {
             let {size, rules = null, regionType, subHeight = null, subWidth = null, noGivens = null, outsideCluesAreForced = null,
-                diagonalOutsideClues = null, solutionTries = null, givens = null, ruleFlags = null, solverFlags = null, builderFlags = null} = options;
+                diagonalOutsideClues = null, solutionTries = null, givens = null, levels = null, builderFlags = null} = options;
             const binarySize = options.binarySize ?? size;
             if (noGivens === null) {
                 noGivens = false;
@@ -417,13 +417,10 @@ export class Creator {
             }
 
             if (builderFlags !== null) {
-                sudoku.updateFlags("builder", builderFlags);
+                sudoku.updateBuilderFlags(builderFlags);
             }
-            if (solverFlags !== null) {
-                sudoku.updateFlags("solver", solverFlags);
-            }
-            if (ruleFlags !== null) {
-                sudoku.updateFlags("rule", ruleFlags);
+            if (levels !== null) {
+                sudoku.updateLevels(levels);
             }
             sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
             const minGivens = (givens === null || typeof givens === "number") ? givens : givens.min;
@@ -478,7 +475,7 @@ export class Creator {
                     0, 1, 0, 0, 0, 0, 1, 0, 0,
                 ])
 
-                sudoku.updateFlags("solver", Solver.flags.BRUTEFORCE);
+                sudoku.updateLevels({solver: "bruteforce"});
                 Builder.build(sudoku);
                 return sudoku;
             },
@@ -499,9 +496,9 @@ export class Creator {
                 }
 
                 sudoku.updateBoardPreset("task", area, taskDefaults);
-                sudoku.updateFlags("rule", Rule.flags.NORMAL_TRIPLE);
+                sudoku.updateLevels({normal: "triples"});
                 if (taskRequire) {
-                    sudoku.updateFlags("builder", Builder.flags.TASK_REQUIRE);
+                    sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
                 }
                 sudoku.updateBuilderTries(10000, 1, 10000);
                 Builder.build(sudoku);
@@ -625,7 +622,7 @@ export class Creator {
                 })
 
                 sudoku.updateGivens("binaries", 35, null)
-                sudoku.updateFlags("rule", Rule.flags.NAKED_SINGLE | Rule.flags.HIDDEN_SINGLE)
+                sudoku.updateLevels({normal: "nakedSingles"})
 
                 sudoku.updateBuilderTries(10000, 100, 100000);
                 Builder.build(sudoku);
@@ -873,7 +870,7 @@ export class Creator {
                     SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
                 }
 
-                sudoku.updateFlags("rule", Rule.flags.NO_FLAG);
+                sudoku.updateLevels({normal: "singles"});
                 sudoku.updateBuilderTries(50000, null, null);
                 Builder.build(sudoku);
                 return sudoku;
@@ -1103,7 +1100,7 @@ export class Creator {
                     sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
                 }
 
-                sudoku.updateFlags("rule", Rule.flags.NO_FLAG);
+                sudoku.updateLevels({normal: "singles"});
                 sudoku.updateBuilderTries(2000, null, null);
                 Builder.build(sudoku);
                 return sudoku;
@@ -1195,7 +1192,7 @@ export class Creator {
                     sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
                 }
 
-                sudoku.updateFlags("rule", Rule.flags.NO_FLAG);
+                sudoku.updateLevels({normal: "singles"});
                 sudoku.updateBuilderTries(2000, null, null);
                 Builder.build(sudoku);
                 return sudoku;
@@ -1213,10 +1210,10 @@ export class Creator {
                 }
 
                 let normalRegions = {
-                    first: SudokuUtils.addRegionSudoku(sudoku, 511, [0, 0], 9, 9, 3, 3, Rule.flags.NORMAL_TRIPLE, 0),
-                    second: SudokuUtils.addRegionSudoku(sudoku, 63, [3, 10], 6, 6, 2, 3, Rule.flags.NORMAL_TRIPLE, 1),
-                    third: SudokuUtils.addRegionSudoku(sudoku, 511, [10, 10], 9, 9, 3, 3, Rule.flags.NORMAL_TRIPLE, 0),
-                    fourth: SudokuUtils.addRegionSudoku(sudoku, 63, [10, 3], 6, 6, 2, 3, Rule.flags.NORMAL_TRIPLE, 1),
+                    first: SudokuUtils.addRegionSudoku(sudoku, 511, [0, 0], 9, 9, 3, 3, {normal: "triples"}, 0),
+                    second: SudokuUtils.addRegionSudoku(sudoku, 63, [3, 10], 6, 6, 2, 3, {normal: "triples"}, 1),
+                    third: SudokuUtils.addRegionSudoku(sudoku, 511, [10, 10], 9, 9, 3, 3, {normal: "triples"}, 0),
+                    fourth: SudokuUtils.addRegionSudoku(sudoku, 63, [10, 3], 6, 6, 2, 3, {normal: "triples"}, 1),
                 }
 
                 sudoku = Variants.add(sudoku, "renban", {area: areas.fourth, height: 6, width: 6, normalRegions: normalRegions.fourth, digitsRepeat: false, noGivens: true});
@@ -1292,14 +1289,14 @@ export class Creator {
                 ];
 
                 let normalRegions = [
-                    SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG),
-                    SudokuUtils.addNormalRegions(sudoku, 13, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG),
-                    SudokuUtils.addNormalRegions(sudoku, 26, 31, 5, 5, "none", null, null, null, Rule.flags.NO_FLAG),
-                    SudokuUtils.addNormalRegions(sudoku, 152, 511, 9, 9, "region", 3, 3, null, Rule.flags.NO_FLAG),
-                    SudokuUtils.addNormalRegions(sudoku, 162, 511, 9, 9, "region", 3, 3, null, Rule.flags.NO_FLAG),
-                    SudokuUtils.addNormalRegions(sudoku, 361, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG),
-                    SudokuUtils.addNormalRegions(sudoku, 374, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG),
-                    SudokuUtils.addNormalRegions(sudoku, 368, 31, 5, 5, "none", null, null, null, Rule.flags.NO_FLAG),
+                    SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {}),
+                    SudokuUtils.addNormalRegions(sudoku, 13, 63, 6, 6, "region", 2, 3, null, {}),
+                    SudokuUtils.addNormalRegions(sudoku, 26, 31, 5, 5, "none", null, null, null, {}),
+                    SudokuUtils.addNormalRegions(sudoku, 152, 511, 9, 9, "region", 3, 3, null, {}),
+                    SudokuUtils.addNormalRegions(sudoku, 162, 511, 9, 9, "region", 3, 3, null, {}),
+                    SudokuUtils.addNormalRegions(sudoku, 361, 63, 6, 6, "region", 2, 3, null, {}),
+                    SudokuUtils.addNormalRegions(sudoku, 374, 63, 6, 6, "region", 2, 3, null, {}),
+                    SudokuUtils.addNormalRegions(sudoku, 368, 31, 5, 5, "none", null, null, null, {}),
                 ];
 
                 // INDIVIDUAL
@@ -1392,7 +1389,7 @@ export class Creator {
 
                 sudoku.updateBoardPreset("task", [26, 30, 46, 48, 84, 86, 102, 106], 1);
                 sudoku.updateBuilderTries(10000, 4, 40000);
-                sudoku.updateFlags("solver", Solver.flags.CHILD_STRATEGY);
+                sudoku.updateLevels({solver: "child"});
                 Builder.build(sudoku);
 
                 if ( !sudoku.hasTask) {
@@ -1443,12 +1440,12 @@ export class Creator {
                 }
 
                 let normalRegions = {
-                    outsideSumOfThree: SudokuUtils.addRegionSudoku(sudoku, 511, [0, 3], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
-                    sandwich: SudokuUtils.addRegionSudoku(sudoku, 511, [6, 15], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
-                    xPositionValue: SudokuUtils.addRegionSudoku(sudoku, 511, [18, 18], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
-                    skyscraper: SudokuUtils.addRegionSudoku(sudoku, 511, [24, 6], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
-                    firstSeenEvenOrFirstOdd: SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3, Rule.flags.NORMAL_DOUBLE, 0),
-                    secondSeenOdd: SudokuUtils.addNonRegionSudoku(sudoku, 7, [18, 12], 3, 3, Rule.flags.NO_FLAG, 1),
+                    outsideSumOfThree: SudokuUtils.addRegionSudoku(sudoku, 511, [0, 3], 9, 9, 3, 3, {normal: "doubles"}, 0),
+                    sandwich: SudokuUtils.addRegionSudoku(sudoku, 511, [6, 15], 9, 9, 3, 3, {normal: "doubles"}, 0),
+                    xPositionValue: SudokuUtils.addRegionSudoku(sudoku, 511, [18, 18], 9, 9, 3, 3, {normal: "doubles"}, 0),
+                    skyscraper: SudokuUtils.addRegionSudoku(sudoku, 511, [24, 6], 9, 9, 3, 3, {normal: "doubles"}, 0),
+                    firstSeenEvenOrFirstOdd: SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3, {normal: "doubles"}, 0),
+                    secondSeenOdd: SudokuUtils.addNonRegionSudoku(sudoku, 7, [18, 12], 3, 3, {}, 1),
                 }
 
                 let pairsSmall = [
@@ -1588,9 +1585,9 @@ export class Creator {
                     three: RegionUtils.getRectangle(14, sudoku.width, 6, 6),
                 }
                 let normalRegs = {
-                    one: SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3, Rule.flags.NO_FLAG),
-                    two: SudokuUtils.addRegionSudoku(sudoku, 63, 7, 6, 6, 2, 3, Rule.flags.NO_FLAG),
-                    three: SudokuUtils.addRegionSudoku(sudoku, 63, 14, 6, 6, 2, 3, Rule.flags.NO_FLAG),
+                    one: SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3, {}),
+                    two: SudokuUtils.addRegionSudoku(sudoku, 63, 7, 6, 6, 2, 3, {}),
+                    three: SudokuUtils.addRegionSudoku(sudoku, 63, 14, 6, 6, 2, 3, {}),
                 }
 
                 if (rule1 !== "none") {
@@ -2297,8 +2294,8 @@ export class Creator {
                 [sudoku, successful] = _this.tryBuildEachSudoku(sudoku, sudokus, data);
                 if ( !successful) { return null; }
 
-                sudoku.updateFlags("solver", Solver.flags.CHILD_STRATEGY);
-                sudoku.updateFlags("rule", Rule.flags.NO_FLAG);
+                sudoku.updateLevels({solver: "child"});
+                sudoku.updateLevels({normal: "singles"});
                 sudoku.updateBuilderTries(500, 10, 5000);
 
                 console.log("4 - GLUE");
@@ -2331,7 +2328,7 @@ export class Creator {
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                 sudoku.addClues(gridlines, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -2340,7 +2337,7 @@ export class Creator {
                     let regions = RegionUtils.getRegionsForRectangle(area, subHeight!, subWidth!);
                     sudoku.addClues(regions, {
                         solve: Normal.solve,
-                        ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                        levels: {normal: "triples"},
                         display: Normal.displayDashedBorder,
                         isDefault: true,
                         isForced: true,
@@ -2361,7 +2358,7 @@ export class Creator {
                 if (size < 2) {
                     throw "Can't create a multidimensional sudoku of size smaller than 2.";
                 }
-                let ruleFlags = doDoubles ? Rule.flags.NORMAL_DOUBLE : Rule.flags.NO_FLAG;
+                let clueLevels: Levels = doDoubles ? {normal: "doubles"} : {};
 
                 let height = dimensions === 3 ? size : size * (size + 1) - 1;
                 let width = size * (size + 1) - 1;
@@ -2416,7 +2413,7 @@ export class Creator {
                         let line = ArrayUtils.createArray1dIncremented(size, cellId, incrementsByDir[dir]);
                         sudoku.addClue(line, {
                             solve: Normal.solve,
-                            ruleFlags,
+                            levels: clueLevels,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -2434,7 +2431,7 @@ export class Creator {
                     let line = ArrayUtils.createArray1dIncremented(size, cellId, increment);
                     sudoku.addClue(line, {
                         solve: Normal.solve,
-                        ruleFlags,
+                        levels: clueLevels,
                         display: Normal.displayGreyBackground,
                         isDefault: true,
                         isForced: true,
@@ -2493,7 +2490,7 @@ export class Creator {
                 })
                 sudoku.updateBoardPreset("fullBinary", area, (1 << size) - 1);
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
-                sudoku.updateFlags("rule", Rule.flags.NORMAL_TRIPLE);
+                sudoku.updateLevels({normal: "triples"});
 
                 Builder.build(sudoku);
                 return sudoku;
@@ -2524,7 +2521,7 @@ export class Creator {
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
                 sudoku.addClues(regions, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Normal.display,
                     isDefault: true,
                     isForced: true,
@@ -2532,7 +2529,7 @@ export class Creator {
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                 sudoku.addClues(gridlines, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -2635,8 +2632,8 @@ export class Creator {
                         sudoku.updateBoardPreset("fullBinary", area, 15);
                         sudoku.updateGivens("binaries", null, 3);
                         sudoku.updateBuilderTries(100, 2, 200);
-                        sudoku.updateFlags("rule", Rule.flags.NORMAL_DOUBLE);
-                        sudoku.updateFlags("solver", Solver.flags.BRUTEFORCE);
+                        sudoku.updateLevels({normal: "doubles"});
+                        sudoku.updateLevels({solver: "bruteforce"});
                         break;
                     case 6:
                         sudoku = new Sudoku(9, 8);
@@ -2724,8 +2721,8 @@ export class Creator {
                         sudoku.updateBoardPreset("fullBinary", area, 63);
                         // sudoku.updateGivens("binaries", null, 6);
                         sudoku.updateBuilderTries(100, 2, 200);
-                        sudoku.updateFlags("rule", Rule.flags.NORMAL_TRIPLE);
-                        sudoku.updateFlags("solver", Solver.flags.BRUTEFORCE);
+                        sudoku.updateLevels({normal: "triples"});
+                        sudoku.updateLevels({solver: "bruteforce"});
                         break;
                     case 9:
                         sudoku = new Sudoku(12, 12);
@@ -2844,7 +2841,7 @@ export class Creator {
                         sudoku.updateBoardPreset("fullBinary", area, 511);
                         // sudoku.updateGivens("binaries", null, 9);
                         sudoku.updateBuilderTries(1000, 20, 20000);
-                        sudoku.updateFlags("rule", Rule.flags.NORMAL_TRIPLE);
+                        sudoku.updateLevels({normal: "triples"});
                         break;
                     default:
                         throw "Invalid parquet size: " + size;
@@ -2957,8 +2954,8 @@ export class Creator {
                 sudoku.updateBoardPreset("fullBinary", area, 63);
                 // sudoku.updateGivens("binaries", null, 5);
                 sudoku.updateBuilderTries(100, 2, 200);
-                sudoku.updateFlags("rule", Rule.flags.NORMAL_TRIPLE);
-                sudoku.updateFlags("solver", Solver.flags.BRUTEFORCE);
+                sudoku.updateLevels({normal: "triples"});
+                sudoku.updateLevels({solver: "bruteforce"});
                 Builder.build(sudoku);
                 return sudoku;
             },
@@ -3508,7 +3505,7 @@ export class Creator {
                     }
                     sudoku.addClues(regions, {
                         solve: Normal.solve,
-                        ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                        levels: {normal: "triples"},
                         isDefault: true,
                         isForced: true,
                     }, {display: displays});
@@ -3550,7 +3547,7 @@ export class Creator {
                         sudoku.updateBoardPreset("fullBinary", hintPoss[i], fullBinary);
                         sudoku.addClues(gridlines[i], {
                             solve: Normal.solve,
-                            ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                            levels: {normal: "triples"},
                             isDefault: true,
                             isForced: true,
                         });
@@ -3584,7 +3581,7 @@ export class Creator {
                 sudoku.updateBoardPreset("task", areas[0], 0);
                 sudoku.updateBoardPreset("task", areas[2], 0);
 
-                sudoku.updateFlags("solver", Solver.flags.BABY_STRATEGY);
+                sudoku.updateLevels({solver: "baby"});
                 sudoku.updateGivens("binaries", 1, maxHints);
                 sudoku.updateBuilderTries(1000, 1, 1000);
                 Builder.build(sudoku);
@@ -3773,7 +3770,7 @@ export class Creator {
                 ];
                 sudoku.addClues(regions, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Normal.display,
                     isDefault: true,
                     isForced: true,
@@ -3823,7 +3820,7 @@ export class Creator {
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                 sudoku.addClues(gridlines, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -3876,7 +3873,7 @@ export class Creator {
                 sudoku.addCustomDisplays(Display.line.diagonal.display, gridlines);
 
                 sudoku.updateBoardPreset("fullBinary", area, 1023);
-                sudoku.updateFlags("rule", Rule.flags.NO_FLAG);
+                sudoku.updateLevels({normal: "singles"});
                 Builder.build(sudoku);
                 return sudoku;
             },
@@ -3906,7 +3903,7 @@ export class Creator {
                 sudoku.updateBoardPreset("fullBinary", area, (1 << 6) - 1);
                 sudoku.addClues(regions, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_DOUBLE,
+                    levels: {normal: "doubles"},
                     display: Normal.display,
                     isDefault: true,
                     isForced: true,
@@ -3921,7 +3918,7 @@ export class Creator {
                 sudoku.addCustomDisplay(Normal.displayGreyBackground, areaOut);
 
                 sudoku.updateBuilderTries(100, 30, 3000);
-                sudoku.updateFlags("builder", Builder.flags.TASK_REQUIRE);
+                sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
                 Builder.build(sudoku);
                 return sudoku;
             },
@@ -3954,7 +3951,7 @@ export class Creator {
                 sudoku.updateBoardPreset("fullBinary", area, (1 << 5) - 1);
                 sudoku.addClues(regions, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_DOUBLE,
+                    levels: {normal: "doubles"},
                     display: Normal.display,
                     isDefault: true,
                     isForced: true,
@@ -3975,7 +3972,7 @@ export class Creator {
 
                 sudoku.updateBoardPreset("task", [109], 0);
                 sudoku.updateBuilderTries(100, 30, 3000);
-                sudoku.updateFlags("builder", Builder.flags.TASK_REQUIRE);
+                sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
                 Builder.build(sudoku);
                 return sudoku;
             },
@@ -4210,7 +4207,7 @@ export class Creator {
                 let diagonals = RegionUtils.getDiagonalsByDirections([1, 1], sudoku.width, 7, 7);
                 sudoku.addClues(diagonals, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Display.line.diagonal.display,
                     isDefault: true,
                     isForced: true,
@@ -4229,14 +4226,14 @@ export class Creator {
 
                 sudoku.updateBoardPreset("task", area, 0);
                 sudoku.updateBuilderTries(5, 1, 50);
-                sudoku.updateFlags("solver", Solver.flags.BRUTEFORCE);
+                sudoku.updateLevels({solver: "bruteforce"});
 
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, 7, 7, 7);
                 regCreator.createNewRegionSizes();
                 SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, 1000, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Normal.display,
                     isDefault: true,
                     isForced: true,
@@ -4277,7 +4274,7 @@ export class Creator {
                 regCreator.createNewRegionSizes();
                 SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, 200, {
                     solve: Normal.solve,
-                    ruleFlags: Rule.flags.NORMAL_TRIPLE,
+                    levels: {normal: "triples"},
                     display: Normal.display,
                     isDefault: true,
                     isForced: true,
@@ -4450,7 +4447,7 @@ export class Creator {
                         sudoku.updateBoardPreset("fullBinary", line, fullBinary);
 
                         sudoku.solution = Builder.solution.getEmptyState(sudoku);
-                        Solver.solve(sudoku.solution, Solver.flags.BRUTEFORCE, Rule.flags.NO_FLAG);
+                        Solver.solve(sudoku.solution, {solver: "bruteforce", normal: "singles"});
                         sudokus.push(sudoku);
                     }
                 },
@@ -4482,15 +4479,15 @@ export class Creator {
                             sudoku.addCustomDisplay(Display.border.displayArea, firstLine);
 
                             sudoku.updateBoardPreset("fullBinary", firstLine, fullBinary);
-                            sudoku.updateFlags("solver", Solver.flags.BRUTEFORCE);
+                            sudoku.updateLevels({solver: "bruteforce"});
 
                             let copy = sudoku.deepcopy();
                             for (let k = 0; k < firstToTry.length; k++) {
                                 sudoku = copy.deepcopy();
                                 sudoku.updateBoardPreset("solution", [1], firstToTry[k]);
                                 sudoku.solution = Builder.solution.getEmptyState(sudoku);
-                                Solver.solve(sudoku.solution, Solver.flags.BRUTEFORCE, Rule.flags.NO_FLAG);
-                                let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, Solver.flags.BRUTEFORCE, Rule.flags.NO_FLAG);
+                                Solver.solve(sudoku.solution, {solver: "bruteforce", normal: "singles"});
+                                let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, {solver: "bruteforce", normal: "singles"});
                                 if (solutionCount === 0) {
                                     continue;
                                 }
@@ -4580,8 +4577,8 @@ export class Creator {
                 }
                 sudoku.updateBoardPreset("task", linesArea, 0);
 
-                sudoku.updateFlags("rule", Rule.flags.NORMAL_DOUBLE);
-                sudoku.updateFlags("builder", Builder.flags.TASK_REQUIRE);
+                sudoku.updateLevels({normal: "doubles"});
+                sudoku.updateBuilderFlags(Builder.flags.TASK_REQUIRE);
                 sudoku.updateBuilderTries(10000, 1, 10000);
                 Builder.build(sudoku);
                 return sudoku;

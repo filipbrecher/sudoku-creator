@@ -1,3 +1,4 @@
+import { Levels } from "../engine/levels.js";
 import { Sudoku } from "../model/sudoku.js";
 
 // What a variant's add() gets: where to put the variant and how.
@@ -9,7 +10,7 @@ export type VariantContext = {
     normalRegions: number[][]; // the rows, columns and boxes (or other regions) of the grid
     digitsRepeat: boolean; // do digits repeat in the normal regions?
     noGivens: boolean; // the cells of the added clues can't be givens
-    ruleFlags: number | null;
+    levels: Levels | null; // strategy levels of the clues (see engine/levels.ts)
     removePriority: number;
 };
 

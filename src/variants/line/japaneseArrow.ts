@@ -6,7 +6,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function japaneseArrowVariant(rule: "japaneseArrowDiagonal" | "japaneseArrowAllDirs"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         if (rule === "japaneseArrowDiagonal") {
             regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
@@ -22,7 +22,7 @@ function japaneseArrowVariant(rule: "japaneseArrowDiagonal" | "japaneseArrowAllD
             JapaneseArrow.solveDigitsRepeat,
             regions,
             {
-                ruleFlags,
+                levels,
                 display: JapaneseArrow.displaySmallArrow,
                 isDefault: false,
                 isForced: true,

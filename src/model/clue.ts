@@ -1,3 +1,4 @@
+import { Levels, ResolvedLevels, resolveLevels } from "../engine/levels.js";
 import { Display } from "../rendering/display.js";
 import { Frame } from "../rendering/frame.js";
 import { Rule } from "../rules/rule.js";
@@ -8,12 +9,14 @@ import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
 
 export class Clue {
     // the solve of a clue that doesn't restrict anything (was Solve.doNothing)
-    private static doNothing(flags: number, binaries: number[], maxBinary: number, hintValues: number[] | null = null): null {
+    private static doNothing(levels: ResolvedLevels, binaries: number[], maxBinary: number, hintValues: number[] | null = null): null {
         return null;
     }
 
     public _solve: ClueSolve = Clue.doNothing;
-    private ruleFlags: number = Rule.flags.NO_FLAG;
+    private levels: Levels = {};
+    private lastSudokuLevels: Levels | null = null; // resolveLevels is cached for the last sudoku levels object
+    private lastResolvedLevels: ResolvedLevels | null = null;
     public _display: ClueDisplay = Display.none;
 
     public readonly isDefault: boolean;
@@ -28,11 +31,11 @@ export class Clue {
     public readonly defaultHintValues: HintValues;
 
     constructor(region: number[], options: ClueOptions) { // region: positions of the binaries
-        const {solve, ruleFlags = null, display = null, isDefault, isForced, hasHint = false, hintPos = null, defaultHintValues = null} = options;
+        const {solve, levels = null, display = null, isDefault, isForced, hasHint = false, hintPos = null, defaultHintValues = null} = options;
         let removePriority = options.removePriority ?? null;
         this._solve = solve;
-        if (ruleFlags !== null) {
-            this.ruleFlags = ruleFlags;
+        if (levels !== null) {
+            this.levels = levels;
         }
         if (display !== null) {
             this._display = display;
@@ -90,15 +93,20 @@ export class Clue {
         }
     }
 
-    public solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], ruleFlags: number): void {
-        let flags = ruleFlags === Rule.flags.DEFAULT ? this.ruleFlags : ruleFlags;
+    // sudokuLevels: the levels of the sudoku, they win over the levels of the clue
+    public solve(board: (number | null)[], hint: (Hint | null), fullBinaries: (number | null)[], sudokuLevels: Levels): void {
+        if (sudokuLevels !== this.lastSudokuLevels) {
+            this.lastSudokuLevels = sudokuLevels;
+            this.lastResolvedLevels = resolveLevels(sudokuLevels, this.levels);
+        }
+        let levels = this.lastResolvedLevels!;
 
         let binaries: number[] = [];
         let maxBinary = 0;
         for (let i = 0; i < this.region.length; i++) {
             let binary = <number>board[this.region[i]];
             let fullBinary = <number>fullBinaries[this.region[i]];
-            if ((flags & Rule.flags.EASY_STRATEGY_INPUT) === 0 || BinaryUtils.countBits32(binary) === 1) {
+            if (levels.clueInput === "all" || BinaryUtils.countBits32(binary) === 1) {
                 binaries.push(binary);
             } else {
                 binaries.push(fullBinary);
@@ -118,10 +126,10 @@ export class Clue {
                 binaries[0] = 0;
                 newHintValues = [];
             } else {
-                newHintValues = this._solve(flags, binaries, maxBinary, ArrayUtils.deepcopy(oldHintValues), solveType)!;
+                newHintValues = this._solve(levels, binaries, maxBinary, ArrayUtils.deepcopy(oldHintValues), solveType)!;
             }
             let setHintValues = false;
-            if (oldHintValues !== null && newHintValues !== null && (flags & Rule.flags.EASY_STRATEGY_OUTPUT) !== 0) {
+            if (oldHintValues !== null && newHintValues !== null && levels.clueOutput === "solved") {
                 if (newHintValues.length < 2) {
                     setHintValues = true;
                 }
@@ -135,11 +143,11 @@ export class Clue {
                 hint.setHintValues(board, this.hintPos, newHintValues);
             }
         } else { // !this.hasHint
-            this._solve(flags, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
+            this._solve(levels, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
         }
 
         for (let i = 0; i < this.region.length; i++) {
-            if ((flags & Rule.flags.EASY_STRATEGY_OUTPUT) === 0 || BinaryUtils.countBits32(binaries[i]) < 2) {
+            if (levels.clueOutput === "all" || BinaryUtils.countBits32(binaries[i]) < 2) {
                 board[this.region[i]]! = binaries[i];
             }
         }
@@ -167,7 +175,7 @@ export class Clue {
     public deepcopy(): Clue {
         return new Clue(this.region, {
             solve: this._solve,
-            ruleFlags: this.ruleFlags,
+            levels: this.levels,
             display: this._display,
             isDefault: this.isDefault,
             isForced: this.isForced,

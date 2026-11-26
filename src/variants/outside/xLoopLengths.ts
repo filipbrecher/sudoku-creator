@@ -7,13 +7,13 @@ export const XLoopLengthsVariants = {
         placement: "outside",
         names: {en: "lengths of X loops", cz: "délky X cyklů"},
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, digitsRepeat, noGivens, ruleFlags, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
+            let {sudoku, digitsRepeat, noGivens, levels, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
             if (digitsRepeat) {
                 throw "xLoopLengths cannot be added in sudoku, where digits can repeat.";
             }
             sudoku.addClues(regions, {
                 solve: XLoopLengths.solve,
-                ruleFlags,
+                levels,
                 display: XLoopLengths.display,
                 isDefault: hasHintPos,
                 isForced: areForced,

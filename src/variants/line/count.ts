@@ -9,7 +9,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function countVariant(rule: "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes", constraint: typeof CountTheParityOnes.countTheEvenOnes | typeof CountTheParityOnes.countTheOddOnes | typeof CountDifferentOnes): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let copy: Sudoku;
         let regions: number[][] = [];
         let turnability: number;
@@ -45,7 +45,7 @@ function countVariant(rule: "countTheEvenOnes" | "countTheOddOnes" | "countDiffe
                         CountDifferentOnes.solveDigitsRepeat,
                         [sumRegion],
                         {
-                            ruleFlags,
+                            levels,
                             display: CountDifferentOnes.display,
                             isDefault: true,
                             isForced: true,
@@ -56,7 +56,7 @@ function countVariant(rule: "countTheEvenOnes" | "countTheOddOnes" | "countDiffe
                 } else {
                     sudoku.addClue(sumRegion, {
                         solve: constraint.solve,
-                        ruleFlags,
+                        levels,
                         display: CountTheParityOnes.display,
                         isDefault: true,
                         isForced: true,

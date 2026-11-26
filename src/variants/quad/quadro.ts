@@ -8,12 +8,12 @@ export const QuadroVariants = {
         placement: "inside",
         names: {en: "quadro", cz: "quadro"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let regions: number[][] = [];
             regions = RegionUtils.getQuadsForArea(area, sudoku.width);
             sudoku.addClues(regions, {
                 solve: Quadro.solve,
-                ruleFlags,
+                levels,
                 isDefault: true,
                 isForced: true,
             });

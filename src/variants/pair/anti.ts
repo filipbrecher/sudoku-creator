@@ -97,14 +97,14 @@ export const AntiVariants = {
         placement: "inside",
         names: {en: "anti-antiknight", cz: "anti-antiknight"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let regions: number[][] = [];
             RegionUtils.ANTI_ANTIKNIGHT_LINES.forEach(line => {
                 regions = RegionUtils.getUnsortedRegionsForArea(area, sudoku.width, line).concat(regions);
             });
             sudoku.addClues(regions, {
                 solve: AntiAnti.solve,
-                ruleFlags,
+                levels,
                 isDefault: true,
                 isForced: true,
             });

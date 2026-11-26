@@ -1049,7 +1049,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.basic({size: 6, rules: \"childSudoku\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, ruleFlags: Rule.flags.EASY_STRATEGY_OUTPUT})": {
+  "Creator.get.basic({size: 6, rules: \"childSudoku\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})": {
     "hash": "7a0ff4b6b93bbdb0",
     "puzzles": 1,
     "built": 1
@@ -1119,7 +1119,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.basic({size: 6, rules: \"xLoopLengths\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.EASY_STRATEGY_INPUT})": {
+  "Creator.get.basic({size: 6, rules: \"xLoopLengths\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {clueInput: \"solved\", normal: \"singles\"}})": {
     "hash": "18019601b8de0946",
     "puzzles": 1,
     "built": 0

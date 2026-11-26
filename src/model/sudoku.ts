@@ -1,8 +1,7 @@
 import { Builder } from "../engine/builder.js";
-import { Solver } from "../engine/solver.js";
+import { Levels } from "../engine/levels.js";
 import { CustomBinaryDisplay } from "../rendering/customBinaryDisplay.js";
 import { CustomDisplay } from "../rendering/customDisplay.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Clue } from "./clue.js";
 import { State } from "./state.js";
@@ -27,15 +26,9 @@ export class Sudoku {
     public task: State;
     public solutionWithTaskClues: State;
 
-    public flags: {
-        builder: number,
-        solver: number,
-        rule: number, // if this is set to Rule.flags.DEFAULT, then Clue.ruleFlags will be used, otherwise this flag is used in the Clue.solve function
-    } = {
-        builder: Builder.flags.NO_FLAG,
-        solver: Solver.flags.NO_FLAG,
-        rule: Rule.flags.DEFAULT,
-    }
+    public builderFlags: number = Builder.flags.NO_FLAG;
+    // the strategy levels of the sudoku (see engine/levels.ts); an axis set here wins over the levels of the clues
+    public levels: Levels = {};
 
     public board: {
         fullBinaries: (number | null)[], // binary value of each cell, null means there is no cell
@@ -168,8 +161,13 @@ export class Sudoku {
         }
     }
 
-    public updateFlags(type: "builder" | "solver" | "rule", flags: number): void {
-        this.flags[type] = flags;
+    public updateBuilderFlags(flags: number): void {
+        this.builderFlags = flags;
+    }
+
+    // sets the given axes, the others stay
+    public updateLevels(levels: Levels): void {
+        this.levels = {...this.levels, ...levels};
     }
 
     // null will reset the value to default (null)
@@ -291,9 +289,8 @@ export class Sudoku {
         sudoku.updateGivens("binaries", this.givens.binaries.min, this.givens.binaries.max);
         sudoku.updateGivens("clues", this.givens.clues.min, this.givens.clues.max);
 
-        sudoku.updateFlags("builder", this.flags.builder);
-        sudoku.updateFlags("solver", this.flags.solver);
-        sudoku.updateFlags("rule", this.flags.rule);
+        sudoku.updateBuilderFlags(this.builderFlags);
+        sudoku.updateLevels(this.levels);
         sudoku.updateBuilderTries(this.builderTries.solution, this.builderTries.taskPerSolution, this.builderTries.task);
 
         return sudoku;

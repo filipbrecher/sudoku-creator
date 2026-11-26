@@ -6,14 +6,14 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function squarePrimeVariant(constraint: typeof SquarePrime.square | typeof SquarePrime.prime | typeof SquarePrime.squarePrime): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display: SquarePrime.display,
             isDefault: false,
             isForced: true,

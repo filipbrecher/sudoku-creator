@@ -2,10 +2,8 @@ import { Sum } from "../constraints/pair/sum.js";
 import { Creator } from "../creation/creator.js";
 import { SudokuUtils } from "../creation/sudokuUtils.js";
 import { Builder } from "../engine/builder.js";
-import { Solver } from "../engine/solver.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Display } from "../rendering/display.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Variants } from "../variants/index.js";
 
@@ -67,17 +65,17 @@ export class Tournaments {
             points.push(7);
             sudokus.push(Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
             points.push(7);
-            sudokus.push(Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, ruleFlags: Rule.flags.NORMAL_TRIPLE, builderFlags: Builder.flags.TASK_REQUIRE}));
+            sudokus.push(Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "triples"}, builderFlags: Builder.flags.TASK_REQUIRE}));
             points.push(13);
-            sudokus.push(Creator.get.basic({size: 9, rules: "clone", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, ruleFlags: Rule.flags.NO_FLAG}));
+            sudokus.push(Creator.get.basic({size: 9, rules: "clone", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Creator.get.basic({size: 9, rules: "geometricSequence", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: true, ruleFlags: Rule.flags.NO_FLAG}));
+            sudokus.push(Creator.get.basic({size: 9, rules: "geometricSequence", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: true, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Creator.get.basic({size: 9, rules: "xPositionValue", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, ruleFlags: Rule.flags.NO_FLAG}));
+            sudokus.push(Creator.get.basic({size: 9, rules: "xPositionValue", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Creator.get.basic({size: 9, rules: "nextToBiggest", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, ruleFlags: Rule.flags.NO_FLAG}));
+            sudokus.push(Creator.get.basic({size: 9, rules: "nextToBiggest", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Creator.get.basic({size: 9, rules: "countDifferentOnes", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, ruleFlags: Rule.flags.NO_FLAG}));
+            sudokus.push(Creator.get.basic({size: 9, rules: "countDifferentOnes", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, levels: {normal: "singles"}}));
             points.push(31);
 
             for (let i = 0; i < sudokus.length; i++) {
@@ -282,12 +280,12 @@ export class Tournaments {
 
         let creator = new Creator();
         for (let i = 0; i < sudokuCount; i++) {
-            sudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
             sudoku.name = `${i + 1}) 6x6`;
             creator.nextSudoku = sudoku;
         }
         for (let i = 0; i < sudokuCount; i++) {
-            sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "singles"}});
             sudoku.name = `${i + 1}) 9x9`;
             creator.nextSudoku = sudoku;
         }
@@ -322,7 +320,7 @@ export class Tournaments {
             points.push(6);
             sudokus.push(Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, false, false));
             points.push(38);
-            sudokus.push(Creator.get.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: true, solutionTries: 1000, solverFlags: Solver.flags.CHILD_STRATEGY}));
+            sudokus.push(Creator.get.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: true, solutionTries: 1000, levels: {solver: "child"}}));
             points.push(45);
             sudokus.push(Creator.get.basic({size: 9, rules: ["countDifferentOnes", "killerRepeat"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 1000}));
             points.push(23);
@@ -337,7 +335,7 @@ export class Tournaments {
             points.push(19);
             sudokus.push(Creator.get.basic({size: 9, binarySize: [2,3,4,9,10,11,12,13,14], rules: ["mines", "nonconsecutive"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 20000, givens: 8}));
             points.push(45);
-            sudokus.push(Creator.get.basic({size: 9, rules: "childSudoku", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}));
+            sudokus.push(Creator.get.basic({size: 9, rules: "childSudoku", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000, levels: {solver: "child", normal: "singles"}}));
             points.push(38);
             sudoku = Creator.get.figural.knight16x16();
             sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.board.fullBinaries.length, 0, 1), ["OŘ", "LÓ", "AT", "马", "馬", "말"]);
@@ -551,7 +549,7 @@ export class Tournaments {
             let creator = new Creator();
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
-                let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG);
+                let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
                 sudoku = Variants.add(sudoku, "antiknight", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegs, digitsRepeat: false, noGivens: false});
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
@@ -559,7 +557,7 @@ export class Tournaments {
                 creator.nextSudoku = sudoku;
             }
             for (let i = 0; i < sudokuCount; i++) {
-                sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, ruleFlags: Rule.flags.NO_FLAG});
+                sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "singles"}});
                 sudoku.name = `${i + 1}) 9x9`;
                 creator.nextSudoku = sudoku;
             }
@@ -601,17 +599,17 @@ export class Tournaments {
             sudoku = Creator.get.basic({size: 9, rules: "thermometerUnoriented", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 22, max: null}});
             sudokus.push(sudoku);
 
-            sudoku = Creator.get.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.BRUTEFORCE, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "killer", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.BRUTEFORCE, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "killer", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.BRUTEFORCE, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "sumOrDifferencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.BRUTEFORCE, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "sumOrDifferencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "clockface", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.BRUTEFORCE, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "clockface", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
             sudokus.push(sudoku);
-            sudoku = Creator.get.basic({size: 9, rules: "starProduct", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.BRUTEFORCE, builderFlags: Builder.flags.TASK_REQUIRE});
+            sudoku = Creator.get.basic({size: 9, rules: "starProduct", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
             sudokus.push(sudoku);
 
             for (let i = 0; i < sudokus.length; i++) {
@@ -739,7 +737,7 @@ export class Tournaments {
             let sudokus: Sudoku[] = [];
             let points: (number | string)[] = [];
 
-            sudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
             sudoku.addBinaryDisplay(
                 Display.binary.default.displayMapped,
                 ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
@@ -749,7 +747,7 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(10);
 
-            sudoku = Creator.get.basic({size: 5, rules: "clone", regionType: "none", noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 5, rules: "clone", regionType: "none", noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, levels: {normal: "singles"}});
             sudoku.addBinaryDisplay(
                 Display.binary.default.displayMapped,
                 ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
@@ -759,7 +757,7 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(5);
 
-            sudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, ruleFlags: Rule.flags.NAKED_SINGLE});
+            sudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, levels: {normal: "nakedSingles"}});
             sudoku.addBinaryDisplay(
                 Display.binary.default.displayMapped,
                 ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
@@ -769,16 +767,16 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(8);
 
-            sudoku = Creator.get.basic({size: 6, binarySize: [1, 2, 3, 4, 5, 7], rules: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 6, binarySize: [1, 2, 3, 4, 5, 7], rules: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(11);
 
-            sudoku = Creator.get.basic({size: 6, binarySize: 4, rules: "antiferz", regionType: "none", noGivens: false, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 6, binarySize: 4, rules: "antiferz", regionType: "none", noGivens: false, levels: {normal: "singles"}});
             sudoku.name = "(1-4) antiferz(1-1)"
             sudokus.push(sudoku);
             points.push(7);
 
-            sudoku = Creator.get.basic({size: 6, binarySize: [1, 3, 5], rules: "quadSum", regionType: "region", subHeight: 2, subWidth: 3, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 6, binarySize: [1, 3, 5], rules: "quadSum", regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(6);
 
@@ -786,15 +784,15 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(6);
 
-            sudoku = Creator.get.basic({size: 6, binarySize: [1, 2, 3, 5, 8, 13], rules: "firstPairOfSameParitySum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 6, binarySize: [1, 2, 3, 5, 8, 13], rules: "firstPairOfSameParitySum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(12);
 
-            sudoku = Creator.get.basic({size: 4, binarySize: [1, 3, 4, 7, 9], rules: "prime", regionType: "none", noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 4, binarySize: [1, 3, 4, 7, 9], rules: "prime", regionType: "none", noGivens: false, outsideCluesAreForced: false, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(3);
 
-            sudoku = Creator.get.basic({size: 6, binarySize: [1, 2, 3, 7, 8, 9], rules: "offset", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, ruleFlags: Rule.flags.NO_FLAG});
+            sudoku = Creator.get.basic({size: 6, binarySize: [1, 2, 3, 7, 8, 9], rules: "offset", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(8);
 
@@ -901,7 +899,7 @@ export class Tournaments {
             let creator = new Creator();
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
-                let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, Rule.flags.NO_FLAG);
+                let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
                 sudoku = Variants.add(sudoku, "antiking", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegs, digitsRepeat: false, noGivens: false});
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
@@ -909,7 +907,7 @@ export class Tournaments {
                 creator.nextSudoku = sudoku;
             }
             for (let i = 0; i < sudokuCount; i++) {
-                sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, ruleFlags: Rule.flags.NO_FLAG});
+                sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "singles"}});
                 sudoku.name = `${i + 1}) 9x9`;
                 creator.nextSudoku = sudoku;
             }

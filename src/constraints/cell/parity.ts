@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
@@ -40,13 +41,13 @@ export const Parity = {
     },
 
     evenOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return Parity.logic.solve(binaries, hintValues, solveType, true, true);
         },
     },
 
     even: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return Parity.logic.solve(binaries, hintValues, solveType, true, false);
         },
         display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -55,7 +56,7 @@ export const Parity = {
     },
 
     odd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return Parity.logic.solve(binaries, hintValues, solveType, false, true);
         },
         display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

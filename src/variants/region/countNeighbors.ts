@@ -10,7 +10,7 @@ export const CountNeighborsVariants = {
         names: {en: "count neighbors", cz: "počet různých sousedů"},
         canHaveNoGivens: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let circleNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_8);
             let crossNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_DIAGONAL);
@@ -24,7 +24,7 @@ export const CountNeighborsVariants = {
                 CountNeighbors.solveDigitsRepeat,
                 circleNeighbors,
                 {
-                    ruleFlags,
+                    levels,
                     display: CountNeighbors.displayCircle,
                     isDefault: false,
                     isForced: true,
@@ -40,7 +40,7 @@ export const CountNeighborsVariants = {
                 CountNeighbors.solveDigitsRepeat,
                 crossNeighbors,
                 {
-                    ruleFlags,
+                    levels,
                     display: CountNeighbors.displayCross,
                     isDefault: false,
                     isForced: true,

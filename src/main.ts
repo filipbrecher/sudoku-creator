@@ -141,7 +141,7 @@ export class Main {
 
             sudoku.updateBuilderTries(1, null, null);
 
-            Builder.build(sudoku, sudoku.flags.builder);
+            Builder.build(sudoku, sudoku.builderFlags);
             Renderer.renderStandardized(sudoku.solutionWithTaskClues);
             Renderer.renderStandardized(sudoku.task);
         },
@@ -321,7 +321,7 @@ export class Main {
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "starProduct", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "rossini", regionType: "region", subHeight: 3, subWidth: 3});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "xPositionValue", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
-        // creator.nextSudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.EASY_STRATEGY_INPUT});
+        // creator.nextSudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {clueInput: "solved", normal: "singles"}});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "nextToSmallest", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "nextToBiggest", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "outside", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
@@ -338,7 +338,7 @@ export class Main {
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "secondSeenSameParity", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "firstSeenOtherParity", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "secondSeenOtherParity", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
-        // creator.nextSudoku = Creator.get.basic({size: 9, rules: "childSudoku", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: true, ruleFlags: Rule.flags.EASY_STRATEGY_OUTPUT});
+        // creator.nextSudoku = Creator.get.basic({size: 9, rules: "childSudoku", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: "solved", normal: "singles"}});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "neighbors", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
         // creator.nextSudoku = Creator.get.basic({size: 9, rules: "neighbors3", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});

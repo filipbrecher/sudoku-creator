@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
@@ -90,13 +91,13 @@ export const CountTheParityOnes = {
     },
 
     countTheEvenOnes: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return CountTheParityOnes.logic.solve(binaries, fullBinary, hintValues, solveType, true);
         },
     },
 
     countTheOddOnes: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return CountTheParityOnes.logic.solve(binaries, fullBinary, hintValues, solveType, false);
         },
     },

@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
@@ -221,118 +222,118 @@ export const FirstSeen = {
     },
 
     firstSeenEven: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [2]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [1], [2]);
         },
     },
 
     secondSeenEven: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [2]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [2], [2]);
         },
     },
 
     firstSeenOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [1]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [1], [1]);
         },
     },
 
     secondSeenOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [1]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [2], [1]);
         },
     },
 
     firstSeenEvenOrFirstOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [0]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [1], [0]);
         },
     },
 
     secondSeenEvenOrSecondOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [0]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [2], [0]);
         },
     },
 
     firstSeenEvenFirstOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1, 1], [2, 1]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [1, 1], [2, 1]);
         },
     },
 
     firstSeenEvenSecondOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1, 2], [2, 1]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [1, 2], [2, 1]);
         },
     },
 
     secondSeenEvenFirstOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2, 1], [2, 1]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [2, 1], [2, 1]);
         },
     },
 
     secondSeenEvenSecondOdd: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2, 2], [2, 1]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [2, 2], [2, 1]);
         },
     },
 
     secondSeenSameParity: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [3]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [2], [3]);
         },
     },
 
     firstSeenOtherParity: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [4]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [1], [4]);
         },
     },
 
     secondSeenOtherParity: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [4]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, true, [2], [4]);
         },
     },

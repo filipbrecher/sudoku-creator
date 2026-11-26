@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
 // no hint - the numbers have opposite parity
@@ -22,7 +23,7 @@ export const Disparity = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Disparity.logic.solve(binaries);
     },
 };

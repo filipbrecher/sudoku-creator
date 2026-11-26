@@ -10,7 +10,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function arrowVariant(rule: "skyscraperArrow" | "sumArrow" | "meanArrow", constraint: typeof SkyscraperArrow | typeof SumArrow | typeof MeanArrow): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let copy: Sudoku;
         let regions: number[][] = [];
         let turnability: number;
@@ -49,7 +49,7 @@ function arrowVariant(rule: "skyscraperArrow" | "sumArrow" | "meanArrow", constr
                     constraint.solveDigitsRepeat,
                     [sumRegion],
                     {
-                        ruleFlags,
+                        levels,
                         display: constraint.display,
                         isDefault: true,
                         isForced: true,

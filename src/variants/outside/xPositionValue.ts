@@ -9,12 +9,12 @@ export const XPositionValueVariants = {
         names: {en: "number at the Xth position", cz: "číslo na pozici X"},
         canHaveNoGivens: true,
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
+            let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
             let solve: ClueSolve;
             solve = digitsRepeat ? XPositionValue.solveDigitsRepeat : XPositionValue.solve;
             sudoku.addClues(regions, {
                 solve,
-                ruleFlags,
+                levels,
                 display: XPositionValue.display,
                 isDefault: hasHintPos,
                 isForced: areForced,
@@ -23,7 +23,7 @@ export const XPositionValueVariants = {
             }, {hintPos});
             sudoku.addClues(diagonalRegions, {
                 solve: XPositionValue.solveDigitsRepeat,
-                ruleFlags,
+                levels,
                 display: XPositionValue.display,
                 isDefault: hasHintPos,
                 isForced: areForced,

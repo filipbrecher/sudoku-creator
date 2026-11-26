@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
@@ -18,7 +19,7 @@ export const Clone = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Clone.logic.solve(binaries);
     },
 

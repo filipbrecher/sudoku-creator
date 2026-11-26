@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
 // no hint - there is at least one odd and one even number in a 2x2 region
@@ -32,7 +33,7 @@ export const Quadro = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Quadro.logic.solve(binaries);
     },
 };

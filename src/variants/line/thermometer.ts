@@ -8,7 +8,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function thermometerVariant(rule: "thermometer" | "thermometerUnoriented" | "upAndDown", constraint: typeof Thermometer | typeof ThermometerUnoriented | typeof UpAndDown): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let copy: Sudoku;
         let regions: number[][] = [];
         let turnability: number;
@@ -34,7 +34,7 @@ function thermometerVariant(rule: "thermometer" | "thermometerUnoriented" | "upA
             if (regions.length > 0) {
                 sudoku.addClues(regions, {
                     solve: constraint.solve,
-                    ruleFlags,
+                    levels,
                     display: constraint.display,
                     isDefault: true,
                     isForced: true,

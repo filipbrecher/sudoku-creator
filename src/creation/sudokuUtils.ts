@@ -1,12 +1,12 @@
 import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
+import { Levels } from "../engine/levels.js";
 import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
 import { Sudoku } from "../model/sudoku.js";
 import { ClueDisplay, ClueOptions, ClueSolve, NormalRegionType, NullFreeHintValues, PerClueOptions } from "../model/types.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
@@ -22,11 +22,11 @@ export class SudokuUtils {
         from: number | [y: number, x: number],
         height: number,
         width: number,
-        ruleFlags: number | null = null,
+        levels: Levels | null = null,
         binRemovePties: number | null = null,
     ): number[][] {
-        if (ruleFlags === null) {
-            ruleFlags = Rule.flags.DEFAULT_NORMAL_REGION_FLAG;
+        if (levels === null) {
+            levels = {normal: "triples"}; // the default of rows, columns and boxes
         }
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
@@ -37,7 +37,7 @@ export class SudokuUtils {
         let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
         sudoku.addClues(gridlines, {
             solve: Normal.solve,
-            ruleFlags,
+            levels,
             display: Display.none,
             isDefault: true,
             isForced: true,
@@ -54,19 +54,19 @@ export class SudokuUtils {
         width: number,
         subHeight: number,
         subWidth: number,
-        ruleFlags: number | null = null,
+        levels: Levels | null = null,
         binRemovePties: number | null = null,
     ): number[][] {
-        if (ruleFlags === null) {
-            ruleFlags = Rule.flags.DEFAULT_NORMAL_REGION_FLAG;
+        if (levels === null) {
+            levels = {normal: "triples"}; // the default of rows, columns and boxes
         }
-        let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, ruleFlags, binRemovePties);
+        let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
 
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
         let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
         sudoku.addClues(regions, {
             solve: Normal.solve,
-            ruleFlags,
+            levels,
             display: Normal.display,
             isDefault: true,
             isForced: true,
@@ -85,7 +85,7 @@ export class SudokuUtils {
         subHeight: number | null = null,
         subWidth: number | null = null,
         irregularRegionSize: number | null = null,
-        ruleFlags: number | null = null,
+        levels: Levels | null = null,
         binRemovePties: number | null = null,
     ): number[][] {
         let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
@@ -93,13 +93,13 @@ export class SudokuUtils {
         let normalRegions = [];
         switch (regionType) {
             case "none":
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, ruleFlags, binRemovePties);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
                 break;
             case "region":
                 if (subHeight === null || subWidth === null) {
                     throw "SubHeight and SubWidth must not be null when creating a region sudoku.";
                 }
-                normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth, ruleFlags, binRemovePties);
+                normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth, levels, binRemovePties);
                 break;
             case "irregular":
                 if (height === width) {
@@ -108,14 +108,14 @@ export class SudokuUtils {
                 if (irregularRegionSize === null) {
                     throw "IrregularRegionSize must not be null when creating an irregular region sudoku.";
                 }
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, ruleFlags, binRemovePties);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
                 let regCreator = new RegionCreator(area, sudoku.width);
                 regCreator.setRegionConditions(1, 1, true, irregularRegionSize, irregularRegionSize, irregularRegionSize);
                 regCreator.createNewRegionSizes();
                 sudoku.updateBuilderTries(5, 1, 5);
                 let irregularRegions = SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, Math.floor((1.6)**irregularRegionSize), {
                     solve: Normal.solve,
-                    ruleFlags,
+                    levels,
                     display: Normal.display,
                     isDefault: true,
                     isForced: true,
@@ -133,9 +133,9 @@ export class SudokuUtils {
                 if (irregularRegionSize === null) {
                     throw "IrregularRegionSize must not be null when creating irregular regions for a scattered region sudoku.";
                 }
-                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, ruleFlags, binRemovePties);
+                normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
 
-                let scatteredRegions = SudokuUtils.buildSudokuWithScatteredRegion(sudoku, area, irregularRegionSize, irregularRegionSize, irregularRegionSize, ruleFlags);
+                let scatteredRegions = SudokuUtils.buildSudokuWithScatteredRegion(sudoku, area, irregularRegionSize, irregularRegionSize, irregularRegionSize, levels);
                 if ( !sudoku.hasSolution) {
                     console.log("  scattered region creation was unsuccessful");
                     return normalRegions;
@@ -314,7 +314,7 @@ export class SudokuUtils {
         return [];
     }
 
-    public static buildSudokuWithScatteredRegion(sudoku: Sudoku, area: number[], scatteredSize: number, minSize: number, maxSize: number, ruleFlags: number | null): number[][] {
+    public static buildSudokuWithScatteredRegion(sudoku: Sudoku, area: number[], scatteredSize: number, minSize: number, maxSize: number, levels: Levels | null): number[][] {
         let triesLeft = Math.floor(1.6**scatteredSize);
         while (triesLeft > 0) {
             triesLeft--;
@@ -344,7 +344,7 @@ export class SudokuUtils {
 
             newSudoku.addClues(regions, {
                 solve: Normal.solve,
-                ruleFlags,
+                levels,
                 display: Normal.display,
                 isDefault: true,
                 isForced: true,

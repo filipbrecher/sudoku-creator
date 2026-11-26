@@ -8,7 +8,7 @@ import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js"
 
 function skyscraperVariant(rule: "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible", constraint: typeof Skyscraper | typeof SkyscraperVisible | typeof SkyscraperFirstHidden | typeof XSkyscraperVisible): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
-        let {sudoku, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
+        let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
         let solve: ClueSolve;
         let display: ClueDisplay | null;
         let skyscraperIsDefault = rule !== "xSkyscraperVisible" && hasHintPos;
@@ -19,7 +19,7 @@ function skyscraperVariant(rule: "skyscraper" | "skyscraperVisible" | "skyscrape
         display = constraint.display;
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display,
             isDefault: skyscraperIsDefault,
             isForced: areForced,
@@ -28,7 +28,7 @@ function skyscraperVariant(rule: "skyscraper" | "skyscraperVisible" | "skyscrape
         }, {hintPos});
         sudoku.addClues(diagonalRegions, {
             solve: constraint.solveDigitsRepeat,
-            ruleFlags,
+            levels,
             display,
             isDefault: skyscraperIsDefault,
             isForced: areForced,

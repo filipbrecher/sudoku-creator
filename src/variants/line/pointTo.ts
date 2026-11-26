@@ -6,7 +6,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function pointToVariant(constraint: typeof PointToSmallestBiggest.pointToSmallest | typeof PointToSmallestBiggest.pointToBiggest): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
@@ -18,7 +18,7 @@ function pointToVariant(constraint: typeof PointToSmallestBiggest.pointToSmalles
             constraint.solveDigitsRepeat,
             regions,
             {
-                ruleFlags,
+                levels,
                 display: PointToSmallestBiggest.display,
                 isDefault: false,
                 isForced: true,

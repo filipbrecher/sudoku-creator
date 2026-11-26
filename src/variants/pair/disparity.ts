@@ -11,7 +11,7 @@ export const DisparityVariants = {
         names: {en: "disparity", cz: "disparita"},
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
@@ -56,7 +56,7 @@ export const DisparityVariants = {
             copy = sudoku.deepcopy();
             sudoku.addClues(regions, {
                 solve: Disparity.solve,
-                ruleFlags,
+                levels,
                 isDefault: true,
                 isForced: true,
             });

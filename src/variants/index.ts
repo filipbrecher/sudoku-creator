@@ -1,3 +1,4 @@
+import { Levels } from "../engine/levels.js";
 import { Sudoku } from "../model/sudoku.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { EstimateVariants } from "./cell/estimate.js";
@@ -153,10 +154,10 @@ export class Variants {
         }
         const {area, height, width, normalRegions, digitsRepeat} = options;
         const noGivens = options.noGivens ?? false;
-        const ruleFlags = options.ruleFlags ?? null;
+        const levels = options.levels ?? null;
         const removePriority = options.removePriority ?? 2;
         if (variant.placement === "inside") {
-            return variant.add({sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags, removePriority});
+            return variant.add({sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority});
         }
 
         const hasHintPos = options.hasHintPos ?? false;
@@ -178,7 +179,7 @@ export class Variants {
         }
         areForced = hasHintPos ? true : areForced;
         return variant.add({
-            sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags, removePriority,
+            sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority,
             regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, directions, areForced, orthogonals,
         });
     }
@@ -196,7 +197,7 @@ export type AddVariantOptions = {
     normalRegions: number[][];
     digitsRepeat: boolean; // do digits repeat in the normal regions?
     noGivens?: boolean | null; // default: false
-    ruleFlags?: number | null;
+    levels?: Levels | null; // strategy levels of the clues
     removePriority?: number | null; // default: 2
     // only for outside variants:
     hasHintPos?: boolean | null; // default: false

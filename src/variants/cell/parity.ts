@@ -5,7 +5,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function parityVariant(rule: "evenOrOdd" | "evenAndOdd" | "even" | "odd", constraint: typeof Parity.evenOrOdd | typeof Parity.evenAndOdd | typeof Parity.even | typeof Parity.odd): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, noGivens, ruleFlags, removePriority} = ctx;
+        let {sudoku, area, noGivens, levels, removePriority} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
         let isForced: boolean;
@@ -21,7 +21,7 @@ function parityVariant(rule: "evenOrOdd" | "evenAndOdd" | "even" | "odd", constr
         for (let i = 0; i < area.length; i++) {
             sudoku.addClue([area[i]], {
                 solve,
-                ruleFlags,
+                levels,
                 display: constraint.display,
                 isDefault: false,
                 isForced: rule === "evenOrOdd",

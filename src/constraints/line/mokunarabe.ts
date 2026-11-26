@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
 // sanmoku, yonmoku, gomoku - no hint - there must not be N of the same number following each other in the region
@@ -32,19 +33,19 @@ export const Mokunarabe = {
     },
 
     sanmoku: {
-        solve(flags: number, binaries: number[], fullBinary: number): void {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
             Mokunarabe.logic.solve(binaries, 3);
         },
     },
 
     yonmoku: {
-        solve(flags: number, binaries: number[], fullBinary: number): void {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
             Mokunarabe.logic.solve(binaries, 4);
         },
     },
 
     gomoku: {
-        solve(flags: number, binaries: number[], fullBinary: number): void {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
             Mokunarabe.logic.solve(binaries, 5);
         },
     },

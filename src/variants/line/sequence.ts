@@ -10,7 +10,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", constraint: typeof ArithmeticSequence | typeof GeometricSequence): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let copy: Sudoku;
         let regions: number[][] = [];
         let turnability: number;
@@ -51,7 +51,7 @@ function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", const
                     constraint.solveDigitsRepeat,
                     regions,
                     {
-                        ruleFlags,
+                        levels,
                         display: Display.line.sequence.display,
                         isDefault: true,
                         isForced: true,
@@ -92,7 +92,7 @@ export const SequenceVariants = {
         canHaveNoGivens: true,
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, normalRegions, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             let turnability: number;
@@ -127,7 +127,7 @@ export const SequenceVariants = {
                     Consecutive.solveDigitsRepeat,
                     pairs,
                     {
-                        ruleFlags,
+                        levels,
                         isDefault: true,
                         isForced: true,
                         hasHint: true,

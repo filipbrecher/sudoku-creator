@@ -8,12 +8,12 @@ export const FullOrHalfVariants = {
         placement: "inside",
         names: {en: "full or half", cz: "full or half"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let regions: number[][] = [];
             regions = RegionUtils.getQuadsForArea(area, sudoku.width);
             sudoku.addClues(regions, {
                 solve: FullOrHalf.solve,
-                ruleFlags,
+                levels,
                 display: FullOrHalf.display,
                 isDefault: false,
                 isForced: true,

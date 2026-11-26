@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
 // "line" of 4 cells, pairs of two cells 0,1 and 2,3 as well as 0,3 and 1,2 must never contain the same (unordered) pair of values
@@ -36,7 +37,7 @@ export const AntiAnti = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         AntiAnti.logic.solve(binaries);
     },
 };

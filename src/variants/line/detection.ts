@@ -9,7 +9,7 @@ export const DetectionVariants = {
         placement: "inside",
         names: {en: "detection", cz: "detekce"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
             regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
@@ -21,7 +21,7 @@ export const DetectionVariants = {
                 Detection.solveDigitsRepeat,
                 regions,
                 {
-                    ruleFlags,
+                    levels,
                     display: Detection.display,
                     isDefault: false,
                     isForced: true,

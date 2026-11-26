@@ -1,3 +1,4 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
@@ -94,10 +95,10 @@ export const RomanSum = {
     },
 
     XV: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return RomanSum.logic.solve(binaries, hintValues, solveType, false, [5, 10]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return RomanSum.logic.solve(binaries, hintValues, solveType, true, [5, 10]);
         },
         display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -126,10 +127,10 @@ export const RomanSum = {
     },
 
     XVIXV: {
-        solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return RomanSum.logic.solve(binaries, hintValues, solveType, false, [6, 10, 15]);
         },
-        solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return RomanSum.logic.solve(binaries, hintValues, solveType, true, [6, 10, 15]);
         },
         display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

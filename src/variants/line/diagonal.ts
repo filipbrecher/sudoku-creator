@@ -9,7 +9,7 @@ export const DiagonalVariants = {
         placement: "inside",
         names: {en: "diagonal", cz: "diagonální"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, height, width, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, height, width, noGivens, levels} = ctx;
             let regions: number[][] = [];
             if (height === width) {
                 regions = RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width);
@@ -18,7 +18,7 @@ export const DiagonalVariants = {
             }
             sudoku.addClues(regions, {
                 solve: Normal.solve,
-                ruleFlags,
+                levels,
                 display: Display.line.diagonal.display,
                 isDefault: true,
                 isForced: true,

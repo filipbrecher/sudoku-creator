@@ -7,7 +7,7 @@ import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js"
 
 export function sandwichVariant(rule: "sandwich" | "nextToSmallest" | "nextToBiggest", constraint: typeof Sandwich | typeof NextToSmallestBiggest.nextToSmallest | typeof NextToSmallestBiggest.nextToBiggest): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
-        let {sudoku, area, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, areForced, orthogonals} = ctx;
+        let {sudoku, area, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, areForced, orthogonals} = ctx;
         let solve: ClueSolve;
         let display: ClueDisplay | null;
         let flattenedDirs: number;
@@ -25,7 +25,7 @@ export function sandwichVariant(rule: "sandwich" | "nextToSmallest" | "nextToBig
 
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display,
             isDefault: false,
             isForced: areForced,

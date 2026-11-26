@@ -20,7 +20,7 @@ function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues
 
 function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let copy: Sudoku;
         let regions: number[][] = [];
         let solve: ClueSolve;
@@ -67,7 +67,7 @@ function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "
                 solveDigitsRepeat,
                 regions,
                 {
-                    ruleFlags,
+                    levels,
                     display: pyramidPairDisplay,
                     isDefault: true,
                     isForced: true,

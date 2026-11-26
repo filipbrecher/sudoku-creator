@@ -3,9 +3,9 @@ import { Hint } from "../model/hint.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Renderer } from "../rendering/renderer.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
+import { Levels, levelOf } from "./levels.js";
 import { Solver } from "./solver.js";
 
 export class Builder {
@@ -14,7 +14,7 @@ export class Builder {
         NO_FLAG: 0,
         BUILD_ONLY_SOLUTION: 1,
         BUILD_ONLY_TASK: 2,
-        TASK_REQUIRE: 16, // the task must not be solvable without the specified flags, see Builder.task.getBasicRuleFlags
+        TASK_REQUIRE: 16, // the task must not be solvable with easier levels, see Builder.task.getBasicLevels
     }
 
     public static defaultTries: {
@@ -58,12 +58,12 @@ export class Builder {
         tryToCreate(sudoku: Sudoku): boolean { // tries to create a solution
             sudoku.solution = Builder.solution.getEmptyState(sudoku);
 
-            let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
+            let solutionCount = Solver.countSolutionsUnsolved(sudoku.solution, {normal: "singles"});
             if (solutionCount === 0) {
                 return false;
             }
 
-            Solver.solve(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
+            Solver.solve(sudoku.solution, {normal: "doubles"});
             let extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
 
             while (extraBits > 0) {
@@ -73,7 +73,7 @@ export class Builder {
                 }
                 sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
 
-                Solver.solve(sudoku.solution, Solver.flags.NO_FLAG, Rule.flags.NORMAL_DOUBLE);
+                Solver.solve(sudoku.solution, {normal: "doubles"});
 
                 extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
 
@@ -103,7 +103,7 @@ export class Builder {
                 }
             }
             // solve ALL clues (and calculate their hintValues) - non-default ones could have multiple default hintValues
-            Solver.solveOnce(sudoku.task, Solver.flags.NO_FLAG, Rule.flags.NO_FLAG);
+            Solver.solveOnce(sudoku.task, {normal: "singles"});
             // leave out clues that have no hint for this solution (e.g. firstSeenEven in a row without an even digit)
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let hint = sudoku.task.hints[i];
@@ -121,23 +121,23 @@ export class Builder {
             ));
         },
 
-        // TASK_REQUIRE: the rule flags of the basic solve (always Solver.flags.NO_FLAG), which must not solve the task.
-        // With a solver flag (e.g. BRUTEFORCE) only the solver flag is dropped and the rule flags are kept;
-        // without one, the basic solve uses Rule.flags.NO_FLAG (singles only).
+        // TASK_REQUIRE: the levels of the basic solve, which must not solve the task.
+        // With the bruteforce solver only the solver goes back to "normal" and the other levels are kept;
+        // otherwise the basic solve uses singles only.
         // Throws if no task could ever meet the requirement.
-        getBasicRuleFlags(sudoku: Sudoku): number {
-            let solverFlags = sudoku.flags.solver;
-            let ruleFlags = sudoku.flags.rule;
-            if ((solverFlags & (Solver.flags.BABY_STRATEGY | Solver.flags.CHILD_STRATEGY)) !== 0) {
-                throw "TaskRequireError: TASK_REQUIRE can't be used with BABY_STRATEGY or CHILD_STRATEGY, they are easier than the basic solve.";
+        getBasicLevels(sudoku: Sudoku): Levels {
+            let solverLevel = levelOf(sudoku.levels, "solver");
+            if (solverLevel === "baby" || solverLevel === "child") {
+                throw "TaskRequireError: TASK_REQUIRE can't be used with the baby or child solver, they are easier than the basic solve.";
             }
-            if (solverFlags !== Solver.flags.NO_FLAG) {
-                return ruleFlags;
+            if (solverLevel === "bruteforce") {
+                return {...sudoku.levels, solver: "normal"};
             }
-            if ((ruleFlags & (Rule.flags.DEFAULT | Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) === 0) {
-                throw "TaskRequireError: TASK_REQUIRE needs a solver flag (e.g. BRUTEFORCE) or rule flags harder than singles (DEFAULT, NORMAL_DOUBLE or NORMAL_TRIPLE).";
+            let normal = sudoku.levels.normal;
+            if (normal !== undefined && normal !== "doubles" && normal !== "triples") {
+                throw "TaskRequireError: TASK_REQUIRE needs the bruteforce solver or the clue levels (no normal level set) or normal levels harder than singles (doubles or triples).";
             }
-            return Rule.flags.NO_FLAG;
+            return {solver: "normal", normal: "singles", clueInput: "all", clueOutput: "all"};
         },
 
         getOptionalBinaries(sudoku: Sudoku): number[] { // index[]
@@ -182,7 +182,7 @@ export class Builder {
         },
 
         checkForInitialValidity(sudoku: Sudoku): boolean {
-            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.flags.solver, sudoku.flags.rule);
+            let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.levels);
             if (solutionCount === 0) {
                 Builder.task.logZeroSolutionsOccasion(sudoku, true);
                 throw "UnexpectedOutcomeError: 0 solutions when checking initial sudoku validity.";
@@ -440,7 +440,7 @@ export class Builder {
                         break;
                 }
 
-                let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.flags.solver, sudoku.flags.rule);
+                let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.levels);
                 // Renderer.render(sudoku.task);
                 // Builder.task.logState(sudoku, false);
 
@@ -462,9 +462,9 @@ export class Builder {
                 }
             }
 
-            if ((sudoku.flags.builder & Builder.flags.TASK_REQUIRE) !== 0) {
-                let basicRuleFlags = Builder.task.getBasicRuleFlags(sudoku);
-                if (Solver.countSolutionsUnsolved(sudoku.task, Solver.flags.NO_FLAG, basicRuleFlags) !== 2) {
+            if ((sudoku.builderFlags & Builder.flags.TASK_REQUIRE) !== 0) {
+                let basicLevels = Builder.task.getBasicLevels(sudoku);
+                if (Solver.countSolutionsUnsolved(sudoku.task, basicLevels) !== 2) {
                     return false;
                 }
             }
@@ -562,8 +562,8 @@ export class Builder {
     }
 
     public static build(sudoku: Sudoku, builderFlags: number = Builder.flags.NO_FLAG): void {
-        if ((sudoku.flags.builder & Builder.flags.TASK_REQUIRE) !== 0) {
-            Builder.task.getBasicRuleFlags(sudoku); // throws before building if TASK_REQUIRE can never be met
+        if ((sudoku.builderFlags & Builder.flags.TASK_REQUIRE) !== 0) {
+            Builder.task.getBasicLevels(sudoku); // throws before building if TASK_REQUIRE can never be met
         }
         if ((builderFlags & Builder.flags.BUILD_ONLY_SOLUTION) !== 0) {
             Builder.buildOnlySolution(sudoku);

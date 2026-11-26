@@ -11,7 +11,7 @@ export const ProductInASquareVariants = {
         names: {en: "product in a square", cz: "součiny ve čtverci"},
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
@@ -56,7 +56,7 @@ export const ProductInASquareVariants = {
                     ProductInASquare.solveDigitsRepeat,
                     defaultRegs,
                     {
-                        ruleFlags,
+                        levels,
                         display: ProductInASquare.display,
                         isDefault: false,
                         isForced: true,
@@ -72,7 +72,7 @@ export const ProductInASquareVariants = {
                     ProductInASquare.solveDigitsRepeat,
                     forcedBlackDotRegs,
                     {
-                        ruleFlags,
+                        levels,
                         display: ProductInASquare.display,
                         isDefault: true,
                         isForced: true,

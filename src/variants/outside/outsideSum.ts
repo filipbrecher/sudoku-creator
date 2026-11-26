@@ -10,7 +10,7 @@ import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js"
 
 function outsideSumOfSomeVariant(rule: "outsideSumOfTwo" | "outsideSumOfThree"): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
-        let {sudoku, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
+        let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
         let outsideRegs: number[][];
         let solve: ClueSolve;
         let regionLength = rule === "outsideSumOfTwo" ? 2 : 3;
@@ -24,7 +24,7 @@ function outsideSumOfSomeVariant(rule: "outsideSumOfTwo" | "outsideSumOfThree"):
         regions = outsideRegs;
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display: OutsideSum.display,
             isDefault: hasHintPos,
             isForced: areForced,
@@ -38,7 +38,7 @@ function outsideSumOfSomeVariant(rule: "outsideSumOfTwo" | "outsideSumOfThree"):
         diagonalRegions = outsideRegs;
         sudoku.addClues(diagonalRegions, {
             solve: OutsideSum.solveDigitsRepeat,
-            ruleFlags,
+            levels,
             display: OutsideSum.display,
             isDefault: hasHintPos,
             isForced: areForced,
@@ -51,12 +51,12 @@ function outsideSumOfSomeVariant(rule: "outsideSumOfTwo" | "outsideSumOfThree"):
 
 function outsideParitySumVariant(constraint: typeof XSum | typeof EvenOddSum | typeof EvenPlusOddSum | typeof FirstPairOfSameParitySum): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
-        let {sudoku, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, areForced} = ctx;
+        let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
         let solve: ClueSolve;
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display: OutsideSum.display,
             isDefault: false,
             isForced: areForced,
@@ -65,7 +65,7 @@ function outsideParitySumVariant(constraint: typeof XSum | typeof EvenOddSum | t
         });
         sudoku.addClues(diagonalRegions, {
             solve: constraint.solveDigitsRepeat,
-            ruleFlags,
+            levels,
             display: OutsideSum.display,
             isDefault: false,
             isForced: areForced,
@@ -82,7 +82,7 @@ export const OutsideSumVariants = {
         names: {en: "outside sum", cz: "vnější součty"},
         canHaveNoGivens: true,
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, diagonalHintPos, areForced} = ctx;
+            let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, diagonalHintPos, areForced} = ctx;
             let outsideRegs: number[][];
             // can be funky if rules with Normal.display repeat digits but digitsRepeat is false and vice versa
             let outlinedRegions = [];
@@ -135,7 +135,7 @@ export const OutsideSumVariants = {
             }
             sudoku.addClues(regions, {
                 solve: digitsRepeat ? OutsideSum.solveDigitsRepeat : OutsideSum.solve,
-                ruleFlags,
+                levels,
                 display: OutsideSum.display,
                 isDefault: false,
                 isForced: areForced,
@@ -144,7 +144,7 @@ export const OutsideSumVariants = {
             });
             sudoku.addClues(diagonalRegions, {
                 solve: OutsideSum.solveDigitsRepeat,
-                ruleFlags,
+                levels,
                 display: OutsideSum.display,
                 isDefault: false,
                 isForced: areForced,

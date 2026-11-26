@@ -11,7 +11,7 @@ export const PalindromeVariants = {
         canHaveNoGivens: true,
         requiresTask: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, normalRegions, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
@@ -32,7 +32,7 @@ export const PalindromeVariants = {
                 for (let i = 0; i < regions.length; i++) {
                     sudoku.addClue(regions[i], {
                         solve: Palindrome.solve,
-                        ruleFlags,
+                        levels,
                         display: regions[i].length > 8 ? Palindrome.displayNumbered : Palindrome.display,
                         isDefault: true,
                         isForced: true,

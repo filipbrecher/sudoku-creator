@@ -1,10 +1,21 @@
+import { ResolvedLevels } from "../../engine/levels.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
+// "hiddenSingles" only solves hidden singles; the baby and child solver use it (it isn't a level of difficulty)
+export type NormalMode = "nakedSingles" | "hiddenSingles" | "singles" | "doubles" | "triples";
+
+// the strategies the normal regions solve with: "nakedSingles" only naked singles, "singles" also hidden singles,
+// "doubles" also naked and hidden doubles, "triples" also triples (a separate constant, so that the types don't go in a circle)
+export const NormalLevels = {
+    normal: {order: ["nakedSingles", "singles", "doubles", "triples"], default: "singles", internal: ["hiddenSingles"]},
+} as const;
+
 export const Normal = {
+    levels: NormalLevels,
+
     logic: {
         solveNakedSingle(binaries: number[], fullBinary: number): void {
             let once = 0;
@@ -158,16 +169,18 @@ export const Normal = {
             BinaryUtils.diagonallyReflectBits32Array1d(binaries, toFullBinary, fullBinary);
         },
 
-        solve(flags: number, binaries: number[], fullBinary: number): void {
+        solve(mode: NormalMode, binaries: number[], fullBinary: number): void {
             // todo - hidden solves only work with N binaries with the possible values of 1-N
             let _this = Normal.logic;
 
             let binarySize = BinaryUtils.countBits32(fullBinary);
-            if ((flags & Rule.flags.NAKED_SINGLE) !== 0) {
+            let doubles = mode === "doubles" || mode === "triples";
+            let triples = mode === "triples";
+            if (mode === "nakedSingles") {
                 _this.solveNakedSingle(binaries, fullBinary);
                 return;
             }
-            if ((flags & Rule.flags.HIDDEN_SINGLE) !== 0) {
+            if (mode === "hiddenSingles") {
                 if (binarySize <= binaries.length) {
                     _this.solveHiddenSingle(binaries, fullBinary);
                 }
@@ -177,26 +190,26 @@ export const Normal = {
             _this.solveNakedSingle(binaries, fullBinary);
             if (binarySize < binaries.length) { // every value must be present at least once
                 _this.solveHiddenSingle(binaries, fullBinary);
-                if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
+                if (doubles) {
                     _this.solveHiddenDouble(binaries, fullBinary);
                 }
-                if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
+                if (triples) {
                     _this.solveHiddenTriple(binaries, fullBinary);
                 }
             } else if (binarySize > binaries.length) { // every value must be present at most once
-                if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
+                if (doubles) {
                     _this.solveNakedDouble(binaries);
                 }
-                if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
+                if (triples) {
                     _this.solveNakedTriple(binaries);
                 }
             } else { // normal case
                 _this.solveHiddenSingle(binaries, fullBinary);
-                if ((flags & (Rule.flags.NORMAL_DOUBLE | Rule.flags.NORMAL_TRIPLE)) !== 0) {
+                if (doubles) {
                     _this.solveHiddenDouble(binaries, fullBinary);
                     _this.solveNakedDouble(binaries);
                 }
-                if ((flags & Rule.flags.NORMAL_TRIPLE) !== 0) {
+                if (triples) {
                     _this.solveHiddenTriple(binaries, fullBinary);
                     _this.solveNakedTriple(binaries);
                 }
@@ -204,8 +217,8 @@ export const Normal = {
         },
     },
 
-    solve(flags: number, binaries: number[], fullBinary: number): void {
-        Normal.logic.solve(flags, binaries, fullBinary);
+    solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
+        Normal.logic.solve(levels.normal, binaries, fullBinary);
     },
 
     display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

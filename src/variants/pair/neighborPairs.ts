@@ -9,14 +9,14 @@ type PairConstraint = {solve: ClueSolve, solveDigitsRepeat: ClueSolve, display: 
 // a forced clue with a hint on every pair of neighboring cells (a missing dot or sign means something too)
 export function onEveryNeighborPair(constraint: PairConstraint): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
         regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display: constraint.display,
             isDefault: false,
             isForced: true,
@@ -29,14 +29,14 @@ export function onEveryNeighborPair(constraint: PairConstraint): InsideVariant["
 // an optional clue with a hint on every pair of neighboring cells (the builder may remove it)
 export function onNeighborPairsOptional(constraint: PairConstraint): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, digitsRepeat, noGivens, ruleFlags, removePriority} = ctx;
+        let {sudoku, area, digitsRepeat, noGivens, levels, removePriority} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
         regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display: constraint.display,
             isDefault: false,
             isForced: false,

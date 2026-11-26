@@ -8,7 +8,7 @@ export const RossiniVariants = {
         placement: "outside",
         names: {en: "rossini", cz: "rossini"},
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, height, width, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos} = ctx;
+            let {sudoku, height, width, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos} = ctx;
             let outsideRegs: number[][];
             let solve: ClueSolve;
             if (height < 3 || width < 3) {
@@ -23,7 +23,7 @@ export const RossiniVariants = {
             regions = outsideRegs;
             sudoku.addClues(regions, {
                 solve,
-                ruleFlags,
+                levels,
                 display: Rossini.display,
                 isDefault: hasHintPos,
                 isForced: true,
@@ -37,7 +37,7 @@ export const RossiniVariants = {
             diagonalRegions = outsideRegs;
             sudoku.addClues(diagonalRegions, {
                 solve: Rossini.solveDigitsRepeat,
-                ruleFlags,
+                levels,
                 display: Rossini.display,
                 isDefault: hasHintPos,
                 isForced: true,

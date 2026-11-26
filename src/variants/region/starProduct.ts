@@ -13,7 +13,7 @@ export const StarProductVariants = {
         requiresTask: true,
         keepsGivens: true,
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, ruleFlags, removePriority, regions, diagonalRegions, diagonalHintPos, orthogonals} = ctx;
+            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, diagonalHintPos, orthogonals} = ctx;
             let triesLeft: number;
             let copy: Sudoku;
             let flattenedDirs: number;
@@ -46,7 +46,7 @@ export const StarProductVariants = {
                     StarProduct.solveDigitsRepeat,
                     starRegions,
                     {
-                        ruleFlags,
+                        levels,
                         display: StarProduct.displayHint,
                         isDefault: false,
                         isForced: true,

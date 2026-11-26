@@ -9,12 +9,12 @@ export const QuadrupleVariants = {
         names: {en: "quadruples", cz: "čtveřice"},
         canHaveNoGivens: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags, removePriority} = ctx;
+            let {sudoku, area, noGivens, levels, removePriority} = ctx;
             let regions: number[][] = [];
             regions = RegionUtils.getQuadsForArea(area, sudoku.width);
             sudoku.addClues(regions, {
                 solve: Quadruple.solve,
-                ruleFlags,
+                levels,
                 display: Quadruple.display,
                 isDefault: false,
                 isForced: false,

@@ -1,6 +1,6 @@
 import { Creator } from "../creation/creator.js";
 import { Builder } from "../engine/builder.js";
-import { Solver } from "../engine/solver.js";
+import { Levels } from "../engine/levels.js";
 import { Sudoku } from "../model/sudoku.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
@@ -95,11 +95,11 @@ export class PuzzleBatches {
             let creator = new Creator();
 
             for (let i = 0; i < 4; i++) {
-                creator.nextSudoku = Creator.get.basic({size: 4, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false, solverFlags: Solver.flags.BRUTEFORCE});
+                creator.nextSudoku = Creator.get.basic({size: 4, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false, levels: {solver: "bruteforce"}});
             }
             creator.setLastDimensions(4, 160, null);
             for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.CHILD_STRATEGY});
+                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "child"}});
                 sudoku.name += " - lehké";
                 creator.nextSudoku = sudoku;
             }
@@ -109,7 +109,7 @@ export class PuzzleBatches {
                 creator.nextSudoku = sudoku;
             }
             for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, solverFlags: Solver.flags.BRUTEFORCE, builderFlags: Builder.flags.TASK_REQUIRE});
+                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, builderFlags: Builder.flags.TASK_REQUIRE});
                 sudoku.name += " - nejtěžší";
                 creator.nextSudoku = sudoku;
             }
@@ -337,30 +337,30 @@ export class PuzzleBatches {
 
                 /*
                 // 6x6 4th paper
-                Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "firstSeenEven", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.BABY_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "firstSeenOdd", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.BABY_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.BABY_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.BABY_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "neighbors", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "neighbors2", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "neighbors3", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
-                Creator.get.basic({size: 6, rules: "neighbors4", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, ruleFlags: Rule.flags.NO_FLAG, solverFlags: Solver.flags.CHILD_STRATEGY}),
+                Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "firstSeenEven", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "baby", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "firstSeenOdd", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "baby", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {solver: "baby", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {solver: "baby", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "neighbors", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "neighbors2", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "neighbors3", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Creator.get.basic({size: 6, rules: "neighbors4", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
                 */
 
                 // other
@@ -396,7 +396,7 @@ export class PuzzleBatches {
             let creator = new Creator();
             let subHeight = size === 6 ? 2 : 3;
             let subWidth = 3;
-            let solverFlags = doChildStrategy ? Solver.flags.CHILD_STRATEGY : Solver.flags.NO_FLAG;
+            let solverLevel: Levels["solver"] = doChildStrategy ? "child" : "normal";
 
             let rules: VariantName[][] = [];
 
@@ -460,7 +460,7 @@ export class PuzzleBatches {
                         break;
                     }
                 }
-                let sudoku = Creator.get.basic({size, rules: nextRules, regionType: "region", subHeight, subWidth, noGivens, outsideCluesAreForced: false, solutionTries: 1000, solverFlags});
+                let sudoku = Creator.get.basic({size, rules: nextRules, regionType: "region", subHeight, subWidth, noGivens, outsideCluesAreForced: false, solutionTries: 1000, levels: {solver: solverLevel}});
                 if (sudoku.hasTask) {
                     sudokus.push(sudoku);
                 }

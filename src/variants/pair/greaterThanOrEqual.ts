@@ -9,12 +9,12 @@ export const GreaterThanOrEqualVariants = {
         names: {en: "greater than or equal", cz: "(ne)rovnosti"},
         canHaveNoGivens: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, noGivens, ruleFlags, removePriority} = ctx;
+            let {sudoku, area, noGivens, levels, removePriority} = ctx;
             let regions: number[][] = [];
             regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
             sudoku.addClues(regions, {
                 solve: GreaterThanOrEqual.solve,
-                ruleFlags,
+                levels,
                 display: GreaterThanOrEqual.display,
                 isDefault: false,
                 isForced: false,

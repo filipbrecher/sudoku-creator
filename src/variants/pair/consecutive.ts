@@ -8,7 +8,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function consecutiveVariant(rule: "consecutive" | "greaterThanConsecutive"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, digitsRepeat, noGivens, ruleFlags} = ctx;
+        let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
         let display: ClueDisplay | null;
@@ -22,7 +22,7 @@ function consecutiveVariant(rule: "consecutive" | "greaterThanConsecutive"): Ins
         }
         sudoku.addClues(regions, {
             solve,
-            ruleFlags,
+            levels,
             display,
             isDefault: false,
             isForced: true,
@@ -37,14 +37,14 @@ export const ConsecutiveVariants = {
         placement: "inside",
         names: {en: "non-consecutive", cz: "nesousledné"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, digitsRepeat, noGivens, ruleFlags} = ctx;
+            let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let solve: ClueSolve;
             regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
             solve = digitsRepeat ? Nonconsecutive.solveDigitsRepeat : Nonconsecutive.solve;
             sudoku.addClues(regions, {
                 solve,
-                ruleFlags,
+                levels,
                 isDefault: true,
                 isForced: true,
             });
