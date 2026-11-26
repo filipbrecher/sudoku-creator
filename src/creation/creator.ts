@@ -1,13 +1,14 @@
-import { DisplayByName, SolveByName } from "../constraints/byName.js";
 import { EstimateVariation } from "../constraints/cell/estimateVariation.js";
 import { Parity } from "../constraints/cell/parity.js";
 import { CountDifferentOnes } from "../constraints/line/countDifferentOnes.js";
 import { EvenOddSum } from "../constraints/line/evenOddSum.js";
 import { FirstSeen } from "../constraints/line/firstSeen.js";
 import { JapaneseArrow } from "../constraints/line/japaneseArrow.js";
+import { Mokunarabe } from "../constraints/line/mokunarabe.js";
 import { Outside } from "../constraints/line/outside.js";
 import { OutsideSum } from "../constraints/line/outsideSum.js";
 import { Palindrome } from "../constraints/line/palindrome.js";
+import { Sandwich } from "../constraints/line/sandwich.js";
 import { Skyscraper } from "../constraints/line/skyscraper.js";
 import { SkyscraperFirstHidden } from "../constraints/line/skyscraperFirstHidden.js";
 import { SkyscraperVisible } from "../constraints/line/skyscraperVisible.js";
@@ -16,15 +17,27 @@ import { XPositionValue } from "../constraints/line/xPositionValue.js";
 import { XSkyscraperVisible } from "../constraints/line/xSkyscraperVisible.js";
 import { XSum } from "../constraints/line/xSum.js";
 import { Anti } from "../constraints/pair/anti.js";
+import { Antikropki } from "../constraints/pair/antikropki.js";
 import { Consecutive } from "../constraints/pair/consecutive.js";
 import { Difference } from "../constraints/pair/difference.js";
 import { Disparity } from "../constraints/pair/disparity.js";
+import { DoubleKropki } from "../constraints/pair/doubleKropki.js";
+import { FadedKropki } from "../constraints/pair/fadedKropki.js";
 import { GreaterThanConsecutive } from "../constraints/pair/greaterThanConsecutive.js";
 import { GreaterThanOrEqual } from "../constraints/pair/greaterThanOrEqual.js";
+import { Kropki } from "../constraints/pair/kropki.js";
+import { KropkiSquared } from "../constraints/pair/kropkiSquared.js";
 import { Makodoku } from "../constraints/pair/makodoku.js";
 import { Nonconsecutive } from "../constraints/pair/nonconsecutive.js";
+import { Product } from "../constraints/pair/product.js";
+import { Quotient } from "../constraints/pair/quotient.js";
+import { RomanIntersection } from "../constraints/pair/romanIntersection.js";
+import { RomanSum } from "../constraints/pair/romanSum.js";
 import { SquarePrime } from "../constraints/pair/squarePrime.js";
 import { Sum } from "../constraints/pair/sum.js";
+import { SumOrDifference } from "../constraints/pair/sumOrDifference.js";
+import { SumThenDifference } from "../constraints/pair/sumThenDifference.js";
+import { TwoThreeKropki } from "../constraints/pair/twoThreeKropki.js";
 import { Clone } from "../constraints/region/clone.js";
 import { Killer } from "../constraints/region/killer.js";
 import { Normal } from "../constraints/region/normal.js";
@@ -1531,9 +1544,12 @@ export class Creator {
                         const parameters = lineParams[key][i];
                         lines[key].push(RegionUtils.getStraightLineByDirection(parameters[0], sudoku.width, parameters[1], parameters[2]));
                     }
-                    const solveKey = key === "outsideSumOfThree" ? "outsideSum" : key;
+                    const constraints = {
+                        outsideSumOfThree: OutsideSum, sandwich: Sandwich, xPositionValue: XPositionValue, skyscraper: Skyscraper,
+                        firstSeenEvenOrFirstOdd: FirstSeen.firstSeenEvenOrFirstOdd, secondSeenOdd: FirstSeen.secondSeenOdd,
+                    };
                     sudoku.addClues(lines[key], {
-                        solve: SolveByName.line[solveKey].solve,
+                        solve: constraints[key].solve,
                         display: Display.none,
                         isDefault: true,
                         isForced: true,
@@ -2066,7 +2082,7 @@ export class Creator {
                                         } else {
                                             sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
                                         }
-                                        solve = SolveByName.line[data.glue].solve;
+                                        solve = FirstSeen[data.glue].solve;
                                         break;
                                     case "outsideSumOfTwo":
                                     case "outsideSumOfThree":
@@ -2178,9 +2194,13 @@ export class Creator {
                             case "kropkiSquared":
                             case "XV":
                             case "XVIXV":
+                                const forcedConstraints = {
+                                    kropki: Kropki, antikropki: Antikropki, fadedKropki: FadedKropki, twoThreeKropki: TwoThreeKropki,
+                                    doubleKropki: DoubleKropki, kropkiSquared: KropkiSquared, XV: RomanSum.XV, XVIXV: RomanSum.XVIXV,
+                                };
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: SolveByName.pair[data.glue].solveDigitsRepeat,
-                                    display: DisplayByName.orthogonal[data.glue].displayInOneCellGap,
+                                    solve: forcedConstraints[data.glue].solveDigitsRepeat,
+                                    display: forcedConstraints[data.glue].displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
                                     hasHint: true,
@@ -2193,9 +2213,13 @@ export class Creator {
                             case "sumThenDifference":
                             case "product":
                             case "quotient":
+                                const optionalConstraints = {
+                                    romanIntersection: RomanIntersection, sum: Sum, difference: Difference, sumOrDifference: SumOrDifference,
+                                    sumThenDifference: SumThenDifference, product: Product, quotient: Quotient,
+                                };
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: SolveByName.pair[data.glue].solveDigitsRepeat,
-                                    display: DisplayByName.orthogonal[data.glue].displayInOneCellGap,
+                                    solve: optionalConstraints[data.glue].solveDigitsRepeat,
+                                    display: optionalConstraints[data.glue].displayInOneCellGap,
                                     isDefault: false,
                                     isForced: false,
                                     hasHint: true,
@@ -2205,7 +2229,7 @@ export class Creator {
                             case "prime":
                             case "squarePrime":
                                 sudoku.addClues(glueOrthogonals, {
-                                    solve: SolveByName.pair[data.glue].solveDigitsRepeat,
+                                    solve: SquarePrime[data.glue].solveDigitsRepeat,
                                     display: SquarePrime.displayInOneCellGap,
                                     isDefault: false,
                                     isForced: true,
@@ -3647,7 +3671,7 @@ export class Creator {
                 if (doOrthogonal) {
                     let orthogonals = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
                     sudoku.addClues(orthogonals, {
-                        solve: SolveByName.line[type].solve,
+                        solve: Mokunarabe[type].solve,
                         isDefault: true,
                         isForced: true,
                     });
@@ -3655,7 +3679,7 @@ export class Creator {
                 if (doDiagonal) {
                     let diagonals = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
                     sudoku.addClues(diagonals, {
-                        solve: SolveByName.line[type].solve,
+                        solve: Mokunarabe[type].solve,
                         isDefault: true,
                         isForced: true,
                     });
