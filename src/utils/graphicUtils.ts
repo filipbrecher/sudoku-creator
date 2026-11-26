@@ -1,6 +1,6 @@
+import { RegionUtils } from "../regions/regionUtils.js";
 import { Style } from "../rendering/style.js";
 import { ArrayUtils } from "./arrayUtils.js";
-import { RegionUtils } from "./regionUtils.js";
 
 export class GraphicUtils {
     private static romanNumeralLookup: {size: number, symbol: string}[] = [

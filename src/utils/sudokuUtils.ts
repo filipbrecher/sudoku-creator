@@ -3,13 +3,13 @@ import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
 import { Sudoku } from "../model/sudoku.js";
 import { BasicRuleType, ClueDisplay, ClueSolve, InsideRuleType, NormalRegionType, NullFreeHintValues, OutsideRuleType } from "../model/types.js";
+import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { Rule } from "../rules/rule.js";
 import { Solve } from "../rules/solve.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { ArrayUtils } from "./arrayUtils.js";
 import { BinaryUtils } from "./binaryUtils.js";
-import { RegionUtils } from "./regionUtils.js";
 
 export class SudokuUtils {
 
