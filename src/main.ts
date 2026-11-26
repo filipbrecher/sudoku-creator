@@ -1,6 +1,6 @@
+import { Tournaments } from "./collections/tournaments.js";
 import { Creator } from "./creation/creator.js";
 import { SudokuUtils } from "./creation/sudokuUtils.js";
-import { Tournaments } from "./data/tournaments.js";
 import { Builder } from "./engine/builder.js";
 import { Sudoku } from "./model/sudoku.js";
 import { BasicRuleType, NormalRegionType } from "./model/types.js";
