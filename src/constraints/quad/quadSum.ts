@@ -1,0 +1,58 @@
+import { HintValues } from "../../model/types.js";
+import { Display } from "../../rendering/display.js";
+import { Frame } from "../../rendering/frame.js";
+import { Style } from "../../rendering/style.js";
+import { Rule } from "../../rules/rule.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+
+// hint - 0 means none of the numbers are the sum of the other numbers, 1 means one of the numbers is a sum of the other numbers
+export const QuadSum = {
+    logic: {
+        getHint(binaries: number[]): number {
+            let sum = 0;
+            let highest = 0;
+            for (let i = 0; i < binaries.length; i++) {
+                let value = BinaryUtils.getFirstBitShift(binaries[i]) + 1;
+                sum += value;
+                if (value > highest) {
+                    highest = value;
+                }
+            }
+            return (sum - highest === highest) ? 1 : 0;
+        },
+
+        assessHintLimit(binaries: number[], hintValue: number): boolean {
+            return true;
+        },
+
+        solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
+            let _this = QuadSum.logic;
+            switch (solveType) {
+                case (Rule.GET_HINT):
+                    return [_this.getHint(binaries)];
+                case (Rule.VERIFY):
+                case (Rule.SOLVE_HINT):
+                    return Rule.common.solveHint(_this, binaries, hintValues!);
+                case (Rule.SOLVE_BINARIES):
+                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    return null;
+                case (Rule.SOLVE_ALL):
+                    return null;
+                default:
+                    return null;
+            }
+        },
+    },
+
+    solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return QuadSum.logic.solve(binaries, fullBinary, hintValues, solveType, false);
+    },
+    solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
+        return QuadSum.logic.solve(binaries, fullBinary, hintValues, solveType, true);
+    },
+
+    // 0 no color, 1 black
+    display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+        Display.quad.displayDots(frame, region, hintValues, [null, Style.color.black]);
+    },
+};

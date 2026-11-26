@@ -14,6 +14,10 @@ import { PlusMinusLine } from "../constraints/pair/plusMinusLine.js";
 import { SquarePrime } from "../constraints/pair/squarePrime.js";
 import { SumOrDifference } from "../constraints/pair/sumOrDifference.js";
 import { SumThenDifference } from "../constraints/pair/sumThenDifference.js";
+import { FullOrHalf } from "../constraints/quad/fullOrHalf.js";
+import { GroupSum } from "../constraints/quad/groupSum.js";
+import { Quadro } from "../constraints/quad/quadro.js";
+import { Quadruple } from "../constraints/quad/quadruple.js";
 import { Builder } from "../engine/builder.js";
 import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
@@ -1040,9 +1044,9 @@ export class SudokuUtils {
             case "quadruple":
                 regions = RegionUtils.getQuadsForArea(area, sudoku.width);
                 sudoku.addClues(regions, {
-                    solve: Solve.quad.quadruple.solve,
+                    solve: Quadruple.solve,
                     ruleFlags,
-                    display: Display.quad.quadruple.display,
+                    display: Quadruple.display,
                     isDefault: false,
                     isForced: false,
                     hasHint: true,
@@ -1052,7 +1056,7 @@ export class SudokuUtils {
             case "quadro":
                 regions = RegionUtils.getQuadsForArea(area, sudoku.width);
                 sudoku.addClues(regions, {
-                    solve: Solve.quad.quadro.solve,
+                    solve: Quadro.solve,
                     ruleFlags,
                     isDefault: true,
                     isForced: true,
@@ -1061,9 +1065,9 @@ export class SudokuUtils {
             case "fullOrHalf":
                 regions = RegionUtils.getQuadsForArea(area, sudoku.width);
                 sudoku.addClues(regions, {
-                    solve: Solve.quad.fullOrHalf.solve,
+                    solve: FullOrHalf.solve,
                     ruleFlags,
-                    display: Display.quad.fullOrHalf.display,
+                    display: FullOrHalf.display,
                     isDefault: false,
                     isForced: true,
                     hasHint: true,
@@ -1076,12 +1080,12 @@ export class SudokuUtils {
                     normalRegions,
                     digitsRepeatInNormalRegions,
                     true,
-                    Solve.quad.groupSum.solve,
-                    Solve.quad.groupSum.solveDigitsRepeat,
+                    GroupSum.solve,
+                    GroupSum.solveDigitsRepeat,
                     regions,
                     {
                         ruleFlags,
-                        display: Display.quad.groupSum.display,
+                        display: GroupSum.display,
                         isDefault: false,
                         isForced: false,
                         hasHint: true,

@@ -27,6 +27,13 @@ import { Sum } from "./pair/sum.js";
 import { SumOrDifference } from "./pair/sumOrDifference.js";
 import { SumThenDifference } from "./pair/sumThenDifference.js";
 import { TwoThreeKropki } from "./pair/twoThreeKropki.js";
+import { Clockface } from "./quad/clockface.js";
+import { FullOrHalf } from "./quad/fullOrHalf.js";
+import { GroupSum } from "./quad/groupSum.js";
+import { ProductInASquare } from "./quad/productInASquare.js";
+import { QuadSum } from "./quad/quadSum.js";
+import { Quadro } from "./quad/quadro.js";
+import { Quadruple } from "./quad/quadruple.js";
 
 // Temporary: finds a constraint by its former Solve/Display name, for the code that picks it by a variant's name
 // (SudokuUtils.addBasicInsideRule/addBasicOutsideRule and a few puzzles in Creator). Removed when the variants reference
@@ -70,7 +77,16 @@ export const SolveByName = {
         squarePrime: SquarePrime.squarePrime,
         makodoku: Makodoku,
     },
-    quad: Solve.quad,
+    quad: {
+        ...Solve.quad,
+        quadruple: Quadruple,
+        quadro: Quadro,
+        fullOrHalf: FullOrHalf,
+        groupSum: GroupSum,
+        quadSum: QuadSum,
+        clockface: Clockface,
+        productInASquare: ProductInASquare,
+    },
     line: {
         ...Solve.line,
         antianti: AntiAnti,
@@ -110,7 +126,15 @@ export const DisplayByName = {
         squarePrime: SquarePrime,
         makodoku: Makodoku,
     },
-    quad: Display.quad,
+    quad: {
+        ...Display.quad,
+        quadruple: Quadruple,
+        fullOrHalf: FullOrHalf,
+        groupSum: GroupSum,
+        quadSum: QuadSum,
+        clockface: Clockface,
+        productInASquare: ProductInASquare,
+    },
     line: Display.line,
     region: Display.region,
 };

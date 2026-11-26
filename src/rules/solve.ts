@@ -1,6 +1,5 @@
 import { HintValues } from "../model/types.js";
 import { LineRule } from "./lineRule.js";
-import { QuadRule } from "./quadRule.js";
 import { RegionRule } from "./regionRule.js";
 
 export class Solve {
@@ -470,53 +469,6 @@ export class Solve {
     }
 
     public static quad = {
-        quadruple: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.quadruple.solve(binaries, hintValues, solveType);
-            },
-        },
-        quadro: {
-            solve(flags: number, binaries: number[], fullBinary: number): void {
-                QuadRule.quadro.solve(binaries);
-            },
-        },
-        fullOrHalf: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.fullOrHalf.solve(binaries, hintValues, solveType);
-            },
-        },
-        groupSum: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return RegionRule.killer.solve(binaries, fullBinary, hintValues, solveType, false);
-            },
-            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return RegionRule.killer.solve(binaries, fullBinary, hintValues, solveType, true);
-            },
-        },
-        quadSum: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.quadSum.solve(binaries, fullBinary, hintValues, solveType, false);
-            },
-            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.quadSum.solve(binaries, fullBinary, hintValues, solveType, true);
-            },
-        },
-        clockface: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.clockface.solve(binaries, fullBinary, hintValues, solveType, false);
-            },
-            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.clockface.solve(binaries, fullBinary, hintValues, solveType, true);
-            },
-        },
-        productInASquare: {
-            solve(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.productInASquare.solve(binaries, fullBinary, hintValues, solveType, false);
-            },
-            solveDigitsRepeat(flags: number, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
-                return QuadRule.productInASquare.solve(binaries, fullBinary, hintValues, solveType, true);
-            },
-        },
     }
 
     public static pair = {
