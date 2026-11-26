@@ -4,9 +4,9 @@
     "build": "tsc",
     "watch": "tsc -w",
     "start": "node tools/start.js",
-    "test": "tsc && node tools/test.js",
-    "test:slow": "tsc && node tools/test.js --slow",
-    "test:update": "tsc && node tools/test.js --update"
+    "test": "tsc && node test/test.js",
+    "test:slow": "tsc && node test/test.js --slow",
+    "test:update": "tsc && node test/test.js --update"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

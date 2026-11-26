@@ -1,11 +1,11 @@
 // Puzzle regression test.
-// Builds every case from tools/cases.js with the same fixed random seed and compares the result with
-// tools/golden.json, so a refactor can be checked to not change any generated puzzle.
+// Builds every case from test/cases.js with the same fixed random seed and compares the result with
+// test/golden.json, so a refactor can be checked to not change any generated puzzle.
 //
 //   npm test                    compile, then run the fast cases
 //   npm run test:slow           also run the slow cases
-//   npm run test:update         compile, then write the current results of all cases into tools/golden.json
-//   node tools/test.js <text>   only run the cases whose code contains <text>
+//   npm run test:update         compile, then write the current results of all cases into test/golden.json
+//   node test/test.js <text>    only run the cases whose code contains <text>
 //
 // Options: --slow (include the slow cases), --update, --verbose (list every case), --jobs N (cases run in
 // parallel, default: one per CPU core). Every case resets the seed, so the results don't depend on --jobs.
@@ -16,9 +16,9 @@ import crypto from "crypto";
 import {fileURLToPath, pathToFileURL} from "url";
 import {Worker, isMainThread, parentPort} from "worker_threads";
 
-const TOOLS = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(TOOLS, "..");
-const GOLDEN_FILE = path.join(TOOLS, "golden.json");
+const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(TEST_DIR, "..");
+const GOLDEN_FILE = path.join(TEST_DIR, "golden.json");
 
 // ---- worker: loads the project once, then runs the cases it is sent ----
 
@@ -225,7 +225,7 @@ async function main() {
                 }
             }
             fs.writeFileSync(GOLDEN_FILE, JSON.stringify(merged, null, 2) + "\n");
-            console.log(`Wrote ${Object.keys(merged).length} cases to tools/golden.json (${seconds} s, ${jobs} jobs).`);
+            console.log(`Wrote ${Object.keys(merged).length} cases to test/golden.json (${seconds} s, ${jobs} jobs).`);
             return;
         }
         const unchanged = selected.length - changed - added;
