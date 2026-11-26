@@ -684,7 +684,6 @@ export class Display {
                 Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
             },
         },
-
     }
 
     public static line = {
@@ -859,15 +858,6 @@ export class Display {
             let square = frame.squares[y][x];
             let div = CellContent.getText(square, hintValues.length > 1 ? "?" : hintValues[0]);
             square.addContent(div);
-        },
-
-        pyramidPair: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (region.length < 2 || hintPos === null) {
-                    return;
-                }
-                Normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
-            },
         },
     }
 

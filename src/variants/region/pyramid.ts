@@ -1,13 +1,22 @@
 import { Difference } from "../../constraints/pair/difference.js";
 import { SumOrDifference } from "../../constraints/pair/sumOrDifference.js";
 import { SumThenDifference } from "../../constraints/pair/sumThenDifference.js";
+import { Normal } from "../../constraints/region/normal.js";
 import { SudokuUtils } from "../../creation/sudokuUtils.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueSolve } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
-import { Display } from "../../rendering/display.js";
+import { Frame } from "../../rendering/frame.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
+
+// the grey cells of one pyramid clue: the pair and the cell with the hint (was Display.orthogonal.pyramidPair)
+function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+    if (region.length < 2 || hintPos === null) {
+        return;
+    }
+    Normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
+}
 
 function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
@@ -59,7 +68,7 @@ function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "
                 regions,
                 {
                     ruleFlags,
-                    display: Display.orthogonal.pyramidPair.display,
+                    display: pyramidPairDisplay,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
