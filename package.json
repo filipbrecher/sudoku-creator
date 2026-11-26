@@ -6,7 +6,7 @@
     "test:slow": "tsc && node tools/test.js --slow",
     "test:update": "tsc && node tools/test.js --update"
   },
-  "dependencies": {
-    "typescript": "^5.8.3"
+  "devDependencies": {
+    "typescript": "^7.0.2"
   }
 }
