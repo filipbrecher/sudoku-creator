@@ -2,7 +2,7 @@ import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
-import { BasicRuleType, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, InsideRuleType, NormalRegionType, OutsideRuleType } from "../model/types.js";
+import { BasicOptions, BasicRuleType, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, InsideRuleType, NormalRegionType, OutsideRuleType } from "../model/types.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { Renderer } from "../rendering/renderer.js";
@@ -272,30 +272,18 @@ export class Creator {
             },
         },
 
-        basic(
-            size: number,
-            binarySize: number[] | number,
-            rules: BasicRuleType[] | BasicRuleType | null,
-            regionType: NormalRegionType,
-            subHeight: number | null = null,
-            subWidth: number | null = null,
-            noGivens: boolean | null = null,
-            outsideCluesAreForced: boolean | null = null,
-            doDiagonalOutsideClues: boolean | null = null,
-            solutionTries: number | null = null,
-            givens: {min: number | null, max: number | null} | number | null = null, // maxGivens by default, you need to use {..} to give min givens
-            rFlags: number | null = null, // rule
-            sFlags: number | null = null, // solver
-            bFlags: number | null = null, // builder
-        ): Sudoku {
+        basic(options: BasicOptions): Sudoku {
+            let {size, rules = null, regionType, subHeight = null, subWidth = null, noGivens = null, outsideCluesAreForced = null,
+                diagonalOutsideClues = null, solutionTries = null, givens = null, ruleFlags = null, solverFlags = null, builderFlags = null} = options;
+            const binarySize = options.binarySize ?? size;
             if (noGivens === null) {
                 noGivens = false;
             }
             if (outsideCluesAreForced === null) {
                 outsideCluesAreForced = true;
             }
-            if (doDiagonalOutsideClues === null) {
-                doDiagonalOutsideClues = false;
+            if (diagonalOutsideClues === null) {
+                diagonalOutsideClues = false;
             }
             if (solutionTries === null) {
                 solutionTries = 200;
@@ -359,7 +347,7 @@ export class Creator {
                     if (Rule.INSIDE_RULES.indexOf(<InsideRuleType>nextRule) !== -1) {
                         sudoku = SudokuUtils.addBasicInsideRule(sudoku, area, size, size, normalRegions, <InsideRuleType>nextRule, digitsRepeat, thisNoGivens);
                     } else if (Rule.OUTSIDE_RULES.indexOf(<OutsideRuleType>nextRule) !== -1) {
-                        let dirs = doDiagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
+                        let dirs = diagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
                         if (nextRule === "childSudoku") {
                             dirs &= RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT;
                         } else if (nextRule === "neighbors" || nextRule === "neighbors5" || nextRule === "neighbors4") {
@@ -392,14 +380,14 @@ export class Creator {
                 sudoku.name = null;
             }
 
-            if (bFlags !== null) {
-                sudoku.updateFlags("builder", bFlags);
+            if (builderFlags !== null) {
+                sudoku.updateFlags("builder", builderFlags);
             }
-            if (sFlags !== null) {
-                sudoku.updateFlags("solver", sFlags);
+            if (solverFlags !== null) {
+                sudoku.updateFlags("solver", solverFlags);
             }
-            if (rFlags !== null) {
-                sudoku.updateFlags("rule", rFlags);
+            if (ruleFlags !== null) {
+                sudoku.updateFlags("rule", ruleFlags);
             }
             sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
             const minGivens = (givens === null || typeof givens === "number") ? givens : givens.min;
@@ -414,7 +402,7 @@ export class Creator {
 
         normal: {
             _99region33removePrioritiesTest(): Sudoku {
-                let sudoku = Creator.get.basic(9, 9, null, "region", 3, 3);
+                let sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
                 let removePriorities = ArrayUtils.createArray1dIncremented(area.length, 0, 1);

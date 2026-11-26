@@ -37,6 +37,24 @@ export type HintValue = number | string;
 
 
 // Rule
+// options of Creator.get.basic; a missing or null option gets its default
+export type BasicOptions = {
+    size: number;
+    binarySize?: number | number[] | null; // a number n means the digits 1-n, an array lists the digits; default: size
+    rules?: BasicRuleType[] | BasicRuleType | null; // default: no rules
+    regionType: NormalRegionType;
+    subHeight?: number | null;
+    subWidth?: number | null;
+    noGivens?: boolean | null; // default: false
+    outsideCluesAreForced?: boolean | null; // default: true
+    diagonalOutsideClues?: boolean | null; // default: false
+    solutionTries?: number | null; // default: 200
+    givens?: {min: number | null, max: number | null} | number | null; // maxGivens by default, you need to use {..} to give min givens
+    ruleFlags?: number | null;
+    solverFlags?: number | null;
+    builderFlags?: number | null;
+};
+
 export type BasicRuleType = InsideRuleType | OutsideRuleType;
 
 export type InsideRuleType = "evenOrOdd" | "evenAndOdd" | "even" | "odd" | "lowerEstimate" | "upperEstimate" |
