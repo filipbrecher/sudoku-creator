@@ -58,15 +58,15 @@ class Tournaments {
             points.push(7);
             sudokus.push(Creator.get.basic(9, 9, null, "region", 3, 3, null, null, null, null, null, Rule.flags.NORMAL_TRIPLE, null, Builder.flags.TASK_REQUIRE));
             points.push(13);
-            sudokus.push(Creator.get.basic(9, 9, "clone", "region", 3, 3, true, null, null, null, Rule.flags.NO_FLAG));
+            sudokus.push(Creator.get.basic(9, 9, "clone", "region", 3, 3, true, null, null, null, null, Rule.flags.NO_FLAG));
             points.push(31);
-            sudokus.push(Creator.get.basic(9, 9, "geometricSequence", "irregular", 3, 3, true, null, null, null, Rule.flags.NO_FLAG));
+            sudokus.push(Creator.get.basic(9, 9, "geometricSequence", "irregular", 3, 3, true, null, null, null, null, Rule.flags.NO_FLAG));
             points.push(31);
-            sudokus.push(Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, false, true, null, null, Rule.flags.NO_FLAG));
+            sudokus.push(Creator.get.basic(9, 9, "xPositionValue", "region", 3, 3, false, true, null, null, null, Rule.flags.NO_FLAG));
             points.push(31);
-            sudokus.push(Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, false, null, null, null, Rule.flags.NO_FLAG));
+            sudokus.push(Creator.get.basic(9, 9, "nextToBiggest", "region", 3, 3, false, null, null, null, null, Rule.flags.NO_FLAG));
             points.push(31);
-            sudokus.push(Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, false, null, null, null, Rule.flags.NO_FLAG));
+            sudokus.push(Creator.get.basic(9, 9, "countDifferentOnes", "region", 3, 3, false, null, null, null, null, Rule.flags.NO_FLAG));
             points.push(31);
 
             for (let i = 0; i < sudokus.length; i++) {
