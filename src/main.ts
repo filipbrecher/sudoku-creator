@@ -1,13 +1,13 @@
+import { Creator } from "./creation/creator.js";
+import { SudokuUtils } from "./creation/sudokuUtils.js";
 import { Tournaments } from "./data/tournaments.js";
 import { Builder } from "./engine/builder.js";
 import { Sudoku } from "./model/sudoku.js";
 import { BasicRuleType, NormalRegionType } from "./model/types.js";
 import { Renderer } from "./rendering/renderer.js";
 import { LineRule } from "./rules/lineRule.js";
-import { Creator } from "./sudoku/creator.js";
 import { ArrayUtils } from "./utils/arrayUtils.js";
 import { GraphicUtils } from "./utils/graphicUtils.js";
-import { SudokuUtils } from "./utils/sudokuUtils.js";
 
 export class Main {
 

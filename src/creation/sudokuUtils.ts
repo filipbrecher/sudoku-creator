@@ -7,9 +7,9 @@ import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { Rule } from "../rules/rule.js";
 import { Solve } from "../rules/solve.js";
+import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
-import { ArrayUtils } from "./arrayUtils.js";
-import { BinaryUtils } from "./binaryUtils.js";
 
 export class SudokuUtils {
 

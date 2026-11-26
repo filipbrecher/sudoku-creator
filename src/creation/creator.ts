@@ -12,8 +12,8 @@ import { Solve } from "../rules/solve.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
-import { SudokuUtils } from "../utils/sudokuUtils.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
+import { SudokuUtils } from "./sudokuUtils.js";
 
 export class Creator {
     private _sudokus: Sudoku[] = [];
