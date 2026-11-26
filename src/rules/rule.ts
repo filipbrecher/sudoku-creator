@@ -1,5 +1,5 @@
 import { Normal } from "../constraints/region/normal.js";
-import { ClueDisplay, CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, NullFreeHintValues } from "../model/types.js";
+import { CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, NullFreeHintValues } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { InsideVariantName, OutsideVariantName, VariantName } from "../variants/index.js";

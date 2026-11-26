@@ -1,5 +1,4 @@
 import { Outside } from "../constraints/line/outside.js";
-import { Normal } from "../constraints/region/normal.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";

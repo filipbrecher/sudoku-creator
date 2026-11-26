@@ -55,7 +55,7 @@ import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
-import { InsideVariantName, OutsideVariantName, VariantName, Variants } from "../variants/index.js";
+import { InsideVariantName, VariantName, Variants } from "../variants/index.js";
 import { Variant } from "../variants/variant.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { SudokuUtils } from "./sudokuUtils.js";
