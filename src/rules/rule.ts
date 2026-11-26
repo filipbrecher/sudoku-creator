@@ -1,8 +1,8 @@
+import { Normal } from "../constraints/region/normal.js";
 import { BasicRuleType, ClueDisplay, CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, InsideRuleType, NullFreeHintValues, OutsideRuleType } from "../model/types.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { RegionRule } from "./regionRule.js";
 
 export class Rule {
 
@@ -15,7 +15,7 @@ export class Rule {
         HIDDEN_SINGLE: 16, // solve only hidden single in normal region rule
         NORMAL_DOUBLE: 32,
         NORMAL_TRIPLE: 64,
-        DEFAULT_NORMAL_REGION_FLAG: 64, // Rule.flags.NORMAL_TRIPLE - flag set by default to regions with Solve.region.normal.solve in SudokuUtils
+        DEFAULT_NORMAL_REGION_FLAG: 64, // Rule.flags.NORMAL_TRIPLE - flag set by default to regions with Normal.solve in SudokuUtils
     }
 
     // CLUE WITH HINT
@@ -270,7 +270,7 @@ export class Rule {
             if ( !digitsRepeat) {
                 let previousBitCount = null;
                 while (previousBitCount !== extraBitCount) {
-                    RegionRule.normal.solveNakedSingle(binaries, fullBinary);
+                    Normal.logic.solveNakedSingle(binaries, fullBinary);
                     previousBitCount = extraBitCount;
                     extraBitCount = BinaryUtils.countExtraBits32(binaries);
                 }

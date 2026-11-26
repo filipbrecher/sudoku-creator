@@ -68,6 +68,13 @@ import { ProductInASquare } from "./quad/productInASquare.js";
 import { QuadSum } from "./quad/quadSum.js";
 import { Quadro } from "./quad/quadro.js";
 import { Quadruple } from "./quad/quadruple.js";
+import { Clone } from "./region/clone.js";
+import { CountNeighbors } from "./region/countNeighbors.js";
+import { Killer } from "./region/killer.js";
+import { Mines } from "./region/mines.js";
+import { Normal } from "./region/normal.js";
+import { Renban } from "./region/renban.js";
+import { StarProduct } from "./region/starProduct.js";
 
 // Temporary: finds a constraint by its former Solve/Display name, for the code that picks it by a variant's name
 // (SudokuUtils.addBasicInsideRule/addBasicOutsideRule and a few puzzles in Creator). Removed when the variants reference
@@ -180,7 +187,16 @@ export const SolveByName = {
         pointToBiggest: PointToSmallestBiggest.pointToBiggest,
         offset: Offset,
     },
-    region: Solve.region,
+    region: {
+        ...Solve.region,
+        normal: Normal,
+        clone: Clone,
+        killer: Killer,
+        starProduct: StarProduct,
+        renban: Renban,
+        countNeighbors: CountNeighbors,
+        mines: Mines,
+    },
 };
 
 export const DisplayByName = {
@@ -252,5 +268,14 @@ export const DisplayByName = {
         pointToSmallestBiggest: PointToSmallestBiggest,
         offset: Offset,
     },
-    region: Display.region,
+    region: {
+        ...Display.region,
+        normal: Normal,
+        clone: Clone,
+        killer: Killer,
+        starProduct: StarProduct,
+        renban: Renban,
+        countNeighbors: CountNeighbors,
+        mines: Mines,
+    },
 };

@@ -25,6 +25,10 @@ import { Makodoku } from "../constraints/pair/makodoku.js";
 import { Nonconsecutive } from "../constraints/pair/nonconsecutive.js";
 import { SquarePrime } from "../constraints/pair/squarePrime.js";
 import { Sum } from "../constraints/pair/sum.js";
+import { Clone } from "../constraints/region/clone.js";
+import { Killer } from "../constraints/region/killer.js";
+import { Normal } from "../constraints/region/normal.js";
+import { Renban } from "../constraints/region/renban.js";
 import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
 import { State } from "../model/state.js";
@@ -35,7 +39,6 @@ import { Display } from "../rendering/display.js";
 import { Renderer } from "../rendering/renderer.js";
 import { Style } from "../rendering/style.js";
 import { Rule } from "../rules/rule.js";
-import { Solve } from "../rules/solve.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
@@ -225,14 +228,14 @@ export class Creator {
                     regions[board[i]].push(i);
                 }
                 sudoku.addClues(regions, {
-                    solve: Solve.region.normal.solve,
-                    display: Display.region.normal.display,
+                    solve: Normal.solve,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 })
 
                 sudoku.addClue([8, 21, 21, 28], {
-                    solve: Solve.region.clone.solve,
+                    solve: Clone.solve,
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -263,7 +266,7 @@ export class Creator {
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
                 if (subHeight !== null && subWidth !== null) {
                     let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
-                    sudoku.addCustomDisplays(Display.region.normal.display, regions);
+                    sudoku.addCustomDisplays(Normal.display, regions);
                 }
 
                 sudoku.hasTask = true;
@@ -285,7 +288,7 @@ export class Creator {
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
                 if (subHeight !== null && subWidth !== null) {
                     let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
-                    sudoku.addCustomDisplays(Display.region.normal.display, regions);
+                    sudoku.addCustomDisplays(Normal.display, regions);
                 }
 
                 sudoku.hasTask = true;
@@ -535,8 +538,8 @@ export class Creator {
                     const regions = regCreator.regions;
                     let copy2 = copy.deepcopy();
                     copy2.addClues(regions, {
-                        solve: Solve.region.normal.solve,
-                        display: Display.region.normal.display,
+                        solve: Normal.solve,
+                        display: Normal.display,
                         isDefault: true,
                         isForced: true,
                     });
@@ -545,7 +548,7 @@ export class Creator {
                     let state = Builder.solution.getEmptyState(copy2);
                     if (Solver.countSolutionsBruteforce(state, solutionCount > 1, false) === solutionCount) {
                         regsFound = true;
-                        sudoku.addCustomDisplays(Display.region.normal.display, regions);
+                        sudoku.addCustomDisplays(Normal.display, regions);
                         sudoku.hasTask = true;
                     }
                 }
@@ -563,7 +566,7 @@ export class Creator {
                     [44, 52, 53, 60, 61, 68, 69, 76, 77]
                 ];
                 sudoku.addClues(extraRegions, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     display: Display.region.extraRegion.display,
                     isDefault: true,
                     isForced: true,
@@ -595,7 +598,7 @@ export class Creator {
 
                 const gridlines = lines.map(([from, length, dir]) => RegionUtils.getStraightLineByDirection(from, sudoku.width, length, dir))
                 sudoku.addClues(gridlines, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     display: Display.line.diagonal.display,
                     isDefault: true,
                     isForced: true,
@@ -603,8 +606,8 @@ export class Creator {
 
                 const regions = RegionUtils.getRegionsForRectangle(area, 3, 3);
                 sudoku.addClues(regions, {
-                    solve: Solve.region.normal.solve,
-                    display: Display.region.normal.display,
+                    solve: Normal.solve,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 })
@@ -672,8 +675,8 @@ export class Creator {
                 sudoku.updateBoardPreset("fullBinary", stretchedArea, 511);
                 let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 3, 3);
                 sudoku.addClues(stretchedRegions, {
-                    solve: Solve.region.normal.solve,
-                    display: Display.region.normal.displayGreyBackground,
+                    solve: Normal.solve,
+                    display: Normal.displayGreyBackground,
                     isDefault: true,
                     isForced: true,
                 })
@@ -799,8 +802,8 @@ export class Creator {
                 sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
                 let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
                 sudoku.addClues(stretchedRegions, {
-                    solve: Solve.region.normal.solve,
-                    display: Display.region.normal.displayGreyBackground,
+                    solve: Normal.solve,
+                    display: Normal.displayGreyBackground,
                     isDefault: true,
                     isForced: true,
                 })
@@ -905,8 +908,8 @@ export class Creator {
                     }
 
                     sudoku.addClues(regions, {
-                        solve: Solve.region.clone.solve,
-                        display: Display.region.clone.display,
+                        solve: Clone.solve,
+                        display: Clone.display,
                         isDefault: true,
                         isForced: true,
                     });
@@ -963,11 +966,11 @@ export class Creator {
                             normalRegions,
                             false,
                             true,
-                            Solve.region.killer.solve,
-                            Solve.region.killer.solveDigitsRepeat,
+                            Killer.solve,
+                            Killer.solveDigitsRepeat,
                             regions,
                             {
-                                display: Display.region.killer.display,
+                                display: Killer.display,
                                 isDefault: false,
                                 isForced: true,
                                 hasHint: true,
@@ -1231,8 +1234,8 @@ export class Creator {
                 let clone = [21, 22, 68, 69, 70, 89, 117, 135, 136, 269, 270, 288, 289, 147, 148, 240, 241, 242, 261, 216, 234, 235, 300, 301, 319, 320];
                 sudoku.updateBoardPreset("task", clone, 0);
                 sudoku.addClue(clone, {
-                    solve: Solve.region.clone.solve,
-                    display: Display.region.clone.display,
+                    solve: Clone.solve,
+                    display: Clone.display,
                     isDefault: true,
                     isForced: true,
                 })
@@ -1348,7 +1351,7 @@ export class Creator {
                         })
                     }
                 }
-                sudoku.addCustomDisplays(Display.region.normal.displayGreyBackground, lines);
+                sudoku.addCustomDisplays(Normal.displayGreyBackground, lines);
 
                 // INNER DIFFERENCE
                 let pairs: [number, number][] = [
@@ -1369,8 +1372,8 @@ export class Creator {
                 let clone = [53, 66, 67, 59, 60, 78, 79, 229, 230, 247, 248, 421, 426, 427, 395, 396, 414, 415, 226, 227, 244, 245];
                 sudoku.updateBoardPreset("task", clone, 0);
                 sudoku.addClue(clone, {
-                    solve: Solve.region.clone.solve,
-                    display: Display.region.normal.displayGreyBackground,
+                    solve: Clone.solve,
+                    display: Normal.displayGreyBackground,
                     isDefault: true,
                     isForced: true,
                 });
@@ -1551,7 +1554,7 @@ export class Creator {
                     352, 358, 379, 380, 385, 406, 408, 412, 433, 436, 439, 460, 464, 466, 487, 492, 493, 514, 520 // N
                 ];
                 sudoku.updateBoardPreset("task", forcedGivens, 1);
-                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, forcedGivens);
+                sudoku.addCustomDisplay(Normal.displayGreyBackground, forcedGivens);
 
                 sudoku.updateBuilderTries(10, 1, 10);
                 Builder.doPrintEach = true;
@@ -1959,7 +1962,7 @@ export class Creator {
                                 let onlyRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
                                 let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(area, sudoku.width, 2, 3);
                                 sudoku.addClues(stretchedRegions, {
-                                    solve: Solve.region.normal.solve,
+                                    solve: Normal.solve,
                                     isDefault: true,
                                     isForced: true,
                                 })
@@ -1987,7 +1990,7 @@ export class Creator {
                                 }
                                 let diagonalRegs = RegionUtils.getRegionsForRectangle(area, 2, 3);
                                 sudoku.addClues(rows.concat(columns, diagonalRegs), {
-                                    solve: Solve.region.normal.solve,
+                                    solve: Normal.solve,
                                     isDefault: true,
                                     isForced: true,
                                 })
@@ -2096,7 +2099,7 @@ export class Creator {
                                     isForced: true,
                                     hasHint: true,
                                 }, {hintPos: allHints})
-                                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, allHints);
+                                sudoku.addCustomDisplay(Normal.displayGreyBackground, allHints);
                                 break;
                             case "littleKiller":
                                 let lilKillerRegions = [
@@ -2119,8 +2122,8 @@ export class Creator {
                                         data.normalRegions[i],
                                         false,
                                         true,
-                                        Solve.region.killer.solve,
-                                        Solve.region.killer.solveDigitsRepeat,
+                                        Killer.solve,
+                                        Killer.solveDigitsRepeat,
                                         lilKillerRegs,
                                         {
                                             display: Display.line.littleKiller.display,
@@ -2131,7 +2134,7 @@ export class Creator {
                                         {hintPos: lilKillerHints}
                                     );
                                     sudoku.updateBoardPreset("fullBinary", lilKillerHints, binary);
-                                    sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, lilKillerHints);
+                                    sudoku.addCustomDisplay(Normal.displayGreyBackground, lilKillerHints);
                                 }
                                 break;
                             case "disparity":
@@ -2306,7 +2309,7 @@ export class Creator {
                 sudoku.addCustomDisplay(Display.border.displayAreaDotted, area);
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                 sudoku.addClues(gridlines, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
                     display: Display.none,
                     isDefault: true,
@@ -2315,9 +2318,9 @@ export class Creator {
                 if (hasRegions) {
                     let regions = RegionUtils.getRegionsForRectangle(area, subHeight!, subWidth!);
                     sudoku.addClues(regions, {
-                        solve: Solve.region.normal.solve,
+                        solve: Normal.solve,
                         ruleFlags: Rule.flags.NORMAL_TRIPLE,
-                        display: Display.region.normal.displayDashedBorder,
+                        display: Normal.displayDashedBorder,
                         isDefault: true,
                         isForced: true,
                     })
@@ -2391,7 +2394,7 @@ export class Creator {
 
                         let line = ArrayUtils.createArray1dIncremented(size, cellId, incrementsByDir[dir]);
                         sudoku.addClue(line, {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             ruleFlags,
                             display: Display.none,
                             isDefault: true,
@@ -2409,9 +2412,9 @@ export class Creator {
                     }
                     let line = ArrayUtils.createArray1dIncremented(size, cellId, increment);
                     sudoku.addClue(line, {
-                        solve: Solve.region.normal.solve,
+                        solve: Normal.solve,
                         ruleFlags,
-                        display: Display.region.normal.displayGreyBackground,
+                        display: Normal.displayGreyBackground,
                         isDefault: true,
                         isForced: true,
                     });
@@ -2454,8 +2457,8 @@ export class Creator {
                 for (let i = 0; i < corners.length; i++) {
                     let region = RegionUtils.getRectangle(corners[i], sudoku.width, subHeight, subWidth);
                     sudoku.addClue(region, {
-                        solve: Solve.region.normal.solve,
-                        display: Display.region.normal.display,
+                        solve: Normal.solve,
+                        display: Normal.display,
                         isDefault: true,
                         isForced: true,
                     });
@@ -2463,7 +2466,7 @@ export class Creator {
                 }
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width);
                 sudoku.addClues(gridlines, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     isDefault: true,
                     isForced: true,
                 })
@@ -2499,15 +2502,15 @@ export class Creator {
                 sudoku.updateBoardPreset("fullBinary", area, 511);
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
                 sudoku.addClues(regions, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
-                    display: Display.region.normal.display,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 });
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                 sudoku.addClues(gridlines, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
                     display: Display.none,
                     isDefault: true,
@@ -2578,7 +2581,7 @@ export class Creator {
                         ];
 
                         sudoku.addClues(rows.concat(columns, regions), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -2589,7 +2592,7 @@ export class Creator {
                         for (let i = 0; i < topLeftCorners.length; i++) {
                             regs3x3.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 3));
                         }
-                        sudoku.addCustomDisplays(Display.region.normal.display, regs3x3);
+                        sudoku.addCustomDisplays(Normal.display, regs3x3);
 
                         normal = [2, 3, 12, 17, 18, 23, 32, 33];
                         sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
@@ -2662,7 +2665,7 @@ export class Creator {
                         ]
 
                         sudoku.addClues(rows.concat(columns, regions), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -2673,7 +2676,7 @@ export class Creator {
                         for (let i = 0; i < topLeftCorners.length; i++) {
                             regs3x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 4));
                         }
-                        sudoku.addCustomDisplays(Display.region.normal.display, regs3x4);
+                        sudoku.addCustomDisplays(Normal.display, regs3x4);
 
                         normal = [3, 4, 16, 17, 22, 23, 24, 25, 30, 31, 43, 44, 51, 52, 64, 65, 70, 71];
                         let rightBorder = [0, 8, 6, 14, 32, 40, 38, 46, 48, 56, 54, 62];
@@ -2773,7 +2776,7 @@ export class Creator {
                         ];
 
                         sudoku.addClues(rows.concat(columns, regions, bigGridlines), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -2784,7 +2787,7 @@ export class Creator {
                         for (let i = 0; i < topLeftCorners.length; i++) {
                             regs4x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
                         }
-                        sudoku.addCustomDisplays(Display.region.normal.display, regs4x4);
+                        sudoku.addCustomDisplays(Normal.display, regs4x4);
 
                         normal = [
                             2, 3, 4, 5, 10, 11, 15, 16, 23, 24, 31, 32, 36, 37, 42, 43, 44, 45,
@@ -2889,7 +2892,7 @@ export class Creator {
                 ];
 
                 sudoku.addClues(rows.concat(columns, regions), {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -2900,7 +2903,7 @@ export class Creator {
                 for (let i = 0; i < topLeftCorners.length; i++) {
                     regs4x6.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 6));
                 }
-                sudoku.addCustomDisplays(Display.region.normal.display, regs4x6);
+                sudoku.addCustomDisplays(Normal.display, regs4x6);
 
                 let normal = [0, 11, 41, 42, 53, 54, 84, 95, 96, 107, 137, 138];
                 let normalS = [
@@ -2969,7 +2972,7 @@ export class Creator {
                             [10, 11, 14, 15, 22, 23]
                         ];
                         sudoku.addClues(rows.concat(cols, regions), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -2988,7 +2991,7 @@ export class Creator {
                         visibleArea = RegionUtils.getRectangle(0, sudoku.width, 4, 4);
                         visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 2);
                         sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        sudoku.addCustomDisplays(Normal.display, visibleRegs);
                         diagonals = [0, 2, 5, 7, 8, 10, 13, 15];
                         sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
 
@@ -3024,7 +3027,7 @@ export class Creator {
                             [27, 28, 29, 33, 34, 35, 51, 52, 53],
                         ];
                         sudoku.addClues(rows.concat(cols, regions), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -3046,7 +3049,7 @@ export class Creator {
                         visibleArea = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
                         visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 3);
                         sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        sudoku.addCustomDisplays(Normal.display, visibleRegs);
                         diagonals = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24, 26, 28, 31, 33, 35];
                         sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
 
@@ -3088,7 +3091,7 @@ export class Creator {
                             [52, 53, 54, 55, 60, 61, 62, 63, 92, 93, 94, 95],
                         ];
                         sudoku.addClues(rows.concat(cols, regions), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -3112,7 +3115,7 @@ export class Creator {
                         visibleArea = RegionUtils.getRectangle(0, sudoku.width, 8, 8);
                         visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 4);
                         sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        sudoku.addCustomDisplays(Normal.display, visibleRegs);
                         diagonals = [0, 2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 25, 27, 29, 31,
                             32, 34, 36, 38, 41, 43, 45, 47, 48, 50, 52, 54, 57, 59, 61, 63];
                         sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
@@ -3174,7 +3177,7 @@ export class Creator {
                             [10, 11, 14, 15, 22, 23],
                         ];
                         sudoku.addClues(rows.concat(cols, regions), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -3183,7 +3186,7 @@ export class Creator {
                         visibleArea = RegionUtils.getRectangle(0, sudoku.width, 4, 4);
                         visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 2);
                         sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        sudoku.addCustomDisplays(Normal.display, visibleRegs);
                         horizontalLines = [0, 2, 8, 10];
                         verticalLines = [5, 7, 13, 15];
                         sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
@@ -3229,7 +3232,7 @@ export class Creator {
                             [27, 28, 29, 33, 34, 35, 51, 52, 53],
                         ];
                         sudoku.addClues(rows.concat(cols, regions), {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             display: Display.none,
                             isDefault: true,
                             isForced: true,
@@ -3238,7 +3241,7 @@ export class Creator {
                         visibleArea = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
                         visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 3);
                         sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                        sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                        sudoku.addCustomDisplays(Normal.display, visibleRegs);
                         horizontalLines = [0, 2, 4, 12, 14, 16, 24, 26, 28];
                         verticalLines = [7, 9, 11, 19, 21, 23, 31, 33, 35];
                         sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
@@ -3326,7 +3329,7 @@ export class Creator {
                 }
 
                 sudoku.addClues(rows.concat(cols, regions), {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -3335,7 +3338,7 @@ export class Creator {
                 // add custom displays and binary displays
                 let visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, subHeight, subWidth);
                 sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-                sudoku.addCustomDisplays(Display.region.normal.display, visibleRegs);
+                sudoku.addCustomDisplays(Normal.display, visibleRegs);
 
                 let horizontalLines = [];
                 let verticalLines = [];
@@ -3382,7 +3385,7 @@ export class Creator {
                 sudoku.updateBoardPreset("fullBinary", lastArea, fullBinary);
                 sudoku.updateBoardPreset("task", lastArea, 1);
                 sudoku.addClue(firstArea.concat(lastArea), {
-                    solve: Solve.region.clone.solve,
+                    solve: Clone.solve,
                     isDefault: true,
                     isForced: false,
                     removePriority: 0,
@@ -3447,7 +3450,7 @@ export class Creator {
                     }
                 }
                 sudoku.addClues(disjointRegions, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     isDefault: true,
                     isForced: true,
                 })
@@ -3480,10 +3483,10 @@ export class Creator {
                     let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
                     let displays: (ClueDisplay | null)[] = [];
                     for (let i = 0; i < displayGrey.length; i++) {
-                        displays.push(displayGrey[i] ? Display.region.normal.displayGreyBackground : null);
+                        displays.push(displayGrey[i] ? Normal.displayGreyBackground : null);
                     }
                     sudoku.addClues(regions, {
-                        solve: Solve.region.normal.solve,
+                        solve: Normal.solve,
                         ruleFlags: Rule.flags.NORMAL_TRIPLE,
                         isDefault: true,
                         isForced: true,
@@ -3525,7 +3528,7 @@ export class Creator {
                         sudoku.updateBoardPreset("fullBinary", areas[i], fullBinary);
                         sudoku.updateBoardPreset("fullBinary", hintPoss[i], fullBinary);
                         sudoku.addClues(gridlines[i], {
-                            solve: Solve.region.normal.solve,
+                            solve: Normal.solve,
                             ruleFlags: Rule.flags.NORMAL_TRIPLE,
                             isDefault: true,
                             isForced: true,
@@ -3538,7 +3541,7 @@ export class Creator {
                             hasHint: true,
                         }, {hintPos: hintPoss[i]});
                     } else {
-                        sudoku.addCustomDisplay(Display.region.normal.display, areas[i]);
+                        sudoku.addCustomDisplay(Normal.display, areas[i]);
                         let sumFullBinary = (1 << (2 * fullBinary)) - 1 & ~0b11;
                         sudoku.updateBoardPreset("fullBinary", hintPoss[i], sumFullBinary);
                     }
@@ -3603,8 +3606,8 @@ export class Creator {
                     let regions = regionCreator.regions;
 
                     sudoku.addClues(regions, {
-                        solve: Solve.region.normal.solve,
-                        display: Display.region.normal.display,
+                        solve: Normal.solve,
+                        display: Normal.display,
                         isDefault: true,
                         isForced: true,
                     });
@@ -3748,9 +3751,9 @@ export class Creator {
                     [56, 58, 65, 67, 74, 76, 83, 84, 85, 86],
                 ];
                 sudoku.addClues(regions, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
-                    display: Display.region.normal.display,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 })
@@ -3798,7 +3801,7 @@ export class Creator {
                 }
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
                 sudoku.addClues(gridlines, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
                     display: Display.none,
                     isDefault: true,
@@ -3821,7 +3824,7 @@ export class Creator {
                 );
                 let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
                 sudoku.addClues(gridlines, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     display: Display.none,
                     isDefault: true,
                     isForced: true,
@@ -3838,8 +3841,8 @@ export class Creator {
                     [169, 170, 171, 181, 182, 183, 184], [176, 177, 178, 188, 189, 190, 191]
                 ];
                 sudoku.addClues(regions, {
-                    solve: Solve.region.normal.solve,
-                    display: Display.region.normal.display,
+                    solve: Normal.solve,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 });
@@ -3848,7 +3851,7 @@ export class Creator {
                 sudoku.updateBoardPreset("task", forcedBinaries, 1);
 
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
-                sudoku.addCustomDisplays(Display.region.normal.display, regions);
+                sudoku.addCustomDisplays(Normal.display, regions);
                 sudoku.addCustomDisplays(Display.line.diagonal.display, gridlines);
 
                 sudoku.updateBoardPreset("fullBinary", area, 1023);
@@ -3881,9 +3884,9 @@ export class Creator {
 
                 sudoku.updateBoardPreset("fullBinary", area, (1 << 6) - 1);
                 sudoku.addClues(regions, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_DOUBLE,
-                    display: Display.region.normal.display,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 });
@@ -3894,7 +3897,7 @@ export class Creator {
                     isForced: true,
                 });
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
-                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, areaOut);
+                sudoku.addCustomDisplay(Normal.displayGreyBackground, areaOut);
 
                 sudoku.updateBuilderTries(100, 30, 3000);
                 sudoku.updateFlags("builder", Builder.flags.TASK_REQUIRE);
@@ -3929,9 +3932,9 @@ export class Creator {
 
                 sudoku.updateBoardPreset("fullBinary", area, (1 << 5) - 1);
                 sudoku.addClues(regions, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_DOUBLE,
-                    display: Display.region.normal.display,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 });
@@ -3942,7 +3945,7 @@ export class Creator {
                     isForced: true,
                 });
                 sudoku.addCustomDisplay(Display.border.displayArea, area);
-                sudoku.addCustomDisplay(Display.region.normal.displayGreyBackground, areaOut);
+                sudoku.addCustomDisplay(Normal.displayGreyBackground, areaOut);
                 sudoku.addBinaryDisplay(
                     Display.binary.default.displayMapped,
                     ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
@@ -4158,8 +4161,8 @@ export class Creator {
                     let renbanRegions = RegionUtils.getRenbanRegionsForArea(allArea, sudoku.width, 4, 6, 3, false);
                     if (renbanRegions !== null) {
                         sudoku.addClues(renbanRegions, {
-                            solve: Solve.region.renban.solve,
-                            display: Display.region.renban.displayGreyBackground,
+                            solve: Renban.solve,
+                            display: Renban.displayGreyBackground,
                             isDefault: true,
                             isForced: true,
                         });
@@ -4185,7 +4188,7 @@ export class Creator {
 
                 let diagonals = RegionUtils.getDiagonalsByDirections([1, 1], sudoku.width, 7, 7);
                 sudoku.addClues(diagonals, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
                     display: Display.line.diagonal.display,
                     isDefault: true,
@@ -4211,9 +4214,9 @@ export class Creator {
                 regCreator.setRegionConditions(1, 1, true, 7, 7, 7);
                 regCreator.createNewRegionSizes();
                 SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, 1000, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
-                    display: Display.region.normal.display,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 });
@@ -4252,9 +4255,9 @@ export class Creator {
                 regCreator.setRegionConditions(1, 1, true, 6, 6, 6);
                 regCreator.createNewRegionSizes();
                 SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, 200, {
-                    solve: Solve.region.normal.solve,
+                    solve: Normal.solve,
                     ruleFlags: Rule.flags.NORMAL_TRIPLE,
-                    display: Display.region.normal.display,
+                    display: Normal.display,
                     isDefault: true,
                     isForced: true,
                 });
@@ -4449,7 +4452,7 @@ export class Creator {
                                 hasHint: true,
                             }, {defaultHintValues: [[firstHint], [secondHint]]});
                             sudoku.addClue(firstLine, {
-                                solve: Solve.region.normal.solve,
+                                solve: Normal.solve,
                                 display: Display.none,
                                 isDefault: true,
                                 isForced: true,
@@ -4997,11 +5000,11 @@ export class Creator {
                             normalRegions,
                             false,
                             false,
-                            Solve.region.killer.solve,
-                            Solve.region.killer.solveDigitsRepeat,
+                            Killer.solve,
+                            Killer.solveDigitsRepeat,
                             killerRegions,
                             {
-                                display: Display.region.killer.display,
+                                display: Killer.display,
                                 isDefault: false,
                                 isForced: true,
                                 hasHint: true,
@@ -5036,11 +5039,11 @@ export class Creator {
                             normalRegions,
                             false,
                             false,
-                            Solve.region.killer.solve,
-                            Solve.region.killer.solveDigitsRepeat,
+                            Killer.solve,
+                            Killer.solveDigitsRepeat,
                             killerRegions,
                             {
-                                display: Display.region.killer.display,
+                                display: Killer.display,
                                 isDefault: false,
                                 isForced: true,
                                 hasHint: true,
@@ -5075,11 +5078,11 @@ export class Creator {
                             normalRegions,
                             false,
                             false,
-                            Solve.region.killer.solve,
-                            Solve.region.killer.solveDigitsRepeat,
+                            Killer.solve,
+                            Killer.solveDigitsRepeat,
                             killerRegions,
                             {
-                                display: Display.region.killer.display,
+                                display: Killer.display,
                                 isDefault: false,
                                 isForced: true,
                                 hasHint: true,
@@ -5121,11 +5124,11 @@ export class Creator {
                             normalRegions,
                             false,
                             false,
-                            Solve.region.killer.solve,
-                            Solve.region.killer.solveDigitsRepeat,
+                            Killer.solve,
+                            Killer.solveDigitsRepeat,
                             killerRegions,
                             {
-                                display: Display.region.killer.display,
+                                display: Killer.display,
                                 isDefault: false,
                                 isForced: false,
                                 hasHint: true,
@@ -5150,8 +5153,8 @@ export class Creator {
 
                 let renbanRegions = [[0, 1, 6], [29, 34, 35], [4, 5, 11], [24, 30, 31]];
                 sudoku.addClues(renbanRegions, {
-                    solve: Solve.region.renban.solve,
-                    display: Display.region.renban.displayGreyBackground,
+                    solve: Renban.solve,
+                    display: Renban.displayGreyBackground,
                     isDefault: true,
                     isForced: true,
                 });

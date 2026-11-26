@@ -1,8 +1,8 @@
+import { Normal } from "../constraints/region/normal.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Renderer } from "../rendering/renderer.js";
 import { Rule } from "../rules/rule.js";
-import { Solve } from "../rules/solve.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Builder } from "./builder.js";
@@ -22,7 +22,7 @@ export class Solver {
         let hints = state.hints;
         if ((solverFlags & Solver.flags.BABY_STRATEGY) !== 0) {
             for (let i = 0; i < cluesArePresent.length; i++) {
-                if (cluesArePresent[i] && clues[i]._solve === Solve.region.normal.solve) {
+                if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
                     clues[i].solve(state.board, hints[i], state.fullBinaries, Rule.flags.NAKED_SINGLE);
                 }
             }
@@ -30,7 +30,7 @@ export class Solver {
             for (let i = 0; i < cluesArePresent.length; i++) {
                 let clue = clues[i];
                 let hint = hints[i];
-                if (cluesArePresent[i] && clue._solve !== Solve.region.normal.solve) {
+                if (cluesArePresent[i] && clue._solve !== Normal.solve) {
                     if (clue.hasHint && hint === null) {
                         throw "BabyStrategySolverError: Hint is null for a Clue which hasHint === true.";
                     }
@@ -40,7 +40,7 @@ export class Solver {
                     }
                     clue.solve(state.board, hint, state.fullBinaries, ruleFlags);
                     for (let j = 0; j < cluesArePresent.length; j++) {
-                        if (cluesArePresent[j] && clues[j]._solve === Solve.region.normal.solve) {
+                        if (cluesArePresent[j] && clues[j]._solve === Normal.solve) {
                             clues[j].solve(state.board, hints[j], state.fullBinaries, Rule.flags.HIDDEN_SINGLE);
                         }
                     }
@@ -56,7 +56,7 @@ export class Solver {
             }
         } else if ((solverFlags & Solver.flags.CHILD_STRATEGY) !== 0) {
             for (let i = 0; i < cluesArePresent.length; i++) {
-                if (cluesArePresent[i] && clues[i]._solve === Solve.region.normal.solve) {
+                if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
                     clues[i].solve(state.board, hints[i], state.fullBinaries, Rule.flags.NAKED_SINGLE);
                 }
             }
@@ -64,7 +64,7 @@ export class Solver {
             for (let i = 0; i < cluesArePresent.length; i++) {
                 let clue = clues[i];
                 let hint = hints[i];
-                if (cluesArePresent[i] && clue._solve !== Solve.region.normal.solve) {
+                if (cluesArePresent[i] && clue._solve !== Normal.solve) {
                     let boardCopy = ArrayUtils.deepcopy(boardBefore);
                     clue.solve(boardCopy, hint, state.fullBinaries, ruleFlags);
                     for (let j = 0; j < boardCopy.length; j++) {
@@ -75,7 +75,7 @@ export class Solver {
                 }
             }
             for (let i = 0; i < cluesArePresent.length; i++) {
-                if (cluesArePresent[i] && clues[i]._solve === Solve.region.normal.solve) {
+                if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
                     clues[i].solve(state.board, hints[i], state.fullBinaries, Rule.flags.HIDDEN_SINGLE);
                 }
             }

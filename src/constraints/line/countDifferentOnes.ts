@@ -1,9 +1,9 @@
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { RegionRule } from "../../rules/regionRule.js";
 import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { Normal } from "../region/normal.js";
 
 // hint is the amount of distinct numbers
 export const CountDifferentOnes = {
@@ -23,7 +23,7 @@ export const CountDifferentOnes = {
                     binaries[0] = 0;
                     return;
                 } else if (hintValue === binaries.length) {
-                    RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, fullBinary);
+                    Normal.logic.solve(Rule.flags.NO_FLAG, binaries, fullBinary);
                     return;
                 }
 
@@ -50,7 +50,7 @@ export const CountDifferentOnes = {
                     binaries[0] = 0;
                     return;
                 } else if (BinaryUtils.countBits32(common) === hintValue) {
-                    RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, common);
+                    Normal.logic.solve(Rule.flags.NO_FLAG, binaries, common);
                     return;
                 }
 

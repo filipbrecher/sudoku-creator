@@ -2,10 +2,10 @@ import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { RegionRule } from "../../rules/regionRule.js";
 import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { Normal } from "../region/normal.js";
 import { QuadCommon } from "./quadCommon.js";
 
 // hint - four numbers that appear in the 2x2 region
@@ -202,7 +202,7 @@ export const Quadruple = {
                     }
                 }
             } else { // numbers do not repeat
-                RegionRule.normal.solve(Rule.flags.NORMAL_DOUBLE, binaries, once);
+                Normal.logic.solve(Rule.flags.NORMAL_DOUBLE, binaries, once);
             }
         },
 

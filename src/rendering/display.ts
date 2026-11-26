@@ -1,4 +1,5 @@
 import { Outside } from "../constraints/line/outside.js";
+import { Normal } from "../constraints/region/normal.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
@@ -677,46 +678,6 @@ export class Display {
     }
 
     public static region = {
-        normal: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let y = region[i][0];
-                    let x = region[i][1];
-                    let square = frame.squares[y][x];
-                    for (let i = 0; i < 4; i++) {
-                        let newY = square.y + Style.DIRS_8_XY[i].y;
-                        let newX = square.x + Style.DIRS_8_XY[i].x;
-                        if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
-                            square.setBorder(i, Style.border.width.strong, Style.border.style.solid, Style.PREVIOUS);
-                        }
-                    }
-                }
-            },
-
-            displayDashedBorder(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let y = region[i][0];
-                    let x = region[i][1];
-                    let square = frame.squares[y][x];
-                    for (let i = 0; i < 4; i++) {
-                        let newY = square.y + Style.DIRS_8_XY[i].y;
-                        let newX = square.x + Style.DIRS_8_XY[i].x;
-                        if (ArrayUtils.indexOfPosXY(region, [newY, newX]) === -1) {
-                            square.setBorder(i, Style.border.width.strong, Style.border.style.dashed, Style.PREVIOUS);
-                        }
-                    }
-                }
-            },
-
-            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let y = region[i][0];
-                    let x = region[i][1];
-                    let square = frame.squares[y][x];
-                    square.setBackgroundColor(Style.color.grey);
-                }
-            }
-        },
 
         extraRegion: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -724,103 +685,6 @@ export class Display {
             },
         },
 
-        clone: {
-            // the region is actually two regions joined together
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (region.length % 2 === 1) {
-                    return;
-                }
-                Display.outskirt.region.displayRegion(frame, region.slice(0, region.length / 2), null, Style.border.style.solid);
-                Display.outskirt.region.displayRegion(frame, region.slice(region.length / 2), null, Style.border.style.solid);
-            },
-        },
-
-        killer: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintPos !== null || hintValues === null) {
-                    return;
-                }
-                let hintValue: string;
-                if (hintValues.length !== 1) {
-                    hintValue = "?";
-                } else {
-                    hintValue = hintValues[0].toString();
-                }
-                let [y, x] = ArrayUtils.getPosXYofLowestIdValue(region);
-                let hintSquare = frame.squares[y][x];
-                Display.outskirt.text.displayByDir(hintSquare, Style.TOP_LEFT, hintValue);
-                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.dashed);
-            },
-        },
-
-        starProduct: {
-            displayHint(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (region.length < 2 || hintPos !== null || hintValues === null || hintValues.length === 0) {
-                    return;
-                }
-                let yDiff = region[region.length - 1][0] - region[0][0];
-                let xDiff = region[region.length - 1][1] - region[0][1];
-                let dir: number;
-                if (yDiff === 0) {
-                    dir = xDiff > 0 ? Style.LEFT : Style.RIGHT;
-                } else {
-                    dir = yDiff > 0 ? Style.TOP : Style.BOTTOM;
-                }
-                let y = region[0][0] + Style.DIRS_8_XY[dir].y;
-                let x = region[0][1] + Style.DIRS_8_XY[dir].x;
-                let square = frame.squares[y][x];
-                let text: string = hintValues.length > 1 ? "?" : hintValues[0].toString();
-                let textMultiplier = text.length > 2 ? 1.5 : 1;
-                let div = CellContent.getText(square, text, {textMultiplier});
-                square.addContent(div);
-            },
-            displayStars(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getShape(square, Style.shape.star, Style.color.black, {opacity: 0.25, rotation: 0, shapeMultiplier: 0.7});
-                    square.addContent(div);
-                }
-            },
-        },
-
-        renban: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.outskirt.region.displayRegion(frame, region, null, Style.border.style.solid);
-            },
-
-            displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                Display.region.normal.displayGreyBackground(frame, region, hintValues, hintPos);
-            },
-        },
-
-        countNeighbors: {
-            displayCircle(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getShape(square, Style.shape.circle, Style.color.transparent, {borderColor: Style.color.black, borderWidth: Style.shape.bWidth.stronger, opacity: 0.22, shapeMultiplier: 0.7});
-                square.addContent(div);
-            },
-
-            displayCross(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
-                    return;
-                }
-                let square = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getShape(square, Style.shape.cross, Style.color.black, {opacity: 0.22, shapeMultiplier: 0.65});
-                square.addContent(div);
-            },
-        },
-
-        mines: {
-            display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                if (hintValues === null || hintValues.length !== 1 || hintValues[0] === 0) {
-                    return;
-                }
-                Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
-            },
-        },
     }
 
     public static line = {
@@ -1005,7 +869,7 @@ export class Display {
                 if (region.length < 2 || hintPos === null) {
                     return;
                 }
-                Display.region.normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
+                Normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
             },
         },
     }

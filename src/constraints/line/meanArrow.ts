@@ -1,14 +1,14 @@
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { RegionRule } from "../../rules/regionRule.js";
 import { Rule } from "../../rules/rule.js";
+import { Killer } from "../region/killer.js";
 
 // hint is the average of all the binaries
 export const MeanArrow = {
     logic: {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let killer = RegionRule.killer;
+            let killer = Killer.logic;
             let killerHintValues: number[] | null;
             if (hintValues === null) {
                 killerHintValues = null;

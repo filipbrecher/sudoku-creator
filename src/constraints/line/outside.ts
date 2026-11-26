@@ -1,10 +1,10 @@
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { RegionRule } from "../../rules/regionRule.js";
 import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { Normal } from "../region/normal.js";
 
 // the hint tells you the numbers that appear in the region (3 cells), saved sorted like this: 12, 3, 5 = 30512 or 1, 4 = 104
 export const Outside = {
@@ -88,7 +88,7 @@ export const Outside = {
                 for (let i = 0; i < binaries.length; i++) {
                     binaries[i] &= commonMask;
                 }
-                RegionRule.normal.solve(Rule.flags.NO_FLAG, binaries, commonMask);
+                Normal.logic.solve(Rule.flags.NO_FLAG, binaries, commonMask);
             } else if (hintBinary.length === 2) {
                 let counts = [0, 0];
                 let secondLastPos = [-1, -1];

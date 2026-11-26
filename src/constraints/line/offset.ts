@@ -1,6 +1,6 @@
-import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { Normal } from "../region/normal.js";
 
 // region - first number is the number in a grey cell, the second number is the hint, then comes the next row
 // hint - tells at which position is the first number in the next row
@@ -45,6 +45,6 @@ export const Offset = {
     },
 
     display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-        Display.region.normal.displayGreyBackground(frame, [region[0]], null, null);
+        Normal.displayGreyBackground(frame, [region[0]], null, null);
     },
 };
