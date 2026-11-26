@@ -3,6 +3,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
+    "start": "node tools/start.js",
     "test": "tsc && node tools/test.js",
     "test:slow": "tsc && node tools/test.js --slow",
     "test:update": "tsc && node tools/test.js --update"
