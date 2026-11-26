@@ -43,7 +43,7 @@ export class Display {
                     color = Style.color.darkgray;
                     textShadow = true;
                 }
-                let div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
+                let div = CellContent.getText(square, text, {color, textShadow, shadowColor: Style.color.white});
                 square.addContent(div);
             },
             
@@ -74,7 +74,7 @@ export class Display {
                     color = Style.color.darkgray;
                     textShadow = true;
                 }
-                let div = CellContent.getText(square, text, color, null, null, textShadow, Style.color.white);
+                let div = CellContent.getText(square, text, {color, textShadow, shadowColor: Style.color.white});
                 square.addContent(div);
             },
         },
@@ -82,7 +82,7 @@ export class Display {
         testing: {
             displayIdText(square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null): void {
                 let text = square.y * square.frame.sudokuWidth + square.x;
-                let div = CellContent.getText(square, text, null, null, null, null, null, text > 99 ? 1.5 : 1);
+                let div = CellContent.getText(square, text, {textMultiplier: text > 99 ? 1.5 : 1});
                 square.addContent(div);
             },
         },
@@ -109,8 +109,8 @@ export class Display {
                     color = Style.color.darkgray;
                     textShadow = true;
                 }
-                let div = CellContent.getBorderText(square, direction, text, color,
-                    Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 1, 1.5);
+                let div = CellContent.getBorderText(square, direction, text,
+                    {color, bgColor: Style.color.transparent, fontWeight: Style.text.fontWeight.bold, textShadow, shadowColor: Style.color.white, sizeMultiplier: 1, textMultiplier: 1.5});
                 square.addContent(div);
             },
         },
@@ -139,8 +139,8 @@ export class Display {
                     color = Style.color.darkgray;
                     textShadow = true;
                 }
-                let div = CellContent.getOutskirtText(square, direction, text, color,
-                    Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 0.5, 1.5);
+                let div = CellContent.getOutskirtText(square, direction, text,
+                    {color, bgColor: Style.color.transparent, fontWeight: Style.text.fontWeight.bold, textShadow, shadowColor: Style.color.white, sizeMultiplier: 0.5, textMultiplier: 1.5});
                 displaySquare.addContent(div);
             },
         },
@@ -169,8 +169,8 @@ export class Display {
                     color = Style.color.darkgray;
                     textShadow = true;
                 }
-                let div = CellContent.getOutskirtText(square, direction, text, color,
-                    Style.color.transparent, Style.text.fontWeight.bold, null, textShadow, Style.color.white, 0.5, 1.5);
+                let div = CellContent.getOutskirtText(square, direction, text,
+                    {color, bgColor: Style.color.transparent, fontWeight: Style.text.fontWeight.bold, textShadow, shadowColor: Style.color.white, sizeMultiplier: 0.5, textMultiplier: 1.5});
                 displaySquare.addContent(div);
             },
         },
@@ -198,7 +198,7 @@ export class Display {
                     let shape = shapes[shift];
                     let renderBorder = shape === Style.shape.circle || shape === Style.shape.square;
                     let color = renderBorder ? Style.color.transparent : commonColor;
-                    div = CellContent.getShape(square, shape, color, commonColor, Style.shape.bWidth.stronger, 1, null, 0.7);
+                    div = CellContent.getShape(square, shape, color, {borderColor: commonColor, borderWidth: Style.shape.bWidth.stronger, opacity: 1, shapeMultiplier: 0.7});
                 } else {
                     div = CellContent.getText(square, "?");
                 }
@@ -213,14 +213,14 @@ export class Display {
                 displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+                        let div = CellContent.getShape(square, Style.shape.octagonSquareHollow, Style.color.darkgray, {shapeMultiplier: 0.9});
                         square.addContent(div);
                     }
                 },
                 displaySquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, null, null, null, null, 0.9);
+                        let div = CellContent.getShape(square, Style.shape.squareHollow, Style.color.darkgray, {shapeMultiplier: 0.9});
                         square.addContent(div);
                     }
                 },
@@ -232,7 +232,7 @@ export class Display {
                     let square = frame.squares[hintPos[0]][hintPos[1]];
                     let dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
                     let rotation = GraphicUtils.getRotationByDir(dir);
-                    let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.18, 0.8);
+                    let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, {rotation, sizeMultiplier: 0.18, shapeMultiplier: 0.8});
                     square.addContent(div);
                 },
             },
@@ -240,16 +240,16 @@ export class Display {
                 displayTopLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getLine(square, 1.02, 1.02, -0.5, -0.5,
-                            Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
+                        let div = CellContent.getLine(square, {lengthDown: 1.02, lengthRight: 1.02, moveDown: -0.5, moveRight: -0.5},
+                            {type: Style.line.type.angular, width: Style.line.width.normal, color: Style.color.black, style: Style.line.style.solid, opacity: 1});
                         square.addContent(div);
                     }
                 },
                 displayBottomLeftDiagonal(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getLine(square, -1.02, 1.02, 0.5, -0.5,
-                            Style.line.type.angular, Style.line.width.normal, Style.color.black, Style.line.style.solid, 1);
+                        let div = CellContent.getLine(square, {lengthDown: -1.02, lengthRight: 1.02, moveDown: 0.5, moveRight: -0.5},
+                            {type: Style.line.type.angular, width: Style.line.width.normal, color: Style.color.black, style: Style.line.style.solid, opacity: 1});
                         square.addContent(div);
                     }
                 },
@@ -280,7 +280,7 @@ export class Display {
                 displayDiagonals(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getLine(square, -0.7, 0.7, 0.35, -0.35, Style.line.type.angular, Style.line.width.normal);
+                        let div = CellContent.getLine(square, {lengthDown: -0.7, lengthRight: 0.7, moveDown: 0.35, moveRight: -0.35}, {type: Style.line.type.angular, width: Style.line.width.normal});
                         square.addContent(div);
                     }
                 },
@@ -289,14 +289,14 @@ export class Display {
                 displayHorizontalLine(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getLine(square, 0, 1, 0, -0.49, Style.line.type.angular, Style.line.width.normal);
+                        let div = CellContent.getLine(square, {lengthDown: 0, lengthRight: 1, moveDown: 0, moveRight: -0.49}, {type: Style.line.type.angular, width: Style.line.width.normal});
                         square.addContent(div);
                     }
                 },
                 displayVerticalLine(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getLine(square, 1, 0, -0.49, 0, Style.line.type.angular, Style.line.width.normal);
+                        let div = CellContent.getLine(square, {lengthDown: 1, lengthRight: 0, moveDown: -0.49, moveRight: 0}, {type: Style.line.type.angular, width: Style.line.width.normal});
                         square.addContent(div);
                     }
                 },
@@ -317,8 +317,8 @@ export class Display {
                     if (renderSmallestBiggest) {
                         let square = frame.squares[region[region.length - 1][0]][region[region.length - 1][1]];
                         let text = isUpper ? BinaryUtils.getLastBitShift(square.fullBinary!) + 1 : BinaryUtils.getFirstBitShift(square.fullBinary!) + 1;
-                        let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, Style.color.darkgray, null, null, null,
-                            null, null, 0.4, 1.8);
+                        let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text,
+                            {color: Style.color.darkgray, sizeMultiplier: 0.4, textMultiplier: 1.8});
                         square.addContent(div);
                     }
                 },
@@ -345,8 +345,8 @@ export class Display {
             displaySudokuSize(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let text = region.length;
-                let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text, Style.color.black, Style.color.gray, null, null,
-                    null, null, 0.4, 1.5);
+                let div = CellContent.getOutskirtText(square, Style.TOP_LEFT, text,
+                    {color: Style.color.black, bgColor: Style.color.gray, sizeMultiplier: 0.4, textMultiplier: 1.5});
                 square.addContent(div);
             },
 
@@ -354,8 +354,8 @@ export class Display {
                 displayTopRightStars(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
                         let square = frame.squares[region[i][0]][region[i][1]];
-                        let div = CellContent.getOutskirtShape(square, Style.TOP_RIGHT, Style.shape.star,
-                            Style.color.black, Style.color.black, null, null, 0.4);
+                        let div = CellContent.getOutskirtShape(square, Style.TOP_RIGHT, Style.shape.star, Style.color.black,
+                            {borderColor: Style.color.black, sizeMultiplier: 0.4});
                         square.addContent(div);
                     }
                 },
@@ -372,7 +372,7 @@ export class Display {
                 let opacity = 0.5;
                 let rotation = 0;
                 let shapeMultiplier = 0.9;
-                let div = CellContent.getShape(square, shape, color, borderColor, bWidth, opacity, rotation, shapeMultiplier);
+                let div = CellContent.getShape(square, shape, color, {borderColor, borderWidth: bWidth, opacity, rotation, shapeMultiplier});
                 square.addContent(div);
             },
 
@@ -387,7 +387,7 @@ export class Display {
                 let color = Style.color.darkgray;
                 let style = Style.line.style.dashed;
                 let opacity = 0.5;
-                let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, type, width, color, style, opacity);
+                let div = CellContent.getLine(square, {lengthDown, lengthRight, moveDown, moveRight}, {type, width, color, style, opacity});
                 square.addContent(div);
             },
         },
@@ -396,7 +396,7 @@ export class Display {
     public static outskirt = {
         text: {
             displayByDir(square: Square, direction: number, text: number | string, color: string | null = null, bgColor: string | null = null): void {
-                let div = CellContent.getOutskirtText(square, direction, text, color, bgColor);
+                let div = CellContent.getOutskirtText(square, direction, text, {color, bgColor});
                 square.addContent(div);
             },
         },
@@ -425,7 +425,7 @@ export class Display {
                 square: Square, direction: number, fullSides: number,
                 bWidth: number | null = null, bStyle: string | null = null, bColor: string | null = null
             ): void {
-                let div = CellContent.getOutskirtRegion(square, direction, fullSides, bWidth, bStyle, bColor);
+                let div = CellContent.getOutskirtRegion(square, direction, fullSides, {borderWidth: bWidth, borderStyle: bStyle, borderColor: bColor});
                 square.addContent(div);
             },
 
@@ -574,7 +574,7 @@ export class Display {
             let rotation = rotate ? GraphicUtils.getRotationByDirForText(dir) : null;
             let div: HTMLDivElement;
             if (hintValues.length > 1) {
-                div = CellContent.getText(square, "?", null, null, rotation);
+                div = CellContent.getText(square, "?", {rotation});
             } else {
                 let numbers = [];
                 let hintValue = hintValues[0];
@@ -603,8 +603,7 @@ export class Display {
                     }
                 }
 
-                div = CellContent.getText(square, text, null, null, rotation,
-                    null, null, textMultiplier, null, true);
+                div = CellContent.getText(square, text, {rotation, textMultiplier, centerMultiText: true});
             }
             square.addContent(div);
         },
@@ -615,7 +614,7 @@ export class Display {
             }
             let hintSquare = frame.squares[hintPos[0]][hintPos[1]];
             let shapeMultiplier = 0.7;
-            let div = CellContent.getShape(hintSquare, Style.shape.circle, Style.color.transparent, Style.color.black, null, 0.4, null, shapeMultiplier);
+            let div = CellContent.getShape(hintSquare, Style.shape.circle, Style.color.transparent, {borderColor: Style.color.black, opacity: 0.4, shapeMultiplier});
             hintSquare.addContent(div);
 
             let lastSquare = frame.squares[region[region.length - 1][0]][region[region.length - 1][1]];
@@ -628,7 +627,7 @@ export class Display {
                     lDown *= 1 / 1.414;
                     lRight *= 1 / 1.414;
                 }
-                let div = CellContent.getLine(lastSquare, lDown, lRight, 0, 0, null, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
+                let div = CellContent.getLine(lastSquare, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: Style.line.width.stronger, color: Style.color.black, style: Style.line.style.solid, opacity: 0.4});
                 lastSquare.addContent(div);
             }
 
@@ -671,7 +670,7 @@ export class Display {
                     mRight *= lRight < 0 ? -1 : 1;
                 }
 
-                let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, null, Style.line.width.stronger, Style.color.black, Style.line.style.solid, 0.4);
+                let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: mDown, moveRight: mRight}, {width: Style.line.width.stronger, color: Style.color.black, style: Style.line.style.solid, opacity: 0.4});
                 square.addContent(div);
             }},
     }
@@ -771,13 +770,13 @@ export class Display {
                 let square = frame.squares[y][x];
                 let text: string = hintValues.length > 1 ? "?" : hintValues[0].toString();
                 let textMultiplier = text.length > 2 ? 1.5 : 1;
-                let div = CellContent.getText(square, text, null, null, null, null, null, textMultiplier);
+                let div = CellContent.getText(square, text, {textMultiplier});
                 square.addContent(div);
             },
             displayStars(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getShape(square, Style.shape.star, Style.color.black, null, null, 0.25, 0, 0.7);
+                    let div = CellContent.getShape(square, Style.shape.star, Style.color.black, {opacity: 0.25, rotation: 0, shapeMultiplier: 0.7});
                     square.addContent(div);
                 }
             },
@@ -799,7 +798,7 @@ export class Display {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getShape(square, Style.shape.circle, Style.color.transparent, Style.color.black, Style.shape.bWidth.stronger, 0.22, null, 0.7);
+                let div = CellContent.getShape(square, Style.shape.circle, Style.color.transparent, {borderColor: Style.color.black, borderWidth: Style.shape.bWidth.stronger, opacity: 0.22, shapeMultiplier: 0.7});
                 square.addContent(div);
             },
 
@@ -808,7 +807,7 @@ export class Display {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getShape(square, Style.shape.cross, Style.color.black, null, null, 0.22, null, 0.65);
+                let div = CellContent.getShape(square, Style.shape.cross, Style.color.black, {opacity: 0.22, shapeMultiplier: 0.65});
                 square.addContent(div);
             },
         },
@@ -832,7 +831,7 @@ export class Display {
             let square = frame.squares[region[0][0]][region[0][1]];
             let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
             let rotation = GraphicUtils.getRotationByDir(dir);
-            let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, null, null, rotation, 0.25, 0.8);
+            let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrow, Style.color.black, {rotation, sizeMultiplier: 0.25, shapeMultiplier: 0.8});
             square.addContent(div);
         },
 
@@ -898,7 +897,7 @@ export class Display {
                     spacesLeftToAdd--;
                 }
             }
-            let div = CellContent.getText(square, text, null, null, rotation, null, null, null, false);
+            let div = CellContent.getText(square, text, {rotation, scaleText: false});
             square.addContent(div);
         },
 
@@ -961,7 +960,7 @@ export class Display {
                 }
                 let square = frame.squares[hintPos[0]][hintPos[1]];
                 let rotation = GraphicUtils.getRotationByDir(dir);
-                let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrowThin, Style.color.black, null, null, rotation, 0.35, 0.8);
+                let div = CellContent.getOutskirtShape(square, dir, Style.shape.arrowThin, Style.color.black, {rotation, sizeMultiplier: 0.35, shapeMultiplier: 0.8});
                 square.addContent(div);
             },
         },
@@ -979,7 +978,7 @@ export class Display {
                     let dir = GraphicUtils.getDirForTwoPositions([y, x], region[0]);
                     let rotation = GraphicUtils.getRotationByDir(dir);
                     let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollowThin : Style.shape.triangleUpHollowThin;
-                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, null, rotation, 0.7);
+                    let div = CellContent.getShape(square, shape, Style.color.black, {rotation, shapeMultiplier: 0.7});
                     square.addContent(div);
                 }
             },
@@ -1003,7 +1002,7 @@ export class Display {
                 else {
                     text = "?";
                 }
-                let div = CellContent.getText(square, text, null, null, null, null, null, 1.7, null, true);
+                let div = CellContent.getText(square, text, {textMultiplier: 1.7, centerMultiText: true});
                 square.addContent(div);
             },
         },
@@ -1034,7 +1033,7 @@ export class Display {
                 let moveRight = -lengthRight / 2;
                 for (let i = 0; i < region.length; i++) {
                     let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, lengthDown, lengthRight, moveDown, moveRight, null, null, Style.color.darkgray, Style.line.style.dashed);
+                    let div = CellContent.getLine(square, {lengthDown, lengthRight, moveDown, moveRight}, {color: Style.color.darkgray, style: Style.line.style.dashed});
                     square.addContent(div);
                 }
             },
@@ -1058,7 +1057,7 @@ export class Display {
                     if (region[i + 1][1] === region[i][1]) {
                         lRight = 0;
                     }
-                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, null, lineWidth, Style.color.black, Style.line.style.solid, 0.2);
+                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.2});
                     square.addContent(div);
                 }
             },
@@ -1071,7 +1070,7 @@ export class Display {
                     }
                     let square = frame.squares[region[i][0]][region[i][1]];
                     let text = i > (region.length - 1) / 2 ? region.length - i : i + 1;
-                    let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, null, Style.color.transparent, null, null, true, null, 0.5, 1);
+                    let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, {bgColor: Style.color.transparent, textShadow: true, sizeMultiplier: 0.5, textMultiplier: 1});
                     square.addContent(div);
                 }
             },
@@ -1088,7 +1087,7 @@ export class Display {
                     if (region[i + 1][1] === region[i][1]) {
                         lRight = 0;
                     }
-                    let div = CellContent.getLine(square, lDown, lRight, 0, 0, null, Style.line.width.normal, Style.color.black, Style.line.style.solid, 0.6);
+                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: Style.line.width.normal, color: Style.color.black, style: Style.line.style.solid, opacity: 0.6});
                     square.addContent(div);
                 }
             },
@@ -1099,7 +1098,7 @@ export class Display {
                 let lineWidth = Style.line.width.fat;
 
                 let firstSquare = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getShape(firstSquare, Style.shape.circle, Style.color.black, Style.color.black, null, 0.22, null, shapeMultiplier);
+                let div = CellContent.getShape(firstSquare, Style.shape.circle, Style.color.black, {borderColor: Style.color.black, opacity: 0.22, shapeMultiplier});
                 firstSquare.addContent(div);
 
                 let square: Square;
@@ -1134,7 +1133,7 @@ export class Display {
                         mRight += (lRight === 0 ? 0 : lToCircumference) * rightSign;
                     }
 
-                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, null, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
+                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: mDown, moveRight: mRight}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.22});
                     square.addContent(div);
                 }
             },
@@ -1165,7 +1164,7 @@ export class Display {
                     let mDown = -1 * downSign * lineWidth * 0.75;
                     let mRight = -1 * rightSign * lineWidth * 0.75;
 
-                    let div = CellContent.getLine(square, lDown, lRight, mDown, mRight, null, lineWidth, Style.color.black, Style.line.style.solid, 0.22);
+                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: mDown, moveRight: mRight}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.22});
                     square.addContent(div);
                 }
             },
@@ -1209,7 +1208,7 @@ export class Display {
                 let square = frame.squares[hintPos[0]][hintPos[1]];
                 let dir = GraphicUtils.getDirForTwoPositions(hintPos, region[0]);
                 let rotation = GraphicUtils.getRotationByDir(dir);
-                let div = CellContent.getShape(square, Style.shape.arrowThick, Style.color.black, null, null, 0.22, rotation, 0.8);
+                let div = CellContent.getShape(square, Style.shape.arrowThick, Style.color.black, {opacity: 0.22, rotation, shapeMultiplier: 0.8});
                 square.addContent(div);
             },
             displaySmallArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -1252,7 +1251,7 @@ export class Display {
                 }
                 if (hintValues[0] === 1) {
                     let square = frame.squares[region[0][0]][region[0][1]];
-                    let div = CellContent.getShape(square, Style.shape.circle, Style.color.black, Style.color.black, null, 0.22, null, 1);
+                    let div = CellContent.getShape(square, Style.shape.circle, Style.color.black, {borderColor: Style.color.black, opacity: 0.22, shapeMultiplier: 1});
                     square.addContent(div);
                 } else {
                     Display.single.evenOrOdd.display(frame, region, hintValues, hintPos);
@@ -1276,8 +1275,8 @@ export class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let text = hintValues.length === 1 ? hintValues[0] : "?";
-                let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, Style.color.darkgray, null, null, null,
-                    null, null, 0.4, 1.8);
+                let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text,
+                    {color: Style.color.darkgray, sizeMultiplier: 0.4, textMultiplier: 1.8});
                 square.addContent(div);
             },
         },
@@ -1293,8 +1292,8 @@ export class Display {
                 }
                 let square = frame.squares[region[2][0]][region[2][1]];
                 let text = hintValues.length === 1 ? hintValues[0] : "?";
-                let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text, Style.color.darkgray, null, null, null,
-                    null, null, 0.4, 1.8);
+                let div = CellContent.getOutskirtText(square, Style.TOP_RIGHT, text,
+                    {color: Style.color.darkgray, sizeMultiplier: 0.4, textMultiplier: 1.8});
                 square.addContent(div);
             },
         },
@@ -1305,8 +1304,8 @@ export class Display {
             let square = frame.squares[region[0][0]][region[0][1]];
             let dLength = region[1][0] - region[0][0];
             let rLength = region[1][1] - region[0][1];
-            let div = CellContent.getLine(square, dLength, rLength, 0, 0,
-                Style.line.type.angular, Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.4);
+            let div = CellContent.getLine(square, {lengthDown: dLength, lengthRight: rLength, moveDown: 0, moveRight: 0},
+                {type: Style.line.type.angular, width: Style.line.width.strong, color: Style.color.black, style: Style.line.style.solid, opacity: 0.4});
             square.addContent(div);
         },
         displayNumber(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -1316,9 +1315,9 @@ export class Display {
             let square = frame.squares[region[0][0]][region[0][1]];
             let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
 
-            let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, null, 1.6);
+            let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.black, shapeMultiplier: 1.6});
             square.addContent(div);
-            div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], null, Style.color.transparent);
+            div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], {bgColor: Style.color.transparent});
             square.addContent(div);
         },
         displayNumberInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -1339,7 +1338,7 @@ export class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
-                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black)
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.black})
                 square.addContent(div);
             },
             displayInOneCellGap(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -1349,7 +1348,7 @@ export class Display {
                 let y = (region[0][0] + region[1][0]) / 2;
                 let x = (region[0][1] + region[1][1]) / 2;
                 let square = frame.squares[y][x];
-                let div = CellContent.getShape(square, Style.shape.circle, Style.color.white, Style.color.black, null, 1, null, 0.5);
+                let div = CellContent.getShape(square, Style.shape.circle, Style.color.white, {borderColor: Style.color.black, opacity: 1, shapeMultiplier: 0.5});
                 square.addContent(div);
             },
         },
@@ -1365,10 +1364,10 @@ export class Display {
                     let div = CellContent.getBorderText(square, dir, "?");
                     square.addContent(div);
                 } else {
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, null, 1.2);
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.white, shapeMultiplier: 1.2});
                     square.addContent(div);
                     let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollow : Style.shape.triangleUpHollow;
-                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, Style.color.black, null, rotation);
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, {borderColor: Style.color.black, rotation});
                     square.addContent(div);
                 }
             },
@@ -1386,7 +1385,7 @@ export class Display {
                     square.addContent(div);
                 } else {
                     let shape = hintValues[0] === -1 ? Style.shape.triangleDownHollow : Style.shape.triangleUpHollow;
-                    let div = CellContent.getShape(square, shape, Style.color.black, Style.color.black, null, null, rotation, 0.4);
+                    let div = CellContent.getShape(square, shape, Style.color.black, {borderColor: Style.color.black, rotation, shapeMultiplier: 0.4});
                     square.addContent(div);
                 }
             },
@@ -1405,10 +1404,10 @@ export class Display {
                     let div = CellContent.getBorderText(square, dir, "?");
                     square.addContent(div);
                 } else {
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, null, 1.2);
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.white, shapeMultiplier: 1.2});
                     square.addContent(div);
                     let shape = Display.orthogonal.greaterThanOrEqual.signsOrthogonal[hintValues[0] + 1];
-                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, null, null, rotation, null, 0.8);
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, {rotation, shapeMultiplier: 0.8});
                     square.addContent(div);
                 }
             },
@@ -1427,7 +1426,7 @@ export class Display {
                     square.addContent(div);
                 } else {
                     let shape = Display.orthogonal.greaterThanOrEqual.signs[hintValues[0] + 1];
-                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, null, rotation, 0.4);
+                    let div = CellContent.getShape(square, shape, Style.color.black, {rotation, shapeMultiplier: 0.4});
                     square.addContent(div);
                 }
             },
@@ -1445,7 +1444,7 @@ export class Display {
                     square.addContent(div);
                 } else {
                     let color = Display.orthogonal.kropki.colors[hintValues[0]];
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, Style.color.black);
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, {borderColor: Style.color.black});
                     square.addContent(div);
                 }
             },
@@ -1461,7 +1460,7 @@ export class Display {
                     square.addContent(div);
                 } else {
                     let color = Display.orthogonal.kropki.colors[hintValues[0]];
-                    let div = CellContent.getShape(square, Style.shape.circle, color, Style.color.black, null, 1, null, 0.5);
+                    let div = CellContent.getShape(square, Style.shape.circle, color, {borderColor: Style.color.black, opacity: 1, shapeMultiplier: 0.5});
                     square.addContent(div);
                 }
             },
@@ -1514,10 +1513,9 @@ export class Display {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
                 let text = hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]);
-                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null,
-                    null, null, null, 1.6);
+                let div = CellContent.getBorderText(square, dir, text, {bgColor: Style.color.transparent, textMultiplier: 1.6});
                 square.addContent(div);
-                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, null, 1.6);
+                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.black, shapeMultiplier: 1.6});
                 square.addContent(div);
             },
 
@@ -1540,8 +1538,8 @@ export class Display {
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
                 let text = hintValues.length > 1 ? "?" : GraphicUtils.getRomanNumeral(hintValues[0]);
-                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent,
-                    null, null, true, Style.color.white, null, 1.8);
+                let div = CellContent.getBorderText(square, dir, text,
+                    {bgColor: Style.color.transparent, textShadow: true, shadowColor: Style.color.white, textMultiplier: 1.8});
                 square.addContent(div);
             },
 
@@ -1617,8 +1615,8 @@ export class Display {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getLine(square, 0, 0.7, 0, -0.35,
-                    null, Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
+                let div = CellContent.getLine(square, {lengthDown: 0, lengthRight: 0.7, moveDown: 0, moveRight: -0.35},
+                    {width: Style.line.width.strong, color: Style.color.black, style: Style.line.style.solid, opacity: 0.2});
                 square.addContent(div);
             },
             displayPlus(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -1626,8 +1624,8 @@ export class Display {
                     return;
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
-                let div = CellContent.getLine(square, 0.7, 0, -0.35, 0,
-                    null, Style.line.width.strong, Style.color.black, Style.line.style.solid, 0.2);
+                let div = CellContent.getLine(square, {lengthDown: 0.7, lengthRight: 0, moveDown: -0.35, moveRight: 0},
+                    {width: Style.line.width.strong, color: Style.color.black, style: Style.line.style.solid, opacity: 0.2});
                 square.addContent(div);
             },
         },
@@ -1656,10 +1654,9 @@ export class Display {
                     let denominator = hintValues[0] % 100;
                     text = `${numerator}/${denominator}`;
                 }
-                let div = CellContent.getBorderText(square, dir, text, null, Style.color.transparent, null, null,
-                    null, null, null, 2);
+                let div = CellContent.getBorderText(square, dir, text, {bgColor: Style.color.transparent, textMultiplier: 2});
                 square.addContent(div);
-                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, null, 1.6);
+                div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.black, shapeMultiplier: 1.6});
                 square.addContent(div);
             },
 
@@ -1693,11 +1690,11 @@ export class Display {
                     let div = CellContent.getBorderText(square, dir, "?");
                     square.addContent(div);
                 } else {
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, null, 1.2);
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.white, shapeMultiplier: 1.2});
                     square.addContent(div);
                     let shape = hintValues[0] === 1 ? Style.shape.square : Style.shape.starHollow;
                     let shapeMultiplier = hintValues[0] === 1 ? 0.7 : 1;
-                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, Style.color.black, null, null, null, shapeMultiplier);
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, {borderColor: Style.color.black, shapeMultiplier});
                     square.addContent(div);
                 }
             },
@@ -1714,7 +1711,7 @@ export class Display {
                 } else {
                     let shape = hintValues[0] === 1 ? Style.shape.square : Style.shape.starHollow;
                     let shapeMultiplier = hintValues[0] === 1 ? 0.35 : 0.5;
-                    let div = CellContent.getShape(square, shape, Style.color.black, Style.color.black, null, 1, null, shapeMultiplier);
+                    let div = CellContent.getShape(square, shape, Style.color.black, {borderColor: Style.color.black, opacity: 1, shapeMultiplier});
                     square.addContent(div);
                 }
             },
@@ -1728,11 +1725,11 @@ export class Display {
                 let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
 
                 if (hintValues.length === 1) {
-                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.white, null, null, null, 1.2);
+                    let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.white, shapeMultiplier: 1.2});
                     square.addContent(div);
                     let shape = hintValues[0] === 1 ? Style.shape.plusSign : Style.shape.multiplicationSign;
                     let size = hintValues[0] === 1 ? 0.7 : 0.6 ;
-                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, null, null, null, null, size);
+                    div = CellContent.getBorderShape(square, dir, shape, Style.color.black, {shapeMultiplier: size});
                     square.addContent(div);
                 } else {
                     let div = CellContent.getBorderText(square, dir, "?");
@@ -1751,7 +1748,7 @@ export class Display {
                 if (hintValues.length === 1) {
                     let shape = hintValues[0] === 1 ? Style.shape.plusSignThin : Style.shape.multiplicationSignThin;
                     let size = hintValues[0] === 1 ? 0.5 : 0.4 ;
-                    let div = CellContent.getShape(square, shape, Style.color.black, null, null, null, null, size);
+                    let div = CellContent.getShape(square, shape, Style.color.black, {shapeMultiplier: size});
                     square.addContent(div);
                 } else {
                     let div = CellContent.getText(square, "?");
@@ -1788,7 +1785,7 @@ export class Display {
                 if (color === null) {
                     return;
                 }
-                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, Style.color.black);
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, color, {borderColor: Style.color.black});
                 square.addContent(div);
             }
         },
@@ -1809,8 +1806,8 @@ export class Display {
                 }
                 ArrayUtils.sortNumbers(numbers);
 
-                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : numbers, null, Style.color.transparent,
-                    null, null, true, Style.color.white, 0.9, 1.4);
+                let div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : numbers,
+                    {bgColor: Style.color.transparent, textShadow: true, shadowColor: Style.color.white, sizeMultiplier: 0.9, textMultiplier: 1.4});
                 square.addContent(div);
             },
         },
@@ -1827,9 +1824,9 @@ export class Display {
                 }
                 let square = frame.squares[region[0][0]][region[0][1]];
                 let dir = Style.BOTTOM_RIGHT;
-                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, Style.color.black, null, null, null, 1.6);
+                let div = CellContent.getBorderShape(square, dir, Style.shape.circle, Style.color.white, {borderColor: Style.color.black, shapeMultiplier: 1.6});
                 square.addContent(div);
-                div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], null, Style.color.transparent);
+                div = CellContent.getBorderText(square, dir, hintValues.length > 1 ? "?" : hintValues[0], {bgColor: Style.color.transparent});
                 square.addContent(div);
             },
         },

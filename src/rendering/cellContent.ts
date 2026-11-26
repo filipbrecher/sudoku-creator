@@ -3,6 +3,48 @@ import { GraphicUtils } from "../utils/graphicUtils.js";
 import { Square } from "./square.js";
 import { Style } from "./style.js";
 
+// Options of the CellContent methods; a missing or null option gets its default (see Style.default).
+export type TextOptions = {
+    color?: string | null;
+    fontWeight?: string | null;
+    rotation?: number | null;
+    textShadow?: boolean | null;
+    shadowColor?: string | null;
+    textMultiplier?: number | null;
+    scaleText?: boolean | null;
+};
+export type CellTextOptions = TextOptions & {centerMultiText?: boolean | null};
+export type OutskirtTextOptions = TextOptions & {bgColor?: string | null, sizeMultiplier?: number | null};
+
+export type ShapeOptions = {
+    borderColor?: string | null;
+    borderWidth?: number | null;
+    rotation?: number | null;
+    shapeMultiplier?: number | null;
+};
+export type CellShapeOptions = ShapeOptions & {opacity?: number | null};
+export type OutskirtShapeOptions = ShapeOptions & {sizeMultiplier?: number | null};
+
+export type LineGeometry = {
+    lengthDown: number; // in wrapperHeight units
+    lengthRight: number; // in wrapperWidth units
+    moveDown: number; // in wrapperHeight units; by default the line starts at the center of the div
+    moveRight: number; // in wrapperWidth units
+};
+export type LineOptions = {
+    type?: string | null;
+    width?: number | null;
+    color?: string | null;
+    style?: string | null;
+    opacity?: number | null;
+};
+
+export type OutskirtRegionOptions = {
+    borderWidth?: number | null;
+    borderStyle?: string | null;
+    borderColor?: string | null;
+};
+
 export class CellContent {
     // these methods make a div to be inserted into masterDiv
 
@@ -10,18 +52,8 @@ export class CellContent {
 
     // TEXT
 
-    private static getSingleTextDiv(
-        wrapperHeight: number,
-        wrapperWidth: number,
-        text: number | string,
-        color: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        textMultiplier: number | null = null,
-        scaleText: boolean | null = null,
-    ): HTMLDivElement {
+    private static getSingleTextDiv(wrapperHeight: number, wrapperWidth: number, text: number | string, options: TextOptions = {}): HTMLDivElement {
+        let {color = null, fontWeight = null, rotation = null, textShadow = null, shadowColor = null, textMultiplier = null, scaleText = null} = options;
         if (typeof text === "number") {
             text = text.toString();
         }
@@ -70,19 +102,9 @@ export class CellContent {
         return div;
     }
 
-    private static getMultiTextDiv(
-        wrapperHeight: number,
-        wrapperWidth: number,
-        texts: (number | string)[],
-        color: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        textMultiplier: number | null = null,
-        scaleText: boolean | null = null,
-        doCenterMultiText: boolean | null = null,
-    ): HTMLDivElement {
+    private static getMultiTextDiv(wrapperHeight: number, wrapperWidth: number, texts: (number | string)[], options: CellTextOptions = {}): HTMLDivElement {
+        const {color = null, fontWeight = null, textShadow = null, shadowColor = null} = options;
+        let {rotation = null, textMultiplier = null, scaleText = null, centerMultiText: doCenterMultiText = null} = options;
         if (rotation === null) {
             rotation = 0;
         }
@@ -124,7 +146,8 @@ export class CellContent {
                 text = text.toString();
             }
 
-            let textDiv = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, null, textShadow, shadowColor, 1, scaleText);
+            let textDiv = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text,
+                {color, fontWeight, rotation: null, textShadow, shadowColor, textMultiplier: 1, scaleText});
             textDiv.classList.add("multi-text");
 
             let colMin = i % gridSize + 1;
@@ -145,42 +168,20 @@ export class CellContent {
         return div;
     }
 
-    private static getTextDiv(
-        wrapperHeight: number,
-        wrapperWidth: number,
-        text: (number | string)[] | (number | string),
-        color: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        textMultiplier: number | null = null,
-        scaleText: boolean | null = null,
-        doCenterMultiText: boolean | null = null,
-    ): HTMLDivElement {
+    private static getTextDiv(wrapperHeight: number, wrapperWidth: number, text: (number | string)[] | (number | string), options: CellTextOptions = {}): HTMLDivElement {
         let div: HTMLDivElement;
         if (Array.isArray(text)) {
-            div = CellContent.getMultiTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText, doCenterMultiText);
+            div = CellContent.getMultiTextDiv(wrapperHeight, wrapperWidth, text, options);
         } else {
-            div = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText);
+            div = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, options);
         }
         return div;
     }
 
 
-    private static getOutskirtTextWrapper(
-        height: number,
-        width: number,
-        textMultiplier: number,
-        text: (number | string)[] | (number | string),
-        color: string | null = null,
-        bgColor: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        scaleText: boolean | null = null,
-    ): HTMLDivElement {
+    private static getOutskirtTextWrapper(height: number, width: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions): HTMLDivElement {
+        const {color = null, fontWeight = null, rotation = null, textShadow = null, shadowColor = null, textMultiplier = null, scaleText = null} = options;
+        let {bgColor = null} = options;
         if (bgColor === null) {
             bgColor = Style.default.text.bgColor;
         }
@@ -191,28 +192,15 @@ export class CellContent {
         textWrapper.style.setProperty("width", `${width}px`);
         textWrapper.style.setProperty("background-color", bgColor);
 
-        let div = CellContent.getTextDiv(height, width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText);
+        let div = CellContent.getTextDiv(height, width, text, {color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText});
 
         textWrapper.appendChild(div);
 
         return textWrapper;
     }
 
-    private static getBorderTextWrapper(
-        dir: number,
-        height: number,
-        width: number,
-        textMultiplier: number,
-        text: (number | string)[] | (number | string),
-        color: string | null = null,
-        bgColor: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        scaleText: boolean | null = null,
-    ): HTMLDivElement {
-        let textWrapper = CellContent.getOutskirtTextWrapper(height, width, textMultiplier, text, color, bgColor, fontWeight, rotation, textShadow, shadowColor, scaleText);
+    private static getBorderTextWrapper(dir: number, height: number, width: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions): HTMLDivElement {
+        let textWrapper = CellContent.getOutskirtTextWrapper(height, width, text, options);
 
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
@@ -224,45 +212,22 @@ export class CellContent {
     }
 
 
-    public static getText(
-        square: Square,
-        text: (number | string)[] | (number | string),
-        color: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        textMultiplier: number | null = null,
-        scaleText: boolean | null = null,
-        doCenterMultiText: boolean | null = null,
-    ): HTMLDivElement {
+    public static getText(square: Square, text: (number | string)[] | (number | string), options: CellTextOptions = {}): HTMLDivElement {
         let textWrapper = document.createElement("div");
         textWrapper.classList.add("text-wrapper");
         if (Array.isArray(text)) { // multi-text
             textWrapper.style.setProperty("z-index", "25");
         }
 
-        let div = CellContent.getTextDiv(square.height, square.width, text, color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText, doCenterMultiText);
+        let div = CellContent.getTextDiv(square.height, square.width, text, options);
 
         textWrapper.appendChild(div);
         return textWrapper;
     }
 
 
-    public static getOutskirtText(
-        square: Square,
-        dir: number,
-        text: (number | string)[] | (number | string),
-        color: string | null = null,
-        bgColor: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        sizeMultiplier: number | null = null,
-        textMultiplier: number | null = null,
-        scaleText: boolean | null = null,
-    ): HTMLDivElement   {
+    public static getOutskirtText(square: Square, dir: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions = {}): HTMLDivElement {
+        let {sizeMultiplier = null, textMultiplier = null} = options;
         if (sizeMultiplier === null) {
             sizeMultiplier = 0.3;
         }
@@ -274,28 +239,16 @@ export class CellContent {
         wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
         wrapper.classList.add("outskirt-wrapper");
 
-        let textWrapper = CellContent.getOutskirtTextWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier, textMultiplier,
-            text, color, bgColor, fontWeight, rotation, textShadow, shadowColor, scaleText);
+        let textWrapper = CellContent.getOutskirtTextWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier,
+            text, {...options, textMultiplier});
 
         wrapper.appendChild(textWrapper);
 
         return wrapper;
     }
 
-    public static getBorderText(
-        square: Square,
-        dir: number,
-        text: (number | string)[] | (number | string),
-        color: string | null = null,
-        bgColor: string | null = null,
-        fontWeight: string | null = null,
-        rotation: number | null = null,
-        textShadow: boolean | null = null,
-        shadowColor: string | null = null,
-        sizeMultiplier: number | null = null,
-        textMultiplier: number | null = null,
-        scaleText: boolean | null = null,
-    ): HTMLDivElement {
+    public static getBorderText(square: Square, dir: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions = {}): HTMLDivElement {
+        let {sizeMultiplier = null, textMultiplier = null} = options;
         if (sizeMultiplier === null) {
             sizeMultiplier = 0.4;
         }
@@ -308,7 +261,7 @@ export class CellContent {
         wrapper.classList.add("outskirt-wrapper");
 
         let textWrapper = CellContent.getBorderTextWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier,
-            textMultiplier, text, color, bgColor, fontWeight, rotation, textShadow, shadowColor, scaleText);
+            text, {...options, textMultiplier});
 
         wrapper.appendChild(textWrapper);
 
@@ -317,14 +270,8 @@ export class CellContent {
 
     // REGION
 
-    public static getOutskirtRegion(
-        square: Square,
-        dir: number,
-        fullSides: number,
-        bWidth: number | null = null,
-        bStyle: string | null = null,
-        bColor: string | null = null,
-    ): HTMLDivElement {
+    public static getOutskirtRegion(square: Square, dir: number, fullSides: number, options: OutskirtRegionOptions = {}): HTMLDivElement {
+        let {borderWidth: bWidth = null, borderStyle: bStyle = null, borderColor: bColor = null} = options;
         if (bWidth === null) {
             bWidth = Style.default.outskirtRegion.bWidth;
         }
@@ -378,19 +325,9 @@ export class CellContent {
 
     // LINE
 
-    private static getLineDiv(
-        wrapperHeight: number,
-        wrapperWidth: number,
-        lengthDown: number, // in wrapperHeight units
-        lengthRight: number, // in wrapperWidth units
-        moveDown: number, // in wrapperHeight units // by default the line starts at the center of the div
-        moveRight: number, // in wrapperWidth units
-        type: string | null = null,
-        width: number | null = null,
-        color: string | null = null,
-        style: string | null = null,
-        opacity: number | null = null,
-    ): HTMLDivElement {
+    private static getLineDiv(wrapperHeight: number, wrapperWidth: number, geometry: LineGeometry, options: LineOptions = {}): HTMLDivElement {
+        const {lengthDown, lengthRight, moveDown, moveRight} = geometry;
+        let {type = null, width = null, color = null, style = null, opacity = null} = options;
         if (type === null) {
             type = Style.default.line.type;
         }
@@ -439,23 +376,12 @@ export class CellContent {
         return div;
     }
 
-    public static getLine(
-        square: Square,
-        lengthDown: number, // in wrapperHeight units
-        lengthRight: number, // in wrapperWidth units
-        moveDown: number, // in wrapperHeight units // by default the line starts at the center of the div
-        moveRight: number, // in wrapperWidth units
-        type: string | null = null,
-        width: number | null = null,
-        color: string | null = null,
-        style: string | null = null,
-        opacity: number | null = null,
-    ): HTMLDivElement {
+    public static getLine(square: Square, geometry: LineGeometry, options: LineOptions = {}): HTMLDivElement {
         let shapeWrapper = document.createElement("div");
         shapeWrapper.classList.add("shape-wrapper");
         shapeWrapper.style.setProperty("z-index", "10");
 
-        let div = CellContent.getLineDiv(square.height, square.width, lengthDown, lengthRight, moveDown, moveRight, type, width, color, style, opacity);
+        let div = CellContent.getLineDiv(square.height, square.width, geometry, options);
 
         shapeWrapper.appendChild(div);
         return shapeWrapper
@@ -463,17 +389,8 @@ export class CellContent {
 
     // SHAPE
 
-    private static getShapeDiv(
-        wrapperHeight: number,
-        wrapperWidth: number,
-        shape: string,
-        color: string,
-        borderColor: string | null = null,
-        bWidth: number | null = null,
-        opacity: number | null = null,
-        rotation: number | null = null,
-        shapeMultiplier: number | null = null,
-    ): HTMLDivElement {
+    private static getShapeDiv(wrapperHeight: number, wrapperWidth: number, shape: string, color: string, options: CellShapeOptions = {}): HTMLDivElement {
+        let {borderColor = null, borderWidth: bWidth = null, opacity = null, rotation = null, shapeMultiplier = null} = options;
         if (borderColor === null) {
             borderColor = color;
         }
@@ -510,23 +427,14 @@ export class CellContent {
         return div;
     }
 
-    private static getOutskirtShapeWrapper(
-        height: number,
-        width: number,
-        shape: string,
-        color: string,
-        borderColor: string | null = null,
-        bWidth: number | null = null,
-        rotation: number | null = null,
-        shapeMultiplier: number | null = null,
-    ): HTMLDivElement {
+    private static getOutskirtShapeWrapper(height: number, width: number, shape: string, color: string, options: ShapeOptions): HTMLDivElement {
         let shapeWrapper = document.createElement("div");
         shapeWrapper.classList.add("shape-wrapper");
 
         shapeWrapper.style.setProperty("height", `${height}px`);
         shapeWrapper.style.setProperty("width", `${width}px`);
 
-        let div = CellContent.getShapeDiv(height, width, shape, color, borderColor, bWidth, 1, rotation, shapeMultiplier);
+        let div = CellContent.getShapeDiv(height, width, shape, color, {...options, opacity: 1});
 
         shapeWrapper.appendChild(div);
         shapeWrapper.style.setProperty("z-index", "15");
@@ -534,18 +442,8 @@ export class CellContent {
         return shapeWrapper;
     }
 
-    private static getBorderShapeWrapper(
-        dir: number,
-        height: number,
-        width: number,
-        shape: string,
-        color: string,
-        borderColor: string | null = null,
-        bWidth: number | null = null,
-        rotation: number | null = null,
-        shapeMultiplier: number | null = null,
-    ): HTMLDivElement {
-        let shapeWrapper = CellContent.getOutskirtShapeWrapper(height, width, shape, color, borderColor, bWidth, rotation, shapeMultiplier);
+    private static getBorderShapeWrapper(dir: number, height: number, width: number, shape: string, color: string, options: ShapeOptions): HTMLDivElement {
+        let shapeWrapper = CellContent.getOutskirtShapeWrapper(height, width, shape, color, options);
 
         let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
         let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
@@ -556,37 +454,19 @@ export class CellContent {
         return shapeWrapper;
     }
 
-    public static getShape(
-        square: Square,
-        shape: string,
-        color: string,
-        borderColor: string | null = null,
-        bWidth: number | null = null,
-        opacity: number | null = null,
-        rotation: number | null = null,
-        shapeMultiplier: number | null = null,
-    ): HTMLDivElement {
+    public static getShape(square: Square, shape: string, color: string, options: CellShapeOptions = {}): HTMLDivElement {
         let shapeWrapper = document.createElement("div");
         shapeWrapper.classList.add("shape-wrapper");
 
-        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, borderColor, bWidth, opacity, rotation, shapeMultiplier);
+        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, options);
 
         shapeWrapper.appendChild(div);
 
         return shapeWrapper
     }
 
-    public static getOutskirtShape(
-        square: Square,
-        dir: number,
-        shape: string,
-        color: string,
-        borderColor: string | null = null,
-        bWidth: number | null = null,
-        rotation: number | null = null,
-        sizeMultiplier: number | null = null,
-        shapeMultiplier: number | null = null,
-    ): HTMLDivElement {
+    public static getOutskirtShape(square: Square, dir: number, shape: string, color: string, options: OutskirtShapeOptions = {}): HTMLDivElement {
+        let {sizeMultiplier = null} = options;
         if (sizeMultiplier === null) {
             sizeMultiplier = 0.3;
         }
@@ -597,24 +477,15 @@ export class CellContent {
         wrapper.classList.add("outskirt-wrapper");
 
         let shapeWrapper = CellContent.getOutskirtShapeWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier,
-            shape, color, borderColor, bWidth, rotation, shapeMultiplier);
+            shape, color, options);
 
         wrapper.appendChild(shapeWrapper);
 
         return wrapper;
     }
 
-    public static getBorderShape(
-        square: Square,
-        dir: number,
-        shape: string,
-        color: string,
-        borderColor: string | null = null,
-        bWidth: number | null = null,
-        rotation: number | null = null,
-        sizeMultiplier: number | null = null,
-        shapeMultiplier: number | null = null,
-    ): HTMLDivElement {
+    public static getBorderShape(square: Square, dir: number, shape: string, color: string, options: OutskirtShapeOptions = {}): HTMLDivElement {
+        let {sizeMultiplier = null} = options;
         if (sizeMultiplier === null) {
             sizeMultiplier = 0.3;
         }
@@ -625,7 +496,7 @@ export class CellContent {
         wrapper.classList.add("outskirt-wrapper");
 
         let shapeWrapper = CellContent.getBorderShapeWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier,
-            shape, color, borderColor, bWidth, rotation, shapeMultiplier);
+            shape, color, options);
 
         wrapper.appendChild(shapeWrapper);
 
