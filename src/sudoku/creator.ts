@@ -13,7 +13,7 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
 import { RegionUtils } from "../utils/regionUtils.js";
 import { SudokuUtils } from "../utils/sudokuUtils.js";
-import { RegionCreator } from "./regionCreator/regionCreator.js";
+import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 
 export class Creator {
     private _sudokus: Sudoku[] = [];

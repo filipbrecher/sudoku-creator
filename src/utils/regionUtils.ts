@@ -1,4 +1,4 @@
-import { RegionCreator } from "../sudoku/regionCreator/regionCreator.js";
+import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { ArrayUtils } from "./arrayUtils.js";
 import { BinaryUtils } from "./binaryUtils.js";
 

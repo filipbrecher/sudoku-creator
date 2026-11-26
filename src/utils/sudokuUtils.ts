@@ -6,7 +6,7 @@ import { BasicRuleType, ClueDisplay, ClueSolve, InsideRuleType, NormalRegionType
 import { Display } from "../rendering/display.js";
 import { Rule } from "../rules/rule.js";
 import { Solve } from "../rules/solve.js";
-import { RegionCreator } from "../sudoku/regionCreator/regionCreator.js";
+import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { ArrayUtils } from "./arrayUtils.js";
 import { BinaryUtils } from "./binaryUtils.js";
 import { RegionUtils } from "./regionUtils.js";
