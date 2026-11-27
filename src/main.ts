@@ -477,12 +477,12 @@ export class Main {
             // printer.nextSudoku = Puzzles.mashup.sizes99to11n2();
             // printer.nextSudoku = Puzzles.mashup.fiveConnectedSimon();
 
-            // printer.nextSudoku = Creator.get.skyscraper.nonconsecutiveHints66region23();
-            // printer.nextSudoku = Creator.get.skyscraper.recursionTopLeft66region23();
-            // printer.nextSudoku = Creator.get.skyscraper.recursion99region33();
-            // printer.nextSudoku = Creator.get.skyscraper.recursion66region23();
-            // printer.nextSudoku = Creator.get.skyscraper.recursion44region22();
-            // printer.nextSudoku = Creator.get.skyscraper.renbanRegionsInHintsRecursion66region23();
+            // printer.nextSudoku = Puzzles.skyscraper.nonconsecutiveHints66region23();
+            // printer.nextSudoku = Puzzles.skyscraper.recursionTopLeft66region23();
+            // printer.nextSudoku = Puzzles.skyscraper.recursion99region33();
+            // printer.nextSudoku = Puzzles.skyscraper.recursion66region23();
+            // printer.nextSudoku = Puzzles.skyscraper.recursion44region22();
+            // printer.nextSudoku = Puzzles.skyscraper.renbanRegionsInHintsRecursion66region23();
 
             // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce();
             // printer.nextSudoku = Creator.get.xSkyscraperVisible.topLeft66region23();

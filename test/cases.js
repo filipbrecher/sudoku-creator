@@ -189,10 +189,10 @@ export const cases = {
         "Puzzles.samurai.stretched6666()",
         "Puzzles.samurai.stretched9999()",
         "Puzzles.mashup.differentBinary6_4()",
-        "Creator.get.skyscraper.nonconsecutiveHints66region23()",
-        "Creator.get.skyscraper.recursionTopLeft66region23()",
-        "Creator.get.skyscraper.recursion66region23()",
-        "Creator.get.skyscraper.recursion44region22()",
+        "Puzzles.skyscraper.nonconsecutiveHints66region23()",
+        "Puzzles.skyscraper.recursionTopLeft66region23()",
+        "Puzzles.skyscraper.recursion66region23()",
+        "Puzzles.skyscraper.recursion44region22()",
         "Creator.get.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce()",
         "Creator.get.xSkyscraperVisible.topLeft66region23()",
         "Creator.get.xSkyscraperVisible.noClues66IrregularRegion()",
@@ -270,8 +270,8 @@ export const cases = {
         "Puzzles.mashup.clones6_s()", // over 150 s
         "Puzzles.mashup.sizes99to11()", // 149 s
         "Puzzles.mashup.fiveConnectedSimon()", // over 150 s
-        "Creator.get.skyscraper.recursion99region33()", // over 150 s
-        "Creator.get.skyscraper.renbanRegionsInHintsRecursion66region23()", // over 150 s
+        "Puzzles.skyscraper.recursion99region33()", // over 150 s
+        "Puzzles.skyscraper.renbanRegionsInHintsRecursion66region23()", // over 150 s
         "Creator.get.palindrome.longestTry66region23()", // over 150 s
         "Creator.get.palindrome.longLong66region23()", // over 150 s
     ],

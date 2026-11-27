@@ -924,22 +924,22 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.skyscraper.nonconsecutiveHints66region23()": {
+  "Puzzles.skyscraper.nonconsecutiveHints66region23()": {
     "hash": "7d8c0969e36f1c28",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.skyscraper.recursionTopLeft66region23()": {
+  "Puzzles.skyscraper.recursionTopLeft66region23()": {
     "hash": "bf5ab44c046634c1",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.skyscraper.recursion66region23()": {
+  "Puzzles.skyscraper.recursion66region23()": {
     "hash": "99e848d73ea93905",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.skyscraper.recursion44region22()": {
+  "Puzzles.skyscraper.recursion44region22()": {
     "hash": "65c793452bd6765f",
     "puzzles": 1,
     "built": 1
