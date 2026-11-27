@@ -141,6 +141,7 @@ export const NormalPuzzles = {
             if (Solver.countSolutionsBruteforce(state, solutionCount > 1, false) === solutionCount) {
                 regsFound = true;
                 sudoku.addCustomDisplays(Normal.display, regions);
+                sudoku.task = Builder.solution.getEmptyState(sudoku); // an empty grid: every cell can hold any number
                 sudoku.hasTask = true;
             }
         }
