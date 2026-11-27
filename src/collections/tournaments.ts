@@ -9,6 +9,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Variants } from "../variants/index.js";
 
 
+// The puzzle sets of the tournament (turnaj) rounds.
 export class Tournaments {
 
     public static getNameWithPoints(position: number | null, name: string | null, point: number | string): string {

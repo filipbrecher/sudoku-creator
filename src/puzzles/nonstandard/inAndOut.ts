@@ -6,6 +6,7 @@ import { Directions } from "../../regions/directions.js";
 import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
+// In and out: a 9x9 sudoku with its nine 3x3 regions drawn apart, and outside clues of each region in the gaps.
 export function inAndOut(): Sudoku {
     let sudoku = new Sudoku(12, 12);
 

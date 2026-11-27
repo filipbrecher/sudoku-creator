@@ -2,6 +2,7 @@ import { BinaryDisplay } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Square } from "./square.js";
 
+// A display that replaces how the numbers of some cells are drawn (e.g. symbols instead of numbers).
 export class CustomBinaryDisplay {
     private displayFunction: BinaryDisplay;
     private region: number[]; // cellIds

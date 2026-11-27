@@ -11,6 +11,8 @@ import { ArrayUtils } from "./utils/arrayUtils.js";
 import { GraphicUtils } from "./utils/graphicUtils.js";
 import { VariantName } from "./variants/index.js";
 
+// The workbench: Main.main picks what to print (uncomment a line) and prints it; Main.create and Main.testing
+// are helpers for trying out variants and hints.
 export class Main {
 
     public static create = {

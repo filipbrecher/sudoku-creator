@@ -9,6 +9,8 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Builder } from "./builder.js";
 import { Levels, levelOf } from "./levels.js";
 
+// Solves a State with the clues' solve functions at the given strategy levels, and counts solutions
+// (with bruteforce when the strategies are not enough).
 export class Solver {
 
     // what the baby and child solver use for the normal regions (complete, so that they win over the clue levels)

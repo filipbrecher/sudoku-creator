@@ -4,6 +4,7 @@ import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { Shapes } from "../../regions/shapes.js";
 
+// Disjoint groups ("duhové"): a sudoku where the cells at the same position in each region also hold different numbers.
 export function disjointGroups(size: 4 | 6 | 8 | 9): Sudoku {
     let sudoku = new Sudoku(size, size);
     sudoku.name = "duhové";

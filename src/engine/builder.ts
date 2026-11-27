@@ -10,6 +10,9 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { LevelAxes, LevelAxis, Levels } from "./levels.js";
 import { Solver } from "./solver.js";
 
+// Builds a sudoku: first a solution (gives the cell with the fewest possible numbers a random one and solves, until
+// every cell has one number), then the task (removes numbers and clues while the task can still be solved with the
+// strategy levels, and checks sudoku.givens and sudoku.require).
 export class Builder {
 
     public static flags = {
@@ -68,7 +71,7 @@ export class Builder {
             while (extraBits > 0) {
                 let chosenCell = BinaryUtils.getBinaryIdWithLeastValues(sudoku.solution.board);
                 if (chosenCell === -1) {
-                    throw new SudokuError("Internal", "Builder.solution.getEmptyState", "chosenCell was -1.");
+                    throw new SudokuError("Internal", "Builder.solution.tryToCreate", "chosenCell was -1.");
                 }
                 sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
 

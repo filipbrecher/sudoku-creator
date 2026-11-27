@@ -7,6 +7,7 @@ import { Pairs } from "../regions/pairs.js";
 import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 
+// Hand-made nonconsecutive sudokus (by rows, regions, diagonals, knight and camel moves).
 export const NonconsecutivePuzzles = {
     byLines99region33(lines: number[][]): Sudoku {
         let sudoku = new Sudoku(9, 9);

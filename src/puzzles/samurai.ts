@@ -8,6 +8,7 @@ import { HintPositions } from "../regions/hintPositions.js";
 import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 
+// Samurai-like puzzles: several sudokus overlapping or stretched into one puzzle.
 export const SamuraiPuzzles = {
     custom(sudokuRows: number = 2, sudokuColumns: number = 2): Sudoku {
         let fullBinary = 511;

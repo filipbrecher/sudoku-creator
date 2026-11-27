@@ -23,6 +23,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { InsideVariantName, Variants } from "../variants/index.js";
 
+// Mashups: several sudokus of different sizes, number sets or variants in one puzzle.
 export const MashupPuzzles = {
     ultimate16_9_6_4(): Sudoku {
         let sudoku = new Sudoku(40, 40);

@@ -8,6 +8,7 @@ import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { Variants } from "../variants/index.js";
 
+// Small puzzles for testing the generator and the rendering.
 export const TestingPuzzles = {
     _44region22(): Sudoku {
         let sudoku = new Sudoku(6, 6);

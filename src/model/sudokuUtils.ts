@@ -16,6 +16,8 @@ import { Hint } from "./hint.js";
 import { Sudoku } from "./sudoku.js";
 import { ClueDisplay, ClueOptions, ClueSolve, NormalRegionType, NullFreeHintValues, PerClueOptions } from "./types.js";
 
+// Helpers that add common parts to a sudoku: sudoku grids with rows, columns and regions (also irregular and
+// scattered ones), clues that may need to work where digits repeat, anti pairs, and the render margins of the clues.
 export class SudokuUtils {
 
     // BASIC SUDOKU

@@ -8,6 +8,9 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Hint } from "./hint.js";
 import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
 
+// One clue of a sudoku: a region of cells, its solve function (from a constraint), its display, and whether it has
+// a hint (e.g. a killer sum). A default clue is always there (like the rows of a sudoku); a forced one can't be
+// removed from the task.
 export class Clue {
     // the solve of a clue that doesn't restrict anything
     private static doNothing(levels: ResolvedLevels, binaries: number[], maxBinary: number, hintValues: number[] | null = null): null {

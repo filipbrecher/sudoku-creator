@@ -9,6 +9,8 @@ import { HintPositions } from "../../regions/hintPositions.js";
 import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
+// Double skyscraper: two skyscraper sudokus side by side, and between them an empty grid whose hints are the sums
+// of the matching skyscraper hints of the two.
 export function doubleSkyscraper(size: number, maxHints: number = 1): Sudoku {
     if (size < 1 || size > 15) {
         throw new SudokuError("InvalidArgument", "doubleSkyscraper", "Size must be between 1 and 15.");

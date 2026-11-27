@@ -6,6 +6,7 @@ import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
 
+// Parquet ("parkety"): a sudoku whose cells are laid out like a parquet floor.
 export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
     let sudoku: Sudoku;
     let area: number[];

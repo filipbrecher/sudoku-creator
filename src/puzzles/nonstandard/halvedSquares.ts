@@ -9,6 +9,7 @@ import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 
+// Halved squares ("půlené čtverce"): a sudoku where some cells are halved.
 export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): Sudoku {
     let height = size * 1.5;
     let width = size;

@@ -3,6 +3,8 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { HintValues } from "./types.js";
 import { SudokuError } from "../errors.js";
 
+// The hint values of a clue in a State: the possible values while solving, kept in the clue or saved in the board
+// at hintPos.
 export class Hint {
 
     public readonly isSavedInBoard: boolean;

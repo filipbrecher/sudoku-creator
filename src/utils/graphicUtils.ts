@@ -3,6 +3,7 @@ import { HintPositions } from "../regions/hintPositions.js";
 import { Style } from "../rendering/style.js";
 import { ArrayUtils } from "./arrayUtils.js";
 
+// Helpers for drawing: roman numerals, text and shape sizes, directions and rotations, and whether a character renders.
 export class GraphicUtils {
     private static romanNumeralLookup: {size: number, symbol: string}[] = [
         {size: 1000, symbol: "M"},{size: 900, symbol: "CM"},{size: 500, symbol: "D"},{size: 400, symbol: "CD"},

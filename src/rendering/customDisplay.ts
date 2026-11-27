@@ -2,6 +2,7 @@ import { ClueDisplay } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Frame } from "./frame.js";
 
+// A display that draws something over a region of the sudoku (e.g. a grey background), not tied to a clue.
 export class CustomDisplay {
     private displayFunction: ClueDisplay;
     private region: number[]; // cellIds

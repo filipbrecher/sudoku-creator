@@ -7,6 +7,7 @@ import { Directions } from "../../regions/directions.js";
 import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
+// Duodoku: two size x size sudokus overlapping, the second one a cell lower and further right (optionally with regions).
 export function duodoku(size: number, hasRegions: boolean, subHeight: number | null = null, subWidth: number | null = null): Sudoku {
     if (hasRegions && (subHeight === null || subWidth === null)) {
         throw new SudokuError("InvalidArgument", "duodoku", "Can't make a duodoku that has regions without a given subHeight or subWidth.");

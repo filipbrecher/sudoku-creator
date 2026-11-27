@@ -11,6 +11,7 @@ import { Display } from "../rendering/display.js";
 import { Variants } from "../variants/index.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 
+// Hand-made sudokus with the x-skyscraper-visible clues, mostly without any other clues.
 export const XSkyscraperVisiblePuzzles = {
     noClues77IrregularRegionDiagonalBruteforce(): Sudoku {
         let sudoku = new Sudoku(9, 9);

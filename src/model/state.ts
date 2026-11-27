@@ -2,6 +2,8 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Hint } from "./hint.js";
 import { Sudoku } from "./sudoku.js";
 
+// One state of a sudoku's board: the possible numbers of each cell (as bits), which clues are present and their
+// hints. The solution and the task of a Sudoku are States.
 export class State {
     public sudoku: Sudoku;
 

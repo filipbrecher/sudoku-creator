@@ -7,6 +7,7 @@ import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 
+// Mokunarabe (sanmoku, yonmoku, gomoku): no 3, 4 or 5 same symbols in a row, orthogonally and/or diagonally.
 export function mokunarabe(height: number, width: number, type: "sanmoku" | "yonmoku" | "gomoku", doOrthogonal: boolean = true, doDiagonal: boolean = true, fullBinary: number = 0b11): Sudoku {
     if ( !doOrthogonal && !doDiagonal) {
         throw new SudokuError("InvalidArgument", "mokunarabe", "Mokunarabe variation must be either orthogonal or diagonal, or both.");

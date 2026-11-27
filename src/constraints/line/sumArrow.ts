@@ -4,6 +4,7 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Killer } from "../region/killer.js";
 
+// the hint (in the circle) is the sum of the arrow's cells (Killer's logic)
 export const SumArrow = {
     solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Killer.logic.solve(binaries, fullBinary, hintValues, solveType, false);

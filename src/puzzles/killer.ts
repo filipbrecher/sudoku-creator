@@ -5,6 +5,7 @@ import { SudokuUtils } from "../model/sudokuUtils.js";
 import { KillerRegions } from "../regions/killer.js";
 import { Shapes } from "../regions/shapes.js";
 
+// Hand-made killer sudokus.
 export const KillerPuzzles = {
     noClues99IrregularRegion(): Sudoku {
         let sudoku = new Sudoku(9, 9);

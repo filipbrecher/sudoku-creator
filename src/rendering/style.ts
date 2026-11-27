@@ -1,3 +1,4 @@
+// Sizes, colors, shapes and directions used when drawing.
 export class Style {
     public static readonly DEFAULT_CELL_SIZE = 50;
 

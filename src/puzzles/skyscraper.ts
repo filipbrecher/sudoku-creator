@@ -12,6 +12,7 @@ import { Shapes } from "../regions/shapes.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Variants } from "../variants/index.js";
 
+// Hand-made skyscraper sudokus, some of them recursive (the hints form a smaller sudoku).
 export const SkyscraperPuzzles = {
     nonconsecutiveHints66region23(): Sudoku {
         let sudoku = new Sudoku(7, 7);

@@ -9,6 +9,7 @@ import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 
+// Helpers for the x loop lengths puzzles: all the possible hints for a size.
 export const XLoopLengthsPuzzles = {
     functions: {
         addNextCycle(sizeLeft: number, nextSize: number, hint: number[], hints: string[]): void {

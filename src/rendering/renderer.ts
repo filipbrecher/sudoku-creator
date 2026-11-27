@@ -6,6 +6,7 @@ import { Display } from "./display.js";
 import { Frame } from "./frame.js";
 import { Style } from "./style.js";
 
+// Draws a State of a sudoku as an HTML table (a Frame of Squares): the numbers, the custom displays and the clues.
 export class Renderer {
 
     public static MAX_PX_HEIGHT: number = 950;

@@ -11,6 +11,8 @@ import { VariantName, Variants } from "../../variants/index.js";
 import { Glue, Glues } from "./glues.js";
 import { FourConnectedData, FourConnectedSudoku } from "./types.js";
 
+// Puzzles.fourConnected: four 6x6 sudokus with random region types and variants, connected by a random glue
+// (see glues.ts).
 export const FourConnectedPuzzles = {
     functions : {
         getData(): FourConnectedData {

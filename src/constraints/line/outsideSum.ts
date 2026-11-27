@@ -4,6 +4,7 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Killer } from "../region/killer.js";
 
+// the hint is the sum of the cells of the region next to it (Killer's logic); the outside sum variants choose the region
 export const OutsideSum = {
     solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Killer.logic.solve(binaries, fullBinary, hintValues, solveType, false);

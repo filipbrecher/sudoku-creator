@@ -1,6 +1,7 @@
 import { BinaryUtils } from "./binaryUtils.js";
 import { SudokuError } from "../errors.js";
 
+// Helpers for arrays: creating, copying, searching sorted arrays, positions and random choices.
 export class ArrayUtils {
 
     public static createArray1d(length: number, value: any): any[] {

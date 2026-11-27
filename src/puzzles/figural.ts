@@ -10,6 +10,7 @@ import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 
+// Figural sudokus, whose shape makes a picture (a beer, Mario, a knight, a fish).
 export const FiguralPuzzles = {
     beer10x10(): Sudoku {
         let sudoku = new Sudoku(10, 9);

@@ -4,6 +4,7 @@ import { Sudoku } from "../../model/sudoku.js";
 import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
+// Shifted ("posunuté"): a sudoku whose regions are shifted against each other in a staircase.
 export function shifted(size: 4 | 6 | 8 | 9): Sudoku {
     let subHeight: number = 0;
     let subWidth: number = 0;

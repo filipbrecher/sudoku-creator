@@ -6,6 +6,7 @@ import { Display } from "../../rendering/display.js";
 import { Variants } from "../../variants/index.js";
 import { RegionCreator } from "../../vendor/region-creator/regionCreator.js";
 
+// Suguru: random regions, each holding 1 to its size, and no same numbers touching (antiking).
 export function suguru(height: number, width: number, minSize: number, maxSize: number, tries: number, doBlob: boolean = false): Sudoku {
     let sudoku = new Sudoku(height, width);
     sudoku.name = "suguru";

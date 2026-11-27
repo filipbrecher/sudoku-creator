@@ -9,6 +9,7 @@ import { GraphicUtils } from "../utils/graphicUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
 import { Variant } from "../variants/variant.js";
 
+// Puzzles.basic: a size x size sudoku with the chosen normal regions and any variants (see BasicOptions).
 export function basic(options: BasicOptions): Sudoku {
     let {size, variants = null, regionType, subHeight = null, subWidth = null, noGivens = null, outsideCluesAreForced = null,
         diagonalOutsideClues = null, solutionTries = null, givens = null, levels = null, require = null} = options;

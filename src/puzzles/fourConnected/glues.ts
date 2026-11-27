@@ -42,6 +42,8 @@ import { FourConnectedData, FourConnectedSudoku } from "./types.js";
 
 // The glues of the four connected sudokus (FourConnectedPuzzles.functions.tryBuildGlue): what each glue adds between them.
 type GlueContext = {sudoku: Sudoku, sudokus: FourConnectedSudoku[], data: FourConnectedData};
+// The glues of the four connected sudokus: what is added between and around the four sudokus to connect them,
+// one entry per glue name.
 export type Glue = (ctx: GlueContext) => void;
 
 // clues with a hint between the sudokus, on the pairs of cells across the one-cell gap

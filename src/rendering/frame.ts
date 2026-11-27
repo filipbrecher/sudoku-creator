@@ -1,6 +1,7 @@
 import { State } from "../model/state.js";
 import { Square } from "./square.js";
 
+// The drawn grid of one State: a table of Squares with its cell size.
 export class Frame {
     public state: State;
 

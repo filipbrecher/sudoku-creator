@@ -8,6 +8,7 @@ import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 
+// Lower or upper estimate: a sudoku where the hints are estimates (lower or upper) of the numbers in the cells.
 export function lowerUpperEstimate(size: number, regionType: NormalRegionType, subHeight: number, subWidth: number, isUpper: boolean, displayLimit: boolean = true): Sudoku {
     let sudoku = new Sudoku(size * (size + 2), size);
     sudoku.renderScope = {from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}};

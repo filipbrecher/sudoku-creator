@@ -8,6 +8,9 @@ import { State } from "./state.js";
 import { BinaryDisplay, ClueDisplay, ClueOptions, PerClueOptions } from "./types.js";
 import { SudokuError } from "../errors.js";
 
+// A puzzle being built: its grid (board.fullBinaries - the possible numbers of each cell as bits, null for no cell),
+// its clues, what the builder should aim for (levels, require, givens, builderTries), and the results: the solution
+// and the task (the solution with numbers and clue hints removed), each a State.
 export class Sudoku {
     public name: string | null = null;
     public renderScope: {from: {y: number, x: number}, to: {y: number, x: number}} | null = null; // anything outside the renderScope won't be rendered

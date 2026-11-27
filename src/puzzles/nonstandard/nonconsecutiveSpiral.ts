@@ -7,6 +7,7 @@ import { ClueDisplay } from "../../model/types.js";
 import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
+// Nonconsecutive spiral: a sudoku where neighboring cells along a spiral through the grid can't hold consecutive numbers.
 export function nonconsecutiveSpiral(size: number): Sudoku {
     let sudoku = new Sudoku(size, size);
     sudoku.name = "nesousledná spirála";

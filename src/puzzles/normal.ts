@@ -14,6 +14,8 @@ import { Variants } from "../variants/index.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { basic } from "./basic.js";
 
+// Sudokus without variants: tests of remove priorities and bruteforce, sudokus with set givens, irregular sudokus
+// by solution count and other tests.
 export const NormalPuzzles = {
     _99region33removePrioritiesTest(): Sudoku {
         let sudoku = basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});

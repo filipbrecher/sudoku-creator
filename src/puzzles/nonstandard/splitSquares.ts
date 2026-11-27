@@ -6,6 +6,7 @@ import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
 
+// Split squares ("rozštěpené čtverce"): a sudoku where some cells are split.
 export function splitSquares(size: 4 | 6): Sudoku {
     let height = size * 1.5;
     let width = size;

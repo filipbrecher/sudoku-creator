@@ -2,6 +2,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Frame } from "./frame.js";
 import { Style } from "./style.js";
 
+// One drawn cell: its borders, background and content.
 export class Square {
     public frame: Frame;
     private td: HTMLElement;

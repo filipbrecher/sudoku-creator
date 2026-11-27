@@ -3,6 +3,7 @@ import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
 
+// Hand-made renban sudokus.
 export const RenbanPuzzles = {
     custom66region23(): Sudoku {
         let sudoku = new Sudoku(6, 6);

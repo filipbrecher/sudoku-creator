@@ -4,6 +4,7 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Skyscraper } from "./skyscraper.js";
 
+// the hint is the count of skyscrapers seen along the arrow (Skyscraper's logic)
 export const SkyscraperArrow = {
     solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Skyscraper.logic.solve(binaries, fullBinary, hintValues, solveType, false);

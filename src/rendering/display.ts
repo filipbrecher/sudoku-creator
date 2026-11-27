@@ -8,6 +8,7 @@ import { Square } from "./square.js";
 import { Style } from "./style.js";
 import { SudokuError } from "../errors.js";
 
+// The display functions of numbers (binary), clues and custom displays that aren't part of a single constraint.
 export class Display {
     
     // binary displays must be of type: 

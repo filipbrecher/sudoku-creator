@@ -5,6 +5,7 @@ import { Printer } from "../rendering/printer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
 
+// Batches of puzzles printed together (sets of puzzles in several copies).
 export class PuzzleBatches {
 
     public static create = {

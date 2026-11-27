@@ -8,6 +8,7 @@ import { JapaneseArrowRegions } from "../../regions/japaneseArrow.js";
 import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
+// Japanese arrows: a grid of japanese arrow clues (not a sudoku).
 export function japaneseArrows(height: number, width: number, tries: number, maxBinaries: number = 1, minNumber: number = 2): Sudoku {
     if (height > 32 || width > 32) {
         throw new SudokuError("Unsupported", "japaneseArrows", "Can't generate japanese arrows of size bigger than 32 in any direction.");
