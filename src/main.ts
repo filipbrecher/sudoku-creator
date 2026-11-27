@@ -514,8 +514,8 @@ export class Main {
             // printer.nextSudoku = Puzzles.nonconsecutive.knight66region23();
             // printer.nextSudoku = Puzzles.nonconsecutive.camel99();
 
-            // printer.nextSudoku = Creator.get.consecutive.line66region23();
-            // printer.nextSudoku = Creator.get.consecutive.line99region33();
+            // printer.nextSudoku = Puzzles.consecutive.line66region23();
+            // printer.nextSudoku = Puzzles.consecutive.line99region33();
 
         }
 

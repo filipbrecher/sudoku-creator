@@ -212,7 +212,7 @@ export const cases = {
         "Puzzles.nonconsecutive.diagonallyDownRight99region33()",
         "Puzzles.nonconsecutive.diagonallyDownRight66region23()",
         "Puzzles.nonconsecutive.knight66region23()",
-        "Creator.get.consecutive.line66region23()",
+        "Puzzles.consecutive.line66region23()",
         "Puzzles.normal.testing()",
         "Puzzles.basic({size: 6, rules: \"childSudoku\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})",
         "Puzzles.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, levels: {solver: \"child\"}, require: [{solver: \"child\"}]})",
@@ -250,7 +250,7 @@ export const cases = {
         "Creator.get.palindrome.long66region23()",
         "Creator.get.palindrome.long99region33()",
         "Puzzles.nonconsecutive.camel99()",
-        "Creator.get.consecutive.line99region33()",
+        "Puzzles.consecutive.line99region33()",
     ],
 
     // too slow for a test (time measured once on a fast machine); not run, listed so they aren't forgotten
