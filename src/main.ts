@@ -1,6 +1,5 @@
 import { Tournaments } from "./collections/tournaments.js";
 import { ArithmeticSequence } from "./constraints/line/arithmeticSequence.js";
-import { Creator } from "./creation/creator.js";
 import { Builder } from "./engine/builder.js";
 import { Sudoku } from "./model/sudoku.js";
 import { SudokuUtils } from "./model/sudokuUtils.js";
@@ -121,7 +120,7 @@ export class Main {
                 maxWidth = 330;
             }
             maxWidth = 330;
-            let sudokus = Creator.get.xLoopLengths.getHintCombinations(size, getSingle, getDouble, tryInitial, printAll);
+            let sudokus = Puzzles.xLoopLengths.getHintCombinations(size, getSingle, getDouble, tryInitial, printAll);
             for (let i = 0; i < sudokus.length; i++) {
                 Renderer.render(sudokus[i].solution, null, maxWidth);
             }
