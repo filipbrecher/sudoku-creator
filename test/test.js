@@ -8,7 +8,8 @@
 //   node test/test.js <text>    only run the cases whose code contains <text>
 //
 // Options: --slow (include the slow cases), --update, --verbose (list every case), --jobs N (cases run in
-// parallel, default: one per CPU core). Every case resets the seed, so the results don't depend on --jobs.
+// parallel, default: one per CPU core). Every case resets the seed, so the results don't depend on --jobs;
+// a case can start from another seed with seed(n), e.g. "(seed(3), Puzzles.fourConnected.random6666(\"kropki\"))".
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -78,13 +79,17 @@ async function loadProject() {
 const clock = {now: 0};
 let captured = [];
 
-function reset(seed) {
-    clock.now = 0;
+function seedRandom(seed) {
     let state = seed >>> 0;
     Math.random = () => {
         state = (state * 1664525 + 1013904223) >>> 0;
         return state / 4294967296;
     };
+}
+
+function reset(seed) {
+    clock.now = 0;
+    seedRandom(seed);
     captured = [];
 }
 
@@ -111,7 +116,9 @@ function runCase(scope, code) {
     const start = performance.now();
     let snapshot;
     try {
-        const result = new Function(...Object.keys(scope), `return (${code});`)(...Object.values(scope));
+        // a case can call seed(n) to start from another random seed, e.g. "(seed(3), Puzzles.x())"
+        const caseScope = {...scope, seed: seedRandom};
+        const result = new Function(...Object.keys(caseScope), `return (${code});`)(...Object.values(caseScope));
         const sudokus = captured.slice();
         if (result && result.clues && !sudokus.includes(result)) {
             sudokus.push(result);

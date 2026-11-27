@@ -381,12 +381,16 @@ export const FourConnectedPuzzles = {
         },
     },
 
-    random6666(): Sudoku | null {
+    // glue: the glue between the sudokus (one of FourConnectedPuzzles.functions.getData().glues), random if null
+    random6666(glue: string | null = null): Sudoku | null {
         let _this = FourConnectedPuzzles.functions;
 
         let data = _this.getData();
 
-        data.glue = ArrayUtils.getRandomElementWithWeights(data.glues, data.glueWeights);
+        if (glue !== null && data.glues.indexOf(glue) === -1) {
+            throw "Invalid glue type: " + glue;
+        }
+        data.glue = glue ?? ArrayUtils.getRandomElementWithWeights(data.glues, data.glueWeights);
 
         let sudokus = _this.getSudokus(data);
 

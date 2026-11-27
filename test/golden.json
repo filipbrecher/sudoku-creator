@@ -1075,6 +1075,26 @@
     "built": 0,
     "error": "RequireError: the required normal level \"doubles\" is harder than the level that is set (\"singles\")."
   },
+  "(seed(3), Puzzles.fourConnected.random6666(\"stretched\"))": {
+    "hash": "f783c59fe6e60634",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"makodoku\"))": {
+    "hash": "885c02c4cc03a013",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"nonconsecutive\"))": {
+    "hash": "4b8e939d43bc3a64",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"disparity\"))": {
+    "hash": "464755a1d7cf5fc2",
+    "puzzles": 1,
+    "built": 1
+  },
   "PuzzleBatches.create.fourConnected(1, 2, true)": {
     "hash": "e72da780f6dee205",
     "puzzles": 2,
@@ -1212,6 +1232,166 @@
   },
   "Puzzles.consecutive.line99region33()": {
     "hash": "9b1fc061319fa665",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"stretchedDiagonal\"))": {
+    "hash": "c27b4336e9a0dea3",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"skyscraperVisible\"))": {
+    "hash": "bf47dc9ef7d92dcf",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"xPositionValue\"))": {
+    "hash": "7c1f10eb96f0ebfe",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"outside\"))": {
+    "hash": "3c0e71941ceba5e1",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"firstSeenEven\"))": {
+    "hash": "29e207012f4b6ecb",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"firstSeenOdd\"))": {
+    "hash": "af91ad27453e0afd",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"firstSeenEvenOrFirstOdd\"))": {
+    "hash": "ad07091b0319d75a",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"secondSeenEvenOrSecondOdd\"))": {
+    "hash": "9d6a374a15f99b79",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"secondSeenSameParity\"))": {
+    "hash": "fccc35e91a60f9cc",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"firstSeenOtherParity\"))": {
+    "hash": "1d69422143b0612d",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"secondSeenOtherParity\"))": {
+    "hash": "2b85948af40f1721",
+    "puzzles": 0,
+    "built": 0
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"consecutive\"))": {
+    "hash": "f55c8097e55eff68",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"greaterThanConsecutive\"))": {
+    "hash": "5c14f86c100e27e2",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"greaterThanOrEqual\"))": {
+    "hash": "a5fa449b6716057d",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"kropki\"))": {
+    "hash": "9d329293f0bd6c6a",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"antikropki\"))": {
+    "hash": "8156e25aa7ae8963",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"fadedKropki\"))": {
+    "hash": "b2f9094d867d1b0d",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"twoThreeKropki\"))": {
+    "hash": "655187d9f562fad2",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"doubleKropki\"))": {
+    "hash": "275191dea63894d1",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"kropkiSquared\"))": {
+    "hash": "aaaa0aa2c90ddc4f",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"romanIntersection\"))": {
+    "hash": "5f110448edabed94",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"XV\"))": {
+    "hash": "1326d7e00feab6a8",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"XVIXV\"))": {
+    "hash": "bcab977f773cef46",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"sum\"))": {
+    "hash": "77b9f665a1686489",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"difference\"))": {
+    "hash": "9d92f0f91f5c1785",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"sumOrDifference\"))": {
+    "hash": "c0c4038521968584",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"sumThenDifference\"))": {
+    "hash": "38cd3f4e831b293e",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(1), Puzzles.fourConnected.random6666(\"product\"))": {
+    "hash": "82d05ca3c3b0ff61",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"quotient\"))": {
+    "hash": "78d23d442d05a7ce",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(4), Puzzles.fourConnected.random6666(\"square\"))": {
+    "hash": "471ff6ed3c8f5e2b",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(3), Puzzles.fourConnected.random6666(\"prime\"))": {
+    "hash": "623150dda73dc17f",
+    "puzzles": 1,
+    "built": 1
+  },
+  "(seed(2), Puzzles.fourConnected.random6666(\"squarePrime\"))": {
+    "hash": "0157c607873a1ee1",
     "puzzles": 1,
     "built": 1
   }
