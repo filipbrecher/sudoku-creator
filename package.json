@@ -6,7 +6,8 @@
     "start": "node tools/start.js",
     "test": "tsc && node test/test.js",
     "test:slow": "tsc && node test/test.js --slow",
-    "test:update": "tsc && node test/test.js --update"
+    "test:update": "tsc && node test/test.js --update",
+    "test:variant": "tsc && node test/variant.js"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

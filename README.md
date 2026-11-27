@@ -16,13 +16,18 @@ npm start
 `npm start` compiles the TypeScript in watch mode and serves the page at http://localhost:8080 (or the next free
 port; set `PORT` to choose one). Open it, wait for the puzzles to generate and print the page.
 
-What gets printed is chosen in `Main.main` (`src/main.ts`), by the collection it prints:
+What gets printed is chosen in `Main.main` (`src/main.ts`). It prints nothing until you add (or uncomment) the
+collection to print:
 
 ```ts
-Main.printCollection("data/collections/tournaments/turnaj4-roundTwo.json");
+Main.printCollection("data/collections/examples/basic.json");
 ```
 
-A collection (`data/collections/`) is a list of puzzles, each a puzzle file or a recipe:
+It prints the solutions once, then the tasks. `Main.printCollection(path, copyCount, printSolution)` can also print
+more copies of the tasks, or no solutions.
+
+A collection (`data/collections/`) is a list of puzzles, each a puzzle file or a recipe (a generator and its
+arguments). `data/collections/examples/` has an example of every generator, so it is a good place to start:
 
 ```json
 {
@@ -38,21 +43,50 @@ A collection (`data/collections/`) is a list of puzzles, each a puzzle file or a
 
 Other commands:
 
-| command                       | what it does                                                         |
-|-------------------------------|----------------------------------------------------------------------|
-| `npm run build`               | compile once into `build/`                                           |
-| `npm test`                    | compile and run the fast regression tests                            |
-| `npm run test:slow`           | also run the slow tests                                              |
-| `npm run test:update`         | record the current results as the expected ones (`test/golden.json`) |
+| command                          | what it does                                                            |
+|----------------------------------|-------------------------------------------------------------------------|
+| `npm run build`                  | compile once into `build/`                                              |
+| `npm test`                       | compile and run the fast regression tests                               |
+| `npm run test:slow`              | also run the slow tests                                                 |
+| `npm run test:update`            | record the current results as the expected ones (`test/golden.json`)    |
+| `npm run test:variant -- killer` | build one variant in many sizes and sets of numbers and list what fails |
 
 The tests build every case in `test/cases.js` with a fixed random seed and compare the result with
 `test/golden.json`, so a change that shouldn't change any generated puzzle can be checked. See `test/test.js`.
+
+The variant check (`test/variant.js`) builds `Puzzles.basic` with one variant for sizes 1 to 9, irregular and
+scattered regions, and numbers that don't start at 1, skip some or go up to 31. It prints `success`, `FAIL` (no
+task was found) or `ERROR` for each. `--noGivens` builds the tasks without given numbers, and `--tries N` sets the
+number of tries for a solution (default 1000).
+
+## Printing puzzles while developing
+
+(This will move to the developer documentation.)
+
+- **A generator** (a `Puzzles` function): add a recipe with its arguments to a collection and print the collection.
+  A recipe names the generator by its name in `src/storage/generators.ts`, so a new generator is added there first.
+- **A puzzle file:** add `{"file": "data/puzzles/..."}` to a collection.
+- **Any code** (a generator you are writing, a sudoku made by hand): print it from `Main.main` with a `Printer`
+  (import `Printer` from `./rendering/printer.js` and `Puzzles` from `./puzzles/index.js`):
+
+  ```ts
+  const printer = new Printer();
+  printer.nextSudoku = Puzzles.basic({size: 6, variants: "killer", regionType: "region", subHeight: 2, subWidth: 3});
+  printer.nextSudoku = Puzzles.samurai.custom();
+  printer.printInBatches(1, true);  // copies of the tasks, print the solutions
+  ```
+
+  `printer.setLastDimensions(count, height, width)` sets the size of the last `count` sudokus.
+- **Saving it as a puzzle file:** `console.log(PuzzleFiles.write(PuzzleFiles.save(sudoku)))` (from
+  `./storage/puzzleFile.js`) prints the file's text; save it in `data/puzzles/<group>/<name>.json`. When the sudoku
+  came from a generator, `PuzzleFiles.save(sudoku, {generator: "basic", args: [...]})` also records its recipe.
 
 ## How it works
 
 - **Cells and numbers.** The grid is a 1d array of cells (`y * width + x`). The possible numbers of a cell are bits:
   number 1 is `0b1`, number 2 is `0b10`, so `0b111` means "1, 2 or 3". A cell's `fullBinary` is everything it can
-  hold; `null` means there is no cell.
+  hold; `null` means there is no cell. Numbers go from 1 to 31: 32 would be the bit `1 << 31`, which only some
+  constraints handle (see `src/utils/binaryUtils.ts`).
 - **Constraints** (`src/constraints/`) are the solving building blocks: for one clue shape (a cell, a pair, a 2x2
   quad, a line or a region) they solve the numbers of its cells, and compute and draw its hint (e.g. the sum of a
   killer cage).
@@ -66,8 +100,34 @@ The tests build every case in `test/cases.js` with a fixed random seed and compa
 - **Files.** A puzzle file (`src/storage/puzzleFile.ts`) has a puzzle's definition (the grid, its clues and the
   build settings) and optionally its solution and task; `PuzzleFiles.build` builds whatever a file doesn't have yet.
   Files name functions by the stable names in `src/storage/registry.ts`. A recipe runs a generator (a `Puzzles`
-  function) with its arguments, and a collection lists puzzle files and recipes. The hand-made puzzles are files in
-  `data/puzzles/`; the generators are code in `src/puzzles/`.
+  function, by its name in `src/storage/generators.ts`) with its arguments, and a collection lists puzzle files and
+  recipes. The hand-made puzzles are files in `data/puzzles/`; the generators are code in `src/puzzles/`. Values
+  that are the default are left out of a file (`src/storage/puzzleDefaults.ts` has them per file version). A puzzle
+  file looks like this (shortened):
+
+  ```json
+  {
+    "format": "sudoku-creator/puzzle",
+    "version": 1,
+    "name": "killer",
+    "recipe": {"generator": "basic", "args": [{"size": 4, "variants": "killer", "regionType": "region", "subHeight": 2, "subWidth": 2, "noGivens": true}]},
+    "definition": {
+      "height": 4,
+      "width": 4,
+      "cells": [1, 2, 3, 4],
+      "clues": [
+        {"solve": "normal", "region": [0, 1, 2, 3], "levels": {"normal": "triples"}, "default": true, "forced": true},
+        {"solve": "killer", "display": "killer", "region": [0, 1], "forced": true, "hasHint": true}
+      ],
+      "displays": [{"display": "border.area", "region": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}]
+    },
+    "solution": {"numbers": [...], "clues": [...], "hints": [...]},
+    "task": {"numbers": [...], "clues": [...], "hints": [...]}
+  }
+  ```
+
+  The `definition` is the grid (`cells`: the numbers each cell can hold, here 1 to 4 in every cell), its clues and
+  the build settings. `recipe`, `solution` and `task` are optional.
 - **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
 - **Errors and the log.** Errors are `SudokuError`s with a kind (`InvalidArgument`, `Unsupported`, `Require`,
   `Internal`). What happens while building goes to `Log`: only warnings are printed to the console; in the browser
@@ -90,7 +150,7 @@ src/
   vendor/          region-creator (irregular regions), from github.com/filipbrecher/region-creator
 data/puzzles/      puzzle files (the hand-made puzzles)
 data/collections/  collections: the former batches and tournament rounds, and examples of every generator
-test/              the regression tests (test/files: puzzle files for them)
+test/              the regression tests (test/files: puzzle files for them) and the variant check
 tools/start.js     the npm start script
 css/, images/      the page's styles and icon
 ```

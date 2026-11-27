@@ -3,6 +3,8 @@ import { SudokuError } from "../errors.js";
 
 // Helpers for the possible numbers of a cell as bits (number 1 is the lowest bit): counting, converting, finding
 // and masking bits.
+// Numbers go from 1 to 31: number 32 would be the bit 1 << 31, which is negative in JavaScript's 32-bit bit operations,
+// and only some constraints handle it (e.g. skyscraper, skyscraperVisible, greaterThanOrEqual).
 export class BinaryUtils {
 
     public static countBits32(binary: number): number {

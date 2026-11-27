@@ -11,7 +11,6 @@ import { PalindromePuzzles } from "./palindrome.js";
 import { SamuraiPuzzles } from "./samurai.js";
 import { SkyscraperPuzzles } from "./skyscraper.js";
 import { TestingPuzzles } from "./testing.js";
-import { XLoopLengthsPuzzles } from "./xLoopLengths.js";
 import { XSkyscraperVisiblePuzzles } from "./xSkyscraperVisible.js";
 
 // All puzzle factories. The puzzle files import each other directly, not this file.
@@ -26,7 +25,6 @@ export const Puzzles = {
     figural: FiguralPuzzles,
     skyscraper: SkyscraperPuzzles,
     xSkyscraperVisible: XSkyscraperVisiblePuzzles,
-    xLoopLengths: XLoopLengthsPuzzles,
     nonconsecutive: NonconsecutivePuzzles,
     consecutive: ConsecutivePuzzles,
     palindrome: PalindromePuzzles,
