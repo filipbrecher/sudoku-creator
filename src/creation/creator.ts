@@ -1439,14 +1439,13 @@ export class Creator {
                     secondSeenOdd: RegionUtils.getRectangle([18, 12], sudoku.width, 3, 3),
                 }
 
-                let normalRegions = {
-                    outsideSumOfThree: SudokuUtils.addRegionSudoku(sudoku, 511, [0, 3], 9, 9, 3, 3, {normal: "doubles"}, 0),
-                    sandwich: SudokuUtils.addRegionSudoku(sudoku, 511, [6, 15], 9, 9, 3, 3, {normal: "doubles"}, 0),
-                    xPositionValue: SudokuUtils.addRegionSudoku(sudoku, 511, [18, 18], 9, 9, 3, 3, {normal: "doubles"}, 0),
-                    skyscraper: SudokuUtils.addRegionSudoku(sudoku, 511, [24, 6], 9, 9, 3, 3, {normal: "doubles"}, 0),
-                    firstSeenEvenOrFirstOdd: SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3, {normal: "doubles"}, 0),
-                    secondSeenOdd: SudokuUtils.addNonRegionSudoku(sudoku, 7, [18, 12], 3, 3, {}, 1),
-                }
+                // the regions of the six sudokus
+                SudokuUtils.addRegionSudoku(sudoku, 511, [0, 3], 9, 9, 3, 3, {normal: "doubles"}, 0);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [6, 15], 9, 9, 3, 3, {normal: "doubles"}, 0);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [18, 18], 9, 9, 3, 3, {normal: "doubles"}, 0);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [24, 6], 9, 9, 3, 3, {normal: "doubles"}, 0);
+                SudokuUtils.addRegionSudoku(sudoku, 511, [12, 0], 9, 9, 3, 3, {normal: "doubles"}, 0);
+                SudokuUtils.addNonRegionSudoku(sudoku, 7, [18, 12], 3, 3, {}, 1);
 
                 let pairsSmall = [
                     [174, 176], [201, 203], [228, 230],

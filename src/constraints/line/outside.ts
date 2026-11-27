@@ -69,8 +69,7 @@ export const Outside = {
         },
 
         solveBinaries(binaries: number[], fullBinary: number, hintValue: number, parameters: any[]): void {
-            let digitsRepeat: boolean = parameters[0];
-            // TODO investigate whether this could be solved more if digitsRepeat === false;
+            // TODO investigate whether this could be solved more if digitsRepeat (parameters[0]) === false;
             let first = Math.floor(hintValue / 10000);
             let second = Math.floor((hintValue % 10000) / 100);
             let third = hintValue % 100;

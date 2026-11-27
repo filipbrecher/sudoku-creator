@@ -8,7 +8,6 @@ function parityVariant(rule: "evenOrOdd" | "evenAndOdd" | "even" | "odd", constr
         let {sudoku, area, noGivens, levels, removePriority} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
-        let isForced: boolean;
         if (rule === "evenOrOdd") {
             solve = Parity.evenOdd.solve;
         } else if (rule === "evenAndOdd") {

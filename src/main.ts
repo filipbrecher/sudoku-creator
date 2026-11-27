@@ -129,7 +129,7 @@ export class Main {
             let sudoku = new Sudoku(7, 9);
             let fullBinary = 0b11111111;
 
-            let normalRegions = SudokuUtils.addNormalRegions(sudoku, [0, 0], fullBinary, 7, 9, "none");
+            SudokuUtils.addNormalRegions(sudoku, [0, 0], fullBinary, 7, 9, "none");
 
             // let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
             //sudoku = Variants.add(sudoku, "skyscraper", {area, height: 6, width: 6, normalRegions, digitsRepeat: true, hasHintPos: false, directions: RegionUtils.ALL_DIRS_DIAGONAL, noGivens: false, areForced: false});

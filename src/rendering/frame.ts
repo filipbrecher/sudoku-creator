@@ -10,7 +10,6 @@ export class Frame {
     public readonly cellHeight: number;
     public readonly cellWidth: number;
 
-    private table: HTMLTableElement;
     public squares: Square[][];
 
     constructor(state: State, table: HTMLTableElement, cellHeight: number, cellWidth: number) {
@@ -22,7 +21,6 @@ export class Frame {
         this.cellHeight = cellHeight;
         this.cellWidth = cellWidth
 
-        this.table = table;
         this.squares = [];
 
         let renderScope = state.sudoku.renderScope;

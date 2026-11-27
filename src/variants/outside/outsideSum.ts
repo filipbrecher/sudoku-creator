@@ -82,7 +82,7 @@ export const OutsideSumVariants = {
         names: {en: "outside sum", cz: "vnější součty"},
         canHaveNoGivens: true,
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, diagonalHintPos, areForced} = ctx;
+            let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
             let outsideRegs: number[][];
             // can be funky if rules with Normal.display repeat digits but digitsRepeat is false and vice versa
             let outlinedRegions = [];
@@ -129,7 +129,6 @@ export const OutsideSumVariants = {
             regions = outsideRegs;
             let diagonalRegsCount = diagonalRegions.length;
             diagonalRegions = [];
-            diagonalHintPos = [];
             for (let i = 0; i < diagonalRegsCount; i++) {
                 diagonalRegions.push(regions.pop()!);
             }

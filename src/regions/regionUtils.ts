@@ -1163,7 +1163,6 @@ export class RegionUtils {
 
     public static getOffsetRegionsForArea(ids: number[], masterWidth: number, fillInPercent: number): number[][] {
         let regions: number[][] = [];
-        let rows = RegionUtils.getGridlinesForArea(ids, masterWidth, RegionUtils.RIGHT);
         let idsToTry = ArrayUtils.createArray1dIncremented(ids.length, 0, 1);
         ArrayUtils.shuffle(idsToTry);
         let i = -1;

@@ -13,7 +13,7 @@ export const StarProductVariants = {
         requiresTask: true,
         keepsGivens: true,
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, diagonalHintPos, orthogonals} = ctx;
+            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, orthogonals} = ctx;
             let triesLeft: number;
             let copy: Sudoku;
             let flattenedDirs: number;
@@ -83,7 +83,6 @@ export const StarProductVariants = {
             }
             // DOESN'T WORK WITH DIAGONAL REGIONS
             diagonalRegions = [];
-            diagonalHintPos = [];
             return emptyClueRegions(sudoku, noGivens, regions, diagonalRegions);
         },
     },

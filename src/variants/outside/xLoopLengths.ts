@@ -7,7 +7,7 @@ export const XLoopLengthsVariants = {
         placement: "outside",
         names: {en: "lengths of X loops", cz: "délky X cyklů"},
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, digitsRepeat, noGivens, levels, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
+            let {sudoku, digitsRepeat, noGivens, levels, regions, diagonalRegions, hintPos, hasHintPos, areForced} = ctx;
             if (digitsRepeat) {
                 throw "xLoopLengths cannot be added in sudoku, where digits can repeat.";
             }
@@ -21,7 +21,6 @@ export const XLoopLengthsVariants = {
             }, {hintPos});
             // DOESN'T WORK WITH DIAGONAL REGIONS
             diagonalRegions = [];
-            diagonalHintPos = [];
             return emptyClueRegions(sudoku, noGivens, regions, diagonalRegions);
         },
     },
