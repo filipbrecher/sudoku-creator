@@ -6,7 +6,7 @@ import { LineRegions } from "../regions/lines.js";
 import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 
-// Hand-made consecutive sudokus.
+// Consecutive sudokus with random consecutive lines.
 export const ConsecutivePuzzles = {
     line66region23(): Sudoku {
         let sudoku = new Sudoku(6, 6);

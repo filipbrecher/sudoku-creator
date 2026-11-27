@@ -1,0 +1,16 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj2-roundTwo",
+  "puzzles": [
+    {"file": "data/puzzles/tournaments/turnaj2-roundTwo-1.json"},
+    {"file": "data/puzzles/tournaments/turnaj2-roundTwo-2.json"},
+    {"file": "data/puzzles/tournaments/turnaj2-roundTwo-3.json"},
+    {"recipe": {"generator": "normal.withSetGivens", "args": [9, 511, 3, 3, false, false, [1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1]]}},
+    {"recipe": {"generator": "normal.withSetGivens", "args": [9, 511, 3, 3, true, false, [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]]}},
+    {"recipe": {"generator": "nonstandard.multidimensional", "args": [3, 3, false]}},
+    {"recipe": {"generator": "nonstandard.lowerUpperEstimate", "args": [6, "irregular", 6, 6, false, false]}},
+    {"recipe": {"generator": "nonstandard.duodoku", "args": [6, true, 2, 3]}},
+    {"recipe": {"generator": "nonstandard.halvedSquares", "args": [4, false]}}
+  ]
+}

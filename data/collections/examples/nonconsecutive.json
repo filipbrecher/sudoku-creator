@@ -1,0 +1,15 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "nonconsecutive",
+  "puzzles": [
+    {"file": "data/puzzles/nonconsecutive/rows99region33.json"},
+    {"file": "data/puzzles/nonconsecutive/regions66region23.json"},
+    {"file": "data/puzzles/nonconsecutive/diagonally99.json"},
+    {"file": "data/puzzles/nonconsecutive/diagonally66.json"},
+    {"file": "data/puzzles/nonconsecutive/diagonallyDownRight99region33.json"},
+    {"file": "data/puzzles/nonconsecutive/diagonallyDownRight66region23.json"},
+    {"file": "data/puzzles/nonconsecutive/knight66region23.json"},
+    {"file": "data/puzzles/nonconsecutive/camel99.json"}
+  ]
+}

@@ -16,13 +16,25 @@ npm start
 `npm start` compiles the TypeScript in watch mode and serves the page at http://localhost:8080 (or the next free
 port; set `PORT` to choose one). Open it, wait for the puzzles to generate and print the page.
 
-What gets printed is chosen in `Main.main` (`src/main.ts`): uncomment a line like
+What gets printed is chosen in `Main.main` (`src/main.ts`), by the collection it prints:
 
 ```ts
-printer.nextSudoku = Puzzles.basic({size: 6, variants: "killer", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+Main.printCollection("data/collections/tournaments/turnaj4-roundTwo.json");
 ```
 
-or call one of the prepared batches (`PuzzleBatches`, `Tournaments`).
+A collection (`data/collections/`) is a list of puzzles, each a puzzle file or a recipe:
+
+```json
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "my puzzles",
+  "puzzles": [
+    {"file": "data/puzzles/figural/beer10x10.json"},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "killer", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}}
+  ]
+}
+```
 
 Other commands:
 
@@ -46,11 +58,16 @@ The tests build every case in `test/cases.js` with a fixed random seed and compa
   killer cage).
 - **Variants** (`src/variants/`) place constraints in an area of a puzzle, e.g. random killer cages or the
   skyscraper hints around the grid. They are added by name: `Variants.add(sudoku, "killer", ...)`.
-- **Puzzles** (`src/puzzles/`) build whole puzzles: `Puzzles.basic` (a sudoku with any variants), mashups, samurai,
-  four connected sudokus and nonstandard puzzles.
+- **Puzzles** (`src/puzzles/`) generate whole puzzles: `Puzzles.basic` (a sudoku with any variants), mashups,
+  samurai, four connected sudokus and nonstandard puzzles.
 - **Building.** A `Sudoku` gets its cells (`updateBoardPreset("fullBinary", ...)`) and clues (`addClue`, `addClues`
   with a constraint's `solve`). `Builder.build` then makes a solution and removes numbers and clues while the task
   can still be solved. The strategy levels (`src/engine/levels.ts`) say how hard that solving may be.
+- **Files.** A puzzle file (`src/storage/puzzleFile.ts`) has a puzzle's definition (the grid, its clues and the
+  build settings) and optionally its solution and task; `PuzzleFiles.build` builds whatever a file doesn't have yet.
+  Files name functions by the stable names in `src/storage/registry.ts`. A recipe runs a generator (a `Puzzles`
+  function) with its arguments, and a collection lists puzzle files and recipes. The hand-made puzzles are files in
+  `data/puzzles/`; the generators are code in `src/puzzles/`.
 - **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
 - **Errors and the log.** Errors are `SudokuError`s with a kind (`InvalidArgument`, `Unsupported`, `Require`,
   `Internal`). What happens while building goes to `Log`: only warnings are printed to the console; in the browser
@@ -61,17 +78,19 @@ The tests build every case in `test/cases.js` with a fixed random seed and compa
 ```
 src/
   main.ts          what gets printed (Main.main)
-  collections/     prepared batches of puzzles and tournament rounds
   constraints/     the solving building blocks, by clue shape (cell, pair, quad, line, region)
   engine/          the Builder, the Solver and the strategy levels
   model/           Sudoku, Clue, Hint, State and helpers for adding sudoku grids
   puzzles/         the puzzle factories (Puzzles)
   regions/         generating cell regions: directions, shapes, lines, cages, ...
   rendering/       drawing the sudokus and printing pages
+  storage/         puzzle files, recipes, collections and the registry of names
   utils/           array, bit and drawing helpers
   variants/        placing constraints in an area, by clue shape (+ outside clues)
   vendor/          region-creator (irregular regions), from github.com/filipbrecher/region-creator
-test/              the regression tests
+data/puzzles/      puzzle files (the hand-made puzzles)
+data/collections/  collections: the former batches and tournament rounds, and examples of every generator
+test/              the regression tests (test/files: puzzle files for them)
 tools/start.js     the npm start script
 css/, images/      the page's styles and icon
 ```

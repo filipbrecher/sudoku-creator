@@ -5,7 +5,7 @@ import { SudokuUtils } from "../model/sudokuUtils.js";
 import { PalindromeRegions } from "../regions/palindrome.js";
 import { Shapes } from "../regions/shapes.js";
 
-// Hand-made palindrome sudokus with long lines.
+// Palindrome sudokus with long random palindrome lines.
 export const PalindromePuzzles = {
     longestTry66region23(): Sudoku {
         let sudoku = new Sudoku(6, 6);

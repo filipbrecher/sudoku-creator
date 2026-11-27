@@ -1,15 +1,10 @@
 {
-  "PuzzleBatches.create.regionAndLineSmall66(2)": {
+  "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/regionAndLineSmall66.json\")), path => file(\"../../\" + path))": {
     "hash": "66e80af4e062466e",
     "puzzles": 12,
     "built": 12
   },
-  "PuzzleBatches.create.forSimon()": {
-    "hash": "2b85948af40f1721",
-    "puzzles": 0,
-    "built": 0
-  },
-  "PuzzleBatches.create.japaneseArrows(2)": {
+  "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/japaneseArrows.json\")), path => file(\"../../\" + path))": {
     "hash": "1f92d90047332208",
     "puzzles": 13,
     "built": 13
@@ -1141,22 +1136,27 @@
     "puzzles": 1,
     "built": 1
   },
+  "Recipes.run({generator: \"mashup.threeSideBySide6x6\", args: [\"killerRepeat\", \"japaneseArrowDiagonal\", \"extraRegion\", \"sum.digitsRepeat\", \"sum.inOneCellGap\", \"sum\"]})": {
+    "hash": "c00d0e04e8d4a0fc",
+    "puzzles": 1,
+    "built": 1
+  },
   "CollectionFiles.build(CollectionFiles.read(file(\"collection.json\")), path => file(\"../../\" + path))": {
     "hash": "b9487e76c4fae62f",
     "puzzles": 3,
     "built": 3
   },
-  "PuzzleBatches.create.fourConnected(1, 2, true)": {
-    "hash": "e72da780f6dee205",
+  "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/fourConnected.json\")), path => file(\"../../\" + path))": {
+    "hash": "a59f81a847bb73f2",
     "puzzles": 2,
     "built": 2
   },
-  "PuzzleBatches.create.small66(2)": {
+  "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/small66.json\")), path => file(\"../../\" + path))": {
     "hash": "7cfb35a05b24bf6f",
     "puzzles": 14,
     "built": 14
   },
-  "PuzzleBatches.create.antiVariants(2)": {
+  "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/antiVariants.json\")), path => file(\"../../\" + path))": {
     "hash": "de96d6b7fde33d3f",
     "puzzles": 24,
     "built": 24

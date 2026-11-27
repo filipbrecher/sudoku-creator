@@ -1,0 +1,9 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj1-roundFive",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "region", "subHeight": 2, "subWidth": 3, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "regionType": "region", "subHeight": 3, "subWidth": 3, "levels": {"normal": "singles"}}]}}
+  ]
+}

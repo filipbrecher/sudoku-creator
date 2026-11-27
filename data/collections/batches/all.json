@@ -1,0 +1,19 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "all",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["sumThenDifference"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["quadSum"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["countTheOddOnes"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["skyscraperFirstHidden"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["fullOrHalf"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["japaneseArrowDiagonal"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["evenAndOdd"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["fortress"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["difference"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["productInASquare"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["secondSeenSameParity"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["outsideSumOfTwo"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "solutionTries": 1000, "levels": {"solver": "child"}}]}}
+  ]
+}

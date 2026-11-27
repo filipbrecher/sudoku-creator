@@ -1,0 +1,14 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "normal",
+  "puzzles": [
+    {"file": "data/puzzles/normal/_99region33BruteforceTest.json"},
+    {"file": "data/puzzles/normal/_99region33removePrioritiesTest.json"},
+    {"recipe": {"generator": "normal.irregularBySolutionCount", "args": [4, 1]}},
+    {"recipe": {"generator": "normal.irregularBySolutionCount", "args": [5, 1]}},
+    {"recipe": {"generator": "normal.irregularBySolutionCount", "args": [6, 1]}},
+    {"recipe": {"generator": "normal.irregularBySolutionCount", "args": [6, 1]}},
+    {"file": "data/puzzles/normal/testing.json"}
+  ]
+}

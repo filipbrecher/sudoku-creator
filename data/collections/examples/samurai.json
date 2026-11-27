@@ -1,0 +1,16 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "samurai",
+  "puzzles": [
+    {"file": "data/puzzles/samurai/surplusDeficit.json"},
+    {"recipe": {"generator": "samurai.custom", "args": [4, 3]}},
+    {"file": "data/puzzles/samurai/_66666region23_32.json"},
+    {"file": "data/puzzles/samurai/_99699.json"},
+    {"file": "data/puzzles/samurai/_6666Circle.json"},
+    {"file": "data/puzzles/samurai/_66444Circle.json"},
+    {"file": "data/puzzles/samurai/stretched6666.json"},
+    {"file": "data/puzzles/samurai/stretched9999.json"},
+    {"file": "data/puzzles/samurai/skyscraperMiddleRecursion9999region33.json"}
+  ]
+}

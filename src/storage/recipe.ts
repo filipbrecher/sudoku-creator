@@ -1,6 +1,6 @@
 import { SudokuError } from "../errors.js";
 import { Sudoku } from "../model/sudoku.js";
-import { GeneratorNames } from "./registry.js";
+import { GeneratorNames } from "./generators.js";
 
 // How a puzzle is generated: a generator (by its name in GeneratorNames) and its arguments, which must be JSON.
 // Running a recipe again makes another puzzle like it, not the same one.

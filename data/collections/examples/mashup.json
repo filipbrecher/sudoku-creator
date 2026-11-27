@@ -1,0 +1,14 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "mashup",
+  "puzzles": [
+    {"file": "data/puzzles/mashup/ultimate16_9_6_4.json"},
+    {"recipe": {"generator": "mashup.clones6_s", "args": []}},
+    {"recipe": {"generator": "mashup.killer6_s", "args": []}},
+    {"file": "data/puzzles/mashup/differentBinary6_4.json"},
+    {"file": "data/puzzles/mashup/sizes99to11.json"},
+    {"file": "data/puzzles/mashup/sizes99to11n2.json"},
+    {"file": "data/puzzles/mashup/fiveConnectedSimon.json"}
+  ]
+}

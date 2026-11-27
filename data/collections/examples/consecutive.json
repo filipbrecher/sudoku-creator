@@ -1,0 +1,9 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "consecutive",
+  "puzzles": [
+    {"recipe": {"generator": "consecutive.line66region23", "args": []}},
+    {"recipe": {"generator": "consecutive.line99region33", "args": []}}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "smallXLoopLengths",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 2, "noGivens": true, "outsideCluesAreForced": false, "levels": {"solver": "bruteforce"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 2, "noGivens": true, "outsideCluesAreForced": false, "levels": {"solver": "bruteforce"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 2, "noGivens": true, "outsideCluesAreForced": false, "levels": {"solver": "bruteforce"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 2, "noGivens": true, "outsideCluesAreForced": false, "levels": {"solver": "bruteforce"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000, "levels": {"solver": "bruteforce"}, "require": [{"solver": "bruteforce"}]}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000, "levels": {"solver": "bruteforce"}, "require": [{"solver": "bruteforce"}]}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "xLoopLengths", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false, "diagonalOutsideClues": false, "solutionTries": 10000, "levels": {"solver": "bruteforce"}, "require": [{"solver": "bruteforce"}]}]}}
+  ]
+}

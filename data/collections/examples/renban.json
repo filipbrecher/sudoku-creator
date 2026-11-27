@@ -1,0 +1,8 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "renban",
+  "puzzles": [
+    {"file": "data/puzzles/renban/custom66region23.json"}
+  ]
+}

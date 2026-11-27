@@ -1,0 +1,16 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "xSkyscraperVisible",
+  "puzzles": [
+    {"recipe": {"generator": "xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce", "args": []}},
+    {"file": "data/puzzles/xSkyscraperVisible/topLeft66region23.json"},
+    {"recipe": {"generator": "xSkyscraperVisible.noClues66IrregularRegion", "args": []}},
+    {"file": "data/puzzles/xSkyscraperVisible/noClues66region23Diagonal.json"},
+    {"file": "data/puzzles/xSkyscraperVisible/noClues55.json"},
+    {"file": "data/puzzles/xSkyscraperVisible/noClues55Diagonal.json"},
+    {"file": "data/puzzles/xSkyscraperVisible/noClues44region22.json"},
+    {"file": "data/puzzles/xSkyscraperVisible/noClues44.json"},
+    {"file": "data/puzzles/xSkyscraperVisible/quadrupleSkyscraperRecursionQuadruple66region23.json"}
+  ]
+}

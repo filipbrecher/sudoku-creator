@@ -1,0 +1,31 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "antiVariants",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "diagonal", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": 5, "variants": "antiferz", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": 5, "variants": "antiking", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antiking", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antiknight", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "anticamel", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antignu", "regionType": "none"}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antielephant", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antigiraffe", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antizebra", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antibison", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antiantelope", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "regionType": "region", "subHeight": 3, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "diagonal", "regionType": "region", "subHeight": 3, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antiking", "regionType": "region", "subHeight": 3, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antiknight", "regionType": "region", "subHeight": 3, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "anticamel", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 2000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antielephant", "regionType": "region", "subHeight": 3, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antikangaroo", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 1000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antigiraffe", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 500}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antizebra", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 1000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antibison", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 500}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antiantelope", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 500}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "antiwizard", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 500}]}}
+  ]
+}

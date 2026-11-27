@@ -1,0 +1,18 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "forMisa",
+  "puzzles": [
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 2, 5, 1000, false]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 2, 5, 1000, false]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 2, 5, 1000, false]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 2, 5, 1000, false]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 2, 5, 1000, false]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 2, 5, 1000, false]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [4, 4, 5000, 2, 3]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [4, 4, 5000, 2, 3]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [5, 5, 5000, 5, 4]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [5, 5, 5000, 5, 4]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [5, 10, 5000, 10, 4]}}
+  ]
+}

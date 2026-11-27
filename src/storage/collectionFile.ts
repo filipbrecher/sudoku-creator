@@ -35,7 +35,7 @@ export class CollectionFiles {
 
     // one entry per line
     public static write(collection: CollectionFile): string {
-        const puzzles = collection.puzzles.map(entry => "    " + JSON.stringify(entry)).join(",\n");
+        const puzzles = collection.puzzles.map(entry => "    " + inline(entry)).join(",\n");
         return `{\n  "format": ${JSON.stringify(collection.format)},\n  "version": ${collection.version},\n`
             + `  "name": ${JSON.stringify(collection.name)},\n  "puzzles": [\n${puzzles}\n  ]\n}\n`;
     }
@@ -69,4 +69,16 @@ export class CollectionFiles {
         }
         return sudokus;
     }
+}
+
+// JSON on one line, with spaces after commas and colons
+function inline(value: unknown): string {
+    if (Array.isArray(value)) {
+        return "[" + value.map(inline).join(", ") + "]";
+    }
+    if (value !== null && typeof value === "object") {
+        const object = <{[key: string]: unknown}>value;
+        return "{" + Object.keys(object).map(key => JSON.stringify(key) + ": " + inline(object[key])).join(", ") + "}";
+    }
+    return JSON.stringify(value);
 }

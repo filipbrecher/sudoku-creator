@@ -1,0 +1,52 @@
+{
+  "format": "sudoku-creator/puzzle",
+  "version": 1,
+  "name": "9) (3 ³ ↋ ③ ⑶ ३) tři - 3 body",
+  "definition": {
+    "height": 6,
+    "width": 6,
+    "cells": [1, 2, 3, 4, 5, 6],
+    "taskCells": [
+      "hidden", "hidden", "given", "given", "hidden", "hidden",
+      "hidden", "given", "hidden", "hidden", "given", "hidden",
+      "hidden", "hidden", "hidden", "given", "hidden", "hidden",
+      "hidden", "hidden", "hidden", "hidden", "given", "hidden",
+      "hidden", "given", "hidden", "hidden", "given", "hidden",
+      "hidden", "hidden", "given", "given", "hidden", "hidden"
+    ],
+    "clues": [
+      {"solve": "normal", "region": [0, 1, 2, 3, 4, 5], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [6, 7, 8, 9, 10, 11], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [12, 13, 14, 15, 16, 17], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [18, 19, 20, 21, 22, 23], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [24, 25, 26, 27, 28, 29], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [30, 31, 32, 33, 34, 35], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [0, 6, 12, 18, 24, 30], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [1, 7, 13, 19, 25, 31], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [2, 8, 14, 20, 26, 32], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [3, 9, 15, 21, 27, 33], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [4, 10, 16, 22, 28, 34], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [5, 11, 17, 23, 29, 35], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [0, 1, 2, 6, 7, 8], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [3, 4, 5, 9, 10, 11], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [12, 13, 14, 18, 19, 20], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [15, 16, 17, 21, 22, 23], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [24, 25, 26, 30, 31, 32], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [27, 28, 29, 33, 34, 35], "levels": {"normal": "triples"}, "default": true, "forced": true}
+    ],
+    "displays": [
+      {"display": "border.area", "region": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]}
+    ],
+    "numberDisplays": [
+      {"display": "default.mapped", "region": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], "parameters": ["3", "³", "↋", "③", "⑶", "३"]}
+    ],
+    "build": {
+      "levels": {"normal": "triples"},
+      "tries": {
+        "solution": 10000,
+        "taskPerSolution": 1,
+        "task": 10000
+      }
+    }
+  }
+}

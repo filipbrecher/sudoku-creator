@@ -4,9 +4,8 @@
 export const cases = {
     // under 5 s each; run by `npm test`
     fast: [
-        "PuzzleBatches.create.regionAndLineSmall66(2)",
-        "PuzzleBatches.create.forSimon()",
-        "PuzzleBatches.create.japaneseArrows(2)",
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/regionAndLineSmall66.json\")), path => file(\"../../\" + path))",
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/japaneseArrows.json\")), path => file(\"../../\" + path))",
         "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/normal/_99region33BruteforceTest.json\")))",
         "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/normal/_99region33removePrioritiesTest.json\")))",
         "Puzzles.normal.irregularBySolutionCount(4, 1)",
@@ -236,14 +235,15 @@ export const cases = {
         // recipes and collections (the paths in a collection are from the project's root)
         "Recipes.run({generator: \"basic\", args: [{size: 4, variants: \"kropki\", regionType: \"region\", subHeight: 2, subWidth: 2}]})",
         "Recipes.run({generator: \"nonstandard.parquet\", args: [6]})",
+        "Recipes.run({generator: \"mashup.threeSideBySide6x6\", args: [\"killerRepeat\", \"japaneseArrowDiagonal\", \"extraRegion\", \"sum.digitsRepeat\", \"sum.inOneCellGap\", \"sum\"]})",
         "CollectionFiles.build(CollectionFiles.read(file(\"collection.json\")), path => file(\"../../\" + path))",
     ],
 
     // 5-60 s each; run by `npm run test:slow`
     slow: [
-        "PuzzleBatches.create.fourConnected(1, 2, true)",
-        "PuzzleBatches.create.small66(2)",
-        "PuzzleBatches.create.antiVariants(2)",
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/fourConnected.json\")), path => file(\"../../\" + path))",
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/small66.json\")), path => file(\"../../\" + path))",
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/antiVariants.json\")), path => file(\"../../\" + path))",
         "Puzzles.nonstandard.lowerUpperEstimate(9, \"region\", 3, 3, true, false)",
         "Puzzles.nonstandard.lowerUpperEstimate(9, \"region\", 3, 3, false, false)",
         "Puzzles.nonstandard.suguru(30, 30, 6, 8, 100, true)",
@@ -306,9 +306,9 @@ export const cases = {
 
     // too slow for a test (time measured once on a fast machine); not run, listed so they aren't forgotten
     tooSlow: [
-        "PuzzleBatches.create.forMisa()", // 101 s
-        "PuzzleBatches.create.all(9, 12, true, false, false, true, true)", // 144 s
-        "PuzzleBatches.create.variants(2)", // over 150 s
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/forMisa.json\")), path => file(\"../../\" + path))", // 101 s
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/all.json\")), path => file(\"../../\" + path))", // 144 s
+        "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/variants.json\")), path => file(\"../../\" + path))", // over 150 s
         "Puzzles.normal.irregularBySolutionCount(6, 1)", // 70 s
         "Puzzles.nonstandard.doubleSkyscraper(5, 1)", // over 150 s
         "Puzzles.nonstandard.suguru(15, 15, 3, 5, 500)", // over 150 s

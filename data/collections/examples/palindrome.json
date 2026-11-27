@@ -1,0 +1,11 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "palindrome",
+  "puzzles": [
+    {"recipe": {"generator": "palindrome.longestTry66region23", "args": []}},
+    {"recipe": {"generator": "palindrome.longLong66region23", "args": []}},
+    {"recipe": {"generator": "palindrome.long66region23", "args": []}},
+    {"recipe": {"generator": "palindrome.long99region33", "args": []}}
+  ]
+}

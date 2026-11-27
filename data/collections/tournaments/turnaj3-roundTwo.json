@@ -1,0 +1,18 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj3-roundTwo",
+  "puzzles": [
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-1.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-2.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-3.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-4.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-5.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-6.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-7.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-8.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-9.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-10.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundTwo-11.json"}
+  ]
+}

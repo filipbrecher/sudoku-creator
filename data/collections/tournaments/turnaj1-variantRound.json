@@ -1,0 +1,19 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj1-variantRound",
+  "puzzles": [
+    {"recipe": {"generator": "nonstandard.doubleSkyscraper", "args": [5, 1]}},
+    {"recipe": {"generator": "nonstandard.halvedSquares", "args": [6]}},
+    {"recipe": {"generator": "nonstandard.splitSquares", "args": [6]}},
+    {"recipe": {"generator": "nonstandard.nonconsecutiveSpiral", "args": [9]}},
+    {"recipe": {"generator": "nonstandard.parquet", "args": [9, false]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [5, 5, 1, 5, 1000]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 2, 6, 1000]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [4, 4, 2000, 1, 3]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [6, 6, 2000, 1, 3]}},
+    {"recipe": {"generator": "nonstandard.shifted", "args": [9]}},
+    {"file": "data/puzzles/figural/beer10x10.json"},
+    {"file": "data/puzzles/figural/mario16x12.json"}
+  ]
+}

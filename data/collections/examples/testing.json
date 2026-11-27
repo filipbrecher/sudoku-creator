@@ -1,0 +1,9 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "testing",
+  "puzzles": [
+    {"file": "data/puzzles/testing/_66Irreg.json"},
+    {"recipe": {"generator": "testing.onlyOutline", "args": [6, 6, 2, 3]}}
+  ]
+}

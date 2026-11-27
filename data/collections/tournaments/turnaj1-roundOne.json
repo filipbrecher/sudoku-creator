@@ -1,0 +1,25 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj1-roundOne",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "irregular", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "scattered", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "thermometerUnoriented", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": ["offset", "quadruple"], "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "solutionTries": 1000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "detection", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": [1, 2, 3, 6, 7, 8], "variants": "romanIntersection", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "clockface", "regionType": "region", "subHeight": 2, "subWidth": 3, "solutionTries": 1000, "givens": 1}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "killer", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "skyscraperFirstHidden", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "secondSeenEvenSecondOdd", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "outsideCluesAreForced": false}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "starProduct", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "regionType": "region", "subHeight": 3, "subWidth": 3, "levels": {"normal": "triples"}, "require": [{"normal": "doubles"}]}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "clone", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "geometricSequence", "regionType": "irregular", "subHeight": 3, "subWidth": 3, "noGivens": true, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "xPositionValue", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": true, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "nextToBiggest", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "countDifferentOnes", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "levels": {"normal": "singles"}}]}}
+  ]
+}

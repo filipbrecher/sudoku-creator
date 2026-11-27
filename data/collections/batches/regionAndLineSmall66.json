@@ -1,0 +1,19 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "regionAndLineSmall66",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "diagonal", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "renban", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "killer", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "palindrome", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "arithmeticSequence", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "sumArrow", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": ["palindrome", "sumArrow"], "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": ["palindrome", "arithmeticSequence"], "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": ["renban", "arithmeticSequence"], "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": ["renban", "palindrome"], "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": ["renban", "sumArrow"], "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}}
+  ]
+}

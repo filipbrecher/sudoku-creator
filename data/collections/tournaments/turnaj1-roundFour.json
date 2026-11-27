@@ -1,0 +1,10 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj1-roundFour",
+  "puzzles": [
+    {"recipe": {"generator": "mashup.clump19x19", "args": []}},
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}},
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}}
+  ]
+}

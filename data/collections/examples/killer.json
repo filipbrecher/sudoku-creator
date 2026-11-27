@@ -1,0 +1,11 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "killer",
+  "puzzles": [
+    {"recipe": {"generator": "killer.noClues99IrregularRegion", "args": []}},
+    {"recipe": {"generator": "killer.noClues99region33", "args": []}},
+    {"recipe": {"generator": "killer.customDonut99region33", "args": []}},
+    {"recipe": {"generator": "killer.customHoles99region33", "args": []}}
+  ]
+}

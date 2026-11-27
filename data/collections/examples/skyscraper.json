@@ -1,0 +1,13 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "skyscraper",
+  "puzzles": [
+    {"file": "data/puzzles/skyscraper/nonconsecutiveHints66region23.json"},
+    {"file": "data/puzzles/skyscraper/recursionTopLeft66region23.json"},
+    {"file": "data/puzzles/skyscraper/recursion99region33.json"},
+    {"file": "data/puzzles/skyscraper/recursion66region23.json"},
+    {"file": "data/puzzles/skyscraper/recursion44region22.json"},
+    {"recipe": {"generator": "skyscraper.renbanRegionsInHintsRecursion66region23", "args": []}}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "small66",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "none"}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "diagonal", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "regionType": "irregular"}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "killer", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antiking", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "antiknight", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "nonconsecutive", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "consecutive", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "skyscraper", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "XV", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "quotient", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}},
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}}
+  ]
+}

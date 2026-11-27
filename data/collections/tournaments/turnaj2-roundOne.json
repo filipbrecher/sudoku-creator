@@ -1,0 +1,22 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj2-roundOne",
+  "puzzles": [
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "offset", "regionType": "irregular", "solutionTries": 500, "givens": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "differencePyramid", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "skyscraperFirstHidden", "regionType": "none", "noGivens": true, "outsideCluesAreForced": false}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": ["even", "difference"], "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true}]}},
+    {"file": "data/puzzles/tournaments/turnaj2-roundOne-1.json"},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": [1, 2, 3, 4, 8, 16], "variants": "kropki", "regionType": "region", "subHeight": 2, "subWidth": 3, "givens": 5}]}},
+    {"recipe": {"generator": "nonstandard.lowerUpperEstimate", "args": [9, "region", 3, 3, false, false]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "neighbors2", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": true, "diagonalOutsideClues": true, "solutionTries": 1000, "levels": {"solver": "child"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": ["countDifferentOnes", "killerRepeat"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "solutionTries": 1000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "renban", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "solutionTries": 1000}]}},
+    {"file": "data/puzzles/tournaments/turnaj2-roundOne-2.json"},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "starProduct", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": true, "solutionTries": 1000}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "binarySize": [2, 3, 4, 9, 10, 11, 12, 13, 14], "variants": ["mines", "nonconsecutive"], "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 20000, "givens": 8}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "childSudoku", "regionType": "region", "subHeight": 3, "subWidth": 3, "noGivens": false, "solutionTries": 1000, "levels": {"solver": "child", "normal": "singles"}}]}},
+    {"file": "data/puzzles/tournaments/turnaj2-roundOne-3.json"}
+  ]
+}

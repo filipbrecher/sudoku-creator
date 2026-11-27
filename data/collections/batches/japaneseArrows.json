@@ -1,0 +1,20 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "japaneseArrows",
+  "puzzles": [
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [1, 10, 200, 1, 6]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [2, 10, 1000, 1, 5]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [3, 10, 3000, 2, 4]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [4, 10, 20000, 3, 4]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [5, 5, 1000, 1, 3]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [5, 10, 1000, 5, 4]}},
+    {"recipe": {"generator": "nonstandard.japaneseArrows", "args": [7, 7, 30000, 5, 4]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "variants": "japaneseArrowDiagonal", "regionType": "region", "subHeight": 2, "subWidth": 2}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "variants": "japaneseArrowDiagonal", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "variants": "japaneseArrowDiagonal", "regionType": "region", "subHeight": 3, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "binarySize": 3, "variants": "japaneseArrowAllDirs", "regionType": "region", "subHeight": 2, "subWidth": 2}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": 5, "variants": "japaneseArrowAllDirs", "regionType": "region", "subHeight": 2, "subWidth": 3}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "binarySize": 8, "variants": "japaneseArrowAllDirs", "regionType": "region", "subHeight": 3, "subWidth": 3}]}}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj2-roundFive",
+  "puzzles": [
+    {"file": "data/puzzles/tournaments/turnaj2-roundFive-1.json"},
+    {"recipe": {"generator": "basic", "args": [{"size": 9, "regionType": "region", "subHeight": 3, "subWidth": 3, "levels": {"normal": "singles"}}]}}
+  ]
+}

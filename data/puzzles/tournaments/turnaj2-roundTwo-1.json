@@ -1,0 +1,44 @@
+{
+  "format": "sudoku-creator/puzzle",
+  "version": 1,
+  "name": "1) (↖↗↘↙) šipkové - 1 bod",
+  "definition": {
+    "height": 4,
+    "width": 4,
+    "cells": [1, 2, 3, 4],
+    "taskCells": [
+      "hidden", "given", "hidden", "hidden",
+      "hidden", "hidden", "hidden", "given",
+      "given", "hidden", "hidden", "hidden",
+      "hidden", "hidden", "given", "hidden"
+    ],
+    "clues": [
+      {"solve": "normal", "region": [0, 1, 2, 3], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [4, 5, 6, 7], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [8, 9, 10, 11], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [12, 13, 14, 15], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [0, 4, 8, 12], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [1, 5, 9, 13], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [2, 6, 10, 14], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [3, 7, 11, 15], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [0, 1, 4, 5], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [2, 3, 6, 7], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [8, 9, 12, 13], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "display": "normal", "region": [10, 11, 14, 15], "levels": {"normal": "triples"}, "default": true, "forced": true}
+    ],
+    "displays": [
+      {"display": "border.area", "region": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}
+    ],
+    "numberDisplays": [
+      {"display": "default.mapped", "region": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "parameters": ["↖", "↗", "↘", "↙"]}
+    ],
+    "build": {
+      "levels": {"normal": "triples"},
+      "tries": {
+        "solution": 10000,
+        "taskPerSolution": 1,
+        "task": 10000
+      }
+    }
+  }
+}

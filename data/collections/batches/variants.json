@@ -1,0 +1,21 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "variants",
+  "puzzles": [
+    {"recipe": {"generator": "nonstandard.doubleSkyscraper", "args": [3]}},
+    {"recipe": {"generator": "nonstandard.doubleSkyscraper", "args": [4]}},
+    {"recipe": {"generator": "nonstandard.doubleSkyscraper", "args": [5]}},
+    {"recipe": {"generator": "nonstandard.doubleSkyscraper", "args": [6, 5]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [5, 5, 1, 4, 1000]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [5, 10, 2, 5, 1000]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 10, 3, 6, 1000]}},
+    {"recipe": {"generator": "nonstandard.suguru", "args": [10, 15, 3, 6, 1000]}},
+    {"recipe": {"generator": "nonstandard.shifted", "args": [4]}},
+    {"recipe": {"generator": "nonstandard.shifted", "args": [6]}},
+    {"recipe": {"generator": "nonstandard.shifted", "args": [9]}},
+    {"recipe": {"generator": "nonstandard.nonconsecutiveSpiral", "args": [5]}},
+    {"recipe": {"generator": "nonstandard.nonconsecutiveSpiral", "args": [6]}},
+    {"recipe": {"generator": "nonstandard.nonconsecutiveSpiral", "args": [9]}}
+  ]
+}

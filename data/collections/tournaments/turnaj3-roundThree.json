@@ -1,0 +1,21 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj3-roundThree",
+  "puzzles": [
+    {"file": "data/puzzles/tournaments/turnaj3-roundThree-1.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundThree-2.json"},
+    {"file": "data/puzzles/tournaments/turnaj3-roundThree-3.json"},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": [1, 2, 3, 4, 5, 7], "variants": "arithmeticSequence", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": true, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": 4, "variants": "antiferz", "regionType": "none", "noGivens": false, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": [1, 3, 5], "variants": "quadSum", "regionType": "region", "subHeight": 2, "subWidth": 3, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": [2, 3], "variants": "xSum", "regionType": "irregular", "noGivens": false, "outsideCluesAreForced": false}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": [1, 2, 3, 5, 8, 13], "variants": "firstPairOfSameParitySum", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": false, "outsideCluesAreForced": false, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "binarySize": [1, 3, 4, 7, 9], "variants": "prime", "regionType": "none", "noGivens": false, "outsideCluesAreForced": false, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "basic", "args": [{"size": 6, "binarySize": [1, 2, 3, 7, 8, 9], "variants": "offset", "regionType": "region", "subHeight": 2, "subWidth": 3, "noGivens": false, "levels": {"normal": "singles"}}]}},
+    {"recipe": {"generator": "mashup.threeSideBySide6x6", "args": ["killerRepeat", "japaneseArrowDiagonal", "extraRegion", "sum.digitsRepeat", "sum.inOneCellGap", "sum"]}},
+    {"recipe": {"generator": "figural.fish12x12", "args": []}},
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}},
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}}
+  ]
+}

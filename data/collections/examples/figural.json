@@ -1,0 +1,11 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "figural",
+  "puzzles": [
+    {"file": "data/puzzles/figural/beer10x10.json"},
+    {"file": "data/puzzles/figural/mario16x12.json"},
+    {"recipe": {"generator": "figural.fish12x12", "args": []}},
+    {"file": "data/puzzles/figural/knight16x16.json"}
+  ]
+}

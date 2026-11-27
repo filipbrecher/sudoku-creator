@@ -1,0 +1,9 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "turnaj2-roundThree",
+  "puzzles": [
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}},
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}}
+  ]
+}
