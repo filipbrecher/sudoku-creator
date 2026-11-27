@@ -1,11 +1,13 @@
 import { Tournaments } from "./collections/tournaments.js";
 import { ArithmeticSequence } from "./constraints/line/arithmeticSequence.js";
 import { Builder } from "./engine/builder.js";
+import { SudokuError } from "./errors.js";
 import { Sudoku } from "./model/sudoku.js";
 import { SudokuUtils } from "./model/sudokuUtils.js";
 import { NormalRegionType } from "./model/types.js";
 import { Puzzles } from "./puzzles/index.js";
 import { Printer } from "./rendering/printer.js";
+import { CollectionFiles } from "./storage/collectionFile.js";
 import { Renderer } from "./rendering/renderer.js";
 import { ArrayUtils } from "./utils/arrayUtils.js";
 import { GraphicUtils } from "./utils/graphicUtils.js";
@@ -196,6 +198,28 @@ export class Main {
         console.log("aft", deep);
         console.log("NEW time", (now - then) / 1000, "s");
 
+    }
+
+    // prints the puzzles of a collection file, by its path from the project's root (e.g. "data/collections/x.json"):
+    // the solutions once (if printSolution), then copyCount copies of the tasks
+    public static async printCollection(path: string, copyCount: number = 1, printSolution: boolean = true): Promise<void> {
+        const load = async (file: string): Promise<string> => {
+            const response = await fetch(file);
+            if ( !response.ok) {
+                throw new SudokuError("InvalidArgument", "Main.printCollection", `Can't load ${file} (${response.status}).`);
+            }
+            return response.text();
+        };
+        const collection = CollectionFiles.read(await load(path));
+        const texts = new Map<string, string>();
+        for (const file of CollectionFiles.paths(collection)) {
+            texts.set(file, await load(file));
+        }
+        const printer = new Printer();
+        for (const sudoku of CollectionFiles.build(collection, file => texts.get(file)!)) {
+            printer.nextSudoku = sudoku;
+        }
+        printer.printInBatches(copyCount, printSolution, true);
     }
 
     public static main() {

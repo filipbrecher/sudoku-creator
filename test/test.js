@@ -154,8 +154,10 @@ function runCase(scope, code) {
         const caseScope = {...scope, seed: seedRandom, file: name => fs.readFileSync(path.join(TEST_DIR, "files", name), "utf8")};
         const result = new Function(...Object.keys(caseScope), `return (${code});`)(...Object.values(caseScope));
         const sudokus = captured.slice();
-        if (result && result.clues && !sudokus.includes(result)) {
-            sudokus.push(result);
+        for (const sudoku of Array.isArray(result) ? result : [result]) { // a case can return a sudoku or a list of them
+            if (sudoku && sudoku.clues && !sudokus.includes(sudoku)) {
+                sudokus.push(sudoku);
+            }
         }
         snapshot = {sudokus: sudokus.map(snapshotSudoku)};
         for (const sudoku of sudokus) {

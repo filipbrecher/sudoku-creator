@@ -1131,6 +1131,21 @@
     "puzzles": 1,
     "built": 1
   },
+  "Recipes.run({generator: \"basic\", args: [{size: 4, variants: \"kropki\", regionType: \"region\", subHeight: 2, subWidth: 2}]})": {
+    "hash": "cea39e9f41bd2bb6",
+    "puzzles": 1,
+    "built": 1
+  },
+  "Recipes.run({generator: \"nonstandard.parquet\", args: [6]})": {
+    "hash": "8a42c37b797c84c9",
+    "puzzles": 1,
+    "built": 1
+  },
+  "CollectionFiles.build(CollectionFiles.read(file(\"collection.json\")), path => file(\"../../\" + path))": {
+    "hash": "b9487e76c4fae62f",
+    "puzzles": 3,
+    "built": 3
+  },
   "PuzzleBatches.create.fourConnected(1, 2, true)": {
     "hash": "e72da780f6dee205",
     "puzzles": 2,

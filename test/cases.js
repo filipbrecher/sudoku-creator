@@ -233,6 +233,10 @@ export const cases = {
         "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task-not-unique.json\")))",
         "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")))",
         "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), true)",
+        // recipes and collections (the paths in a collection are from the project's root)
+        "Recipes.run({generator: \"basic\", args: [{size: 4, variants: \"kropki\", regionType: \"region\", subHeight: 2, subWidth: 2}]})",
+        "Recipes.run({generator: \"nonstandard.parquet\", args: [6]})",
+        "CollectionFiles.build(CollectionFiles.read(file(\"collection.json\")), path => file(\"../../\" + path))",
     ],
 
     // 5-60 s each; run by `npm run test:slow`

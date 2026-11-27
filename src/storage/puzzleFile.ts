@@ -10,6 +10,7 @@ import { BinaryDisplay, ClueDisplay, ClueSolve, HintValues } from "../model/type
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { puzzleDefaults } from "./puzzleDefaults.js";
+import { Recipe } from "./recipe.js";
 import { DisplayNames, NumberDisplayNames, SolveNames } from "./registry.js";
 
 // The puzzle file: a puzzle's definition (the grid, its clues and what the builder should aim for), and optionally
@@ -24,13 +25,6 @@ import { DisplayNames, NumberDisplayNames, SolveNames } from "./registry.js";
 
 export const PUZZLE_FORMAT = "sudoku-creator/puzzle";
 export const PUZZLE_VERSION = 1;
-
-// how a puzzle was generated, so that another one like it can be made
-export type Recipe = {
-    generator: string,
-    args: unknown[],
-    seed?: number,
-};
 
 export type PuzzleClue = {
     solve: string, // a name from SolveNames
@@ -83,7 +77,7 @@ export type PuzzleFile = {
     format: typeof PUZZLE_FORMAT,
     version: number,
     name: string | null,
-    recipe?: Recipe,
+    recipe?: Recipe, // how the puzzle was generated, so that another one like it can be made
     definition: PuzzleDefinition,
     solution?: PuzzleState,
     task?: PuzzleState,

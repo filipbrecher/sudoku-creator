@@ -1,0 +1,10 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "test collection",
+  "puzzles": [
+    {"file": "test/files/thermometer-6x6.json"},
+    {"file": "test/files/killer-4x4-definition.json"},
+    {"recipe": {"generator": "basic", "args": [{"size": 4, "variants": "kropki", "regionType": "region", "subHeight": 2, "subWidth": 2}]}}
+  ]
+}
