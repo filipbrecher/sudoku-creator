@@ -4,10 +4,11 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
+import { SudokuError } from "../../errors.js";
 
 export function japaneseArrows(height: number, width: number, tries: number, maxBinaries: number = 1, minNumber: number = 2): Sudoku {
     if (height > 32 || width > 32) {
-        throw "Can't generate japanese arrows of size bigger than 32 in any direction.";
+        throw new SudokuError("Unsupported", "japaneseArrows", "Can't generate japanese arrows of size bigger than 32 in any direction.");
     }
     let sudoku = new Sudoku(height, width);
     sudoku.name = "japonské šipky";

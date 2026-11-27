@@ -4,6 +4,7 @@ import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
+import { SudokuError } from "../../errors.js";
 
 export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
     let sudoku: Sudoku;
@@ -297,7 +298,7 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             sudoku.updateLevels({normal: "triples"});
             break;
         default:
-            throw "Invalid parquet size: " + size;
+            throw new SudokuError("InvalidArgument", "parquet", "Invalid parquet size: " + size);
     }
     sudoku.name = "parkety";
     Builder.build(sudoku);

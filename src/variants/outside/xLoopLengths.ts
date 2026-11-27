@@ -1,6 +1,7 @@
 import { XLoopLengths } from "../../constraints/line/xLoopLengths.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
+import { SudokuError } from "../../errors.js";
 
 export const XLoopLengthsVariants = {
     xLoopLengths: {
@@ -9,7 +10,7 @@ export const XLoopLengthsVariants = {
         add(ctx: OutsideContext): Sudoku {
             let {sudoku, digitsRepeat, noGivens, levels, regions, diagonalRegions, hintPos, hasHintPos, areForced} = ctx;
             if (digitsRepeat) {
-                throw "xLoopLengths cannot be added in sudoku, where digits can repeat.";
+                throw new SudokuError("Unsupported", "XLoopLengthsVariants.xLoopLengths.add", "xLoopLengths cannot be added in sudoku, where digits can repeat.");
             }
             sudoku.addClues(regions, {
                 solve: XLoopLengths.solve,

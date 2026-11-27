@@ -6,6 +6,7 @@ import { CellContent } from "./cellContent.js";
 import { Frame } from "./frame.js";
 import { Square } from "./square.js";
 import { Style } from "./style.js";
+import { SudokuError } from "../errors.js";
 
 export class Display {
     
@@ -54,7 +55,7 @@ export class Display {
                 }
                 let bitCount = BinaryUtils.countBits32(square.binary);
                 if (parameters === null || parameters.length <= BinaryUtils.getLastBitShift(square.binary)) {
-                    throw "Cannot display mapped binary because parameters are either null or don't have a value for every bit of square.binary.";
+                    throw new SudokuError("InvalidArgument", "Display.binary.default.displayMapped", "Cannot display mapped binary because parameters are either null or don't have a value for every bit of square.binary.");
                 }
                 if (bitCount > 1 && square.binary === square.fullBinary) {
                     return;
@@ -194,7 +195,7 @@ export class Display {
                     let shift = BinaryUtils.getFirstBitShift(square.binary);
                     let shapes = <string[]>Display.binary.mokunarabe.shapes;
                     if (shift >= shapes.length) {
-                        throw "Shapes list out of range for mokunarabe binary display.";
+                        throw new SudokuError("InvalidArgument", "Display.binary.mokunarabe.display", "Shapes list out of range for mokunarabe binary display.");
                     }
                     let shape = shapes[shift];
                     let renderBorder = shape === Style.shape.circle || shape === Style.shape.square;

@@ -6,6 +6,7 @@ import { Sudoku } from "../model/sudoku.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
+import { SudokuError } from "../errors.js";
 
 export const XLoopLengthsPuzzles = {
     functions: {
@@ -116,7 +117,7 @@ export const XLoopLengthsPuzzles = {
 
     getHintCombinations(size: number, getSingle: boolean, getDouble: boolean, tryInitial: boolean, printAll: boolean): Sudoku[] {
         if (size < 2) {
-            throw "Can't call getHintCombinations in xLoopLengths function with size smaller than 2.";
+            throw new SudokuError("InvalidArgument", "XLoopLengthsPuzzles.getHintCombinations", "Can't call getHintCombinations in xLoopLengths function with size smaller than 2.");
         }
         let _this = XLoopLengthsPuzzles.functions;
         let hints: string[] = [];

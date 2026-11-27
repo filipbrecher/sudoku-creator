@@ -10,6 +10,7 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Variants } from "../variants/index.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { basic } from "./basic.js";
+import { SudokuError } from "../errors.js";
 
 export const NormalPuzzles = {
     _99region33removePrioritiesTest(): Sudoku {
@@ -60,7 +61,7 @@ export const NormalPuzzles = {
 
     withSetGivens(size: number, fullBinary: number, subHeight: number, subWidth: number, isDiagonal: boolean, taskRequire: boolean, taskDefaults: (number | null)[]): Sudoku {
         if (taskDefaults.length !== size**2) {
-            throw "taskDefaults length must be size**2 to generate normal.withSetGivens";
+            throw new SudokuError("InvalidArgument", "NormalPuzzles.withSetGivens", "taskDefaults length must be size**2 to generate normal.withSetGivens");
         }
         let sudoku = new Sudoku(size, size);
         if (isDiagonal) {
@@ -85,9 +86,9 @@ export const NormalPuzzles = {
 
     irregularBySolutionCount(size: number, solutionCount: number = 1): Sudoku {
         if (size < 2 || size > 30) {
-            throw "irregularBySolutionCount: Size must be between 2 and 30 including";
+            throw new SudokuError("InvalidArgument", "NormalPuzzles.irregularBySolutionCount", "Size must be between 2 and 30 including");
         } else if (solutionCount < 0) {
-            throw "irregularBySolutionCount: Solution count can't be negative";
+            throw new SudokuError("InvalidArgument", "NormalPuzzles.irregularBySolutionCount", "Solution count can't be negative");
         }
         let sudoku = new Sudoku(size, size);
         const fullBinary = (1 << size) - 1;

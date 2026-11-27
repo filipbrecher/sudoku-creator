@@ -1,4 +1,5 @@
 import { ArrayUtils } from "./arrayUtils.js";
+import { SudokuError } from "../errors.js";
 
 export class BinaryUtils {
 
@@ -72,7 +73,7 @@ export class BinaryUtils {
         for (let i = 0; i < numbers.length; i++) {
             let number = numbers[i];
             if (number < 1 || number > 32) {
-                throw "Only an array with numbers from 1 to 32 can be converted to binary representation";
+                throw new SudokuError("InvalidArgument", "BinaryUtils.numbersToBinary32", "Only an array with numbers from 1 to 32 can be converted to binary representation");
             }
             binary |= 1 << (number - 1);
         }
@@ -89,7 +90,7 @@ export class BinaryUtils {
     // leftSide 2 and rightSide 10 gives 210, lS 5 + rS 2 gives 52, lS 0 + rS 2 gives 2, lS 2 + rS 0 gives 20
     public static concatenateTwoDigitNumbers(leftSide: number, rightSide: number): number {
         if (leftSide >= 100 || leftSide < 0 || rightSide >= 100 || rightSide < 0) {
-            throw "Cannot concatenate two numbers if one of them is 100 or more, or smaller than 0.";
+            throw new SudokuError("InvalidArgument", "BinaryUtils.concatenateTwoDigitNumbers", "Cannot concatenate two numbers if one of them is 100 or more, or smaller than 0.");
         }
         return leftSide * (rightSide < 10 ? 10 : 100) + rightSide;
     }
@@ -114,12 +115,12 @@ export class BinaryUtils {
 
     public static diagonallyReflectBits32Array1d(binaries: number[], fromFullBinary: number, toFullBinary: number): void {
         if (binaries.length > 32) {
-            throw "Can not diagonally reflect binaries of length bigger than 32.";
+            throw new SudokuError("InvalidArgument", "BinaryUtils.diagonallyReflectBits32Array1d", "Can not diagonally reflect binaries of length bigger than 32.");
         }
         let fromShifts = BinaryUtils.binary32ToShifts(fromFullBinary);
         let toShifts = BinaryUtils.binary32ToShifts(toFullBinary);
         if (binaries.length !== toShifts.length) {
-            throw "Can not diagonally reflect binaries to a different binary count than the binaries' length.";
+            throw new SudokuError("InvalidArgument", "BinaryUtils.diagonallyReflectBits32Array1d", "Can not diagonally reflect binaries to a different binary count than the binaries' length.");
         }
         let reflection = ArrayUtils.createArray1d(fromShifts.length, 0);
         for (let i = 0; i < binaries.length; i++) {

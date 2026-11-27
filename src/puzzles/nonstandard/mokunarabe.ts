@@ -4,10 +4,11 @@ import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { SudokuError } from "../../errors.js";
 
 export function mokunarabe(height: number, width: number, type: "sanmoku" | "yonmoku" | "gomoku", doOrthogonal: boolean = true, doDiagonal: boolean = true, fullBinary: number = 0b11): Sudoku {
     if ( !doOrthogonal && !doDiagonal) {
-        throw "Mokunarabe variation must be either orthogonal or diagonal, or both.";
+        throw new SudokuError("InvalidArgument", "mokunarabe", "Mokunarabe variation must be either orthogonal or diagonal, or both.");
     }
     let sudoku = new Sudoku(height, width);
     if ( !doOrthogonal) {

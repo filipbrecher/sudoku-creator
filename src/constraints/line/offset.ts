@@ -2,6 +2,7 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { Normal } from "../region/normal.js";
+import { SudokuError } from "../../errors.js";
 
 // region - first number is the number in a grey cell, the second number is the hint, then comes the next row
 // hint - tells at which position is the first number in the next row
@@ -10,7 +11,7 @@ export const Offset = {
         solve(binaries: number[], fullBinary: number): void {
             let lowestPossible = BinaryUtils.getFirstBitShift(fullBinary) + 1;
             if (lowestPossible > binaries.length) {
-                throw "Can't use offset rule in a region where no number can be smaller than the sudoku width.";
+                throw new SudokuError("Unsupported", "Offset.logic.solve", "Can't use offset rule in a region where no number can be smaller than the sudoku width.");
             }
             let grey = binaries[0];
             let hint = binaries[1];

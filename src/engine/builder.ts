@@ -7,6 +7,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { LevelAxes, LevelAxis, Levels } from "./levels.js";
 import { Solver } from "./solver.js";
+import { SudokuError } from "../errors.js";
 
 export class Builder {
 
@@ -68,7 +69,7 @@ export class Builder {
             while (extraBits > 0) {
                 let chosenCell = BinaryUtils.getBinaryIdWithLeastValues(sudoku.solution.board);
                 if (chosenCell === -1) {
-                    throw "BuilderSolutionError: chosenCell was -1.";
+                    throw new SudokuError("Internal", "Builder.solution.getEmptyState", "chosenCell was -1.");
                 }
                 sudoku.solution.board[chosenCell] = BinaryUtils.getRandomBit(sudoku.solution.board[chosenCell]!);
 
@@ -131,11 +132,11 @@ export class Builder {
                     const required = requirement[axis]!;
                     const index = order.indexOf(required);
                     if (index === -1) {
-                        throw `RequireError: "${required}" is not a level of ${axis}.`;
+                        throw new SudokuError("Require", "Builder.task.getRequireFallbacks", `"${required}" is not a level of ${axis}.`);
                     }
                     const setIndex = Builder.task.getSetLevelIndex(sudoku, axis);
                     if (index > setIndex) {
-                        throw `RequireError: the required ${axis} level "${required}" is harder than the level that is set ("${order[setIndex]}").`;
+                        throw new SudokuError("Require", "Builder.task.getRequireFallbacks", `The required ${axis} level "${required}" is harder than the level that is set ("${order[setIndex]}").`);
                     }
                     if (index === 0) {
                         continue; // there is no easier level
@@ -193,13 +194,13 @@ export class Builder {
                 (binMin !== null && binCount < binMin) ||
                 (cluesMin !== null && clueCount < cluesMin)
             ) {
-                throw "InvalidGivensError: Can not give less optional binaries/clues than the specified minimal count in givens.";
+                throw new SudokuError("InvalidArgument", "Builder.task.checkForInitialGivensValidity", "Can not give less optional binaries/clues than the specified minimal count in givens.");
             }
             if (
                 (binMin !== null && binMax !== null && binMin > binMax) ||
                 (cluesMin !== null && cluesMax !== null && cluesMin > cluesMax)
             ) {
-                throw "InvalidGivensError: Can not generate sudoku task with smaller max than min for binaries/clues";
+                throw new SudokuError("InvalidArgument", "Builder.task.checkForInitialGivensValidity", "Can not generate sudoku task with smaller max than min for binaries/clues");
             }
         },
 
@@ -207,7 +208,7 @@ export class Builder {
             let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.levels);
             if (solutionCount === 0) {
                 Builder.task.logZeroSolutionsOccasion(sudoku, true);
-                throw "UnexpectedOutcomeError: 0 solutions when checking initial sudoku validity.";
+                throw new SudokuError("Internal", "Builder.task.checkForInitialValidity", "0 solutions when checking initial sudoku validity.");
             } else if (solutionCount === 2) {
                 return false;
             }
@@ -392,7 +393,7 @@ export class Builder {
                 let hint = sudoku.task.hints[i];
                 if (sudoku.task.cluesArePresent[i] && clue.hasHint) {
                     if (hint === null) {
-                        throw "LogStateInBuilderError: clue.hasHint === true, but hint === null";
+                        throw new SudokuError("Internal", "Builder.task.logState", "clue.hasHint === true, but hint === null");
                     }
                     console.log("  ---value:", hint.getHintValues(sudoku.task.board, clue.hintPos));
                     console.log("     region", clue.region);
@@ -442,7 +443,7 @@ export class Builder {
                 while (toRemoveByPriorities[toRemoveIndexes[typeToRemove]][typeToRemove].length === 0) {
                     toRemoveIndexes[typeToRemove]++;
                     if (toRemoveIndexes[typeToRemove] === toRemoveByPriorities.length) {
-                        throw "Out of range when selecting the next binary/clue to remove";
+                        throw new SudokuError("Internal", "Builder.task.tryToCreate", "Out of range when selecting the next binary/clue to remove");
                     }
                 }
                 let toRemoveByPriority = toRemoveByPriorities[toRemoveIndexes[typeToRemove]][typeToRemove];
@@ -469,7 +470,7 @@ export class Builder {
 
                 if (solutionCount === 0) {
                     Builder.task.logZeroSolutionsOccasion(sudoku, false);
-                    throw "UnexpectedOutcomeError: 0 solutions when removing clues and binaries in task.";
+                    throw new SudokuError("Internal", "Builder.task.tryToCreate", "0 solutions when removing clues and binaries in task.");
                 } else if (solutionCount === 2) {
                     // restore
                     switch (typeToRemove) {
@@ -520,10 +521,10 @@ export class Builder {
 
     private static buildOnlyTask(sudoku: Sudoku): void {
         if ( !sudoku.hasSolution) {
-            throw "Can't generate only task for a sudoku with no solution.";
+            throw new SudokuError("InvalidArgument", "Builder.buildOnlyTask", "Can't generate only task for a sudoku with no solution.");
         }
         if (sudoku.clues.length !== sudoku.solution.cluesArePresent.length) {
-            throw "BuilderError: Can't generate sudoku task for sudoku in which sudoku.clues.length differs from sudoku.solution.cluesArePresent.length.";
+            throw new SudokuError("InvalidArgument", "Builder.buildOnlyTask", "Can't generate sudoku task for sudoku in which sudoku.clues.length differs from sudoku.solution.cluesArePresent.length.");
         }
         sudoku.hasTask = false;
 

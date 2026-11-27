@@ -2,6 +2,7 @@ import { Normal } from "../constraints/region/normal.js";
 import { CommonBruteforceRule, CommonSolveAllRule, CommonSolveHintRule, HintValue, HintValues, NullFreeHintValues } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
+import { SudokuError } from "../errors.js";
 
 export class Rule {
 
@@ -92,8 +93,8 @@ export class Rule {
 
         if (hintValues === null) { // if hintValues is null, then binaries must be known (clue is non-default with hints saved in object)
             if ( !binariesAreKnown) {
-                throw "UnreachableStateError: Binaries are not all known and hintValues === null, calling to solve." +
-                "By the time we call a non-default clue with a hintValues saved in the object, all binaries should be solved(solution found).";
+                throw new SudokuError("Internal", "Rule.getSolveType", "Binaries are not all known and hintValues === null, calling to solve." +
+                "By the time we call a non-default clue with a hintValues saved in the object, all binaries should be solved(solution found).");
             }
             return Rule.GET_HINT;
         } else if (binariesAreKnown) {

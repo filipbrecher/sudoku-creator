@@ -5,10 +5,11 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
+import { SudokuError } from "../../errors.js";
 
 export function doubleSkyscraper(size: number, maxHints: number = 1): Sudoku {
     if (size < 1 || size > 15) {
-        throw "Size must be between 1 and 15.";
+        throw new SudokuError("InvalidArgument", "doubleSkyscraper", "Size must be between 1 and 15.");
     }
     let sudoku = new Sudoku(size + 2, (size + 2) * 3);
     sudoku.name = "dvojité mrakodrapy";

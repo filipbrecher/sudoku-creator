@@ -1,6 +1,7 @@
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Style } from "../rendering/style.js";
 import { ArrayUtils } from "./arrayUtils.js";
+import { SudokuError } from "../errors.js";
 
 export class GraphicUtils {
     private static romanNumeralLookup: {size: number, symbol: string}[] = [
@@ -78,7 +79,7 @@ export class GraphicUtils {
 
     public static getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
         if (region.length < 2) {
-            throw "getHintPosForDirectionalRegion error: Cannot find out a hintPos for a region of size smaller than 2.";
+            throw new SudokuError("InvalidArgument", "GraphicUtils.getHintPosForDirectionalRegion", "Cannot find out a hintPos for a region of size smaller than 2.");
         }
         let ys = [region[0][0], region[1][0]];
         let xs = [region[0][1], region[1][1]];
@@ -93,7 +94,7 @@ export class GraphicUtils {
                 return i;
             }
         }
-        throw `Invalid two positions: Aren't diagonally or orthogonally adjacent: [${first[0]}, ${first[1]}] [${second[0]}, ${second[1]}].`;
+        throw new SudokuError("InvalidArgument", "GraphicUtils.getDirForTwoPositions", `Invalid two positions: Aren't diagonally or orthogonally adjacent: [${first[0]}, ${first[1]}] [${second[0]}, ${second[1]}].`);
     }
 
     public static getRotationByDirForText(dir: number): number {
@@ -143,7 +144,7 @@ export class GraphicUtils {
     // there are still some characters that it will incorrectly recognize as not rendering, but it is only a minimal amount of them
     public static unicodeCharacterRenders(char: string): boolean {
         if (char.length !== 1) {
-            throw "unicodeCharacterRenders: Input must be a single character.";
+            throw new SudokuError("InvalidArgument", "GraphicUtils.unicodeCharacterRenders", "Input must be a single character.");
         }
 
         const tmpEl = document.createElement('span');

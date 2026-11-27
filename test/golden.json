@@ -1070,10 +1070,10 @@
     "built": 1
   },
   "Puzzles.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, levels: {normal: \"singles\"}, require: [{normal: \"doubles\"}]})": {
-    "hash": "e6093bd81fa8d8b3",
+    "hash": "ec3dd89db30ff765",
     "puzzles": 0,
     "built": 0,
-    "error": "RequireError: the required normal level \"doubles\" is harder than the level that is set (\"singles\")."
+    "error": "RequireError: Builder.task.getRequireFallbacks: The required normal level \"doubles\" is harder than the level that is set (\"singles\")."
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"stretched\"))": {
     "hash": "f783c59fe6e60634",

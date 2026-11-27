@@ -6,6 +6,7 @@ import { RegionUtils } from "../regions/regionUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
 import { Variant } from "../variants/variant.js";
+import { SudokuError } from "../errors.js";
 
 export function basic(options: BasicOptions): Sudoku {
     let {size, rules = null, regionType, subHeight = null, subWidth = null, noGivens = null, outsideCluesAreForced = null,
@@ -44,9 +45,9 @@ export function basic(options: BasicOptions): Sudoku {
     let digitsRepeat: boolean;
     if (typeof  binarySize === "number") {
         if (binarySize > 31) {
-            throw "Can't create basic sudoku of binarySize bigger than 31.";
+            throw new SudokuError("InvalidArgument", "basic", "Can't create basic sudoku of binarySize bigger than 31.");
         } else if (binarySize < 1) {
-            throw "Can't create basic sudoku of binarySize smaller than 1.";
+            throw new SudokuError("InvalidArgument", "basic", "Can't create basic sudoku of binarySize smaller than 1.");
         }
         fullBinary = (1 << binarySize) - 1;
         digitsRepeat = binarySize < size;
@@ -56,13 +57,13 @@ export function basic(options: BasicOptions): Sudoku {
     } else {
         fullBinary = 0;
         if (binarySize.length < 1) {
-            throw "Can't create basic sudoku with no binarySize.";
+            throw new SudokuError("InvalidArgument", "basic", "Can't create basic sudoku with no binarySize.");
         }
         for (let i = 0; i < binarySize.length; i++) {
             if (binarySize[i] > 31) {
-                throw "Can't create basic sudoku of binarySize bigger than 31.";
+                throw new SudokuError("InvalidArgument", "basic", "Can't create basic sudoku of binarySize bigger than 31.");
             } else if (binarySize[i] < 1) {
-                throw "Can't create basic sudoku of binarySize smaller than 1.";
+                throw new SudokuError("InvalidArgument", "basic", "Can't create basic sudoku of binarySize smaller than 1.");
             }
             fullBinary |= 1 << (binarySize[i] - 1);
         }

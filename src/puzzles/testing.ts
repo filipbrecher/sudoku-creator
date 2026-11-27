@@ -6,6 +6,7 @@ import { SudokuUtils } from "../model/sudokuUtils.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { Variants } from "../variants/index.js";
+import { SudokuError } from "../errors.js";
 
 export const TestingPuzzles = {
     _44region22(): Sudoku {
@@ -70,7 +71,7 @@ export const TestingPuzzles = {
             width = size;
         }
         if (size < 1 || width < 1) {
-            throw "Can not generate sudoku of size/width smaller than 1 for testing.idBackground";
+            throw new SudokuError("InvalidArgument", "TestingPuzzles.idBackground", "Can not generate sudoku of size/width smaller than 1");
         }
         size = Math.floor(size);
         let sudoku = new Sudoku(size, width);
@@ -93,7 +94,7 @@ export const TestingPuzzles = {
             width = size;
         }
         if (size < 1 || width < 1) {
-            throw "Can not generate sudoku of size/width smaller than 1 for testing.idBackground";
+            throw new SudokuError("InvalidArgument", "TestingPuzzles.onlyOutline", "Can not generate sudoku of size/width smaller than 1");
         }
         size = Math.floor(size);
         let sudoku = new Sudoku(size, width);

@@ -6,6 +6,7 @@ import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { Kropki } from "./kropki.js";
 import { PairCommon } from "./pairCommon.js";
+import { SudokuError } from "../../errors.js";
 
 // with hint - all hints are wrong compared to kropki
 export const Antikropki = {
@@ -26,7 +27,7 @@ export const Antikropki = {
                 hintValues.push(2);
             }
             if (hintValues.length === 0) {
-                throw "No possible hint value for antikropki for these binaries: " + binaries;
+                throw new SudokuError("Internal", "Antikropki.logic.getHint", "No possible hint value for antikropki for these binaries: " + binaries);
             }
             if (determinate) {
                 let hintValue: number = ArrayUtils.getRandomElement(hintValues);

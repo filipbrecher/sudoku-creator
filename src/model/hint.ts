@@ -1,6 +1,7 @@
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { HintValues } from "./types.js";
+import { SudokuError } from "../errors.js";
 
 export class Hint {
 
@@ -16,11 +17,11 @@ export class Hint {
     public getHintValues(board: (number | null)[], hintPos: number | null): HintValues {
         if (this.isSavedInBoard) {
             if (hintPos === null) {
-                throw "GetHintValuesFunctionError: Can't get hintValues from a board with given hintPos === null.";
+                throw new SudokuError("Internal", "Hint.getHintValues", "Can't get hintValues from a board with given hintPos === null.");
             }
             let hintValues = board[hintPos];
             if (hintValues === null) {
-                throw "GetHintValuesFunctionError: binaries in the board on the given hintPos position were null.";
+                throw new SudokuError("Internal", "Hint.getHintValues", "Binaries in the board on the given hintPos position were null.");
             }
             return BinaryUtils.binary32ToNumbers(hintValues);
         } else {
@@ -34,10 +35,10 @@ export class Hint {
         }
         if (this.isSavedInBoard) {
             if (hintPos === null) {
-                throw "SetHintValuesFunctionError: Can't save hintValues in board with given hintPos === null.";
+                throw new SudokuError("Internal", "Hint.setHintValues", "Can't save hintValues in board with given hintPos === null.");
             }
             if (values.length > 0 && typeof values[0] === "string") {
-                throw "SetHintValuesFunctionError: Can't save hintValues of type string[] in board.";
+                throw new SudokuError("Internal", "Hint.setHintValues", "Can't save hintValues of type string[] in board.");
             }
             board[hintPos]! &= BinaryUtils.numbersToBinary32(<number[]>values);
         } else {

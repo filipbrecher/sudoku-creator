@@ -6,6 +6,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Builder } from "./builder.js";
 import { Levels, levelOf } from "./levels.js";
+import { SudokuError } from "../errors.js";
 
 export class Solver {
 
@@ -30,7 +31,7 @@ export class Solver {
                 let hint = hints[i];
                 if (cluesArePresent[i] && clue._solve !== Normal.solve) {
                     if (clue.hasHint && hint === null) {
-                        throw "BabyStrategySolverError: Hint is null for a Clue which hasHint === true.";
+                        throw new SudokuError("Internal", "Solver.solveOnce", "Hint is null for a Clue which hasHint === true.");
                     }
                     let hintValuesBefore = null;
                     if (clue.hasHint) {

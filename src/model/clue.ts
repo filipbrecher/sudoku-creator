@@ -6,6 +6,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Hint } from "./hint.js";
 import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
+import { SudokuError } from "../errors.js";
 
 export class Clue {
     // the solve of a clue that doesn't restrict anything (was Solve.doNothing)
@@ -46,7 +47,7 @@ export class Clue {
         if (removePriority === null) {
             removePriority = 2;
         } else if (removePriority < -1) {
-            throw "Can't set a removePriority of binaries to a value smaller than -1.";
+            throw new SudokuError("InvalidArgument", "Clue.constructor", "Can't set a removePriority of binaries to a value smaller than -1.");
         }
         this.removePriority = removePriority;
 
@@ -58,9 +59,9 @@ export class Clue {
 
         if (defaultHintValues !== null) {
             if (defaultHintValues.length === 0) {
-                throw "ClueConstructorError: defaultHintValues can not be an empty array [].";
+                throw new SudokuError("InvalidArgument", "Clue.constructor", "defaultHintValues can not be an empty array [].");
             } else if (this.hintIsSavedInBoard && typeof defaultHintValues[0] === "string") {
-                throw "ClueConstructorError: defaultHintValues can't be of type string[] and the hint saved in the board.";
+                throw new SudokuError("InvalidArgument", "Clue.constructor", "defaultHintValues can't be of type string[] and the hint saved in the board.");
             }
         }
         this.defaultHintValues = defaultHintValues;
@@ -68,25 +69,25 @@ export class Clue {
         // parameter collision inspection
         if ( !this.hasHint) {
             if ( !this.isDefault) {
-                throw "ClueConstructorError: A Clue without a Hint must be default.";
+                throw new SudokuError("InvalidArgument", "Clue.constructor", "A Clue without a Hint must be default.");
             } else if (this.defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
-                throw "ClueConstructorError: A default Clue without a Hint can not have a hintPos or defaultHintValues";
+                throw new SudokuError("InvalidArgument", "Clue.constructor", "A default Clue without a Hint can not have a hintPos or defaultHintValues");
             }
         } else { // this.hasHint
             if ( !this.isDefault) {
                 if (this.defaultHintValues !== null) {
-                    throw "ClueConstructorError: A non-default Clue with a Hint can not have a defaultHintValues";
+                    throw new SudokuError("InvalidArgument", "Clue.constructor", "A non-default Clue with a Hint can not have a defaultHintValues");
                 }
             } else { // this.isDefault
                 if (this.hintIsSavedInBoard) {
                     if (this.defaultHintValues !== null) {
-                        throw "ClueConstructorError: A default Clue with hintValues saved as binary can not have defaultHintValues." +
-                        " To set a default value, set it in sudoku.board.fullBinary[hintPos]";
+                        throw new SudokuError("InvalidArgument", "Clue.constructor", "A default Clue with hintValues saved as binary can not have defaultHintValues." +
+                        " To set a default value, set it in sudoku.board.fullBinary[hintPos]");
                     }
                 } else { // hintValues are not saved in the board
                     if (this.defaultHintValues === null) { // VERY IMPORTANT
-                        throw "ClueConstructorError: A default Clue with hintValues saved in Hint must have defaultHintValues." +
-                        " Because then this Clue could just be set to non-default and work the same way.";
+                        throw new SudokuError("InvalidArgument", "Clue.constructor", "A default Clue with hintValues saved in Hint must have defaultHintValues." +
+                        " Because then this Clue could just be set to non-default and work the same way.");
                     }
                 }
             }
@@ -118,7 +119,7 @@ export class Clue {
         let newHintValues: HintValues;
         if (this.hasHint) {
             if (hint === null) {
-                throw "ClueSolveFunctionError: Clue's this.hasHint is true but given hint is null.";
+                throw new SudokuError("Internal", "Clue.solve", "Clue's this.hasHint is true but given hint is null.");
             }
             let oldHintValues = hint.getHintValues(board, this.hintPos);
             let solveType = Rule.getSolveType(binaries, oldHintValues);
@@ -137,7 +138,7 @@ export class Clue {
                 setHintValues = true;
             }
             if (oldHintValues === null && newHintValues === null) {
-                throw "ClueSolveFunctionError: OldHintValues and NewHintValues are both null. This state should be impossible to reach.";
+                throw new SudokuError("Internal", "Clue.solve", "OldHintValues and NewHintValues are both null. This state should be impossible to reach.");
             }
             if (setHintValues) {
                 hint.setHintValues(board, this.hintPos, newHintValues);
@@ -164,7 +165,7 @@ export class Clue {
         let hintValues: HintValues = null;
         if (this.hasHint && !this.hintIsSavedInBoard) {
             if (hint === null) {
-                throw "ClueDisplayFunctionError: Clue object's hasHint === true but given hint is null.";
+                throw new SudokuError("Internal", "Clue.display", "Clue object's hasHint === true but given hint is null.");
             } else {
                 hintValues = hint.getHintValues(frame.state.board, this.hintPos);
             }

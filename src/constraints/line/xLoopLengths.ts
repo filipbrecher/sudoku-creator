@@ -6,6 +6,7 @@ import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { SudokuError } from "../../errors.js";
 
 // the hint tells you the lengths of all the cycles in the region - it is saved as a string
 // each cycle is defined as follows: the number X on given position points to the next number in the cycle, which
@@ -28,7 +29,7 @@ export const XLoopLengths = {
                         loopLength++;
                         position = shifts[position];
                         if (position >= shifts.length) {
-                            throw "Number in region of xLoopLengths is too high";
+                            throw new SudokuError("Unsupported", "XLoopLengths.logic.getHint", "Number in region of xLoopLengths is too high");
                         }
                     }
                     hint.push(loopLength);

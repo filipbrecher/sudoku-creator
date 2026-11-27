@@ -1,4 +1,5 @@
 import { BinaryUtils } from "./binaryUtils.js";
+import { SudokuError } from "../errors.js";
 
 export class ArrayUtils {
 
@@ -118,7 +119,7 @@ export class ArrayUtils {
 
     public static indexOfDoubleArrayNotSorted(array: [number, number][], notSortedElement: number[]): number {
         if (notSortedElement.length !== 2) {
-            throw "IndexOfDoubleArrayException: can't check for an element of length !== 2";
+            throw new SudokuError("InvalidArgument", "ArrayUtils.indexOfDoubleArrayNotSorted", "Can't check for an element of length !== 2");
         }
         for (let i = 0; i < array.length; i++) {
             if (
@@ -150,7 +151,7 @@ export class ArrayUtils {
 
     public static getPosXYofLowestIdValue(array: [number, number][]): [number, number] {
         if (array.length === 0) {
-            throw "Cannot find posXY of lowest id value in an array with no length";
+            throw new SudokuError("InvalidArgument", "ArrayUtils.getPosXYofLowestIdValue", "Cannot find posXY of lowest id value in an array with no length");
         }
         let lowestY = Infinity;
         let lowestX = Infinity;
@@ -244,7 +245,7 @@ export class ArrayUtils {
 
     public static getRandomElementWithWeights(array: any[], weights: number[]): any {
         if (array.length !== weights.length) {
-            throw "UnexpectedValues: Can't pick a random element of an array with a length different to the weights length.";
+            throw new SudokuError("InvalidArgument", "ArrayUtils.getRandomElementWithWeights", "Can't pick a random element of an array with a length different to the weights length.");
         }
         let chanceLeft = 0;
         for (let i = 0; i < weights.length; i++) {

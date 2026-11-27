@@ -51,6 +51,7 @@ import { PyramidVariants } from "./region/pyramid.js";
 import { RenbanVariants } from "./region/renban.js";
 import { StarProductVariants } from "./region/starProduct.js";
 import { Variant } from "./variant.js";
+import { SudokuError } from "../errors.js";
 
 // All variants by name. Each file of src/variants exports a record of variants; adding a variant means adding it
 // to such a record (and the record here, for a new file).
@@ -150,7 +151,7 @@ export class Variants {
     public static add(sudoku: Sudoku, name: VariantName, options: AddVariantOptions): Sudoku {
         const variant = Variants.get(name);
         if (variant === undefined) {
-            throw "Invalid rule type:" + name;
+            throw new SudokuError("InvalidArgument", "Variants.add", "Invalid variant name: " + name);
         }
         const {area, height, width, normalRegions, digitsRepeat} = options;
         const noGivens = options.noGivens ?? false;

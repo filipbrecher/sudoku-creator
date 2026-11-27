@@ -11,6 +11,7 @@ import { Clue } from "./clue.js";
 import { Hint } from "./hint.js";
 import { Sudoku } from "./sudoku.js";
 import { ClueDisplay, ClueOptions, ClueSolve, NormalRegionType, NullFreeHintValues, PerClueOptions } from "./types.js";
+import { SudokuError } from "../errors.js";
 
 export class SudokuUtils {
 
@@ -97,7 +98,7 @@ export class SudokuUtils {
                 break;
             case "region":
                 if (subHeight === null || subWidth === null) {
-                    throw "SubHeight and SubWidth must not be null when creating a region sudoku.";
+                    throw new SudokuError("InvalidArgument", "SudokuUtils.addNormalRegions", "SubHeight and SubWidth must not be null when creating a region sudoku.");
                 }
                 normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth, levels, binRemovePties);
                 break;
@@ -106,7 +107,7 @@ export class SudokuUtils {
                     irregularRegionSize = height;
                 }
                 if (irregularRegionSize === null) {
-                    throw "IrregularRegionSize must not be null when creating an irregular region sudoku.";
+                    throw new SudokuError("InvalidArgument", "SudokuUtils.addNormalRegions", "IrregularRegionSize must not be null when creating an irregular region sudoku.");
                 }
                 normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
                 let regCreator = new RegionCreator(area, sudoku.width);
@@ -131,7 +132,7 @@ export class SudokuUtils {
                     irregularRegionSize = height;
                 }
                 if (irregularRegionSize === null) {
-                    throw "IrregularRegionSize must not be null when creating irregular regions for a scattered region sudoku.";
+                    throw new SudokuError("InvalidArgument", "SudokuUtils.addNormalRegions", "IrregularRegionSize must not be null when creating irregular regions for a scattered region sudoku.");
                 }
                 normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
 
@@ -143,7 +144,7 @@ export class SudokuUtils {
                 normalRegions = normalRegions.concat(scatteredRegions);
                 break;
             default:
-                throw "Invalid regionType: " + regionType;
+                throw new SudokuError("InvalidArgument", "SudokuUtils.addNormalRegions", "Invalid regionType: " + regionType);
         }
 
         return normalRegions;
@@ -162,7 +163,7 @@ export class SudokuUtils {
             }
             if (displayFunction === clue._display) {
                 if (clue.region.length < 2) {
-                    throw "Can't use getRenderMarginsForRule function when some of the clue regions' lengths are smaller than 2.";
+                    throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "Can't use getRenderMarginsForRule function when some of the clue regions' lengths are smaller than 2.");
                 }
                 let dirs: number[];
                 switch (clue.region[0] - clue.region[1]) {
@@ -175,7 +176,7 @@ export class SudokuUtils {
                     case sudoku.width + 1: dirs = [1, 2]; break;
                     case sudoku.width - 1: dirs = [2, 3]; break;
                     default:
-                        throw "Can't use getRenderMarginsForRule function with Clue that has region which first two cells are not neighboring (in 8 dirs).";
+                        throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "Can't use getRenderMarginsForRule function with Clue that has region which first two cells are not neighboring (in 8 dirs).");
                 }
                 let isDiagonal = dirs.length === 2;
                 let hint = <Hint>sudoku.task.hints[i];
@@ -382,7 +383,7 @@ export class SudokuUtils {
                 isForced: true,
             });
         } else if (normalRegions === null) {
-            throw "Can't add anti rule pairs where digits don't repeat if we don't know normal regions";
+            throw new SudokuError("InvalidArgument", "SudokuUtils.addAntiRulePairs", "Can't add anti rule pairs where digits don't repeat if we don't know normal regions");
         } else {
             for (let i = 0; i < pairs.length; i++) {
                 let pair = pairs[i];

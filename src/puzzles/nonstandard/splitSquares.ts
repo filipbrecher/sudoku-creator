@@ -4,6 +4,7 @@ import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
+import { SudokuError } from "../../errors.js";
 
 export function splitSquares(size: 4 | 6): Sudoku {
     let height = size * 1.5;
@@ -121,7 +122,7 @@ export function splitSquares(size: 4 | 6): Sudoku {
             sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, [37, 39, 41], [Style.RIGHT, 5]);
             break;
         default:
-            throw "Invalid splitSquares size: " + size;
+            throw new SudokuError("InvalidArgument", "splitSquares", "Invalid splitSquares size: " + size);
     }
     sudoku.updateBoardPreset("fullBinary", area, (1 << height) - 1);
     Builder.build(sudoku);

@@ -4,6 +4,7 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { SudokuError } from "../../errors.js";
 
 // the hint is the value that is at the xth position, where x is the first value
 export const XPositionValue = {
@@ -11,7 +12,7 @@ export const XPositionValue = {
         getHint(binaries: number[]): number {
             let position = BinaryUtils.getFirstBitShift(binaries[0]);
             if (position >= binaries.length) {
-                throw "xPositionValue rule can't be used with some possible values bigger than the sudoku sizes.";
+                throw new SudokuError("Unsupported", "XPositionValue.logic.getHint", "xPositionValue rule can't be used with some possible values bigger than the sudoku sizes.");
             }
             return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
         },

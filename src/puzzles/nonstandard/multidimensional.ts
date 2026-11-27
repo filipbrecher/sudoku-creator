@@ -5,10 +5,11 @@ import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { SudokuError } from "../../errors.js";
 
 export function multidimensional(size: number, dimensions: 3 | 4, diagonal: boolean = false, doDoubles: boolean = false): Sudoku {
     if (size < 2) {
-        throw "Can't create a multidimensional sudoku of size smaller than 2.";
+        throw new SudokuError("InvalidArgument", "multidimensional", "Can't create a multidimensional sudoku of size smaller than 2.");
     }
     let clueLevels: Levels = doDoubles ? {normal: "doubles"} : {};
 

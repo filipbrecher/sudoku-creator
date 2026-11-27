@@ -4,10 +4,11 @@ import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
+import { SudokuError } from "../../errors.js";
 
 export function duodoku(size: number, hasRegions: boolean, subHeight: number | null = null, subWidth: number | null = null): Sudoku {
     if (hasRegions && (subHeight === null || subWidth === null)) {
-        throw "Can't make a duodoku that has regions without a given subHeight or subWidth.";
+        throw new SudokuError("InvalidArgument", "duodoku", "Can't make a duodoku that has regions without a given subHeight or subWidth.");
     }
     let sudoku = new Sudoku(size + 1, size + 1);
     sudoku.name = "duodoku";

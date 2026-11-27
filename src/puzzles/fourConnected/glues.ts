@@ -34,6 +34,7 @@ import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
+import { SudokuError } from "../../errors.js";
 
 // The glues of the four connected sudokus (FourConnectedPuzzles.functions.tryBuildGlue): what each glue adds between them.
 type GlueContext = {sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType};
@@ -145,7 +146,7 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
                 allRegs = outsideRegs;
                 solve = Outside.solve;
                 break;
-            default: throw "Impossible to reach";
+            default: throw new SudokuError("Internal", "onOutsideLines", "Impossible to reach");
         }
         sudoku.addClues(allRegs, {
             solve,

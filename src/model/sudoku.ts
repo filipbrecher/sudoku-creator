@@ -6,6 +6,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Clue } from "./clue.js";
 import { State } from "./state.js";
 import { BinaryDisplay, ClueDisplay, ClueOptions, PerClueOptions } from "./types.js";
+import { SudokuError } from "../errors.js";
 
 export class Sudoku {
     public name: string | null = null;
@@ -120,7 +121,7 @@ export class Sudoku {
             if (parameterss === null) {
                 parameters = null;
             } else if (parameterss.length === 0) {
-                throw "addBinaryDisplaysError: parameterss cannot be an empty array [].";
+                throw new SudokuError("InvalidArgument", "Sudoku.addBinaryDisplays", "parameters cannot be an empty array [].");
             } else if (parameterss[0] !== null && !Array.isArray(parameterss[0])) { // one list of parameters for all regions
                 parameters = parameterss;
             } else {
@@ -151,7 +152,7 @@ export class Sudoku {
             if (parameterss === null) {
                 parameters = null;
             } else if (parameterss.length === 0) {
-                throw "addCustomDisplaysError: parameterss cannot be an empty array [].";
+                throw new SudokuError("InvalidArgument", "Sudoku.addCustomDisplays", "parameters cannot be an empty array [].");
             } else if (parameterss[0] !== null && !Array.isArray(parameterss[0])) { // one list of parameters for all regions
                 parameters = parameterss;
             } else {
@@ -174,7 +175,7 @@ export class Sudoku {
     // null will reset the value to default (null)
     public updateBoardPreset(type: "fullBinary" | "solution" | "task", indexes: number[], binary: (number | null)[] | (number | null)): void {
         if (typeof binary !== "number" && binary !== null && binary.length !== indexes.length) {
-            throw "UnexpectedValue: indexes and binary arrays are not the same length.";
+            throw new SudokuError("InvalidArgument", "Sudoku.updateBoardPreset", "Indexes and binary arrays are not the same length.");
         }
         let array;
         switch (type) {
@@ -186,7 +187,7 @@ export class Sudoku {
                 array = this.board.defaults[type];
                 break;
             default:
-                throw "Invalid board preset type: " + type;
+                throw new SudokuError("InvalidArgument", "Sudoku.updateBoardPreset", "Invalid board preset type: " + type);
         }
         let isArray = Array.isArray(binary);
         for (let i = 0; i < indexes.length; i++) {
@@ -208,7 +209,7 @@ export class Sudoku {
                 newPriority = <number>priority;
             }
             if (newPriority < -1) {
-                throw "Can't set a removePriority of binaries to a value smaller than -1";
+                throw new SudokuError("InvalidArgument", "Sudoku.updateRemovePriority", "Can't set a removePriority of binaries to a value smaller than -1");
             }
             this.board.removePriority[indexes[i]] = newPriority;
         }

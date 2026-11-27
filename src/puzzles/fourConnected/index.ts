@@ -6,6 +6,7 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { VariantName, Variants } from "../../variants/index.js";
 import { Glue, Glues } from "./glues.js";
+import { SudokuError } from "../../errors.js";
 
 export const FourConnectedPuzzles = {
     functions : {
@@ -308,7 +309,7 @@ export const FourConnectedPuzzles = {
                         sudoku = Variants.add(sudoku, nextRule, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: dirs, noGivens, areForced: false, removePriority: data.removePriorities.outsideRule});
                     } else {
                         if (!Variants.isInside(nextRule)) {
-                            throw "Invalid rule type:" + nextRule;
+                            throw new SudokuError("InvalidArgument", "FourConnectedPuzzles.functions.tryBuildEachSudoku", "Invalid variant name: " + nextRule);
                         }
                         sudoku = Variants.add(sudoku, nextRule, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, noGivens, removePriority: data.removePriorities.insideRule});
                     }
@@ -355,7 +356,7 @@ export const FourConnectedPuzzles = {
                 sudoku = copy.deepcopy();
                 const glue: Glue | undefined = (<{[name: string]: Glue}>Glues)[data.glue];
                 if (glue === undefined) {
-                    throw "Invalid glue type: " + data.glue;
+                    throw new SudokuError("InvalidArgument", "FourConnectedPuzzles.functions.tryBuildGlue", "Invalid glue type: " + data.glue);
                 }
                 glue({sudoku, sudokus, data});
 
@@ -388,7 +389,7 @@ export const FourConnectedPuzzles = {
         let data = _this.getData();
 
         if (glue !== null && data.glues.indexOf(glue) === -1) {
-            throw "Invalid glue type: " + glue;
+            throw new SudokuError("InvalidArgument", "FourConnectedPuzzles.random6666", "Invalid glue type: " + glue);
         }
         data.glue = glue ?? ArrayUtils.getRandomElementWithWeights(data.glues, data.glueWeights);
 

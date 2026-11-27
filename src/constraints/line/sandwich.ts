@@ -5,6 +5,7 @@ import { Frame } from "../../rendering/frame.js";
 import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { SudokuError } from "../../errors.js";
 
 // the hint is the sum of all numbers between the lowest and highest number (in fullBinary) - if there are multiple pairs of those,
 // then the hint is one of the sums. There must always be at least one lowest and highest number in the region
@@ -12,7 +13,7 @@ export const Sandwich = {
     logic: {
         getHint(binaries: number[], fullBinary: number, determinate: boolean): number[] {
             if (binaries.length === 1) {
-                throw "Can't use sandwich rule on regions with region length of 1";
+                throw new SudokuError("Unsupported", "Sandwich.logic.getHint", "Can't use sandwich rule on regions with region length of 1");
             }
             let smallest = BinaryUtils.getFirstBit(fullBinary);
             let biggest = BinaryUtils.getLastBit(fullBinary);
@@ -39,7 +40,7 @@ export const Sandwich = {
             }
             if (determinate) {
                 if (possibleSums.length === 0) {
-                    throw "Didn't find the smallest and/or biggest number in the region in sandwich rule.";
+                    throw new SudokuError("Internal", "Sandwich.logic.getHint", "Didn't find the smallest and/or biggest number in the region in sandwich rule.");
                 }
                 return [ArrayUtils.getRandomElement(possibleSums)];
             } else {

@@ -6,6 +6,7 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
+import { SudokuError } from "../../errors.js";
 
 export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): Sudoku {
     let height = size * 1.5;
@@ -196,11 +197,11 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, [64, 66, 68, 70], [Style.BOTTOM_RIGHT, 8]);
 
             if ( !hintsInHalved) {
-                throw "8x8 size is not possible without any hints in halved cells.";
+                throw new SudokuError("Unsupported", "halvedSquares", "8x8 size is not possible without any hints in halved cells.");
             }
             break;
         default:
-            throw "Invalid halvedSquares size: " + size;
+            throw new SudokuError("InvalidArgument", "halvedSquares", "Invalid halvedSquares size: " + size);
     }
     sudoku.updateBoardPreset("fullBinary", area, (1 << height) - 1);
     Builder.build(sudoku);

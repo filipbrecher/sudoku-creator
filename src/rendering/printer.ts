@@ -1,6 +1,7 @@
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Renderer } from "./renderer.js";
+import { SudokuError } from "../errors.js";
 
 // Collects sudokus (nextSudoku) and prints them onto pages, once or in batches.
 export class Printer {
@@ -12,7 +13,7 @@ export class Printer {
     private _dimensions: ({height: number | null, width: number | null} | null)[] = [];
     public setLastDimensions(count: number, height: number | null, width: number | null): void {
         if (this._dimensions.length + count > this._sudokus.length) {
-            throw `PrinterError: Can't set last dimensions for ${count} last sudokus because some of them are already set.`;
+            throw new SudokuError("InvalidArgument", "Printer.setLastDimensions", `Can't set last dimensions for ${count} last sudokus because some of them are already set.`);
         }
         while (this._dimensions.length < this._sudokus.length - count) {
             this._dimensions.push(null);
@@ -25,7 +26,7 @@ export class Printer {
     private _relativeSizes: ({height: number, width: number} | null)[] = [];
     public setLastRelativeSizes(count: number, relativeSize: {height: number, width: number}): void {
         if (this._relativeSizes.length + count > this._sudokus.length) {
-            throw `PrinterError: Can't set last dimensions for ${count} last sudokus because some of them are already set.`;
+            throw new SudokuError("InvalidArgument", "Printer.setLastRelativeSizes", `Can't set last dimensions for ${count} last sudokus because some of them are already set.`);
         }
         while (this._relativeSizes.length < this._sudokus.length - count) {
             this._relativeSizes.push(null);
@@ -128,7 +129,7 @@ export class Printer {
                 let hint = sudoku.task.hints[i];
                 if (cluesArePresent[i] && clue.hasHint) {
                     if (hint === null) {
-                        throw "PrinterLogInConsoleError: Clue has hint but hint in task.hints is null.";
+                        throw new SudokuError("Internal", "Printer.logInConsole", "Clue has hint but hint in task.hints is null.");
                     }
                     console.log("  ---value:", hint.getHintValues(sudoku.task.board, clue.hintPos));
                     console.log("     region", clue.region);

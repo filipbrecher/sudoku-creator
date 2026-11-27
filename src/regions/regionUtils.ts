@@ -1,6 +1,7 @@
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
+import { SudokuError } from "../errors.js";
 
 export class RegionUtils {
 
@@ -164,7 +165,7 @@ export class RegionUtils {
         verticalStretch: number, horizontalStretch: number
     ): number[] {
         if (horizontalStretch < 1 || verticalStretch < 1) {
-            throw "GetRectangleStretchedException: stretch can not be smaller than 1 in any direction.";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getRectangleStretched", "Stretch can not be smaller than 1 in any direction.");
         }
         if (typeof from !== "number") {
             from = from[0] * masterWidth + from[1];
@@ -273,7 +274,7 @@ export class RegionUtils {
     // return indexes for each gridline in specified directions - can be diagonal
     public static getGridlinesForArea(ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN): number[][] {
         if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
-            throw "InvalidGridlineDirections: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getGridlinesForArea", "Invalid gridline directions: " + directions);
         }
         if (ids.length === 0) {
             return [];
@@ -307,7 +308,7 @@ export class RegionUtils {
     public static getRegionsForRectangle(ids: number[], subHeight: number, subWidth: number): number[][] {
         let masterWidth = subHeight * subWidth;
         if (ids.length !== masterWidth**2) {
-            throw "InvalidIdsLength: ids.length must be the same as (subHeight * subWidth)**2";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getRegionsForRectangle", "ids.length must be the same as (subHeight * subWidth)**2");
         }
         let regions: number[][] = [];
         for (let i = 0; i < subHeight * subWidth; i++) {
@@ -336,19 +337,19 @@ export class RegionUtils {
             from = from[0] * masterWidth + from[1];
         }
         if (BinaryUtils.countBits32(direction) !== 1 || (direction & RegionUtils.ALL_DIRS_8) === 0) {
-            throw "InvalidRegionSingleDirection: " + direction;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getStraightLineByDirection", "Invalid single direction: " + direction);
         }
 
         let spacing = RegionUtils.getSpacing(masterWidth, direction);
 
         if (from + (length - 1) * spacing < 0) {
-            throw "OutOfArea: Line would reach into the negative numbers.";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getStraightLineByDirection", "Line would reach into the negative numbers.");
         }
         if ((direction & (RegionUtils.UP_LEFT | RegionUtils.LEFT | RegionUtils.DOWN_LEFT)) !== 0 && from % masterWidth + 1 < length) {
-            throw "OutOfArea: Line would go through the left side.";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getStraightLineByDirection", "Line would go through the left side.");
         }
         if ((direction & (RegionUtils.UP_RIGHT | RegionUtils.RIGHT |RegionUtils.DOWN_RIGHT)) !== 0 && from % masterWidth > masterWidth - length) {
-            throw "OutOfArea: Line would go through the right side.";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getStraightLineByDirection", "Line would go through the right side.");
         }
 
         let line = [];
@@ -374,7 +375,7 @@ export class RegionUtils {
         directions: number = RegionUtils.DOWN_RIGHT | RegionUtils.UP_RIGHT
     ): number[][] {
         if ((directions & ~(RegionUtils.ALL_DIRS_DIAGONAL)) !== 0) {
-            throw "InvalidDiagonalDirections: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getDiagonalsByDirections", "Invalid diagonal directions: " + directions);
         }
         if (typeof upLeftCornerId !== "number") {
             upLeftCornerId = upLeftCornerId[0] * masterWidth + upLeftCornerId[1];
@@ -401,7 +402,7 @@ export class RegionUtils {
         startCornerDir: number = RegionUtils.UP_LEFT, isClockwise: boolean = true
     ): number[] {
         if ((startCornerDir & ~RegionUtils.ALL_DIRS_DIAGONAL) !== 0 || BinaryUtils.countBits32(startCornerDir) !== 1) {
-            throw "Invalid single diagonal direction: " + startCornerDir;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getSpiralForRectangle", "Invalid single diagonal direction: " + startCornerDir);
         }
         if (typeof upLeftCornerId !== "number") {
             upLeftCornerId = upLeftCornerId[0] * masterWidth + upLeftCornerId[1];
@@ -508,7 +509,7 @@ export class RegionUtils {
 
     private static getPairsByDirection(ids: number[], masterWidth: number, direction: number): number[][] {
         if (BinaryUtils.countBits32(direction) !== 1 || (direction & RegionUtils.ALL_DIRS_8) === 0) {
-            throw "InvalidRegionSingleDirection: " + direction;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getPairsByDirection", "Invalid single direction: " + direction);
         }
 
         let sign = (direction & (RegionUtils.UP | RegionUtils.LEFT | RegionUtils.UP_LEFT | RegionUtils.UP_RIGHT)) === 0 ? 1 : -1;
@@ -541,7 +542,7 @@ export class RegionUtils {
         ids: number[], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
         if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
-            throw "InvalidPairsDirections: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getNeighborPairsForArea", "Invalid pair directions: " + directions);
         }
         let pairs: number[][] = [];
         while (directions !== 0) {
@@ -556,7 +557,7 @@ export class RegionUtils {
         regions: number[][], masterWidth: number, directions: number = RegionUtils.RIGHT | RegionUtils.DOWN
     ): number[][] {
         if ((directions & ~(RegionUtils.ALL_DIRS_8)) !== 0) {
-            throw "InvalidPairsDirections: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getNeighborPairsForRegions", "Invalid pair directions: " + directions);
         }
         let pairs: number[][] = [];
         for (let i = 0; i < regions.length; i++) {
@@ -629,7 +630,7 @@ export class RegionUtils {
     // for example a skyscraper hint, also this assumes that the hint fits on the board
     public static getHintPosForDirectionalRegion(region: number[]): number {
         if (region.length < 2) {
-            throw "Cannot find out a hintPos for a region of size smaller than 2.";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getHintPosForDirectionalRegion", "Cannot find out a hintPos for a region of size smaller than 2.");
         }
         return 2 * region[0] - region[1];
     }
@@ -646,7 +647,7 @@ export class RegionUtils {
 
     public static getScatteredRegionForArea(sortedArea: number[], masterWidth: number, regionSize: number): number[] | null {
         if (regionSize > sortedArea.length) {
-            throw "Can't get a scattered region for area of a smaller size than the region size.";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getScatteredRegionForArea", "Can't get a scattered region for area of a smaller size than the region size.");
         }
 
         let triesLeft = Math.floor(regionSize / sortedArea.length * 100);
@@ -804,7 +805,7 @@ export class RegionUtils {
     // forbiddenClones are saved with ids according to masterWidth
     private static getCloneShape(masterWidth: number, maxHeight: number, maxWidth: number, size: number, forbiddenClones: number[][]): number[] | null {
         if (size > maxHeight * maxWidth) {
-            throw "Can't get a clone shape of a size bigger than maxHeight * maxWidth";
+            throw new SudokuError("Unsupported", "RegionUtils.getCloneShape", "Can't get a clone shape of a size bigger than maxHeight * maxWidth");
         }
         let regionCreator = new RegionCreator(maxHeight * maxWidth, maxWidth);
         regionCreator.setRegionConditions(1, 0, true, 1, 1, 1);
@@ -861,9 +862,9 @@ export class RegionUtils {
         ids: number[], masterWidth: number, normalRegions: number[][], maxHeight: number, maxWidth: number, size: number, forbiddenClones: number[][] = []
     ): [number[], number[]] | null {
         if (size > maxHeight * maxWidth) {
-            throw "Can't get a clone pair of a size bigger than maxHeight * maxWidth";
+            throw new SudokuError("Unsupported", "RegionUtils.getClonePairForArea", "Can't get a clone pair of a size bigger than maxHeight * maxWidth");
         } else if (ids.length < size * 2) {
-            throw "Can't get a clone pair for a region that isn't big enough for the clones to fit in.";
+            throw new SudokuError("Unsupported", "RegionUtils.getClonePairForArea", "Can't get a clone pair for a region that isn't big enough for the clones to fit in.");
         }
         let triesLeft = ids.length * size;
         while (triesLeft > 0) {
@@ -935,7 +936,7 @@ export class RegionUtils {
     ): [number[], number[]][] {
         let pairs: [number[], number[]][] = [];
         if (minSize * count * 2 > ids.length) {
-            throw "Can't get clone pairs for a region that isn't big enough for the clone pairs to fit in.";
+            throw new SudokuError("Unsupported", "RegionUtils.getClonePairsForArea", "Can't get clone pairs for a region that isn't big enough for the clone pairs to fit in.");
         }
         let freeIds = ids;
         let forbiddenClones = [];
@@ -969,7 +970,7 @@ export class RegionUtils {
 
     public static getKillerRegionsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number, strictness: number = 0.4): number[][] | null {
         if (minSize > maxSize) {
-            throw "UnexpectedValue: minSize can not be bigger than maxSize when generating killer regions";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getKillerRegionsForArea", "minSize can not be bigger than maxSize when generating killer regions");
         }
         let regionCreator = new RegionCreator(ids, masterWidth);
         regionCreator.setRegionConditions(strictness, 0, true, minSize, minSize, maxSize);
@@ -995,7 +996,7 @@ export class RegionUtils {
         directions: number, minLength: number, maxLength: number | null = null, isClockwise: boolean = true
     ): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
-            throw "Invalid directions for littleKiller generation: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getLittleKillerLinesForRectangle", "Invalid directions for littleKiller generation: " + directions);
         }
         if (maxLength === null) {
             maxLength = Infinity;
@@ -1137,7 +1138,7 @@ export class RegionUtils {
 
     public static getRenbanRegionsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number, count: number, canTouchDiagonally: boolean = false): number[][] | null {
         if (minSize > maxSize) {
-            throw "UnexpectedValue: minSize can not be bigger than maxSize when generating renban regions";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getRenbanRegionsForArea", "minSize can not be bigger than maxSize when generating renban regions");
         }
         let regionCreator = new RegionCreator(ids, masterWidth);
         regionCreator.setRegionConditions(0, 0, true, minSize, minSize, maxSize);
@@ -1287,13 +1288,13 @@ export class RegionUtils {
 
     public static getLineForArea(ids: number[], masterWidth: number, turnability: number, length: number): number[] {
         if ((turnability & 15) === 0) {
-            throw "Invalid turnability: " + turnability;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getLineForArea", "Invalid turnability: " + turnability);
         }
         if (length < 2) {
-            throw "Invalid line length: Must be 2 or more. Given length: " + length;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getLineForArea", "Invalid line length: Must be 2 or more. Given length: " + length);
         }
         if (ids.length < length) {
-            throw "Invalid line length: " + length + ", can't be longer than the left area size: " + ids.length;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getLineForArea", "Invalid line length: " + length + ", can't be longer than the left area size: " + ids.length);
         }
         let turns = [];
         for (let i = 0; i < 4; i++) {
@@ -1357,10 +1358,10 @@ export class RegionUtils {
 
     public static getLinesForArea(ids: number[], masterWidth: number, turnability: number, minLength: number, maxLength: number, count: number): number[][] {
         if ((turnability & 15) === 0) {
-            throw "Invalid turnability: " + turnability;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getLinesForArea", "Invalid turnability: " + turnability);
         }
         if (ids.length < minLength * count) {
-            throw "Invalid line lengths: The count and minLength make it so that the lines won't fit in the area";
+            throw new SudokuError("Unsupported", "RegionUtils.getLinesForArea", "Invalid line lengths: The count and minLength make it so that the lines won't fit in the area");
         }
         let lines: number[][] = [];
         let freeIds = ids;
@@ -1416,7 +1417,7 @@ export class RegionUtils {
     // numbers should not repeat in normal regions
     public static getPalindromeLineForArea(ids: number[], masterWidth: number, normalRegions: number[][], length: number): number[] {
         if (ids.length < length) {
-            throw "Palindrome line of length: " + length + ", can't be longer than the area it is supposed to be in: " + ids.length;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getPalindromeLineForArea", "Palindrome line of length: " + length + ", can't be longer than the area it is supposed to be in: " + ids.length);
         }
         let line: number[] = [];
         let spacings = [];
@@ -1495,7 +1496,7 @@ export class RegionUtils {
 
     public static getPalindromeLinesForArea(ids: number[], masterWidth: number, normalRegions: number[][], minLength: number, maxLength: number, count: number): number[][] {
         if (ids.length < minLength * count) {
-            throw "Palindrome minLength and count can't be so big that the lines can't fir in the area.";
+            throw new SudokuError("Unsupported", "RegionUtils.getPalindromeLinesForArea", "Palindrome minLength and count can't be so big that the lines can't fit in the area.");
         }
         let lines: number[][] = [];
         let freeIds = ids;
@@ -1566,7 +1567,7 @@ export class RegionUtils {
                 }
             }
             if (line.length < 2) {
-                throw "Can't generate japanese arrow lines for an area with an id that has no neighbors.";
+                throw new SudokuError("Unsupported", "RegionUtils.getJapaneseArrowLines", "Can't generate japanese arrow lines for an area with an id that has no neighbors.");
             }
             lines.push(line);
         }
@@ -1578,7 +1579,7 @@ export class RegionUtils {
     // for each id gets lines starting from that id going in the specified direction for each direction, but up to the first edge
     public static getRaysForArea(ids: number[], masterWidth: number, directions: number): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
-            throw "Invalid directions for rays: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getRaysForArea", "Invalid directions for rays: " + directions);
         }
         let rays: number[][] = [];
         while (directions !== 0) {
@@ -1614,7 +1615,7 @@ export class RegionUtils {
     // for each id gets its neighbors in specified directions(if it has any) and can include the center id as the first id
     public static getNeighborsForIdsOfArea(ids: number[], masterWidth: number, includeOrigin: boolean, directions: number): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
-            throw "Invalid directions for neighboring cells: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getNeighborsForIdsOfArea", "Invalid directions for neighboring cells: " + directions);
         }
         let dirs = [];
         for (let i = 0; i < 8; i++) {
@@ -1655,7 +1656,7 @@ export class RegionUtils {
     // size === floor count
     public static getPyramidTriplesForArea(ids: number[], masterWidth: number, size: number, direction: number = RegionUtils.DOWN): number[][] {
         if (BinaryUtils.countBits32(direction) !== 1 || (direction & ~RegionUtils.ALL_DIRS_8) !== 0) {
-            throw "Invalid single direction for pyramid pairs: " + direction;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getPyramidTriplesForArea", "Invalid single direction for pyramid pairs: " + direction);
         }
         size -= 1;
         let neighboringDirs = [RegionUtils.getNextDir(direction, true), RegionUtils.getNextDir(direction, false)];
@@ -1718,7 +1719,7 @@ export class RegionUtils {
     // gets triples of multiple pyramids for an area
     public static getPyramidsForArea(ids: number[], masterWidth: number, minSize: number, maxSize: number, count: number, directions: number): number[][] {
         if ((directions & ~RegionUtils.ALL_DIRS_8) !== 0) {
-            throw "Invalid directions for pyramid pairs: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getPyramidsForArea", "Invalid directions for pyramid pairs: " + directions);
         }
         let triples: number[][] = [];
         let freeIds = ids;
@@ -1847,20 +1848,20 @@ export class RegionUtils {
 
     public static getStarProductRegionsForRectangle(ids: number[], masterWidth: number, rowCount: number, colCount: number, minStarCount: number, directions: number): [number[][], number[]] {
         if (minStarCount < 2) {
-            throw "minStarCount can not be smaller than 2.";
+            throw new SudokuError("InvalidArgument", "RegionUtils.getStarProductRegionsForRectangle", "minStarCount can not be smaller than 2.");
         }
         if (rowCount < minStarCount || colCount < minStarCount) {
-            throw "Can't have a row or a column count smaller than minStarCount for star product regions.";
+            throw new SudokuError("Unsupported", "RegionUtils.getStarProductRegionsForRectangle", "Can't have a row or a column count smaller than minStarCount for star product regions.");
         }
         if ((directions & ~RegionUtils.ALL_DIRS_4) !== 0) {
-            throw "Invalid directions for Star product regions: " + directions;
+            throw new SudokuError("InvalidArgument", "RegionUtils.getStarProductRegionsForRectangle", "Invalid directions for Star product regions: " + directions);
         }
 
         let allRows = RegionUtils.getRowsForAreaByDirection(ids, masterWidth, RegionUtils.RIGHT);
         let allCols = RegionUtils.getColumnsForAreaByDirection(ids, masterWidth, RegionUtils.DOWN);
         if (allRows.length < rowCount || allCols.length < colCount) {
-            throw `Not enough rows or columns for the desired row or column count in star product region generation.
-            rows.length ${allRows.length}, rowCount ${rowCount}, columns.length ${allCols.length}, columnCount ${colCount}`;
+            throw new SudokuError("Unsupported", "RegionUtils.getStarProductRegionsForRectangle", `Not enough rows or columns for the desired row or column count in star product region generation.
+            rows.length ${allRows.length}, rowCount ${rowCount}, columns.length ${allCols.length}, columnCount ${colCount}`);
         }
         let [fullRows, fullCols, rows, columns] = RegionUtils.getFullRowsColsAndRowsColsForStarProduct(rowCount, allRows, colCount, allCols);
         let rowIndexes = ArrayUtils.createArray1dIncremented(rowCount, 0, 1);

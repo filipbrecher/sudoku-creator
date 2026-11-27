@@ -5,6 +5,7 @@ import { Frame } from "../../rendering/frame.js";
 import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { SudokuError } from "../../errors.js";
 
 // the hint tells you two(or one if at the edge) numbers that are next to the middle number
 // the middle number is either the smallest or the biggest number from fullBinary
@@ -13,7 +14,7 @@ export const NextToSmallestBiggest = {
     logic: {
         getHint(binaries: number[], middleBit: number): number {
             if (binaries.length === 1) {
-                throw "Can't use nextToOne rule on regions with region length of 1";
+                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToOne rule on regions with region length of 1");
             }
             let positions = [];
             for (let i = 0; i < binaries.length; i++) {
@@ -22,7 +23,7 @@ export const NextToSmallestBiggest = {
                 }
             }
             if (positions.length === 0) {
-                throw "Can't use nextToSmallestBiggest rule with regions that may not contain the middle number.";
+                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToSmallestBiggest rule with regions that may not contain the middle number.");
             }
             let position = positions.length === 1 ? positions[0] : ArrayUtils.getRandomElement(positions);
             let hintValue = 0;

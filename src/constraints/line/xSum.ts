@@ -2,6 +2,7 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { SudokuError } from "../../errors.js";
 
 // the hint is the sum of the first x numbers, where x is the first number
 export const XSum = {
@@ -10,7 +11,7 @@ export const XSum = {
             let sum = 0;
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
             if (first > binaries.length) {
-                throw "Can't have xSum for binary values that exceed the binaries length.";
+                throw new SudokuError("Unsupported", "XSum.logic.getHint", "Can't have xSum for binary values that exceed the binaries length.");
             }
             for (let i = 0; i < first; i++) {
                 sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
