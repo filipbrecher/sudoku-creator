@@ -304,15 +304,19 @@ export const FourConnectedPuzzles = {
                 for (let j = 0; j < oneSudoku.variants.length; j++) {
                     let nextVariant: any = oneSudoku.variants[j];
                     let noGivens = Variants.canHaveNoGivens(nextVariant);
+                    let added: boolean;
                     if (Variants.isOutside(nextVariant)) {
                         let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
                         let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
-                        sudoku = Variants.add(sudoku, nextVariant, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: dirs, noGivens, areForced: false, removePriority: data.removePriorities.outsideVariant});
+                        [sudoku, added] = Variants.tryAdd(sudoku, nextVariant, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: dirs, noGivens, areForced: false, removePriority: data.removePriorities.outsideVariant});
                     } else {
                         if (!Variants.isInside(nextVariant)) {
                             throw new SudokuError("InvalidArgument", "FourConnectedPuzzles.functions.tryBuildEachSudoku", "Invalid variant name: " + nextVariant);
                         }
-                        sudoku = Variants.add(sudoku, nextVariant, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, noGivens, removePriority: data.removePriorities.insideVariant});
+                        [sudoku, added] = Variants.tryAdd(sudoku, nextVariant, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, noGivens, removePriority: data.removePriorities.insideVariant});
+                    }
+                    if ( !added) { // the random variant can't be in this sudoku, so this try fails and another one is made
+                        return [sudoku, false];
                     }
                     if ( !sudoku.hasSolution && Variants.requiresSolution(nextVariant)) {
                         return [sudoku, false];

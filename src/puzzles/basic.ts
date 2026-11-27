@@ -81,17 +81,23 @@ export function basic(options: BasicOptions): Sudoku {
             if (thisNoGivens) {
                 noVariantCanHaveNoGivens = false;
             }
+            let added: boolean;
             if (variant.placement === "inside") {
-                sudoku = Variants.add(sudoku, nextVariant, {area, height: size, width: size, normalRegions, digitsRepeat, noGivens: thisNoGivens});
+                [sudoku, added] = Variants.tryAdd(sudoku, nextVariant, {area, height: size, width: size, normalRegions, digitsRepeat, noGivens: thisNoGivens});
             } else {
                 let dirs = diagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
                 if (variant.directions !== undefined) {
                     dirs &= variant.directions;
                 }
-                sudoku = Variants.add(sudoku, nextVariant, {area, height: size, width: size, normalRegions, digitsRepeat, hasHintPos: false, directions: dirs, noGivens: thisNoGivens, areForced: outsideCluesAreForced});
+                [sudoku, added] = Variants.tryAdd(sudoku, nextVariant, {area, height: size, width: size, normalRegions, digitsRepeat, hasHintPos: false, directions: dirs, noGivens: thisNoGivens, areForced: outsideCluesAreForced});
                 if (noGivens && variant.keepsGivens !== true) {
                     sudoku.updateBoardPreset("task", area, 0);
                 }
+            }
+            if ( !added) { // the requested variant can't be in this sudoku, so the puzzle fails
+                sudoku.hasSolution = false;
+                sudoku.hasTask = false;
+                return sudoku;
             }
             if ( !sudoku.hasSolution && Variants.requiresSolution(nextVariant)) {
                 return sudoku;

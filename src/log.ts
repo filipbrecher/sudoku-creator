@@ -60,7 +60,7 @@ export class Log {
         if (Log.echo !== null && LEVELS.indexOf(entry.level) >= LEVELS.indexOf(Log.echo)) {
             let text = `[${entry.where}] ${entry.message}`;
             if (entry.level === "warning") {
-                console.warn(text, ...entry.data, ...(entry.error === null ? [] : [entry.error]));
+                console.warn(text, ...entry.data); // the error itself (with its stack) is in the entry
             } else {
                 console.log(text, ...entry.data);
             }

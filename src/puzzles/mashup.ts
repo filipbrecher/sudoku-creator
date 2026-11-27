@@ -767,13 +767,31 @@ export const MashupPuzzles = {
         }
 
         if (variant1 !== "none") {
-            sudoku = Variants.add(sudoku, variant1, {area: areas.one, height: 6, width: 6, normalRegions: normalRegs.one, digitsRepeat: false, noGivens: false});
+            let added: boolean;
+            [sudoku, added] = Variants.tryAdd(sudoku, variant1, {area: areas.one, height: 6, width: 6, normalRegions: normalRegs.one, digitsRepeat: false, noGivens: false});
+            if ( !added) { // the requested variant can't be in this sudoku, so the puzzle fails
+                sudoku.hasSolution = false;
+                sudoku.hasTask = false;
+                return sudoku;
+            }
         }
         if (variant2 !== "none") {
-            sudoku = Variants.add(sudoku, variant2, {area: areas.two, height: 6, width: 6, normalRegions: normalRegs.two, digitsRepeat: false, noGivens: false});
+            let added: boolean;
+            [sudoku, added] = Variants.tryAdd(sudoku, variant2, {area: areas.two, height: 6, width: 6, normalRegions: normalRegs.two, digitsRepeat: false, noGivens: false});
+            if ( !added) { // the requested variant can't be in this sudoku, so the puzzle fails
+                sudoku.hasSolution = false;
+                sudoku.hasTask = false;
+                return sudoku;
+            }
         }
         if (variant3 !== "none") {
-            sudoku = Variants.add(sudoku, variant3, {area: areas.three, height: 6, width: 6, normalRegions: normalRegs.three, digitsRepeat: false, noGivens: false});
+            let added: boolean;
+            [sudoku, added] = Variants.tryAdd(sudoku, variant3, {area: areas.three, height: 6, width: 6, normalRegions: normalRegs.three, digitsRepeat: false, noGivens: false});
+            if ( !added) { // the requested variant can't be in this sudoku, so the puzzle fails
+                sudoku.hasSolution = false;
+                sudoku.hasTask = false;
+                return sudoku;
+            }
         }
 
         let pairs: [number, number][] = [

@@ -52,6 +52,7 @@ import { RenbanVariants } from "./region/renban.js";
 import { StarProductVariants } from "./region/starProduct.js";
 import { Variant } from "./variant.js";
 import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
 
 // All variants by name. Each file of src/variants exports a record of variants; adding a variant means adding it
 // to such a record (and the record here, for a new file).
@@ -145,6 +146,21 @@ export class Variants {
 
     public static translate(name: VariantName, language: "en" | "cz"): string {
         return Variants.all[name].names[language];
+    }
+
+    // adds the variant like add, but when the variant isn't supported here (an Unsupported error), it logs a warning
+    // and returns the unchanged sudoku and false, so that the puzzle can decide what to do without the variant
+    public static tryAdd(sudoku: Sudoku, name: VariantName, options: AddVariantOptions): [Sudoku, boolean] {
+        const copy = sudoku.deepcopy();
+        try {
+            return [Variants.add(sudoku, name, options), true];
+        } catch (error) {
+            if (error instanceof SudokuError && error.kind === "Unsupported") {
+                Log.warning("Variants.tryAdd", `${name} can't be added here: ${error.message}`, error);
+                return [copy, false];
+            }
+            throw error;
+        }
     }
 
     // adds the variant to the sudoku in the area
