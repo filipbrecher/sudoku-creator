@@ -500,10 +500,10 @@ export class Main {
 
             // printer.nextSudoku = Creator.get.renban.custom66region23();
 
-            // printer.nextSudoku = Creator.get.palindrome.longestTry66region23();
-            // printer.nextSudoku = Creator.get.palindrome.longLong66region23();
-            // printer.nextSudoku = Creator.get.palindrome.long66region23();
-            // printer.nextSudoku = Creator.get.palindrome.long99region33();
+            // printer.nextSudoku = Puzzles.palindrome.longestTry66region23();
+            // printer.nextSudoku = Puzzles.palindrome.longLong66region23();
+            // printer.nextSudoku = Puzzles.palindrome.long66region23();
+            // printer.nextSudoku = Puzzles.palindrome.long99region33();
 
             // printer.nextSudoku = Puzzles.nonconsecutive.rows99region33();
             // printer.nextSudoku = Puzzles.nonconsecutive.regions66region23();

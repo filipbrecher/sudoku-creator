@@ -6,6 +6,7 @@ import { MashupPuzzles } from "./mashup.js";
 import { NonconsecutivePuzzles } from "./nonconsecutive.js";
 import { NonstandardPuzzles } from "./nonstandard/index.js";
 import { NormalPuzzles } from "./normal.js";
+import { PalindromePuzzles } from "./palindrome.js";
 import { SamuraiPuzzles } from "./samurai.js";
 import { SkyscraperPuzzles } from "./skyscraper.js";
 import { TestingPuzzles } from "./testing.js";
@@ -27,4 +28,5 @@ export const Puzzles = {
     xLoopLengths: XLoopLengthsPuzzles,
     nonconsecutive: NonconsecutivePuzzles,
     consecutive: ConsecutivePuzzles,
+    palindrome: PalindromePuzzles,
 };

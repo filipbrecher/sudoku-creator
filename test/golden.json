@@ -1195,12 +1195,12 @@
     "puzzles": 1,
     "built": 0
   },
-  "Creator.get.palindrome.long66region23()": {
+  "Puzzles.palindrome.long66region23()": {
     "hash": "4ba5384d68457b47",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.palindrome.long99region33()": {
+  "Puzzles.palindrome.long99region33()": {
     "hash": "e407f8cf4abe3e32",
     "puzzles": 1,
     "built": 1

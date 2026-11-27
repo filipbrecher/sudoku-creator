@@ -247,8 +247,8 @@ export const cases = {
         "Puzzles.mashup.sizes99to11n2()",
         "Puzzles.xSkyscraperVisible.noClues66region23Diagonal()",
         "Creator.get.killer.noClues99IrregularRegion()",
-        "Creator.get.palindrome.long66region23()",
-        "Creator.get.palindrome.long99region33()",
+        "Puzzles.palindrome.long66region23()",
+        "Puzzles.palindrome.long99region33()",
         "Puzzles.nonconsecutive.camel99()",
         "Puzzles.consecutive.line99region33()",
     ],
@@ -272,7 +272,7 @@ export const cases = {
         "Puzzles.mashup.fiveConnectedSimon()", // over 150 s
         "Puzzles.skyscraper.recursion99region33()", // over 150 s
         "Puzzles.skyscraper.renbanRegionsInHintsRecursion66region23()", // over 150 s
-        "Creator.get.palindrome.longestTry66region23()", // over 150 s
-        "Creator.get.palindrome.longLong66region23()", // over 150 s
+        "Puzzles.palindrome.longestTry66region23()", // over 150 s
+        "Puzzles.palindrome.longLong66region23()", // over 150 s
     ],
 };
