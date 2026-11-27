@@ -5,7 +5,10 @@ import { Builder } from "../engine/builder.js";
 import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { HintPositions } from "../regions/hintPositions.js";
+import { RenbanRegions } from "../regions/renban.js";
+import { Shapes } from "../regions/shapes.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Variants } from "../variants/index.js";
 
@@ -15,12 +18,12 @@ export const SkyscraperPuzzles = {
         sudoku.name = "mrakodrapy s nesouslednými nápovědami";
 
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.createArray1dIncremented(sudoku.width * sudoku.height - 1, 1, 1), 63);
-        let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+        let area = Shapes.getRectangle([1, 1], sudoku.width, 6, 6);
 
         SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width);
-        let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
+        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
         sudoku.addClues(skyscraperRegs, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
@@ -46,12 +49,12 @@ export const SkyscraperPuzzles = {
         sudoku.name = "rekurzivní mrakodrapy nahoře vlevo";
 
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.createArray1dIncremented(sudoku.width * sudoku.height, 0, 1), 63);
-        let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+        let area = Shapes.getRectangle([1, 1], sudoku.width, 6, 6);
 
         SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width);
-        let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
+        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
         sudoku.addClues(skyscraperRegs, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
@@ -80,12 +83,12 @@ export const SkyscraperPuzzles = {
         sudoku.name = "rekurzivní mrakodrapy";
 
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.createArray1dIncremented(sudoku.width * sudoku.height, 0, 1), 511);
-        let area = RegionUtils.getRectangle([1, 1], sudoku.width, 9, 9);
+        let area = Shapes.getRectangle([1, 1], sudoku.width, 9, 9);
 
         SudokuUtils.addRegionSudoku(sudoku, 511, [1, 1], 9, 9, 3, 3);
 
-        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
-        let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
+        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
         sudoku.addClues(skyscraperRegs, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
@@ -117,12 +120,12 @@ export const SkyscraperPuzzles = {
         sudoku.name = "rekurzivní mrakodrapy";
 
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.createArray1dIncremented(sudoku.width * sudoku.height, 0, 1), 63);
-        let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+        let area = Shapes.getRectangle([1, 1], sudoku.width, 6, 6);
 
         SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
-        let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
+        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
         sudoku.addClues(skyscraperRegs, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
@@ -151,12 +154,12 @@ export const SkyscraperPuzzles = {
         sudoku.name = "rekurzivní mrakodrapy";
 
         sudoku.updateBoardPreset("fullBinary", ArrayUtils.createArray1dIncremented(sudoku.width * sudoku.height, 0, 1), 15);
-        let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
+        let area = Shapes.getRectangle([1, 1], sudoku.width, 4, 4);
 
         SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
-        let skyscraperRegs = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
-        let skyscraperHintPoss = RegionUtils.getHintPosForDirectionalRegions(skyscraperRegs);
+        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
         sudoku.addClues(skyscraperRegs, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
@@ -183,12 +186,12 @@ export const SkyscraperPuzzles = {
         let sudoku = new Sudoku(8, 8);
         sudoku.name = "renban rekurzivní mrakodrapy";
 
-        let allArea = RegionUtils.getRectangle(0, sudoku.width, 8, 8);
+        let allArea = Shapes.getRectangle(0, sudoku.width, 8, 8);
         sudoku.updateBoardPreset("fullBinary", allArea, 63);
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-        let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
+        let area = Shapes.getRectangle([1, 1], sudoku.width, 6, 6);
         sudoku = Variants.add(sudoku, "skyscraper", {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: true});
 
         let skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
@@ -207,7 +210,7 @@ export const SkyscraperPuzzles = {
         let copy = sudoku.deepcopy();
         while ( !sudoku.hasTask && triesLeft > 0) {
             sudoku = copy.deepcopy();
-            let renbanRegions = RegionUtils.getRenbanRegionsForArea(allArea, sudoku.width, 4, 6, 3, false);
+            let renbanRegions = RenbanRegions.getRenbanRegionsForArea(allArea, sudoku.width, 4, 6, 3, false);
             if (renbanRegions !== null) {
                 sudoku.addClues(renbanRegions, {
                     solve: Renban.solve,

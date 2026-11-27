@@ -2,7 +2,7 @@ import { GreaterThanOrEqual } from "../../constraints/pair/greaterThanOrEqual.js
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { FortressRegions } from "../../regions/fortress.js";
 import { InsideVariant, VariantContext, retry } from "../variant.js";
 
 export const FortressVariants = {
@@ -16,7 +16,7 @@ export const FortressVariants = {
             [sudoku] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 2) + 1, "solution", "fortress creation", sudoku => {
                 let fortressArea: number[] | null;
                 let fortressPairs: [number, number][] | null;
-                [fortressPairs, fortressArea] = RegionUtils.getFortressForArea(area, sudoku.width, 0.4);
+                [fortressPairs, fortressArea] = FortressRegions.getFortressForArea(area, sudoku.width, 0.4);
                 if (fortressPairs === null || fortressArea === null) {
                     return;
                 }

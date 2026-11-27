@@ -3,7 +3,7 @@ import { GreaterThanConsecutive } from "../../constraints/pair/greaterThanConsec
 import { Nonconsecutive } from "../../constraints/pair/nonconsecutive.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueDisplay, ClueSolve } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Pairs } from "../../regions/pairs.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function consecutiveVariant(name: "consecutive" | "greaterThanConsecutive"): InsideVariant["add"] {
@@ -12,7 +12,7 @@ function consecutiveVariant(name: "consecutive" | "greaterThanConsecutive"): Ins
         let regions: number[][] = [];
         let solve: ClueSolve;
         let display: ClueDisplay | null;
-        regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+        regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
         if (name === "consecutive") {
             solve = digitsRepeat ? Consecutive.solveDigitsRepeat : Consecutive.solve;
             display = Consecutive.display;
@@ -40,7 +40,7 @@ export const ConsecutiveVariants = {
             let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let solve: ClueSolve;
-            regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+            regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
             solve = digitsRepeat ? Nonconsecutive.solveDigitsRepeat : Nonconsecutive.solve;
             sudoku.addClues(regions, {
                 solve,

@@ -1,6 +1,10 @@
 import { Levels } from "../engine/levels.js";
+import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { HintPositions } from "../regions/hintPositions.js";
+import { Shapes } from "../regions/shapes.js";
 import { EstimateVariants } from "./cell/estimate.js";
 import { ParityVariants } from "./cell/parity.js";
 import { ArrowVariants } from "./line/arrow.js";
@@ -51,8 +55,6 @@ import { PyramidVariants } from "./region/pyramid.js";
 import { RenbanVariants } from "./region/renban.js";
 import { StarProductVariants } from "./region/starProduct.js";
 import { Variant } from "./variant.js";
-import { SudokuError } from "../errors.js";
-import { Log } from "../log.js";
 
 // All variants by name. Each file of src/variants exports a record of variants; adding a variant means adding it
 // to such a record (and the record here, for a new file).
@@ -178,21 +180,21 @@ export class Variants {
         }
 
         const hasHintPos = options.hasHintPos ?? false;
-        const directions = options.directions ?? RegionUtils.ALL_DIRS_4;
+        const directions = options.directions ?? Directions.ALL_DIRS_4;
         let areForced = options.areForced ?? true;
-        const orthogonals = directions & RegionUtils.ALL_DIRS_4;
-        const diagonals = directions & RegionUtils.ALL_DIRS_DIAGONAL;
+        const orthogonals = directions & Directions.ALL_DIRS_4;
+        const diagonals = directions & Directions.ALL_DIRS_DIAGONAL;
 
-        const regions = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.getOppositeDirs(orthogonals));
-        const diagonalRegions = RegionUtils.getDiagonalsByDirections(area[0], sudoku.width, height, width, RegionUtils.getOppositeDirs(diagonals));
+        const regions = Shapes.getGridlinesForArea(area, sudoku.width, Directions.getOppositeDirs(orthogonals));
+        const diagonalRegions = Shapes.getDiagonalsByDirections(area[0], sudoku.width, height, width, Directions.getOppositeDirs(diagonals));
 
         let hintPos: number[] | null = null;
         if (hasHintPos) {
-            hintPos = RegionUtils.getHintPosForDirectionalRegions(regions);
+            hintPos = HintPositions.getHintPosForDirectionalRegions(regions);
         }
         let diagonalHintPos: number[] | null = null;
         if (hasHintPos) {
-            diagonalHintPos = RegionUtils.getHintPosForDirectionalRegions(diagonalRegions);
+            diagonalHintPos = HintPositions.getHintPosForDirectionalRegions(diagonalRegions);
         }
         areForced = hasHintPos ? true : areForced;
         return variant.add({
@@ -218,6 +220,6 @@ export type AddVariantOptions = {
     removePriority?: number | null; // default: 2
     // only for outside variants:
     hasHintPos?: boolean | null; // default: false
-    directions?: number | null; // default: RegionUtils.ALL_DIRS_4
+    directions?: number | null; // default: Directions.ALL_DIRS_4
     areForced?: boolean | null; // default: true
 };

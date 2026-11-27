@@ -2,7 +2,8 @@ import { Palindrome } from "../constraints/line/palindrome.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { PalindromeRegions } from "../regions/palindrome.js";
+import { Shapes } from "../regions/shapes.js";
 
 export const PalindromePuzzles = {
     longestTry66region23(): Sudoku {
@@ -10,7 +11,7 @@ export const PalindromePuzzles = {
         sudoku.name = "palindrom";
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
 
         sudoku.updateBuilderTries(1, null, null);
         sudoku.hasSolution = false;
@@ -19,7 +20,7 @@ export const PalindromePuzzles = {
         while ( !sudoku.hasSolution && triesLeft > 0) {
             sudoku = copy.deepcopy();
             let length = 36;
-            let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+            let palindromeLine = PalindromeRegions.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
             if (palindromeLine.length === length) {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,
@@ -42,7 +43,7 @@ export const PalindromePuzzles = {
         sudoku.name = "palindrom";
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
 
         sudoku.updateBuilderTries(1, null, null);
         sudoku.hasSolution = false;
@@ -51,7 +52,7 @@ export const PalindromePuzzles = {
         while ( !sudoku.hasSolution && triesLeft > 0) {
             sudoku = copy.deepcopy();
             let length = 35;
-            let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+            let palindromeLine = PalindromeRegions.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
             if (palindromeLine.length === length) {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,
@@ -74,7 +75,7 @@ export const PalindromePuzzles = {
         sudoku.name = "palindrom";
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
 
         sudoku.updateBuilderTries(1, null, null);
         sudoku.hasSolution = false;
@@ -83,7 +84,7 @@ export const PalindromePuzzles = {
         while ( !sudoku.hasSolution && triesLeft > 0) {
             sudoku = copy.deepcopy();
             let length = 31;
-            let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+            let palindromeLine = PalindromeRegions.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
             if (palindromeLine.length === length) {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,
@@ -105,7 +106,7 @@ export const PalindromePuzzles = {
         sudoku.name = "palindrom";
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
 
         sudoku.updateBuilderTries(5, null, null);
         sudoku.hasSolution = false;
@@ -114,7 +115,7 @@ export const PalindromePuzzles = {
         while ( !sudoku.hasSolution && triesLeft > 0) {
             sudoku = copy.deepcopy();
             let length = 46;
-            let palindromeLine = RegionUtils.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
+            let palindromeLine = PalindromeRegions.getPalindromeLineForArea(area, sudoku.width, normalRegions, length);
             if (palindromeLine.length === length) {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,

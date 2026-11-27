@@ -1,7 +1,8 @@
 import { PointToSmallestBiggest } from "../../constraints/line/pointToSmallestBiggest.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { RayRegions } from "../../regions/rays.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 const constraints = {
@@ -14,7 +15,7 @@ function pointToVariant(name: keyof typeof constraints): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
-        regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
+        regions = RayRegions.getRaysForArea(area, sudoku.width, Directions.ALL_DIRS_4);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
             normalRegions,

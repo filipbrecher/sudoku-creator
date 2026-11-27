@@ -2,14 +2,15 @@ import { Killer } from "../constraints/region/killer.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { KillerRegions } from "../regions/killer.js";
+import { Shapes } from "../regions/shapes.js";
 
 export const KillerPuzzles = {
     noClues99IrregularRegion(): Sudoku {
         let sudoku = new Sudoku(9, 9);
         sudoku.name = "killer";
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
         let normalRegions = SudokuUtils.addNormalRegions(sudoku, 0, 511, 9, 9, "irregular");
 
         sudoku.updateBoardPreset("task", area, 0);
@@ -18,7 +19,7 @@ export const KillerPuzzles = {
         let copy = sudoku.deepcopy();
         while ( !sudoku.hasTask && triesLeft > 0) {
             sudoku = copy.deepcopy();
-            let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 2, 5);
+            let killerRegions = KillerRegions.getKillerRegionsForArea(area, sudoku.width, 2, 5);
             if (killerRegions !== null) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
@@ -47,7 +48,7 @@ export const KillerPuzzles = {
         let sudoku = new Sudoku(9, 9);
         sudoku.name = "killer";
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
         sudoku.updateBoardPreset("task", area, 0);
@@ -57,7 +58,7 @@ export const KillerPuzzles = {
         let copy = sudoku.deepcopy();
         while ( !sudoku.hasTask && triesLeft > 0) {
             sudoku = copy.deepcopy();
-            let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 2, 5);
+            let killerRegions = KillerRegions.getKillerRegionsForArea(area, sudoku.width, 2, 5);
             if (killerRegions !== null) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
@@ -96,7 +97,7 @@ export const KillerPuzzles = {
         let copy = sudoku.deepcopy();
         while ( !sudoku.hasSolution && triesLeft > 0) {
             sudoku = copy.deepcopy();
-            let killerRegions = RegionUtils.getKillerRegionsForArea(killerArea, sudoku.width, 2, 5);
+            let killerRegions = KillerRegions.getKillerRegionsForArea(killerArea, sudoku.width, 2, 5);
             if (killerRegions !== null) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
@@ -126,7 +127,7 @@ export const KillerPuzzles = {
         let sudoku = new Sudoku(9, 9);
         sudoku.name = "killer";
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
         sudoku.updateBuilderTries(50, 10, 500);
@@ -136,7 +137,7 @@ export const KillerPuzzles = {
         let copy = sudoku.deepcopy();
         while ( !sudoku.hasSolution && triesLeft > 0) {
             sudoku = copy.deepcopy();
-            let regionsBefore = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 1, 5, 0.3);
+            let regionsBefore = KillerRegions.getKillerRegionsForArea(area, sudoku.width, 1, 5, 0.3);
             if (regionsBefore !== null) {
                 let killerRegions: number[][] = [];
                 for (let i = 0; i < regionsBefore.length; i++) {

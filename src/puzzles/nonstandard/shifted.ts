@@ -1,7 +1,7 @@
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
 export function shifted(size: 4 | 6 | 8 | 9): Sudoku {
@@ -26,7 +26,7 @@ export function shifted(size: 4 | 6 | 8 | 9): Sudoku {
     }
     let area: number[] = [];
     for (let i = 0; i < corners.length; i++) {
-        let region = RegionUtils.getRectangle(corners[i], sudoku.width, subHeight, subWidth);
+        let region = Shapes.getRectangle(corners[i], sudoku.width, subHeight, subWidth);
         sudoku.addClue(region, {
             solve: Normal.solve,
             display: Normal.display,
@@ -35,7 +35,7 @@ export function shifted(size: 4 | 6 | 8 | 9): Sudoku {
         });
         area = area.concat(region);
     }
-    let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width);
+    let gridlines = Shapes.getGridlinesForArea(area, sudoku.width);
     sudoku.addClues(gridlines, {
         solve: Normal.solve,
         isDefault: true,

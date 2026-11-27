@@ -14,7 +14,10 @@ import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
 import { ClueDisplay, ClueSolve } from "../model/types.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { CloneRegions } from "../regions/clones.js";
+import { Directions } from "../regions/directions.js";
+import { KillerRegions } from "../regions/killer.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
@@ -89,7 +92,7 @@ export const MashupPuzzles = {
             sudoku = copy.deepcopy();
             triesLeft--;
 
-            let clonePairs = RegionUtils.getClonePairsForArea(area, sudoku.width, normalRegions, 3, 3, 2, 4, 7);
+            let clonePairs = CloneRegions.getClonePairsForArea(area, sudoku.width, normalRegions, 3, 3, 2, 4, 7);
             regions = [];
             for (let i = 0; i < clonePairs.length; i++) {
                 regions.push(clonePairs[i][0].concat(clonePairs[i][1]));
@@ -146,7 +149,7 @@ export const MashupPuzzles = {
         while ( !sudoku.hasTask && triesLeft > 0) {
             sudoku = copy.deepcopy();
             sudoku.updateBoardPreset("task", area, 0);
-            killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, 3, 5, 0.4);
+            killerRegions = KillerRegions.getKillerRegionsForArea(area, sudoku.width, 3, 5, 0.4);
             if (killerRegions !== null) {
                 regions = killerRegions;
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
@@ -382,10 +385,10 @@ export const MashupPuzzles = {
         sudoku.name = "↖antiknight ↗nesousledné ↘diagonální ↙renban ・ spojené nerovnostmi a klony";
 
         let areas = {
-            first: RegionUtils.getRectangle([0, 0], sudoku.width, 9, 9),
-            second: RegionUtils.getRectangle([3, 10], sudoku.width, 6, 6),
-            third: RegionUtils.getRectangle([10, 10], sudoku.width, 9, 9),
-            fourth: RegionUtils.getRectangle([10, 3], sudoku.width, 6, 6),
+            first: Shapes.getRectangle([0, 0], sudoku.width, 9, 9),
+            second: Shapes.getRectangle([3, 10], sudoku.width, 6, 6),
+            third: Shapes.getRectangle([10, 10], sudoku.width, 9, 9),
+            fourth: Shapes.getRectangle([10, 3], sudoku.width, 6, 6),
         }
 
         let normalRegions = {
@@ -457,14 +460,14 @@ export const MashupPuzzles = {
         sudoku.name = "↖↗antiking  🡑délky X cyklů  🡘normální  ↙↘palindromy  🡓dětské sudoku  ・ spojené klony + mezi rozdíly + odshora 1.první skrytý mrakodrap, 2.první liché/sudé, 3.vnější dvojsoučty, 4.číslo na pozici X, 5. viditelné mrakodrapy";
 
         let areas = [
-            RegionUtils.getRectangle(0, sudoku.width, 6, 6),
-            RegionUtils.getRectangle(13, sudoku.width, 6, 6),
-            RegionUtils.getRectangle(26, sudoku.width, 5, 5),
-            RegionUtils.getRectangle(152, sudoku.width, 9, 9),
-            RegionUtils.getRectangle(162, sudoku.width, 9, 9),
-            RegionUtils.getRectangle(361, sudoku.width, 6, 6),
-            RegionUtils.getRectangle(374, sudoku.width, 6, 6),
-            RegionUtils.getRectangle(368, sudoku.width, 5, 5),
+            Shapes.getRectangle(0, sudoku.width, 6, 6),
+            Shapes.getRectangle(13, sudoku.width, 6, 6),
+            Shapes.getRectangle(26, sudoku.width, 5, 5),
+            Shapes.getRectangle(152, sudoku.width, 9, 9),
+            Shapes.getRectangle(162, sudoku.width, 9, 9),
+            Shapes.getRectangle(361, sudoku.width, 6, 6),
+            Shapes.getRectangle(374, sudoku.width, 6, 6),
+            Shapes.getRectangle(368, sudoku.width, 5, 5),
         ];
 
         let normalRegions = [
@@ -483,8 +486,8 @@ export const MashupPuzzles = {
         sudoku = Variants.add(sudoku, "palindrome", {area: areas[6], height: 6, width: 6, normalRegions: normalRegions[6], digitsRepeat: false, noGivens: true});
         sudoku = Variants.add(sudoku, "antiking", {area: areas[0], height: 6, width: 6, normalRegions: normalRegions[0], digitsRepeat: false, noGivens: false});
         sudoku = Variants.add(sudoku, "antiking", {area: areas[1], height: 6, width: 6, normalRegions: normalRegions[1], digitsRepeat: false, noGivens: false});
-        sudoku = Variants.add(sudoku, "xLoopLengths", {area: areas[2], height: 5, width: 5, normalRegions: normalRegions[2], digitsRepeat: false, hasHintPos: false, directions: RegionUtils.UP, noGivens: false, areForced: true});
-        sudoku = Variants.add(sudoku, "childSudoku", {area: areas[7], height: 5, width: 5, normalRegions: normalRegions[7], digitsRepeat: false, hasHintPos: false, directions: RegionUtils.DOWN, noGivens: false, areForced: true});
+        sudoku = Variants.add(sudoku, "xLoopLengths", {area: areas[2], height: 5, width: 5, normalRegions: normalRegions[2], digitsRepeat: false, hasHintPos: false, directions: Directions.UP, noGivens: false, areForced: true});
+        sudoku = Variants.add(sudoku, "childSudoku", {area: areas[7], height: 5, width: 5, normalRegions: normalRegions[7], digitsRepeat: false, hasHintPos: false, directions: Directions.DOWN, noGivens: false, areForced: true});
 
         // INNER
         let lines: number[][] = [
@@ -503,31 +506,31 @@ export const MashupPuzzles = {
             [373, 392, 411, 430, 449], [373, 392, 411, 430, 449],
         ];
         let hintLines: [number, number, ClueSolve, ClueDisplay, number][] = [ // [length, dir, solve, display, fullBinary]
-            [6, RegionUtils.LEFT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
-            [5, RegionUtils.RIGHT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
-            [5, RegionUtils.LEFT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
-            [6, RegionUtils.RIGHT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
-            [6, RegionUtils.UP, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 6) - 1],
-            [9, RegionUtils.DOWN, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 6) - 1],
-            [5, RegionUtils.UP, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 5) - 1],
-            [9, RegionUtils.DOWN, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 5) - 1],
-            [2, RegionUtils.LEFT, OutsideSum.solve, OutsideSum.display, (1 << 17) - 1 - 0b11111],
-            [2, RegionUtils.RIGHT, OutsideSum.solve, OutsideSum.display, (1 << 17) - 1 - 0b11111],
-            [9, RegionUtils.UP, XPositionValue.solve, XPositionValue.display, (1 << 6) - 1],
-            [6, RegionUtils.DOWN, XPositionValue.solve, XPositionValue.display, (1 << 6) - 1],
-            [9, RegionUtils.UP, XPositionValue.solve, XPositionValue.display, (1 << 5) - 1],
-            [5, RegionUtils.DOWN, XPositionValue.solve, XPositionValue.display, (1 << 5) - 1],
-            [6, RegionUtils.LEFT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
-            [5, RegionUtils.RIGHT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
-            [5, RegionUtils.LEFT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
-            [6, RegionUtils.RIGHT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
+            [6, Directions.LEFT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+            [5, Directions.RIGHT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+            [5, Directions.LEFT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+            [6, Directions.RIGHT, SkyscraperFirstHidden.solve, SkyscraperFirstHidden.display, (1 << 4) - 1],
+            [6, Directions.UP, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 6) - 1],
+            [9, Directions.DOWN, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 6) - 1],
+            [5, Directions.UP, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 5) - 1],
+            [9, Directions.DOWN, FirstSeen.firstSeenEvenOrFirstOdd.solve, FirstSeen.display, (1 << 5) - 1],
+            [2, Directions.LEFT, OutsideSum.solve, OutsideSum.display, (1 << 17) - 1 - 0b11111],
+            [2, Directions.RIGHT, OutsideSum.solve, OutsideSum.display, (1 << 17) - 1 - 0b11111],
+            [9, Directions.UP, XPositionValue.solve, XPositionValue.display, (1 << 6) - 1],
+            [6, Directions.DOWN, XPositionValue.solve, XPositionValue.display, (1 << 6) - 1],
+            [9, Directions.UP, XPositionValue.solve, XPositionValue.display, (1 << 5) - 1],
+            [5, Directions.DOWN, XPositionValue.solve, XPositionValue.display, (1 << 5) - 1],
+            [6, Directions.LEFT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
+            [5, Directions.RIGHT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
+            [5, Directions.LEFT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
+            [6, Directions.RIGHT, SkyscraperVisible.solve, SkyscraperVisible.display, (1 << 5) - 1],
         ];
         for (let i = 0; i < lines.length; i++) {
             let line = lines[i];
             let hintLine = hintLines[i];
             sudoku.updateBoardPreset("fullBinary", line, hintLine[4]);
             for (let j = 0; j < line.length; j++) {
-                let region = RegionUtils.getStraightLineByDirection(line[j], sudoku.width, hintLine[0] + 1, hintLine[1]);
+                let region = Shapes.getStraightLineByDirection(line[j], sudoku.width, hintLine[0] + 1, hintLine[1]);
                 region.shift();
                 sudoku.addClue(region, {
                     solve: hintLine[2],
@@ -610,12 +613,12 @@ export const MashupPuzzles = {
 
         let keys: string[] = ["outsideSumOfThree", "sandwich", "xPositionValue", "skyscraper", "firstSeenEvenOrFirstOdd", "secondSeenOdd"];
         let areas = {
-            outsideSumOfThree: RegionUtils.getRectangle([0, 3], sudoku.width, 9, 9),
-            sandwich: RegionUtils.getRectangle([6, 15], sudoku.width, 9, 9),
-            xPositionValue: RegionUtils.getRectangle([18, 18], sudoku.width, 9, 9),
-            skyscraper: RegionUtils.getRectangle([24, 6], sudoku.width, 9, 9),
-            firstSeenEvenOrFirstOdd: RegionUtils.getRectangle([12, 0], sudoku.width, 9, 9),
-            secondSeenOdd: RegionUtils.getRectangle([18, 12], sudoku.width, 3, 3),
+            outsideSumOfThree: Shapes.getRectangle([0, 3], sudoku.width, 9, 9),
+            sandwich: Shapes.getRectangle([6, 15], sudoku.width, 9, 9),
+            xPositionValue: Shapes.getRectangle([18, 18], sudoku.width, 9, 9),
+            skyscraper: Shapes.getRectangle([24, 6], sudoku.width, 9, 9),
+            firstSeenEvenOrFirstOdd: Shapes.getRectangle([12, 0], sudoku.width, 9, 9),
+            secondSeenOdd: Shapes.getRectangle([18, 12], sudoku.width, 3, 3),
         }
 
         // the regions of the six sudokus
@@ -669,36 +672,36 @@ export const MashupPuzzles = {
 
         let lineParams = {
             outsideSumOfThree: [
-                [173, 3, RegionUtils.LEFT], [200, 3, RegionUtils.LEFT], [227, 3, RegionUtils.LEFT],
-                [219, 3, RegionUtils.UP], [220, 3, RegionUtils.UP], [221, 3, RegionUtils.UP],
-                [222, 3, RegionUtils.UP], [223, 3, RegionUtils.UP], [224, 3, RegionUtils.UP],
+                [173, 3, Directions.LEFT], [200, 3, Directions.LEFT], [227, 3, Directions.LEFT],
+                [219, 3, Directions.UP], [220, 3, Directions.UP], [221, 3, Directions.UP],
+                [222, 3, Directions.UP], [223, 3, Directions.UP], [224, 3, Directions.UP],
             ],
             sandwich: [
-                [177, 9, RegionUtils.RIGHT], [204, 9, RegionUtils.RIGHT], [231, 9, RegionUtils.RIGHT],
-                [396, 9, RegionUtils.UP], [397, 9, RegionUtils.UP], [398, 9, RegionUtils.UP],
-                [399, 9, RegionUtils.UP], [400, 9, RegionUtils.UP], [401, 9, RegionUtils.UP],
+                [177, 9, Directions.RIGHT], [204, 9, Directions.RIGHT], [231, 9, Directions.RIGHT],
+                [396, 9, Directions.UP], [397, 9, Directions.UP], [398, 9, Directions.UP],
+                [399, 9, Directions.UP], [400, 9, Directions.UP], [401, 9, Directions.UP],
             ],
             xPositionValue: [
-                [504, 9, RegionUtils.DOWN], [505, 9, RegionUtils.DOWN], [506, 9, RegionUtils.DOWN],
-                [507, 9, RegionUtils.DOWN], [508, 9, RegionUtils.DOWN], [509, 9, RegionUtils.DOWN],
-                [504, 9, RegionUtils.RIGHT], [531, 9, RegionUtils.RIGHT], [558, 9, RegionUtils.RIGHT],
-                [666, 9, RegionUtils.RIGHT], [693, 9, RegionUtils.RIGHT], [720, 9, RegionUtils.RIGHT],
+                [504, 9, Directions.DOWN], [505, 9, Directions.DOWN], [506, 9, Directions.DOWN],
+                [507, 9, Directions.DOWN], [508, 9, Directions.DOWN], [509, 9, Directions.DOWN],
+                [504, 9, Directions.RIGHT], [531, 9, Directions.RIGHT], [558, 9, Directions.RIGHT],
+                [666, 9, Directions.RIGHT], [693, 9, Directions.RIGHT], [720, 9, Directions.RIGHT],
             ],
             skyscraper: [
-                [654, 9, RegionUtils.DOWN], [655, 9, RegionUtils.DOWN], [656, 9, RegionUtils.DOWN],
-                [660, 9, RegionUtils.DOWN], [661, 9, RegionUtils.DOWN], [662, 9, RegionUtils.DOWN],
-                [662, 9, RegionUtils.LEFT], [689, 9, RegionUtils.LEFT], [716, 9, RegionUtils.LEFT],
+                [654, 9, Directions.DOWN], [655, 9, Directions.DOWN], [656, 9, Directions.DOWN],
+                [660, 9, Directions.DOWN], [661, 9, Directions.DOWN], [662, 9, Directions.DOWN],
+                [662, 9, Directions.LEFT], [689, 9, Directions.LEFT], [716, 9, Directions.LEFT],
             ],
             firstSeenEvenOrFirstOdd: [
-                [327, 9, RegionUtils.DOWN], [328, 9, RegionUtils.DOWN], [329, 9, RegionUtils.DOWN],
-                [330, 9, RegionUtils.DOWN], [331, 9, RegionUtils.DOWN], [332, 9, RegionUtils.DOWN],
-                [494, 9, RegionUtils.LEFT], [521, 9, RegionUtils.LEFT], [548, 9, RegionUtils.LEFT],
-                [546, 9, RegionUtils.UP], [547, 9, RegionUtils.UP], [548, 9, RegionUtils.UP],
+                [327, 9, Directions.DOWN], [328, 9, Directions.DOWN], [329, 9, Directions.DOWN],
+                [330, 9, Directions.DOWN], [331, 9, Directions.DOWN], [332, 9, Directions.DOWN],
+                [494, 9, Directions.LEFT], [521, 9, Directions.LEFT], [548, 9, Directions.LEFT],
+                [546, 9, Directions.UP], [547, 9, Directions.UP], [548, 9, Directions.UP],
             ],
             secondSeenOdd: [
-                [498, 3, RegionUtils.RIGHT], [525, 3, RegionUtils.RIGHT], [552, 3, RegionUtils.RIGHT],
-                [500, 3, RegionUtils.LEFT], [527, 3, RegionUtils.LEFT], [554, 3, RegionUtils.LEFT],
-                [552, 3, RegionUtils.UP], [553, 3, RegionUtils.UP], [554, 3, RegionUtils.UP],
+                [498, 3, Directions.RIGHT], [525, 3, Directions.RIGHT], [552, 3, Directions.RIGHT],
+                [500, 3, Directions.LEFT], [527, 3, Directions.LEFT], [554, 3, Directions.LEFT],
+                [552, 3, Directions.UP], [553, 3, Directions.UP], [554, 3, Directions.UP],
             ],
         }
 
@@ -717,7 +720,7 @@ export const MashupPuzzles = {
             const key =  <"outsideSumOfThree" | "sandwich" | "xPositionValue" | "skyscraper" | "firstSeenEvenOrFirstOdd" | "secondSeenOdd">keyStr;
             for (let i = 0; i < hints[key].length; i++) {
                 const parameters = lineParams[key][i];
-                lines[key].push(RegionUtils.getStraightLineByDirection(parameters[0], sudoku.width, parameters[1], parameters[2]));
+                lines[key].push(Shapes.getStraightLineByDirection(parameters[0], sudoku.width, parameters[1], parameters[2]));
             }
             const constraints = {
                 outsideSumOfThree: OutsideSum, sandwich: Sandwich, xPositionValue: XPositionValue, skyscraper: Skyscraper,
@@ -756,9 +759,9 @@ export const MashupPuzzles = {
         sudoku.name = `${variant1} - ${variant2} - ${variant3} joined with ${variantName}`;
 
         let areas = {
-            one: RegionUtils.getRectangle(0, sudoku.width, 6, 6),
-            two: RegionUtils.getRectangle(7, sudoku.width, 6, 6),
-            three: RegionUtils.getRectangle(14, sudoku.width, 6, 6),
+            one: Shapes.getRectangle(0, sudoku.width, 6, 6),
+            two: Shapes.getRectangle(7, sudoku.width, 6, 6),
+            three: Shapes.getRectangle(14, sudoku.width, 6, 6),
         }
         let normalRegs = {
             one: SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3, {}),

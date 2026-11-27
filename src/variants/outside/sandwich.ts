@@ -3,7 +3,9 @@ import { Sandwich } from "../../constraints/line/sandwich.js";
 import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueDisplay, ClueSolve } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { HintPositions } from "../../regions/hintPositions.js";
+import { Shapes } from "../../regions/shapes.js";
 import { OutsideContext, OutsideVariant, checkRegions, emptyClueRegions } from "../variant.js";
 
 const constraints = {
@@ -19,10 +21,10 @@ export function sandwichVariant(name: keyof typeof constraints): OutsideVariant[
         let solve: ClueSolve;
         let display: ClueDisplay | null;
         let flattenedDirs: number;
-        flattenedDirs = RegionUtils.flattenDirs(orthogonals, RegionUtils.RIGHT | RegionUtils.DOWN, false);
-        flattenedDirs = RegionUtils.getOppositeDirs(flattenedDirs);
-        regions = RegionUtils.getGridlinesForArea(area, sudoku.width, flattenedDirs & RegionUtils.ALL_DIRS_4);
-        hintPos = hintPos === null ? null : RegionUtils.getHintPosForDirectionalRegions(regions);
+        flattenedDirs = Directions.flattenDirs(orthogonals, Directions.RIGHT | Directions.DOWN, false);
+        flattenedDirs = Directions.getOppositeDirs(flattenedDirs);
+        regions = Shapes.getGridlinesForArea(area, sudoku.width, flattenedDirs & Directions.ALL_DIRS_4);
+        hintPos = hintPos === null ? null : HintPositions.getHintPosForDirectionalRegions(regions);
         // the region must contain the smallest and the biggest number, which is only certain when digits don't repeat
         if (digitsRepeat) {
             throw new SudokuError("Unsupported", `Variants.add(${name})`, `${name} can't be added in a sudoku where digits can repeat.`);

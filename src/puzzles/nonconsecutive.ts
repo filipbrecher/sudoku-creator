@@ -2,7 +2,9 @@ import { Nonconsecutive } from "../constraints/pair/nonconsecutive.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { Pairs } from "../regions/pairs.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 
 export const NonconsecutivePuzzles = {
@@ -46,11 +48,11 @@ export const NonconsecutivePuzzles = {
         let sudoku = new Sudoku(9, 9);
         sudoku.name = "nesousledné řádky";
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
 
         SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-        let orthogonalRegs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.RIGHT);
+        let orthogonalRegs = Pairs.getNeighborPairsForArea(area, sudoku.width, Directions.RIGHT);
         sudoku.addClues(orthogonalRegs, {
             solve: Nonconsecutive.solve,
             isDefault: true,
@@ -65,12 +67,12 @@ export const NonconsecutivePuzzles = {
         let sudoku = new Sudoku(6, 6);
         sudoku.name = "nesousledné pouze uvnitř regionů";
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
 
         SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
-        let sudokuRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
-        let orthogonalRegs = RegionUtils.getNeighborPairsForRegions(sudokuRegions, sudoku.width);
+        let sudokuRegions = Shapes.getRegionsForRectangle(area, 2, 3);
+        let orthogonalRegs = Pairs.getNeighborPairsForRegions(sudokuRegions, sudoku.width);
         sudoku.addClues(orthogonalRegs, {
             solve: Nonconsecutive.solve,
             isDefault: true,
@@ -87,8 +89,8 @@ export const NonconsecutivePuzzles = {
 
         let regions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
-        let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
+        let diagonalPairs = Pairs.getNeighborPairsForArea(area, sudoku.width, Directions.DOWN_RIGHT | Directions.DOWN_LEFT);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
             regions,
@@ -114,8 +116,8 @@ export const NonconsecutivePuzzles = {
 
         let regions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-        let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
+        let diagonalPairs = Pairs.getNeighborPairsForArea(area, sudoku.width, Directions.DOWN_RIGHT | Directions.DOWN_LEFT);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
             regions,
@@ -140,8 +142,8 @@ export const NonconsecutivePuzzles = {
 
         let regions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
-        let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
+        let diagonalPairs = Pairs.getNeighborPairsForArea(area, sudoku.width, Directions.DOWN_RIGHT);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
             regions,
@@ -166,8 +168,8 @@ export const NonconsecutivePuzzles = {
 
         let regions =SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-        let diagonalPairs = RegionUtils.getNeighborPairsForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
+        let diagonalPairs = Pairs.getNeighborPairsForArea(area, sudoku.width, Directions.DOWN_RIGHT);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
             regions,
@@ -191,8 +193,8 @@ export const NonconsecutivePuzzles = {
         sudoku.name = "nesousledný velbloud (3,1)";
         SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-        let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
+        let pairs = Pairs.getPairsForVariantForArea(area, sudoku.width, Pairs.PAIR_VARIANTS.camel);
         sudoku.addClues(pairs, {
             solve: Nonconsecutive.solveDigitsRepeat,
             isDefault: true,
@@ -209,8 +211,8 @@ export const NonconsecutivePuzzles = {
         sudoku.name = "nesousledný velbloud (3, 1)";
         SudokuUtils.addNonRegionSudoku(sudoku, 511, 0, 9, 9);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
-        let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.camel);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
+        let pairs = Pairs.getPairsForVariantForArea(area, sudoku.width, Pairs.PAIR_VARIANTS.camel);
         sudoku.addClues(pairs, {
             solve: Nonconsecutive.solveDigitsRepeat,
             isDefault: true,

@@ -4,7 +4,7 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { ClueSolve, NormalRegionType } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 
@@ -17,12 +17,12 @@ export function lowerUpperEstimate(size: number, regionType: NormalRegionType, s
     SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, 0, size, size);
     SudokuUtils.addNormalRegions(sudoku, 0, fullBinary, size, size, regionType, subHeight, subWidth);
 
-    let firstArea = RegionUtils.getRectangle(0, sudoku.width, size, size);
+    let firstArea = Shapes.getRectangle(0, sudoku.width, size, size);
     sudoku.updateBoardPreset("fullBinary", firstArea, fullBinary);
     sudoku.updateBoardPreset("task", firstArea, 0);
     sudoku.addBinaryDisplay(Display.binary.default.display, firstArea);
     let lastAreaStartId = size**2 * (size + 1);
-    let lastArea = RegionUtils.getRectangle(lastAreaStartId, sudoku.width, size, size);
+    let lastArea = Shapes.getRectangle(lastAreaStartId, sudoku.width, size, size);
     sudoku.updateBoardPreset("fullBinary", lastArea, fullBinary);
     sudoku.updateBoardPreset("task", lastArea, 1);
     sudoku.addClue(firstArea.concat(lastArea), {
@@ -35,7 +35,7 @@ export function lowerUpperEstimate(size: number, regionType: NormalRegionType, s
     let solve: ClueSolve = isUpper ? EstimateVariation.upperEstimateVariation.solve : EstimateVariation.lowerEstimateVariation.solve;
     for (let i = 0; i < size; i++) {
         let startId = size**2 * (i + 1);
-        let area = RegionUtils.getRectangle(startId, sudoku.width, size, size);
+        let area = Shapes.getRectangle(startId, sudoku.width, size, size);
         sudoku.updateBoardPreset("fullBinary", area, 0b11);
         sudoku.updateBoardPreset("solution", area, 1);
         for (let j = 0; j < size**2; j++) {

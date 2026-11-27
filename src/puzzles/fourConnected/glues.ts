@@ -29,12 +29,15 @@ import { SumThenDifference } from "../../constraints/pair/sumThenDifference.js";
 import { TwoThreeKropki } from "../../constraints/pair/twoThreeKropki.js";
 import { Killer } from "../../constraints/region/killer.js";
 import { Normal } from "../../constraints/region/normal.js";
+import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { HintPositions } from "../../regions/hintPositions.js";
+import { LittleKillerRegions } from "../../regions/littleKiller.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
-import { SudokuError } from "../../errors.js";
 
 // The glues of the four connected sudokus (FourConnectedPuzzles.functions.tryBuildGlue): what each glue adds between them.
 type GlueContext = {sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType};
@@ -69,17 +72,17 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
     return ({sudoku, sudokus, data}) => {
         let solve: ClueSolve;
         let regions = [
-            RegionUtils.getGridlinesForArea(data.areas[0], sudoku.width, RegionUtils.UP | RegionUtils.LEFT),
-            RegionUtils.getGridlinesForArea(data.areas[1], sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
-            RegionUtils.getGridlinesForArea(data.areas[2], sudoku.width, RegionUtils.DOWN | RegionUtils.RIGHT),
-            RegionUtils.getGridlinesForArea(data.areas[3], sudoku.width, RegionUtils.DOWN | RegionUtils.LEFT)
+            Shapes.getGridlinesForArea(data.areas[0], sudoku.width, Directions.UP | Directions.LEFT),
+            Shapes.getGridlinesForArea(data.areas[1], sudoku.width, Directions.UP | Directions.RIGHT),
+            Shapes.getGridlinesForArea(data.areas[2], sudoku.width, Directions.DOWN | Directions.RIGHT),
+            Shapes.getGridlinesForArea(data.areas[3], sudoku.width, Directions.DOWN | Directions.LEFT)
         ];
 
         let hints = [
-            RegionUtils.getHintPosForDirectionalRegions(regions[0]),
-            RegionUtils.getHintPosForDirectionalRegions(regions[1]),
-            RegionUtils.getHintPosForDirectionalRegions(regions[2]),
-            RegionUtils.getHintPosForDirectionalRegions(regions[3]),
+            HintPositions.getHintPosForDirectionalRegions(regions[0]),
+            HintPositions.getHintPosForDirectionalRegions(regions[1]),
+            HintPositions.getHintPosForDirectionalRegions(regions[2]),
+            HintPositions.getHintPosForDirectionalRegions(regions[3]),
         ];
 
         let allRegs = regions[0].concat(regions[1], regions[2], regions[3]);
@@ -163,11 +166,11 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
 export const Glues = {
     stretched({sudoku, sudokus, data}: GlueContext): void {
         let area: number[];
-        area = RegionUtils.getRectangleStretched([sudokus[0].y + 1, sudokus[0].x + 1], sudoku.width, 6, 6, 2, 2);
+        area = Shapes.getRectangleStretched([sudokus[0].y + 1, sudokus[0].x + 1], sudoku.width, 6, 6, 2, 2);
         sudoku.updateBoardPreset("fullBinary", area, 63);
         sudoku.updateRemovePriority(area, data.removePriorities.glueBinary);
-        let onlyRegions = RegionUtils.getRegionsForRectangle(area, 2, 3);
-        let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(area, sudoku.width, 2, 3);
+        let onlyRegions = Shapes.getRegionsForRectangle(area, 2, 3);
+        let stretchedRegions = Shapes.getRegionSudokuRegionsForRectangle(area, sudoku.width, 2, 3);
         sudoku.addClues(stretchedRegions, {
             solve: Normal.solve,
             isDefault: true,
@@ -179,17 +182,17 @@ export const Glues = {
 
     stretchedDiagonal({sudoku, sudokus}: GlueContext): void {
         let area: number[];
-        let rowStarts = RegionUtils.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, RegionUtils.DOWN_RIGHT);
-        let columnStarts = RegionUtils.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, RegionUtils.UP_RIGHT);
+        let rowStarts = Shapes.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, Directions.DOWN_RIGHT);
+        let columnStarts = Shapes.getStraightLineByDirection([sudokus[0].y + 6, sudokus[0].x + 1], sudoku.width, 6, Directions.UP_RIGHT);
         let rows: number[][] = [];
         for (let i = 0; i < rowStarts.length; i++) {
             let start = rowStarts[i];
-            rows.push(RegionUtils.getStraightLineByDirection(start, sudoku.width, 6, RegionUtils.UP_RIGHT));
+            rows.push(Shapes.getStraightLineByDirection(start, sudoku.width, 6, Directions.UP_RIGHT));
         }
         let columns: number[][] = [];
         for (let i = 0; i < columnStarts.length; i++) {
             let start = columnStarts[i];
-            columns.push(RegionUtils.getStraightLineByDirection(start, sudoku.width, 6, RegionUtils.DOWN_RIGHT));
+            columns.push(Shapes.getStraightLineByDirection(start, sudoku.width, 6, Directions.DOWN_RIGHT));
         }
         area = [];
         for (let i = 0; i < rows.length; i++) {
@@ -197,7 +200,7 @@ export const Glues = {
                 area.push(rows[i][j]);
             }
         }
-        let diagonalRegs = RegionUtils.getRegionsForRectangle(area, 2, 3);
+        let diagonalRegs = Shapes.getRegionsForRectangle(area, 2, 3);
         sudoku.addClues(rows.concat(columns, diagonalRegs), {
             solve: Normal.solve,
             isDefault: true,
@@ -226,10 +229,10 @@ export const Glues = {
 
     littleKiller({sudoku, sudokus, data}: GlueContext): void {
         let lilKillerRegions = [
-            RegionUtils.getLittleKillerLinesForRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6, RegionUtils.RIGHT | RegionUtils.DOWN, 2, 4),
-            RegionUtils.getLittleKillerLinesForRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6, RegionUtils.DOWN | RegionUtils.LEFT, 2, 4, false),
-            RegionUtils.getLittleKillerLinesForRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6, RegionUtils.LEFT | RegionUtils.UP, 2, 4),
-            RegionUtils.getLittleKillerLinesForRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6, RegionUtils.UP | RegionUtils.RIGHT, 2, 4, false),
+            LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6, Directions.RIGHT | Directions.DOWN, 2, 4),
+            LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6, Directions.DOWN | Directions.LEFT, 2, 4, false),
+            LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6, Directions.LEFT | Directions.UP, 2, 4),
+            LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6, Directions.UP | Directions.RIGHT, 2, 4, false),
         ];
 
         let oneBin = [(1 << 12) - 1 - 0b1, (1 << 18) - 1 - 0b11, (1 << 24) - 1 - 0b111];

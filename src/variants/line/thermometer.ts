@@ -3,7 +3,7 @@ import { ThermometerUnoriented } from "../../constraints/line/thermometerUnorien
 import { UpAndDown } from "../../constraints/line/upAndDown.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { LineRegions } from "../../regions/lines.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 const constraints = {
@@ -21,7 +21,7 @@ function thermometerVariant(name: keyof typeof constraints): InsideVariant["add"
         let min: number;
         let max: number;
         let count: number;
-        turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+        turnability = LineRegions.TURNABILITY.all & ~LineRegions.TURNABILITY._135;
         min = Math.min(3, area.length);
         max = Math.ceil(area.length**0.25 * 2);
         count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
@@ -32,7 +32,7 @@ function thermometerVariant(name: keyof typeof constraints): InsideVariant["add"
             if (Math.random() < 0.1) {
                 count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
             }
-            regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
+            regions = LineRegions.getLinesForArea(area, sudoku.width, turnability, min, max, count);
             if (regions.length > 0) {
                 sudoku.addClues(regions, {
                     solve: constraint.solve,

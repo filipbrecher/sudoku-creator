@@ -1,7 +1,7 @@
 import { Palindrome } from "../../constraints/line/palindrome.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { PalindromeRegions } from "../../regions/palindrome.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 export const PalindromeVariants = {
@@ -23,7 +23,7 @@ export const PalindromeVariants = {
             sudoku.updateBuilderTries(5, 2, 10);
             let succeeded: boolean;
             [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "task", "palindrome line creation", sudoku => {
-                regions = RegionUtils.getPalindromeLinesForArea(area, sudoku.width, normalRegions, min, max, count);
+                regions = PalindromeRegions.getPalindromeLinesForArea(area, sudoku.width, normalRegions, min, max, count);
                 for (let i = 0; i < regions.length; i++) {
                     sudoku.addClue(regions[i], {
                         solve: Palindrome.solve,

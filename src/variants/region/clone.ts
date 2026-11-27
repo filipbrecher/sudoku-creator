@@ -1,7 +1,7 @@
 import { Clone } from "../../constraints/region/clone.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { CloneRegions } from "../../regions/clones.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 export const CloneVariants = {
@@ -33,7 +33,7 @@ export const CloneVariants = {
             sudoku.updateBuilderTries(10, 2, 20);
             let succeeded: boolean;
             [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10) + 10 * area.length, "solution", "clone region creation", sudoku => {
-                let clonePairs = RegionUtils.getClonePairsForArea(area, sudoku.width, normalRegions, cloneMaxHeight, cloneMaxWidth, min, max, count);
+                let clonePairs = CloneRegions.getClonePairsForArea(area, sudoku.width, normalRegions, cloneMaxHeight, cloneMaxWidth, min, max, count);
                 regions = [];
                 for (let i = 0; i < clonePairs.length; i++) {
                     regions.push(clonePairs[i][0].concat(clonePairs[i][1]));

@@ -1,6 +1,6 @@
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueDisplay, ClueSolve } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Pairs } from "../../regions/pairs.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 // The placements several pair variants share. PairConstraint is what they need of a constraint.
@@ -12,7 +12,7 @@ export function onEveryNeighborPair(constraint: PairConstraint): InsideVariant["
         let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
-        regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+        regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         sudoku.addClues(regions, {
             solve,
@@ -32,7 +32,7 @@ export function onNeighborPairsOptional(constraint: PairConstraint): InsideVaria
         let {sudoku, area, digitsRepeat, noGivens, levels, removePriority} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
-        regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+        regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         sudoku.addClues(regions, {
             solve,

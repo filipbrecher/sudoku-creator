@@ -5,7 +5,8 @@ import { SumOrDifference } from "../../constraints/pair/sumOrDifference.js";
 import { SumThenDifference } from "../../constraints/pair/sumThenDifference.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { NeighborRegions } from "../../regions/neighbors.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 import { onNeighborPairsOptional } from "./neighborPairs.js";
 
@@ -43,8 +44,8 @@ export const SumDifferenceVariants = {
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
-            let plusNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.UP | RegionUtils.DOWN);
-            let minusNeighbors = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.RIGHT | RegionUtils.LEFT);
+            let plusNeighbors = NeighborRegions.getNeighborsForIdsOfArea(area, sudoku.width, true, Directions.UP | Directions.DOWN);
+            let minusNeighbors = NeighborRegions.getNeighborsForIdsOfArea(area, sudoku.width, true, Directions.RIGHT | Directions.LEFT);
             let correctedPlus = [];
             for (let i = 0; i < plusNeighbors.length; i++) {
                 if (plusNeighbors[i].length === 3) {

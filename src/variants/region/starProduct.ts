@@ -2,7 +2,8 @@ import { StarProduct } from "../../constraints/region/starProduct.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { StarProductRegions } from "../../regions/starProduct.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions, retry } from "../variant.js";
 
 export const StarProductVariants = {
@@ -23,14 +24,14 @@ export const StarProductVariants = {
             let columnCount = Math.floor(Math.random() * (colMax - colMin + 1)) + colMin;
             let minStarCount = 2;
 
-            flattenedDirs = RegionUtils.flattenDirs(orthogonals, RegionUtils.RIGHT | RegionUtils.DOWN, false);
+            flattenedDirs = Directions.flattenDirs(orthogonals, Directions.RIGHT | Directions.DOWN, false);
 
             sudoku.updateBuilderTries(5, 2, 10);
             let starRegions: number[][];
             let haveStarIds: number[];
             let succeeded: boolean;
             [sudoku, succeeded] = retry(sudoku, Math.floor(area.length), "task", "starProduct region creation", sudoku => {
-                [starRegions, haveStarIds] = RegionUtils.getStarProductRegionsForRectangle(area, sudoku.width, rowCount, columnCount, minStarCount, flattenedDirs);
+                [starRegions, haveStarIds] = StarProductRegions.getStarProductRegionsForRectangle(area, sudoku.width, rowCount, columnCount, minStarCount, flattenedDirs);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
                     normalRegions,

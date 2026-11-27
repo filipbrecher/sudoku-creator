@@ -1,7 +1,7 @@
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { ExtraRegions } from "../../regions/extraRegion.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
@@ -29,7 +29,7 @@ export const ExtraRegionVariants = {
                     fillInPercent = Math.random() * (maxFill - minFill) + minFill;
                 }
 
-                regions = RegionUtils.getExtraRegionsForArea(area, sudoku.width, normalRegions, min, max, fillInPercent, false);
+                regions = ExtraRegions.getExtraRegionsForArea(area, sudoku.width, normalRegions, min, max, fillInPercent, false);
 
                 sudoku.addClues(regions, {
                     solve: Normal.solve,

@@ -3,7 +3,7 @@ import { CountTheParityOnes } from "../../constraints/line/countTheParityOnes.js
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { LineRegions } from "../../regions/lines.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
@@ -22,7 +22,7 @@ function countVariant(name: keyof typeof constraints): InsideVariant["add"] {
         let min: number;
         let max: number;
         let count: number;
-        turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+        turnability = LineRegions.TURNABILITY.all & ~LineRegions.TURNABILITY._135;
         min = Math.min(3, area.length);
         max = Math.ceil(area.length**0.25 * 2.2);
         count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
@@ -33,7 +33,7 @@ function countVariant(name: keyof typeof constraints): InsideVariant["add"] {
             if (Math.random() < 0.1) {
                 count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
             }
-            regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
+            regions = LineRegions.getLinesForArea(area, sudoku.width, turnability, min, max, count);
             for (let i = 0; i < regions.length; i++) {
                 let sumRegion = ArrayUtils.deepcopy(regions[i]);
                 let sumPos = sumRegion.shift();

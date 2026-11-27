@@ -4,7 +4,7 @@ import { Consecutive } from "../../constraints/pair/consecutive.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { LineRegions } from "../../regions/lines.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
@@ -22,7 +22,7 @@ function sequenceVariant(name: keyof typeof constraints): InsideVariant["add"] {
         let min: number;
         let max: number;
         let count: number;
-        turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+        turnability = LineRegions.TURNABILITY.all & ~LineRegions.TURNABILITY._135;
         min = Math.min(3, area.length);
         if (name === "arithmeticSequence") {
             max = Math.ceil(Math.sqrt(area.length) * 2/3);
@@ -41,7 +41,7 @@ function sequenceVariant(name: keyof typeof constraints): InsideVariant["add"] {
         sudoku.updateBuilderTries(5, 2, 10);
         let succeeded: boolean;
         [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 20), "task", `${name} line creation`, sudoku => {
-            regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
+            regions = LineRegions.getLinesForArea(area, sudoku.width, turnability, min, max, count);
             if (regions.length > 0) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
@@ -97,7 +97,7 @@ export const SequenceVariants = {
             let min: number;
             let max: number;
             let count: number;
-            turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
+            turnability = LineRegions.TURNABILITY.all & ~LineRegions.TURNABILITY._135;
             min = Math.min(4, area.length);
             max = Math.min(Math.floor(3 * Math.sqrt(area.length)), Math.floor(area.length / 4));
             count = Math.floor(Math.random()*Math.ceil(area.length / 25)) + 1;
@@ -105,7 +105,7 @@ export const SequenceVariants = {
             sudoku.updateBuilderTries(5, 1, 5);
             let succeeded: boolean;
             [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "solution", "consecutiveLine line creation", sudoku => {
-                regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
+                regions = LineRegions.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                 let pairs = [];
                 for (let i = 0; i < regions.length; i++) {
                     for (let j = 0; j < regions[i].length - 1; j++) {

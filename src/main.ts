@@ -132,10 +132,10 @@ export class Main {
 
             SudokuUtils.addNormalRegions(sudoku, [0, 0], fullBinary, 7, 9, "none");
 
-            // let area = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 6);
-            //sudoku = Variants.add(sudoku, "skyscraper", {area, height: 6, width: 6, normalRegions, digitsRepeat: true, hasHintPos: false, directions: RegionUtils.ALL_DIRS_DIAGONAL, noGivens: false, areForced: false});
+            // let area = Shapes.getRectangle([1, 1], sudoku.width, 6, 6);
+            //sudoku = Variants.add(sudoku, "skyscraper", {area, height: 6, width: 6, normalRegions, digitsRepeat: true, hasHintPos: false, directions: Directions.ALL_DIRS_DIAGONAL, noGivens: false, areForced: false});
 
-            // let left = RegionUtils.getRectangle([1, 1], sudoku.width, 6, 3);
+            // let left = Shapes.getRectangle([1, 1], sudoku.width, 6, 3);
             // let right = ArrayUtils.sortedArray1dDifference(area, left);
             // sudoku.addBinaryDisplay(Display.binary.default.displayMapped, left, ["a", "b", "c", "d", "e", "FFFF", "xx"]);
             // sudoku.addBinaryDisplay(Display.binary.default.display, right);
@@ -247,7 +247,7 @@ export class Main {
             //         namePrefix += ` ${char}`;
             //     }
             //     sudoku.name = `( ${namePrefix} ) ${variant}`;
-            //     sudoku.addBinaryDisplay(Display.binary.default.displayMapped, RegionUtils.getRectangle(0, 6, 6, 6), Array.from(chars));
+            //     sudoku.addBinaryDisplay(Display.binary.default.displayMapped, Shapes.getRectangle(0, 6, 6, 6), Array.from(chars));
             //     printer.nextSudoku = sudoku;
             // }
         }

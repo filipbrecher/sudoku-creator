@@ -3,7 +3,9 @@ import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { HintPositions } from "../regions/hintPositions.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 
 export const SamuraiPuzzles = {
@@ -55,9 +57,9 @@ export const SamuraiPuzzles = {
         SudokuUtils.addRegionSudoku(sudoku, 511, [10, 0], 9, 9, 3, 3);
         SudokuUtils.addRegionSudoku(sudoku, 511, [10, 10], 9, 9, 3, 3);
 
-        let stretchedArea = RegionUtils.getRectangleStretched([1, 1], sudoku.width, 9, 9, 2, 2);
+        let stretchedArea = Shapes.getRectangleStretched([1, 1], sudoku.width, 9, 9, 2, 2);
         sudoku.updateBoardPreset("fullBinary", stretchedArea, 511);
-        let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 3, 3);
+        let stretchedRegions = Shapes.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 3, 3);
         sudoku.addClues(stretchedRegions, {
             solve: Normal.solve,
             display: Normal.displayGreyBackground,
@@ -79,20 +81,20 @@ export const SamuraiPuzzles = {
         SudokuUtils.addRegionSudoku(sudoku, 511, [10, 10], 9, 9, 3, 3);
 
         let areas = {
-            first: RegionUtils.getRectangle(0, sudoku.width, 9, 9),
-            second: RegionUtils.getRectangle([0, 10], sudoku.width, 9, 9),
-            third: RegionUtils.getRectangle([10, 0], sudoku.width, 9, 9),
-            fourth: RegionUtils.getRectangle([10, 10], sudoku.width, 9, 9),
+            first: Shapes.getRectangle(0, sudoku.width, 9, 9),
+            second: Shapes.getRectangle([0, 10], sudoku.width, 9, 9),
+            third: Shapes.getRectangle([10, 0], sudoku.width, 9, 9),
+            fourth: Shapes.getRectangle([10, 10], sudoku.width, 9, 9),
         }
 
         let skyscraperRegs = {
-            first: RegionUtils.getGridlinesForArea(areas.first, sudoku.width, RegionUtils.LEFT | RegionUtils.UP),
-            second: RegionUtils.getGridlinesForArea(areas.second, sudoku.width, RegionUtils.UP | RegionUtils.RIGHT),
-            third: RegionUtils.getGridlinesForArea(areas.third, sudoku.width, RegionUtils.DOWN | RegionUtils.LEFT),
-            fourth: RegionUtils.getGridlinesForArea(areas.fourth, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN),
+            first: Shapes.getGridlinesForArea(areas.first, sudoku.width, Directions.LEFT | Directions.UP),
+            second: Shapes.getGridlinesForArea(areas.second, sudoku.width, Directions.UP | Directions.RIGHT),
+            third: Shapes.getGridlinesForArea(areas.third, sudoku.width, Directions.DOWN | Directions.LEFT),
+            fourth: Shapes.getGridlinesForArea(areas.fourth, sudoku.width, Directions.RIGHT | Directions.DOWN),
         }
         let allSkyscraperRegs = skyscraperRegs.first.concat(skyscraperRegs.second, skyscraperRegs.third, skyscraperRegs.fourth);
-        let hintPoss = RegionUtils.getHintPosForDirectionalRegions(allSkyscraperRegs);
+        let hintPoss = HintPositions.getHintPosForDirectionalRegions(allSkyscraperRegs);
         sudoku.addClues(allSkyscraperRegs, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
@@ -182,9 +184,9 @@ export const SamuraiPuzzles = {
         SudokuUtils.addRegionSudoku(sudoku, 63, [7, 0], 6, 6, 2, 3);
         SudokuUtils.addRegionSudoku(sudoku, 63, [7, 7], 6, 6, 2, 3);
 
-        let stretchedArea = RegionUtils.getRectangleStretched([1, 1], sudoku.width, 6, 6, 2, 2);
+        let stretchedArea = Shapes.getRectangleStretched([1, 1], sudoku.width, 6, 6, 2, 2);
         sudoku.updateBoardPreset("fullBinary", stretchedArea, 63);
-        let stretchedRegions = RegionUtils.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
+        let stretchedRegions = Shapes.getRegionSudokuRegionsForRectangle(stretchedArea, sudoku.width, 2, 3);
         sudoku.addClues(stretchedRegions, {
             solve: Normal.solve,
             display: Normal.displayGreyBackground,

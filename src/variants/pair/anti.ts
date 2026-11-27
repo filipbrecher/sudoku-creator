@@ -2,7 +2,8 @@ import { Anti } from "../../constraints/pair/anti.js";
 import { AntiAnti } from "../../constraints/pair/antiAnti.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Pairs } from "../../regions/pairs.js";
+import { Shapes } from "../../regions/shapes.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 type AntiName = "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant"
@@ -13,7 +14,7 @@ function antiPiece(name: AntiName): InsideVariant["add"] {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens} = ctx;
         let regions: number[][] = [];
         let variant = name.slice(4);
-        regions = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS[variant]);
+        regions = Pairs.getPairsForVariantForArea(area, sudoku.width, Pairs.PAIR_VARIANTS[variant]);
         SudokuUtils.addAntiPairs(
             sudoku, normalRegions, digitsRepeat,
             Anti.solve,
@@ -102,8 +103,8 @@ export const AntiVariants = {
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, noGivens, levels} = ctx;
             let regions: number[][] = [];
-            RegionUtils.ANTI_ANTIKNIGHT_LINES.forEach(line => {
-                regions = RegionUtils.getUnsortedRegionsForArea(area, sudoku.width, line).concat(regions);
+            Pairs.ANTI_ANTIKNIGHT_LINES.forEach(line => {
+                regions = Shapes.getUnsortedRegionsForArea(area, sudoku.width, line).concat(regions);
             });
             sudoku.addClues(regions, {
                 solve: AntiAnti.solve,

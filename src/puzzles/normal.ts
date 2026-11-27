@@ -5,7 +5,8 @@ import { SudokuError } from "../errors.js";
 import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
@@ -17,7 +18,7 @@ export const NormalPuzzles = {
     _99region33removePrioritiesTest(): Sudoku {
         let sudoku = basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
         let removePriorities = ArrayUtils.createArray1dIncremented(area.length, 0, 1);
         sudoku.updateRemovePriority(area, removePriorities);
         Builder.build(sudoku);
@@ -29,7 +30,7 @@ export const NormalPuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
 
         sudoku.updateBoardPreset("solution", area, BinaryUtils.numbersToBinaries32([
             8, 1, 2, 7, 5, 3, 6, 4, 9,
@@ -70,7 +71,7 @@ export const NormalPuzzles = {
         }
 
         SudokuUtils.addRegionSudoku(sudoku, fullBinary, 0, size, size, subHeight, subWidth);
-        let area = RegionUtils.getRectangle(0, sudoku.width, size, size);
+        let area = Shapes.getRectangle(0, sudoku.width, size, size);
         if (isDiagonal) {
             Variants.add(sudoku, "diagonal", {area, height: size, width: size, normalRegions: [], digitsRepeat: false, noGivens: false});
         }
@@ -93,7 +94,7 @@ export const NormalPuzzles = {
         }
         let sudoku = new Sudoku(size, size);
         const fullBinary = (1 << size) - 1;
-        const area = RegionUtils.getRectangle(0, size, size, size);
+        const area = Shapes.getRectangle(0, size, size, size);
 
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
         sudoku.addCustomDisplay(Display.border.displayArea, area);
@@ -173,19 +174,19 @@ export const NormalPuzzles = {
         let sudoku = new Sudoku(9, 9);
         const fullBinary = 511
         const lines: [number, number, number][] = [ // from, length, direction
-            [0, 9, RegionUtils.RIGHT], [9, 9, RegionUtils.RIGHT], [18, 9, RegionUtils.RIGHT],
-            [54, 9, RegionUtils.RIGHT], [63, 9, RegionUtils.RIGHT], [72, 9, RegionUtils.RIGHT],
-            [0, 9, RegionUtils.DOWN], [1, 9, RegionUtils.DOWN], [2, 9, RegionUtils.DOWN],
-            [6, 9, RegionUtils.DOWN], [7, 9, RegionUtils.DOWN], [8, 9, RegionUtils.DOWN],
-            [9, 8, RegionUtils.DOWN_RIGHT], [0, 9, RegionUtils.DOWN_RIGHT], [1, 8, RegionUtils.DOWN_RIGHT],
-            [63, 8, RegionUtils.UP_RIGHT], [72, 9, RegionUtils.UP_RIGHT], [73, 8, RegionUtils.UP_RIGHT],
+            [0, 9, Directions.RIGHT], [9, 9, Directions.RIGHT], [18, 9, Directions.RIGHT],
+            [54, 9, Directions.RIGHT], [63, 9, Directions.RIGHT], [72, 9, Directions.RIGHT],
+            [0, 9, Directions.DOWN], [1, 9, Directions.DOWN], [2, 9, Directions.DOWN],
+            [6, 9, Directions.DOWN], [7, 9, Directions.DOWN], [8, 9, Directions.DOWN],
+            [9, 8, Directions.DOWN_RIGHT], [0, 9, Directions.DOWN_RIGHT], [1, 8, Directions.DOWN_RIGHT],
+            [63, 8, Directions.UP_RIGHT], [72, 9, Directions.UP_RIGHT], [73, 8, Directions.UP_RIGHT],
         ]
 
-        const area = RegionUtils.getRectangle(0, sudoku.width, sudoku.height, sudoku.width);
+        const area = Shapes.getRectangle(0, sudoku.width, sudoku.height, sudoku.width);
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
         sudoku.addCustomDisplay(Display.border.displayArea, area);
 
-        const gridlines = lines.map(([from, length, dir]) => RegionUtils.getStraightLineByDirection(from, sudoku.width, length, dir))
+        const gridlines = lines.map(([from, length, dir]) => Shapes.getStraightLineByDirection(from, sudoku.width, length, dir))
         sudoku.addClues(gridlines, {
             solve: Normal.solve,
             display: Display.line.diagonal.display,
@@ -193,7 +194,7 @@ export const NormalPuzzles = {
             isForced: true,
         })
 
-        const regions = RegionUtils.getRegionsForRectangle(area, 3, 3);
+        const regions = Shapes.getRegionsForRectangle(area, 3, 3);
         sudoku.addClues(regions, {
             solve: Normal.solve,
             display: Normal.display,

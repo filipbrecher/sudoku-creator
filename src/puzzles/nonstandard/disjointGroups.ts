@@ -2,7 +2,7 @@ import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 
 export function disjointGroups(size: 4 | 6 | 8 | 9): Sudoku {
     let sudoku = new Sudoku(size, size);
@@ -24,7 +24,7 @@ export function disjointGroups(size: 4 | 6 | 8 | 9): Sudoku {
     let disjointRegions = [];
     for (let i = 0; i < subHeight; i++) {
         for (let j = 0; j < subWidth; j++) {
-            disjointRegions.push(RegionUtils.getRectangleStretched([i, j], sudoku.width, subWidth!, subHeight!, subHeight, subWidth));
+            disjointRegions.push(Shapes.getRectangleStretched([i, j], sudoku.width, subWidth!, subHeight!, subHeight, subWidth));
         }
     }
     sudoku.addClues(disjointRegions, {

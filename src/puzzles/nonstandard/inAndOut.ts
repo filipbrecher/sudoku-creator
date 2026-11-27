@@ -2,7 +2,8 @@ import { Outside } from "../../constraints/line/outside.js";
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
 export function inAndOut(): Sudoku {
@@ -35,7 +36,7 @@ export function inAndOut(): Sudoku {
         isDefault: true,
         isForced: true,
     });
-    let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+    let gridlines = Shapes.getGridlinesForArea(area, sudoku.width, Directions.RIGHT | Directions.DOWN);
     sudoku.addClues(gridlines, {
         solve: Normal.solve,
         levels: {normal: "triples"},
@@ -46,7 +47,7 @@ export function inAndOut(): Sudoku {
 
     for (let i = 0; i < regions.length; i++) {
         let region = regions[i];
-        let outsideRegs = RegionUtils.getGridlinesForArea(region, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+        let outsideRegs = Shapes.getGridlinesForArea(region, sudoku.width, Directions.RIGHT | Directions.DOWN);
         sudoku.addClues(outsideRegs, {
             solve: Outside.solve,
             display: Display.custom.nonstandard.inAndOut.displayHintsWithArrow,

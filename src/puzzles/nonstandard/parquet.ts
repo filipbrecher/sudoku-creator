@@ -1,10 +1,10 @@
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
+import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
-import { SudokuError } from "../../errors.js";
 
 export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
     let sudoku: Sudoku;
@@ -59,10 +59,10 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
                 isForced: true,
             });
 
-            topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 2, 2, 3, 3);
+            topLeftCorners = Shapes.getRectangleStretched(0, sudoku.width, 2, 2, 3, 3);
             let regs3x3: number[][] = [];
             for (let i = 0; i < topLeftCorners.length; i++) {
-                regs3x3.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 3));
+                regs3x3.push(Shapes.getRectangle(topLeftCorners[i], sudoku.width, 3, 3));
             }
             sudoku.addCustomDisplays(Normal.display, regs3x3);
 
@@ -144,10 +144,10 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
                 isForced: true,
             });
 
-            topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 3, 4);
+            topLeftCorners = Shapes.getRectangleStretched(0, sudoku.width, 3, 2, 3, 4);
             let regs3x4: number[][] = [];
             for (let i = 0; i < topLeftCorners.length; i++) {
-                regs3x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 3, 4));
+                regs3x4.push(Shapes.getRectangle(topLeftCorners[i], sudoku.width, 3, 4));
             }
             sudoku.addCustomDisplays(Normal.display, regs3x4);
 
@@ -256,10 +256,10 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
                 isForced: true,
             });
 
-            topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 3, 4, 4);
+            topLeftCorners = Shapes.getRectangleStretched(0, sudoku.width, 3, 3, 4, 4);
             let regs4x4: number[][] = [];
             for (let i = 0; i < topLeftCorners.length; i++) {
-                regs4x4.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
+                regs4x4.push(Shapes.getRectangle(topLeftCorners[i], sudoku.width, 4, 4));
             }
             sudoku.addCustomDisplays(Normal.display, regs4x4);
 
@@ -373,10 +373,10 @@ export function parquetOther66(hintsInBig: boolean = false): Sudoku {
         isForced: true,
     });
 
-    let topLeftCorners = RegionUtils.getRectangleStretched(0, sudoku.width, 3, 2, 4, 6);
+    let topLeftCorners = Shapes.getRectangleStretched(0, sudoku.width, 3, 2, 4, 6);
     let regs4x6: number[][] = [];
     for (let i = 0; i < topLeftCorners.length; i++) {
-        regs4x6.push(RegionUtils.getRectangle(topLeftCorners[i], sudoku.width, 4, 6));
+        regs4x6.push(Shapes.getRectangle(topLeftCorners[i], sudoku.width, 4, 6));
     }
     sudoku.addCustomDisplays(Normal.display, regs4x6);
 

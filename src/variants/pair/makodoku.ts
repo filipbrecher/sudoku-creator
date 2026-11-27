@@ -1,7 +1,7 @@
 import { Makodoku } from "../../constraints/pair/makodoku.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueSolve } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Pairs } from "../../regions/pairs.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 export const MakodokuVariants = {
@@ -13,7 +13,7 @@ export const MakodokuVariants = {
             let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let solve: ClueSolve;
-            regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+            regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
             solve = digitsRepeat ? Makodoku.solveDigitsRepeat : Makodoku.solve
             sudoku.addClues(regions, {
                 solve,

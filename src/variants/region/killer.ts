@@ -2,7 +2,8 @@ import { Killer } from "../../constraints/region/killer.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { KillerRegions } from "../../regions/killer.js";
+import { LittleKillerRegions } from "../../regions/littleKiller.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, OutsideContext, Variant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
@@ -19,7 +20,7 @@ function killerVariant(name: "killer" | "killerRepeat"): InsideVariant["add"] {
             if (noGivens) {
                 sudoku.updateBoardPreset("task", area, 0);
             }
-            let killerRegions = RegionUtils.getKillerRegionsForArea(area, sudoku.width, Math.min(2, area.length), Math.ceil(area.length**(0.4)));
+            let killerRegions = KillerRegions.getKillerRegionsForArea(area, sudoku.width, Math.min(2, area.length), Math.ceil(area.length**(0.4)));
             if (killerRegions !== null) {
                 regions = killerRegions;
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
@@ -71,7 +72,7 @@ export const KillerVariants = {
         add(ctx: OutsideContext): Sudoku {
             let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, directions, areForced} = ctx;
             regions = [];
-            let littleKillerRegions = RegionUtils.getLittleKillerLinesForRectangle(area[0], sudoku.width, height, width, directions, 2, null, true);
+            let littleKillerRegions = LittleKillerRegions.getLittleKillerLinesForRectangle(area[0], sudoku.width, height, width, directions, 2, null, true);
             let singleRegionIds = [];
             for (let i = 0; i < littleKillerRegions.length; i++) {
                 if (littleKillerRegions[i].length === 2) {

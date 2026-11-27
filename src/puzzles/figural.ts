@@ -3,7 +3,9 @@ import { Anti } from "../constraints/pair/anti.js";
 import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { Pairs } from "../regions/pairs.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
@@ -70,7 +72,7 @@ export const FiguralPuzzles = {
             }
             sudoku.updateRemovePriority(moreRegs[i], 0);
         }
-        let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+        let gridlines = Shapes.getGridlinesForArea(area, sudoku.width, Directions.RIGHT | Directions.DOWN);
         sudoku.addClues(gridlines, {
             solve: Normal.solve,
             levels: {normal: "triples"},
@@ -93,7 +95,7 @@ export const FiguralPuzzles = {
             [[3, 7], [14, 22], [26, 32], [37, 46], [49, 59], [62, 70], [75, 80], [86, 93],
             [97, 106], [108, 155], [158, 160], [163, 165], [169, 171], [176, 178], [181, 184], [188, 191]]
         );
-        let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN_RIGHT | RegionUtils.DOWN_LEFT);
+        let gridlines = Shapes.getGridlinesForArea(area, sudoku.width, Directions.DOWN_RIGHT | Directions.DOWN_LEFT);
         sudoku.addClues(gridlines, {
             solve: Normal.solve,
             display: Display.none,
@@ -151,7 +153,7 @@ export const FiguralPuzzles = {
             [182, 183, 198, 199, 200, 201], [225, 226, 240, 241, 242, 243], [227, 228, 229, 230, 244, 245],
             [231, 232, 246, 247, 248, 249], [233, 234, 235, 250, 251, 252]
         ];
-        let pairs = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.knight);
+        let pairs = Pairs.getPairsForVariantForArea(area, sudoku.width, Pairs.PAIR_VARIANTS.knight);
 
         sudoku.updateBoardPreset("fullBinary", area, (1 << 6) - 1);
         sudoku.addClues(regions, {
@@ -185,8 +187,8 @@ export const FiguralPuzzles = {
             [85, 91], [97, 102], [108, 113], [120, 123], [133, 134]
         ]);
         let areaOut = ArrayUtils.sortedArray1dDifference(ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), area);
-        const pairs1 = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.ferz);
-        const pairs2 = RegionUtils.getPairsForVariantForArea(area, sudoku.width, RegionUtils.PAIR_VARIANTS.elephant);
+        const pairs1 = Pairs.getPairsForVariantForArea(area, sudoku.width, Pairs.PAIR_VARIANTS.ferz);
+        const pairs2 = Pairs.getPairsForVariantForArea(area, sudoku.width, Pairs.PAIR_VARIANTS.elephant);
         const pairs = pairs1.concat(pairs2);
 
         let regionCreator = new RegionCreator(ArrayUtils.createArray1dFromSections([

@@ -2,7 +2,7 @@ import { ChildSudoku } from "../../constraints/line/childSudoku.js";
 import { Neighbors } from "../../constraints/line/neighbors.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
 import { Display } from "../../rendering/display.js";
 import { OutsideContext, OutsideVariant, checkRegions, emptyClueRegions } from "../variant.js";
 
@@ -64,7 +64,7 @@ export const ChildSudokuVariants = {
         names: {en: "child sudoku", cz: "dětské sudoku"},
         canHaveNoGivens: true,
         increasesMargin: true,
-        directions: RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT,
+        directions: Directions.RIGHT | Directions.DOWN_RIGHT,
         add: neighborsVariant("childSudoku"),
     },
 } satisfies Record<string, OutsideVariant>;

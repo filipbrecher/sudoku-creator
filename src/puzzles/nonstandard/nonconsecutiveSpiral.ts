@@ -4,7 +4,7 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { ClueDisplay } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
 export function nonconsecutiveSpiral(size: number): Sudoku {
@@ -13,7 +13,7 @@ export function nonconsecutiveSpiral(size: number): Sudoku {
 
     SudokuUtils.addNonRegionSudoku(sudoku, (1 << size) - 1, 0, size, size);
 
-    let area = RegionUtils.getRectangle(0, sudoku.width, size, size);
+    let area = Shapes.getRectangle(0, sudoku.width, size, size);
     let displayGrey: boolean[] = [];
     let subHeight: number | null = null;
     let subWidth: number | null = null;
@@ -28,7 +28,7 @@ export function nonconsecutiveSpiral(size: number): Sudoku {
             subHeight = 4; subWidth = 4; break;
     }
     if (subHeight !== null && subWidth !== null) {
-        let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
+        let regions = Shapes.getRegionsForRectangle(area, subHeight, subWidth);
         let displays: (ClueDisplay | null)[] = [];
         for (let i = 0; i < displayGrey.length; i++) {
             displays.push(displayGrey[i] ? Normal.displayGreyBackground : null);
@@ -41,7 +41,7 @@ export function nonconsecutiveSpiral(size: number): Sudoku {
         }, {display: displays});
     }
 
-    let spiral = RegionUtils.getSpiralForRectangle(0, sudoku.width, size, size);
+    let spiral = Shapes.getSpiralForRectangle(0, sudoku.width, size, size);
     for (let i = 0; i < spiral.length - 1; i++) {
         sudoku.addClue([spiral[i], spiral[i + 1]], {
             solve: Nonconsecutive.solve,

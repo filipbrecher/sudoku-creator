@@ -1,12 +1,13 @@
 import { GreaterThanOrEqual } from "../../constraints/pair/greaterThanOrEqual.js";
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
+import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { SudokuError } from "../../errors.js";
 
 export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): Sudoku {
     let height = size * 1.5;
@@ -22,7 +23,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
     let visibleArea: number[]; let visibleRegs: number[][]; let diagonals: number[];
     switch (size) {
         case 4:
-            area = RegionUtils.getRectangle(0, sudoku.width, 6, 4);
+            area = Shapes.getRectangle(0, sudoku.width, 6, 4);
 
             rows = [
                 [0, 1, 2, 3, 16, 18],
@@ -30,7 +31,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 [8, 9, 10, 11, 20, 22],
                 [12, 13, 14, 15, 21, 23],
             ];
-            cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
+            cols = Shapes.getGridlinesForArea(area, sudoku.width, Directions.DOWN);
             regions = [
                 [0, 1, 4, 5, 16, 17],
                 [2, 3, 6, 7, 18, 19],
@@ -54,8 +55,8 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 defaultHintValues: [-1],
             });
 
-            visibleArea = RegionUtils.getRectangle(0, sudoku.width, 4, 4);
-            visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 2);
+            visibleArea = Shapes.getRectangle(0, sudoku.width, 4, 4);
+            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 2);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             diagonals = [0, 2, 5, 7, 8, 10, 13, 15];
@@ -73,7 +74,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             }
             break;
         case 6:
-            area = RegionUtils.getRectangle(0, sudoku.width, 9, 6);
+            area = Shapes.getRectangle(0, sudoku.width, 9, 6);
 
             rows = [
                 [0, 1, 2, 3, 4, 5, 36, 38, 40],
@@ -83,7 +84,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 [24, 25, 26, 27, 28, 29, 48, 50, 52],
                 [30, 31, 32, 33, 34, 35, 49, 51, 53],
             ];
-            cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
+            cols = Shapes.getGridlinesForArea(area, sudoku.width, Directions.DOWN);
             regions = [
                 [0, 1, 2, 6, 7, 8, 36, 37, 38],
                 [3, 4, 5, 9, 10, 11, 39, 40, 41],
@@ -112,8 +113,8 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 defaultHintValues: [-1],
             });
 
-            visibleArea = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
-            visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 3);
+            visibleArea = Shapes.getRectangle(0, sudoku.width, 6, 6);
+            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 3);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             diagonals = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24, 26, 28, 31, 33, 35];
@@ -133,7 +134,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             }
             break;
         case 8: {
-            area = RegionUtils.getRectangle(0, sudoku.width, 12, 8);
+            area = Shapes.getRectangle(0, sudoku.width, 12, 8);
 
             rows = [
                 [0, 1, 2, 3, 4, 5, 6, 7, 64, 66, 68, 70],
@@ -145,7 +146,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 [48, 49, 50, 51, 52, 53, 54, 55, 88, 90, 92, 94],
                 [56, 57, 58, 59, 60, 61, 62, 63, 89, 91, 93, 95],
             ];
-            cols = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.DOWN);
+            cols = Shapes.getGridlinesForArea(area, sudoku.width, Directions.DOWN);
             regions = [
                 [0, 1, 2, 3, 8, 9, 10, 11, 64, 65, 66, 67],
                 [4, 5, 6, 7, 12, 13, 14, 15, 68, 69, 70, 71],
@@ -178,8 +179,8 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 defaultHintValues: [-1],
             });
 
-            visibleArea = RegionUtils.getRectangle(0, sudoku.width, 8, 8);
-            visibleRegs = RegionUtils.getRegionsForRectangle(visibleArea, 2, 4);
+            visibleArea = Shapes.getRectangle(0, sudoku.width, 8, 8);
+            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 4);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             diagonals = [0, 2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 25, 27, 29, 31,

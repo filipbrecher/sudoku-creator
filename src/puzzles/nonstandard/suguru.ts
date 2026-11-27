@@ -1,7 +1,7 @@
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { Variants } from "../../variants/index.js";
 import { RegionCreator } from "../../vendor/region-creator/regionCreator.js";
@@ -10,7 +10,7 @@ export function suguru(height: number, width: number, minSize: number, maxSize: 
     let sudoku = new Sudoku(height, width);
     sudoku.name = "suguru";
 
-    let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
+    let area = Shapes.getRectangle(0, sudoku.width, height, width);
     sudoku.addCustomDisplay(Display.border.displayArea, area);
     sudoku = Variants.add(sudoku, "antiking", {area, height, width, normalRegions: [], digitsRepeat: true, noGivens: false});
 

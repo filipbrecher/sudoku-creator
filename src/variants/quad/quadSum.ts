@@ -2,14 +2,14 @@ import { Clockface } from "../../constraints/quad/clockface.js";
 import { QuadSum } from "../../constraints/quad/quadSum.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 export function onEveryQuad(constraint: typeof QuadSum | typeof Clockface): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
-        regions = RegionUtils.getQuadsForArea(area, sudoku.width);
+        regions = Shapes.getQuadsForArea(area, sudoku.width);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
             normalRegions,

@@ -4,7 +4,8 @@ import { Builder } from "../../engine/builder.js";
 import { SudokuError } from "../../errors.js";
 import { Log } from "../../log.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { JapaneseArrowRegions } from "../../regions/japaneseArrow.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 
 export function japaneseArrows(height: number, width: number, tries: number, maxBinaries: number = 1, minNumber: number = 2): Sudoku {
@@ -14,7 +15,7 @@ export function japaneseArrows(height: number, width: number, tries: number, max
     let sudoku = new Sudoku(height, width);
     sudoku.name = "japonské šipky";
 
-    let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
+    let area = Shapes.getRectangle(0, sudoku.width, height, width);
     sudoku.updateGivens("binaries", null, maxBinaries);
     sudoku.updateBuilderTries(10, 2, 20);
 
@@ -25,7 +26,7 @@ export function japaneseArrows(height: number, width: number, tries: number, max
     while ( !sudoku.hasTask && triesLeft > 0) {
         triesLeft--;
         sudoku = copy.deepcopy();
-        let regions = RegionUtils.getJapaneseArrowLines(area, sudoku.width);
+        let regions = JapaneseArrowRegions.getJapaneseArrowLines(area, sudoku.width);
         for (let i = 0; i < regions.length; i++) {
             let hintPos = regions[i].shift();
             sudoku.addClue(regions[i], {

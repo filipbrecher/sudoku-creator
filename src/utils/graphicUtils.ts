@@ -1,7 +1,7 @@
-import { RegionUtils } from "../regions/regionUtils.js";
+import { SudokuError } from "../errors.js";
+import { HintPositions } from "../regions/hintPositions.js";
 import { Style } from "../rendering/style.js";
 import { ArrayUtils } from "./arrayUtils.js";
-import { SudokuError } from "../errors.js";
 
 export class GraphicUtils {
     private static romanNumeralLookup: {size: number, symbol: string}[] = [
@@ -83,7 +83,7 @@ export class GraphicUtils {
         }
         let ys = [region[0][0], region[1][0]];
         let xs = [region[0][1], region[1][1]];
-        return [RegionUtils.getHintPosForDirectionalRegion(ys), RegionUtils.getHintPosForDirectionalRegion(xs)];
+        return [HintPositions.getHintPosForDirectionalRegion(ys), HintPositions.getHintPosForDirectionalRegion(xs)];
     }
 
     public static getDirForTwoPositions(first: [number, number], second: [number, number]): number {

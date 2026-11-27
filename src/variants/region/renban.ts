@@ -1,7 +1,7 @@
 import { Renban } from "../../constraints/region/renban.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { RenbanRegions } from "../../regions/renban.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 export const RenbanVariants = {
@@ -24,7 +24,7 @@ export const RenbanVariants = {
             sudoku.updateBuilderTries(5, 2, 10);
             let succeeded: boolean;
             [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 4), "solution", "renban region creation", sudoku => {
-                let renbanRegions = RegionUtils.getRenbanRegionsForArea(area, sudoku.width, min, max, count, false);
+                let renbanRegions = RenbanRegions.getRenbanRegionsForArea(area, sudoku.width, min, max, count, false);
                 if (renbanRegions !== null) {
                     regions = renbanRegions;
                     sudoku.addClues(regions, {

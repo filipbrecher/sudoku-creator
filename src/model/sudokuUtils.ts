@@ -3,7 +3,9 @@ import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
 import { SudokuError } from "../errors.js";
 import { Log } from "../log.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { ScatteredRegions } from "../regions/scattered.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
@@ -30,13 +32,13 @@ export class SudokuUtils {
         if (levels === null) {
             levels = {normal: "triples"}; // the default of rows, columns and boxes
         }
-        let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
+        let area = Shapes.getRectangle(from, sudoku.width, height, width);
         sudoku.updateBoardPreset("fullBinary", area, fullBinary);
         if (binRemovePties !== null) {
             sudoku.updateRemovePriority(area, binRemovePties);
         }
         sudoku.addCustomDisplay(Display.border.displayArea, area);
-        let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+        let gridlines = Shapes.getGridlinesForArea(area, sudoku.width, Directions.RIGHT | Directions.DOWN);
         sudoku.addClues(gridlines, {
             solve: Normal.solve,
             levels,
@@ -64,8 +66,8 @@ export class SudokuUtils {
         }
         let gridlines = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
 
-        let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
-        let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
+        let area = Shapes.getRectangle(from, sudoku.width, height, width);
+        let regions = Shapes.getRegionsForRectangle(area, subHeight, subWidth);
         sudoku.addClues(regions, {
             solve: Normal.solve,
             levels,
@@ -90,7 +92,7 @@ export class SudokuUtils {
         levels: Levels | null = null,
         binRemovePties: number | null = null,
     ): number[][] {
-        let area = RegionUtils.getRectangle(from, sudoku.width, height, width);
+        let area = Shapes.getRectangle(from, sudoku.width, height, width);
 
         let normalRegions = [];
         switch (regionType) {
@@ -324,7 +326,7 @@ export class SudokuUtils {
             triesLeft--;
             let newSudoku = sudoku.deepcopy();
 
-            let scatteredRegion = RegionUtils.getScatteredRegionForArea(area, newSudoku.width, scatteredSize);
+            let scatteredRegion = ScatteredRegions.getScatteredRegionForArea(area, newSudoku.width, scatteredSize);
             if (scatteredRegion === null) {
                 continue;
             }
@@ -459,7 +461,7 @@ export class SudokuUtils {
                     sorted = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(regions[i]));
                 }
 
-                let isSubregion = RegionUtils.isRegionSubregion(sortedNormalRegions, sorted);
+                let isSubregion = Shapes.isRegionSubregion(sortedNormalRegions, sorted);
                 solves.push((digitsRepeat && !isSubregion) ? solveDigitsRepeat : solve);
                 let isDefault = perClue.isDefault ? perClue.isDefault[i] : options.isDefault;
                 if ( !digitsRepeat && !isSubregion && !isDefault) {

@@ -1,11 +1,11 @@
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Levels } from "../../engine/levels.js";
+import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
-import { SudokuError } from "../../errors.js";
 
 export function multidimensional(size: number, dimensions: 3 | 4, diagonal: boolean = false, doDoubles: boolean = false): Sudoku {
     if (size < 2) {
@@ -95,7 +95,7 @@ export function multidimensional(size: number, dimensions: 3 | 4, diagonal: bool
     for (let i = 0; i < max; i++) {
         let rowId = Math.floor(i / size);
         let colId = i % size;
-        let region = RegionUtils.getRectangle([rowId * (size + 1), colId * (size + 1)], sudoku.width, size, size);
+        let region = Shapes.getRectangle([rowId * (size + 1), colId * (size + 1)], sudoku.width, size, size);
         sudoku.addCustomDisplay(Display.border.displayArea, region);
     }
 

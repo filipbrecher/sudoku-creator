@@ -1,7 +1,8 @@
 import { Mines } from "../../constraints/region/mines.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { NeighborRegions } from "../../regions/neighbors.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 export const MinesVariants = {
@@ -11,7 +12,7 @@ export const MinesVariants = {
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
-            regions = RegionUtils.getNeighborsForIdsOfArea(area, sudoku.width, true, RegionUtils.ALL_DIRS_8);
+            regions = NeighborRegions.getNeighborsForIdsOfArea(area, sudoku.width, true, Directions.ALL_DIRS_8);
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
                 normalRegions,

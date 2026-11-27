@@ -4,7 +4,8 @@ import { Log } from "../../log.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { FourConnectDataType, FourConnectSudokuType, NormalRegionType } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { Shapes } from "../../regions/shapes.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { VariantName, Variants } from "../../variants/index.js";
 import { Glue, Glues } from "./glues.js";
@@ -306,7 +307,7 @@ export const FourConnectedPuzzles = {
                     let noGivens = Variants.canHaveNoGivens(nextVariant);
                     let added: boolean;
                     if (Variants.isOutside(nextVariant)) {
-                        let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
+                        let outsideDirs = [Directions.UP, Directions.RIGHT, Directions.DOWN, Directions.LEFT];
                         let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
                         [sudoku, added] = Variants.tryAdd(sudoku, nextVariant, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: dirs, noGivens, areForced: false, removePriority: data.removePriorities.outsideVariant});
                     } else {
@@ -402,10 +403,10 @@ export const FourConnectedPuzzles = {
         FourConnectedPuzzles.functions.setSudokuName(sudoku, sudokus, data);
 
         data.areas = [
-            RegionUtils.getRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6),
-            RegionUtils.getRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6),
-            RegionUtils.getRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6),
-            RegionUtils.getRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6)
+            Shapes.getRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6),
+            Shapes.getRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6),
+            Shapes.getRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6),
+            Shapes.getRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6)
         ];
 
         data.glueOrthogonals = FourConnectedPuzzles.functions.getGlueOrthogonals(sudoku, data.sizeIncrease);

@@ -1,7 +1,8 @@
 import { Detection } from "../../constraints/line/detection.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { RayRegions } from "../../regions/rays.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 export const DetectionVariants = {
@@ -11,7 +12,7 @@ export const DetectionVariants = {
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
             let regions: number[][] = [];
-            regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
+            regions = RayRegions.getRaysForArea(area, sudoku.width, Directions.ALL_DIRS_DIAGONAL);
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
                 normalRegions,

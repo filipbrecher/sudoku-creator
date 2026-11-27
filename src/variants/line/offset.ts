@@ -1,7 +1,7 @@
 import { Offset } from "../../constraints/line/offset.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { OffsetRegions } from "../../regions/offset.js";
 import { InsideVariant, VariantContext, checkRegions, emptyClueRegions, retry } from "../variant.js";
 
 export const OffsetVariants = {
@@ -22,7 +22,7 @@ export const OffsetVariants = {
             }
             let succeeded: boolean;
             [sudoku, succeeded] = retry(sudoku, Math.floor((1.8)**(area.length**0.5) * 10), "solution", "offset region creation", sudoku => {
-                regions = RegionUtils.getOffsetRegionsForArea(area, sudoku.width, fillInPercent);
+                regions = OffsetRegions.getOffsetRegionsForArea(area, sudoku.width, fillInPercent);
                 checkRegions("offset", Offset, sudoku, regions);
                 sudoku.addClues(regions, {
                     solve: Offset.solve,

@@ -1,7 +1,8 @@
 import { JapaneseArrow } from "../../constraints/line/japaneseArrow.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { RayRegions } from "../../regions/rays.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function japaneseArrowVariant(name: "japaneseArrowDiagonal" | "japaneseArrowAllDirs"): InsideVariant["add"] {
@@ -9,9 +10,9 @@ function japaneseArrowVariant(name: "japaneseArrowDiagonal" | "japaneseArrowAllD
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         if (name === "japaneseArrowDiagonal") {
-            regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
+            regions = RayRegions.getRaysForArea(area, sudoku.width, Directions.ALL_DIRS_DIAGONAL);
         } else {
-            regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_8);
+            regions = RayRegions.getRaysForArea(area, sudoku.width, Directions.ALL_DIRS_8);
         }
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,

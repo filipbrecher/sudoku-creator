@@ -2,7 +2,8 @@ import { Consecutive } from "../constraints/pair/consecutive.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { LineRegions } from "../regions/lines.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 
 export const ConsecutivePuzzles = {
@@ -12,7 +13,7 @@ export const ConsecutivePuzzles = {
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 6, 6);
+        let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
 
         sudoku.updateBuilderTries(10, 10, 100);
         let snakes: number[][] = [];
@@ -21,7 +22,7 @@ export const ConsecutivePuzzles = {
         while ( !sudoku.hasSolution && triesLeft > 0) {
             triesLeft--;
             sudoku = copy.deepcopy();
-            snakes = RegionUtils.getLinesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 25, 1);
+            snakes = LineRegions.getLinesForArea(area, sudoku.width, LineRegions.TURNABILITY._0 | LineRegions.TURNABILITY._45, 15, 25, 1);
             if (snakes[0].length < 15) {
                 continue;
             }
@@ -63,7 +64,7 @@ export const ConsecutivePuzzles = {
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
+        let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
 
         sudoku.updateBuilderTries(5, 1, 5);
         let snakes: number[][] = [];
@@ -72,7 +73,7 @@ export const ConsecutivePuzzles = {
         while ( !sudoku.hasSolution && triesLeft > 0) {
             triesLeft--;
             sudoku = copy.deepcopy();
-            snakes = RegionUtils.getLinesForArea(area, sudoku.width, RegionUtils.TURNABILITY._0 | RegionUtils.TURNABILITY._45, 15, 20, 2);
+            snakes = LineRegions.getLinesForArea(area, sudoku.width, LineRegions.TURNABILITY._0 | LineRegions.TURNABILITY._45, 15, 20, 2);
             if ((snakes[0].length < 15 || snakes[1].length < 15) ) {
                 continue;
             }

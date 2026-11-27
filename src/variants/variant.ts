@@ -23,7 +23,7 @@ export type OutsideContext = VariantContext & {
     hintPos: number[] | null; // the cells outside the grid where the clues are written, if hasHintPos
     diagonalHintPos: number[] | null;
     hasHintPos: boolean;
-    directions: number; // RegionUtils directions of the clues
+    directions: number; // Directions of the clues
     areForced: boolean;
     orthogonals: number; // the orthogonal part of directions
 };
@@ -43,7 +43,7 @@ export type InsideVariant = VariantCommon & {
 export type OutsideVariant = VariantCommon & {
     placement: "outside";
     increasesMargin?: boolean; // its clues are drawn further from the grid (Display.line.displayIncreaseMargin)
-    directions?: number; // Puzzles.basic only uses these directions (RegionUtils directions)
+    directions?: number; // Puzzles.basic only uses these directions (Directions)
     keepsGivens?: boolean; // with noGivens, Puzzles.basic doesn't empty the grid
     add(ctx: OutsideContext): Sudoku;
 };

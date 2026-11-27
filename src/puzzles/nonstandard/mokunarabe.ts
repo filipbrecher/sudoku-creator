@@ -1,10 +1,11 @@
 import { Mokunarabe } from "../../constraints/line/mokunarabe.js";
 import { Builder } from "../../engine/builder.js";
+import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { SudokuError } from "../../errors.js";
 
 export function mokunarabe(height: number, width: number, type: "sanmoku" | "yonmoku" | "gomoku", doOrthogonal: boolean = true, doDiagonal: boolean = true, fullBinary: number = 0b11): Sudoku {
     if ( !doOrthogonal && !doDiagonal) {
@@ -23,11 +24,11 @@ export function mokunarabe(height: number, width: number, type: "sanmoku" | "yon
         sudoku.name += ` - ${bitCount} ${bitCount < 5 ? "symboly" : "symbolů"}`;
     }
 
-    let area = RegionUtils.getRectangle(0, sudoku.width, height, width);
+    let area = Shapes.getRectangle(0, sudoku.width, height, width);
     sudoku.updateBoardPreset("fullBinary", area, fullBinary);
 
     if (doOrthogonal) {
-        let orthogonals = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_4);
+        let orthogonals = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
         sudoku.addClues(orthogonals, {
             solve: Mokunarabe[type].solve,
             isDefault: true,
@@ -35,7 +36,7 @@ export function mokunarabe(height: number, width: number, type: "sanmoku" | "yon
         });
     }
     if (doDiagonal) {
-        let diagonals = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
+        let diagonals = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_DIAGONAL);
         sudoku.addClues(diagonals, {
             solve: Mokunarabe[type].solve,
             isDefault: true,

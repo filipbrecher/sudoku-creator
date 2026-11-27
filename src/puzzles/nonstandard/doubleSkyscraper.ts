@@ -2,10 +2,12 @@ import { Skyscraper } from "../../constraints/line/skyscraper.js";
 import { Sum } from "../../constraints/pair/sum.js";
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
-import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
-import { Display } from "../../rendering/display.js";
 import { SudokuError } from "../../errors.js";
+import { Sudoku } from "../../model/sudoku.js";
+import { Directions } from "../../regions/directions.js";
+import { HintPositions } from "../../regions/hintPositions.js";
+import { Shapes } from "../../regions/shapes.js";
+import { Display } from "../../rendering/display.js";
 
 export function doubleSkyscraper(size: number, maxHints: number = 1): Sudoku {
     if (size < 1 || size > 15) {
@@ -20,9 +22,9 @@ export function doubleSkyscraper(size: number, maxHints: number = 1): Sudoku {
     let areas: number[][] = [];
     for (let i = 0; i < 3; i++) {
         let from: [number, number] = [1, 1 + (size + 2) * i];
-        areas.push(RegionUtils.getRectangle(from, sudoku.width, size, size));
-        gridlines.push(RegionUtils.getGridlinesForArea(areas[i], sudoku.width, RegionUtils.ALL_DIRS_4));
-        hintPoss.push(RegionUtils.getHintPosForDirectionalRegions(gridlines[i]));
+        areas.push(Shapes.getRectangle(from, sudoku.width, size, size));
+        gridlines.push(Shapes.getGridlinesForArea(areas[i], sudoku.width, Directions.ALL_DIRS_4));
+        hintPoss.push(HintPositions.getHintPosForDirectionalRegions(gridlines[i]));
         if (i !== 1) {
             sudoku.addCustomDisplay(Display.border.displayArea, areas[i]);
             sudoku.updateBoardPreset("fullBinary", areas[i], fullBinary);

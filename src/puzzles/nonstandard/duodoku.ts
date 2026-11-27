@@ -1,10 +1,11 @@
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
+import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
-import { SudokuError } from "../../errors.js";
 
 export function duodoku(size: number, hasRegions: boolean, subHeight: number | null = null, subWidth: number | null = null): Sudoku {
     if (hasRegions && (subHeight === null || subWidth === null)) {
@@ -14,10 +15,10 @@ export function duodoku(size: number, hasRegions: boolean, subHeight: number | n
     sudoku.name = "duodoku";
     let fullBinary = (1 << size) - 1;
 
-    let area = RegionUtils.getRectangle([1, 1], sudoku.width, size, size);
+    let area = Shapes.getRectangle([1, 1], sudoku.width, size, size);
     sudoku.updateBoardPreset("fullBinary", area, fullBinary)
     sudoku.addCustomDisplay(Display.border.displayAreaDotted, area);
-    let gridlines = RegionUtils.getGridlinesForArea(area, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
+    let gridlines = Shapes.getGridlinesForArea(area, sudoku.width, Directions.RIGHT | Directions.DOWN);
     sudoku.addClues(gridlines, {
         solve: Normal.solve,
         levels: {normal: "triples"},
@@ -26,7 +27,7 @@ export function duodoku(size: number, hasRegions: boolean, subHeight: number | n
         isForced: true,
     })
     if (hasRegions) {
-        let regions = RegionUtils.getRegionsForRectangle(area, subHeight!, subWidth!);
+        let regions = Shapes.getRegionsForRectangle(area, subHeight!, subWidth!);
         sudoku.addClues(regions, {
             solve: Normal.solve,
             levels: {normal: "triples"},

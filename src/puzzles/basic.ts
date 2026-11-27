@@ -1,12 +1,13 @@
 import { Builder } from "../engine/builder.js";
+import { SudokuError } from "../errors.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
 import { BasicOptions } from "../model/types.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Directions } from "../regions/directions.js";
+import { Shapes } from "../regions/shapes.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
 import { Variant } from "../variants/variant.js";
-import { SudokuError } from "../errors.js";
 
 export function basic(options: BasicOptions): Sudoku {
     let {size, variants = null, regionType, subHeight = null, subWidth = null, noGivens = null, outsideCluesAreForced = null,
@@ -40,7 +41,7 @@ export function basic(options: BasicOptions): Sudoku {
     let sudoku = new Sudoku(size + additionalSize, size + additionalSize);
     sudoku.name = "";
     let from = (additionalSize / 2) * (sudoku.width + 1);
-    let area = RegionUtils.getRectangle(from, sudoku.width, size, size);
+    let area = Shapes.getRectangle(from, sudoku.width, size, size);
     let fullBinary: number;
     let digitsRepeat: boolean;
     if (typeof  binarySize === "number") {
@@ -85,7 +86,7 @@ export function basic(options: BasicOptions): Sudoku {
             if (variant.placement === "inside") {
                 [sudoku, added] = Variants.tryAdd(sudoku, nextVariant, {area, height: size, width: size, normalRegions, digitsRepeat, noGivens: thisNoGivens});
             } else {
-                let dirs = diagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
+                let dirs = diagonalOutsideClues ? Directions.ALL_DIRS_8 : Directions.ALL_DIRS_4;
                 if (variant.directions !== undefined) {
                     dirs &= variant.directions;
                 }

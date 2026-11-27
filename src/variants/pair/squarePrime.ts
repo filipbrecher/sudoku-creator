@@ -1,7 +1,7 @@
 import { SquarePrime } from "../../constraints/pair/squarePrime.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueSolve } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Pairs } from "../../regions/pairs.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 const constraints = {
@@ -17,7 +17,7 @@ function squarePrimeVariant(name: keyof typeof constraints): InsideVariant["add"
         let regions: number[][] = [];
         let solve: ClueSolve;
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
-        regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+        regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
         sudoku.addClues(regions, {
             solve,
             levels,

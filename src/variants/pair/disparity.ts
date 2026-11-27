@@ -3,7 +3,7 @@ import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
 import { Log } from "../../log.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Pairs } from "../../regions/pairs.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 export const DisparityVariants = {
@@ -15,7 +15,7 @@ export const DisparityVariants = {
             let {sudoku, area, noGivens, levels} = ctx;
             let copy: Sudoku;
             let regions: number[][] = [];
-            regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+            regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
             let outlinedRegions: number[][] = [];
             for (let i = 0; i < sudoku.clues.length; i++) {
                 if (sudoku.clues[i]._display === Normal.display) {

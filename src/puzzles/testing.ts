@@ -1,12 +1,12 @@
 import { Clone } from "../constraints/region/clone.js";
 import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
+import { SudokuError } from "../errors.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { RegionUtils } from "../regions/regionUtils.js";
+import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { Variants } from "../variants/index.js";
-import { SudokuError } from "../errors.js";
 
 export const TestingPuzzles = {
     _44region22(): Sudoku {
@@ -14,7 +14,7 @@ export const TestingPuzzles = {
 
         let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
-        let area = RegionUtils.getRectangle([1, 1], sudoku.width, 4, 4);
+        let area = Shapes.getRectangle([1, 1], sudoku.width, 4, 4);
         sudoku = Variants.add(sudoku, "sum", {area, height: 4, width: 4, normalRegions, digitsRepeat: false, noGivens: true});
         // sudoku = Variants.add(sudoku, "firstSeenEvenFirstOdd", {area, height: 4, width: 4, normalRegions, digitsRepeat: false, hasHintPos: false, noGivens: true});
 
@@ -76,12 +76,12 @@ export const TestingPuzzles = {
         size = Math.floor(size);
         let sudoku = new Sudoku(size, width);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, size, width);
+        let area = Shapes.getRectangle(0, sudoku.width, size, width);
 
         sudoku.addBinaryDisplay(Display.binary.testing.displayIdText, area);
         sudoku.addCustomDisplay(Display.border.displayArea, area);
         if (subHeight !== null && subWidth !== null) {
-            let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
+            let regions = Shapes.getRegionsForRectangle(area, subHeight, subWidth);
             sudoku.addCustomDisplays(Normal.display, regions);
         }
 
@@ -99,11 +99,11 @@ export const TestingPuzzles = {
         size = Math.floor(size);
         let sudoku = new Sudoku(size, width);
 
-        let area = RegionUtils.getRectangle(0, sudoku.width, size, width);
+        let area = Shapes.getRectangle(0, sudoku.width, size, width);
 
         sudoku.addCustomDisplay(Display.border.displayArea, area);
         if (subHeight !== null && subWidth !== null) {
-            let regions = RegionUtils.getRegionsForRectangle(area, subHeight, subWidth);
+            let regions = Shapes.getRegionsForRectangle(area, subHeight, subWidth);
             sudoku.addCustomDisplays(Normal.display, regions);
         }
 

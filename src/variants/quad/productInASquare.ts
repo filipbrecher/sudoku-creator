@@ -2,7 +2,7 @@ import { ProductInASquare } from "../../constraints/quad/productInASquare.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Shapes } from "../../regions/shapes.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 export const ProductInASquareVariants = {
@@ -19,7 +19,7 @@ export const ProductInASquareVariants = {
             max = Math.min((height - 1) * (width - 1), Math.ceil(area.length * 0.13));
             let minBlackDotsCount = Math.floor(Math.random() * (max - min + 1)) + min;
 
-            regions = RegionUtils.getQuadsForArea(area, sudoku.width);
+            regions = Shapes.getQuadsForArea(area, sudoku.width);
 
             sudoku.updateBuilderTries(10, 1, 10);
             let succeeded: boolean;

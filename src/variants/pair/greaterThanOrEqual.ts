@@ -1,6 +1,6 @@
 import { GreaterThanOrEqual } from "../../constraints/pair/greaterThanOrEqual.js";
 import { Sudoku } from "../../model/sudoku.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Pairs } from "../../regions/pairs.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 export const GreaterThanOrEqualVariants = {
@@ -11,7 +11,7 @@ export const GreaterThanOrEqualVariants = {
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, noGivens, levels, removePriority} = ctx;
             let regions: number[][] = [];
-            regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
+            regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
             sudoku.addClues(regions, {
                 solve: GreaterThanOrEqual.solve,
                 levels,

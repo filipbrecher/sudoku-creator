@@ -6,7 +6,8 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { ClueSolve } from "../../model/types.js";
-import { RegionUtils } from "../../regions/regionUtils.js";
+import { Directions } from "../../regions/directions.js";
+import { PyramidRegions } from "../../regions/pyramids.js";
 import { Frame } from "../../rendering/frame.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
@@ -46,7 +47,7 @@ function pyramidVariant(name: "differencePyramid" | "sumOrDifferencePyramid" | "
         sudoku.updateBuilderTries(50, 2, 100);
         let succeeded: boolean;
         [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "solution", "pyramid creation", sudoku => {
-            pyramidTriples = RegionUtils.getPyramidsForArea(area, sudoku.width, min, max, count, RegionUtils.ALL_DIRS_8);
+            pyramidTriples = PyramidRegions.getPyramidsForArea(area, sudoku.width, min, max, count, Directions.ALL_DIRS_8);
             pyramidHints = [];
             for (let i = 0; i < pyramidTriples.length; i++) {
                 pyramidHints.push(pyramidTriples[i].shift()!);
