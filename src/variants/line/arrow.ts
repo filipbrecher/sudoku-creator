@@ -8,7 +8,14 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function arrowVariant(name: "skyscraperArrow" | "sumArrow" | "meanArrow", constraint: typeof SkyscraperArrow | typeof SumArrow | typeof MeanArrow): InsideVariant["add"] {
+const constraints = {
+    skyscraperArrow: SkyscraperArrow,
+    sumArrow: SumArrow,
+    meanArrow: MeanArrow,
+};
+
+function arrowVariant(name: keyof typeof constraints): InsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -70,7 +77,7 @@ export const ArrowVariants = {
         names: {en: "skyscraper arrows", cz: "mrakodrapové šipky"},
         canHaveNoGivens: true,
         requiresSolution: true,
-        add: arrowVariant("skyscraperArrow", SkyscraperArrow),
+        add: arrowVariant("skyscraperArrow"),
     },
 
     sumArrow: {
@@ -78,7 +85,7 @@ export const ArrowVariants = {
         names: {en: "sum arrows", cz: "součtové šipky"},
         canHaveNoGivens: true,
         requiresSolution: true,
-        add: arrowVariant("sumArrow", SumArrow),
+        add: arrowVariant("sumArrow"),
     },
 
     meanArrow: {
@@ -86,6 +93,6 @@ export const ArrowVariants = {
         names: {en: "mean arrows", cz: "průměrové šipky"},
         canHaveNoGivens: true,
         requiresSolution: true,
-        add: arrowVariant("meanArrow", MeanArrow),
+        add: arrowVariant("meanArrow"),
     },
 } satisfies Record<string, InsideVariant>;

@@ -7,7 +7,14 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function countVariant(name: "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes", constraint: typeof CountTheParityOnes.countTheEvenOnes | typeof CountTheParityOnes.countTheOddOnes | typeof CountDifferentOnes): InsideVariant["add"] {
+const constraints = {
+    countTheEvenOnes: CountTheParityOnes.countTheEvenOnes,
+    countTheOddOnes: CountTheParityOnes.countTheOddOnes,
+    countDifferentOnes: CountDifferentOnes,
+};
+
+function countVariant(name: keyof typeof constraints): InsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -82,7 +89,7 @@ export const CountVariants = {
         names: {en: "count the even ones", cz: "počet sudých"},
         canHaveNoGivens: true,
         requiresTask: true,
-        add: countVariant("countTheEvenOnes", CountTheParityOnes.countTheEvenOnes),
+        add: countVariant("countTheEvenOnes"),
     },
 
     countTheOddOnes: {
@@ -90,7 +97,7 @@ export const CountVariants = {
         names: {en: "count the odd ones", cz: "počet lichých"},
         canHaveNoGivens: true,
         requiresTask: true,
-        add: countVariant("countTheOddOnes", CountTheParityOnes.countTheOddOnes),
+        add: countVariant("countTheOddOnes"),
     },
 
     countDifferentOnes: {
@@ -98,6 +105,6 @@ export const CountVariants = {
         names: {en: "count the different ones", cz: "počet různých"},
         canHaveNoGivens: true,
         requiresTask: true,
-        add: countVariant("countDifferentOnes", CountDifferentOnes),
+        add: countVariant("countDifferentOnes"),
     },
 } satisfies Record<string, InsideVariant>;

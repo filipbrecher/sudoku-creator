@@ -6,7 +6,15 @@ import { Sudoku } from "../../model/sudoku.js";
 import { ClueDisplay, ClueSolve } from "../../model/types.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 
-function skyscraperVariant(name: "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible", constraint: typeof Skyscraper | typeof SkyscraperVisible | typeof SkyscraperFirstHidden | typeof XSkyscraperVisible): OutsideVariant["add"] {
+const constraints = {
+    skyscraper: Skyscraper,
+    skyscraperVisible: SkyscraperVisible,
+    skyscraperFirstHidden: SkyscraperFirstHidden,
+    xSkyscraperVisible: XSkyscraperVisible,
+};
+
+function skyscraperVariant(name: keyof typeof constraints): OutsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
         let solve: ClueSolve;
@@ -43,25 +51,25 @@ export const SkyscraperVariants = {
     skyscraper: {
         placement: "outside",
         names: {en: "skyscraper", cz: "mrakodrapy"},
-        add: skyscraperVariant("skyscraper", Skyscraper),
+        add: skyscraperVariant("skyscraper"),
     },
 
     skyscraperVisible: {
         placement: "outside",
         names: {en: "visible skyscraper", cz: "viditelné mrakodrapy"},
-        add: skyscraperVariant("skyscraperVisible", SkyscraperVisible),
+        add: skyscraperVariant("skyscraperVisible"),
     },
 
     skyscraperFirstHidden: {
         placement: "outside",
         names: {en: "first hidden skyscraper", cz: "první skryté mrakodrapy"},
         canHaveNoGivens: true,
-        add: skyscraperVariant("skyscraperFirstHidden", SkyscraperFirstHidden),
+        add: skyscraperVariant("skyscraperFirstHidden"),
     },
 
     xSkyscraperVisible: {
         placement: "outside",
         names: {en: "X visible skyscraper", cz: "X viditelné mrakodrapy"},
-        add: skyscraperVariant("xSkyscraperVisible", XSkyscraperVisible),
+        add: skyscraperVariant("xSkyscraperVisible"),
     },
 } satisfies Record<string, OutsideVariant>;

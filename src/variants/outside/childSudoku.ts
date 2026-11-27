@@ -6,7 +6,17 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 
-export function neighborsVariant(constraint: typeof ChildSudoku | typeof Neighbors.neighbors | typeof Neighbors.neighbors2 | typeof Neighbors.neighbors3 | typeof Neighbors.neighbors4 | typeof Neighbors.neighbors5): OutsideVariant["add"] {
+const constraints = {
+    childSudoku: ChildSudoku,
+    neighbors: Neighbors.neighbors,
+    neighbors2: Neighbors.neighbors2,
+    neighbors3: Neighbors.neighbors3,
+    neighbors4: Neighbors.neighbors4,
+    neighbors5: Neighbors.neighbors5,
+};
+
+export function neighborsVariant(name: keyof typeof constraints): OutsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
@@ -54,6 +64,6 @@ export const ChildSudokuVariants = {
         canHaveNoGivens: true,
         increasesMargin: true,
         directions: RegionUtils.RIGHT | RegionUtils.DOWN_RIGHT,
-        add: neighborsVariant(ChildSudoku),
+        add: neighborsVariant("childSudoku"),
     },
 } satisfies Record<string, OutsideVariant>;

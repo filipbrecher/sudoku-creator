@@ -3,7 +3,15 @@ import { Sudoku } from "../../model/sudoku.js";
 import { ClueSolve } from "../../model/types.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
-function parityVariant(name: "evenOrOdd" | "evenAndOdd" | "even" | "odd", constraint: typeof Parity.evenOrOdd | typeof Parity.evenAndOdd | typeof Parity.even | typeof Parity.odd): InsideVariant["add"] {
+const constraints = {
+    evenOrOdd: Parity.evenOrOdd,
+    evenAndOdd: Parity.evenAndOdd,
+    even: Parity.even,
+    odd: Parity.odd,
+};
+
+function parityVariant(name: keyof typeof constraints): InsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, noGivens, levels, removePriority} = ctx;
         let regions: number[][] = [];
@@ -37,24 +45,24 @@ export const ParityVariants = {
     evenOrOdd: {
         placement: "inside",
         names: {en: "all even", cz: "sudoliché"},
-        add: parityVariant("evenOrOdd", Parity.evenOrOdd),
+        add: parityVariant("evenOrOdd"),
     },
 
     evenAndOdd: {
         placement: "inside",
         names: {en: "even and odd", cz: "sudé a liché"},
-        add: parityVariant("evenAndOdd", Parity.evenAndOdd),
+        add: parityVariant("evenAndOdd"),
     },
 
     even: {
         placement: "inside",
         names: {en: "even", cz: "sudé"},
-        add: parityVariant("even", Parity.even),
+        add: parityVariant("even"),
     },
 
     odd: {
         placement: "inside",
         names: {en: "odd", cz: "liché"},
-        add: parityVariant("odd", Parity.odd),
+        add: parityVariant("odd"),
     },
 } satisfies Record<string, InsideVariant>;

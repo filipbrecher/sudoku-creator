@@ -4,7 +4,24 @@ import { ClueSolve } from "../../model/types.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 import { SudokuError } from "../../errors.js";
 
-function firstSeenVariant(name: "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" | "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" | "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity", constraint: typeof FirstSeen.firstSeenEven | typeof FirstSeen.secondSeenEven | typeof FirstSeen.firstSeenOdd | typeof FirstSeen.secondSeenOdd | typeof FirstSeen.firstSeenEvenOrFirstOdd | typeof FirstSeen.secondSeenEvenOrSecondOdd | typeof FirstSeen.firstSeenEvenFirstOdd | typeof FirstSeen.firstSeenEvenSecondOdd | typeof FirstSeen.secondSeenEvenFirstOdd | typeof FirstSeen.secondSeenEvenSecondOdd | typeof FirstSeen.secondSeenSameParity | typeof FirstSeen.firstSeenOtherParity | typeof FirstSeen.secondSeenOtherParity): OutsideVariant["add"] {
+const constraints = {
+    firstSeenEven: FirstSeen.firstSeenEven,
+    secondSeenEven: FirstSeen.secondSeenEven,
+    firstSeenOdd: FirstSeen.firstSeenOdd,
+    secondSeenOdd: FirstSeen.secondSeenOdd,
+    firstSeenEvenOrFirstOdd: FirstSeen.firstSeenEvenOrFirstOdd,
+    secondSeenEvenOrSecondOdd: FirstSeen.secondSeenEvenOrSecondOdd,
+    firstSeenEvenFirstOdd: FirstSeen.firstSeenEvenFirstOdd,
+    firstSeenEvenSecondOdd: FirstSeen.firstSeenEvenSecondOdd,
+    secondSeenEvenFirstOdd: FirstSeen.secondSeenEvenFirstOdd,
+    secondSeenEvenSecondOdd: FirstSeen.secondSeenEvenSecondOdd,
+    secondSeenSameParity: FirstSeen.secondSeenSameParity,
+    firstSeenOtherParity: FirstSeen.firstSeenOtherParity,
+    secondSeenOtherParity: FirstSeen.secondSeenOtherParity,
+};
+
+function firstSeenVariant(name: keyof typeof constraints): OutsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hasHintPos, areForced} = ctx;
         let solve: ClueSolve;
@@ -31,85 +48,85 @@ export const FirstSeenVariants = {
     firstSeenEven: {
         placement: "outside",
         names: {en: "first seen even", cz: "první sudé"},
-        add: firstSeenVariant("firstSeenEven", FirstSeen.firstSeenEven),
+        add: firstSeenVariant("firstSeenEven"),
     },
 
     secondSeenEven: {
         placement: "outside",
         names: {en: "second seen even", cz: "druhé sudé"},
-        add: firstSeenVariant("secondSeenEven", FirstSeen.secondSeenEven),
+        add: firstSeenVariant("secondSeenEven"),
     },
 
     firstSeenOdd: {
         placement: "outside",
         names: {en: "first seen odd", cz: "první liché"},
-        add: firstSeenVariant("firstSeenOdd", FirstSeen.firstSeenOdd),
+        add: firstSeenVariant("firstSeenOdd"),
     },
 
     secondSeenOdd: {
         placement: "outside",
         names: {en: "second seen odd", cz: "druhé liché"},
-        add: firstSeenVariant("secondSeenOdd", FirstSeen.secondSeenOdd),
+        add: firstSeenVariant("secondSeenOdd"),
     },
 
     firstSeenEvenOrFirstOdd: {
         placement: "outside",
         names: {en: "first seen even or odd", cz: "první liché nebo sudé"},
-        add: firstSeenVariant("firstSeenEvenOrFirstOdd", FirstSeen.firstSeenEvenOrFirstOdd),
+        add: firstSeenVariant("firstSeenEvenOrFirstOdd"),
     },
 
     secondSeenEvenOrSecondOdd: {
         placement: "outside",
         names: {en: "second seen even or odd", cz: "druhé liché nebo sudé"},
-        add: firstSeenVariant("secondSeenEvenOrSecondOdd", FirstSeen.secondSeenEvenOrSecondOdd),
+        add: firstSeenVariant("secondSeenEvenOrSecondOdd"),
     },
 
     firstSeenEvenFirstOdd: {
         placement: "outside",
         names: {en: "first seen even and first seen odd", cz: "první sudé a první liché"},
         canHaveNoGivens: true,
-        add: firstSeenVariant("firstSeenEvenFirstOdd", FirstSeen.firstSeenEvenFirstOdd),
+        add: firstSeenVariant("firstSeenEvenFirstOdd"),
     },
 
     firstSeenEvenSecondOdd: {
         placement: "outside",
         names: {en: "first seen even and second seen odd", cz: "první sudé a druhé liché"},
         canHaveNoGivens: true,
-        add: firstSeenVariant("firstSeenEvenSecondOdd", FirstSeen.firstSeenEvenSecondOdd),
+        add: firstSeenVariant("firstSeenEvenSecondOdd"),
     },
 
     secondSeenEvenFirstOdd: {
         placement: "outside",
         names: {en: "second seen even and first seen odd", cz: "druhé sudé a první liché"},
         canHaveNoGivens: true,
-        add: firstSeenVariant("secondSeenEvenFirstOdd", FirstSeen.secondSeenEvenFirstOdd),
+        add: firstSeenVariant("secondSeenEvenFirstOdd"),
     },
 
     secondSeenEvenSecondOdd: {
         placement: "outside",
         names: {en: "second seen even and second seen odd", cz: "druhé sudé a druhé liché"},
         canHaveNoGivens: true,
-        add: firstSeenVariant("secondSeenEvenSecondOdd", FirstSeen.secondSeenEvenSecondOdd),
+        add: firstSeenVariant("secondSeenEvenSecondOdd"),
     },
 
     secondSeenSameParity: {
         placement: "outside",
         names: {en: "second seen same parity", cz: "druhé stejné parity"},
         canHaveNoGivens: true,
-        add: firstSeenVariant("secondSeenSameParity", FirstSeen.secondSeenSameParity),
+        add: firstSeenVariant("secondSeenSameParity"),
     },
 
     firstSeenOtherParity: {
         placement: "outside",
         names: {en: "first seen other parity", cz: "první opačné parity"},
         canHaveNoGivens: true,
-        add: firstSeenVariant("firstSeenOtherParity", FirstSeen.firstSeenOtherParity),
+        add: firstSeenVariant("firstSeenOtherParity"),
     },
 
     secondSeenOtherParity: {
         placement: "outside",
         names: {en: "second seen other parity", cz: "druhé opačné parity"},
         canHaveNoGivens: true,
-        add: firstSeenVariant("secondSeenOtherParity", FirstSeen.secondSeenOtherParity),
+        add: firstSeenVariant("secondSeenOtherParity"),
     },
 } satisfies Record<string, OutsideVariant>;

@@ -4,7 +4,14 @@ import { ClueSolve } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
-function squarePrimeVariant(constraint: typeof SquarePrime.square | typeof SquarePrime.prime | typeof SquarePrime.squarePrime): InsideVariant["add"] {
+const constraints = {
+    square: SquarePrime.square,
+    prime: SquarePrime.prime,
+    squarePrime: SquarePrime.squarePrime,
+};
+
+function squarePrimeVariant(name: keyof typeof constraints): InsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -27,18 +34,18 @@ export const SquarePrimeVariants = {
     square: {
         placement: "inside",
         names: {en: "squares", cz: "druhé mocniny"},
-        add: squarePrimeVariant(SquarePrime.square),
+        add: squarePrimeVariant("square"),
     },
 
     prime: {
         placement: "inside",
         names: {en: "primes", cz: "prvočísla"},
-        add: squarePrimeVariant(SquarePrime.prime),
+        add: squarePrimeVariant("prime"),
     },
 
     squarePrime: {
         placement: "inside",
         names: {en: "squares and primes", cz: "druhé mocniny a prvočísla"},
-        add: squarePrimeVariant(SquarePrime.squarePrime),
+        add: squarePrimeVariant("squarePrime"),
     },
 } satisfies Record<string, InsideVariant>;

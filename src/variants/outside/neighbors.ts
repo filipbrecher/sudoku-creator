@@ -1,4 +1,3 @@
-import { Neighbors } from "../../constraints/line/neighbors.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { OutsideVariant } from "../variant.js";
 import { neighborsVariant } from "./childSudoku.js";
@@ -10,7 +9,7 @@ export const NeighborsVariants = {
         canHaveNoGivens: true,
         increasesMargin: true,
         directions: RegionUtils.RIGHT | RegionUtils.DOWN | RegionUtils.DOWN_RIGHT,
-        add: neighborsVariant(Neighbors.neighbors),
+        add: neighborsVariant("neighbors"),
     },
 
     neighbors2: {
@@ -18,7 +17,7 @@ export const NeighborsVariants = {
         names: {en: "neighbors", cz: "sousedi"},
         canHaveNoGivens: true,
         increasesMargin: true,
-        add: neighborsVariant(Neighbors.neighbors2),
+        add: neighborsVariant("neighbors2"),
     },
 
     neighbors3: {
@@ -26,7 +25,7 @@ export const NeighborsVariants = {
         names: {en: "neighbors", cz: "sousedi"},
         canHaveNoGivens: true,
         increasesMargin: true,
-        add: neighborsVariant(Neighbors.neighbors3),
+        add: neighborsVariant("neighbors3"),
     },
 
     neighbors4: {
@@ -35,7 +34,7 @@ export const NeighborsVariants = {
         canHaveNoGivens: true,
         increasesMargin: true,
         directions: RegionUtils.RIGHT | RegionUtils.DOWN | RegionUtils.DOWN_RIGHT,
-        add: neighborsVariant(Neighbors.neighbors4),
+        add: neighborsVariant("neighbors4"),
     },
 
     neighbors5: {
@@ -44,6 +43,6 @@ export const NeighborsVariants = {
         canHaveNoGivens: true,
         increasesMargin: true,
         directions: RegionUtils.RIGHT | RegionUtils.DOWN | RegionUtils.DOWN_RIGHT,
-        add: neighborsVariant(Neighbors.neighbors5),
+        add: neighborsVariant("neighbors5"),
     },
 } satisfies Record<string, OutsideVariant>;

@@ -8,7 +8,13 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function sequenceVariant(name: "arithmeticSequence" | "geometricSequence", constraint: typeof ArithmeticSequence | typeof GeometricSequence): InsideVariant["add"] {
+const constraints = {
+    arithmeticSequence: ArithmeticSequence,
+    geometricSequence: GeometricSequence,
+};
+
+function sequenceVariant(name: keyof typeof constraints): InsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -68,7 +74,7 @@ export const SequenceVariants = {
         names: {en: "arithmetic sequences", cz: "aritmetické posloupnosti"},
         canHaveNoGivens: true,
         requiresTask: true,
-        add: sequenceVariant("arithmeticSequence", ArithmeticSequence),
+        add: sequenceVariant("arithmeticSequence"),
     },
 
     geometricSequence: {
@@ -76,7 +82,7 @@ export const SequenceVariants = {
         names: {en: "geometric sequences", cz: "geometrické posloupnosti"},
         canHaveNoGivens: true,
         requiresTask: true,
-        add: sequenceVariant("geometricSequence", GeometricSequence),
+        add: sequenceVariant("geometricSequence"),
     },
 
     consecutiveLine: {

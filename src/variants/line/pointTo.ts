@@ -4,7 +4,13 @@ import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
-function pointToVariant(constraint: typeof PointToSmallestBiggest.pointToSmallest | typeof PointToSmallestBiggest.pointToBiggest): InsideVariant["add"] {
+const constraints = {
+    pointToSmallest: PointToSmallestBiggest.pointToSmallest,
+    pointToBiggest: PointToSmallestBiggest.pointToBiggest,
+};
+
+function pointToVariant(name: keyof typeof constraints): InsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -34,13 +40,13 @@ export const PointToVariants = {
         placement: "inside",
         names: {en: "point to smallest", cz: "kde je nejmenší?"},
         canHaveNoGivens: true,
-        add: pointToVariant(PointToSmallestBiggest.pointToSmallest),
+        add: pointToVariant("pointToSmallest"),
     },
 
     pointToBiggest: {
         placement: "inside",
         names: {en: "point to biggest", cz: "kde je největší?"},
         canHaveNoGivens: true,
-        add: pointToVariant(PointToSmallestBiggest.pointToBiggest),
+        add: pointToVariant("pointToBiggest"),
     },
 } satisfies Record<string, InsideVariant>;

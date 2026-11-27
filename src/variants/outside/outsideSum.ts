@@ -49,7 +49,15 @@ function outsideSumOfSomeVariant(name: "outsideSumOfTwo" | "outsideSumOfThree"):
     };
 }
 
-function outsideParitySumVariant(constraint: typeof XSum | typeof EvenOddSum | typeof EvenPlusOddSum | typeof FirstPairOfSameParitySum): OutsideVariant["add"] {
+const constraints = {
+    xSum: XSum,
+    evenOddSum: EvenOddSum,
+    evenPlusOddSum: EvenPlusOddSum,
+    firstPairOfSameParitySum: FirstPairOfSameParitySum,
+};
+
+function outsideParitySumVariant(name: keyof typeof constraints): OutsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
         let solve: ClueSolve;
@@ -172,26 +180,26 @@ export const OutsideSumVariants = {
         placement: "outside",
         names: {en: "X sum", cz: "X sumy"},
         canHaveNoGivens: true,
-        add: outsideParitySumVariant(XSum),
+        add: outsideParitySumVariant("xSum"),
     },
 
     evenOddSum: {
         placement: "outside",
         names: {en: "outside sum of evens/odds", cz: "vnější sudé/liché součty"},
         canHaveNoGivens: true,
-        add: outsideParitySumVariant(EvenOddSum),
+        add: outsideParitySumVariant("evenOddSum"),
     },
 
     evenPlusOddSum: {
         placement: "outside",
         names: {en: "outside sum of evens+odds", cz: "vnější sudé+liché součty"},
         canHaveNoGivens: true,
-        add: outsideParitySumVariant(EvenPlusOddSum),
+        add: outsideParitySumVariant("evenPlusOddSum"),
     },
 
     firstPairOfSameParitySum: {
         placement: "outside",
         names: {en: "sum of the first pair of the same parity", cz: "součet první stejnoparitní dvojice"},
-        add: outsideParitySumVariant(FirstPairOfSameParitySum),
+        add: outsideParitySumVariant("firstPairOfSameParitySum"),
     },
 } satisfies Record<string, OutsideVariant>;

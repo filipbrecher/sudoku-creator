@@ -5,7 +5,14 @@ import { ClueDisplay, ClueSolve } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 
-export function sandwichVariant(name: "sandwich" | "nextToSmallest" | "nextToBiggest", constraint: typeof Sandwich | typeof NextToSmallestBiggest.nextToSmallest | typeof NextToSmallestBiggest.nextToBiggest): OutsideVariant["add"] {
+const constraints = {
+    sandwich: Sandwich,
+    nextToSmallest: NextToSmallestBiggest.nextToSmallest,
+    nextToBiggest: NextToSmallestBiggest.nextToBiggest,
+};
+
+export function sandwichVariant(name: keyof typeof constraints): OutsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, area, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, areForced, orthogonals} = ctx;
         let solve: ClueSolve;
@@ -42,6 +49,6 @@ export const SandwichVariants = {
     sandwich: {
         placement: "outside",
         names: {en: "sandwich", cz: "sendvič"},
-        add: sandwichVariant("sandwich", Sandwich),
+        add: sandwichVariant("sandwich"),
     },
 } satisfies Record<string, OutsideVariant>;

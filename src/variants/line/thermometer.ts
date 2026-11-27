@@ -6,7 +6,14 @@ import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function thermometerVariant(name: "thermometer" | "thermometerUnoriented" | "upAndDown", constraint: typeof Thermometer | typeof ThermometerUnoriented | typeof UpAndDown): InsideVariant["add"] {
+const constraints = {
+    thermometer: Thermometer,
+    thermometerUnoriented: ThermometerUnoriented,
+    upAndDown: UpAndDown,
+};
+
+function thermometerVariant(name: keyof typeof constraints): InsideVariant["add"] {
+    const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -50,7 +57,7 @@ export const ThermometerVariants = {
         names: {en: "thermometers", cz: "teploměry"},
         canHaveNoGivens: true,
         requiresSolution: true,
-        add: thermometerVariant("thermometer", Thermometer),
+        add: thermometerVariant("thermometer"),
     },
 
     thermometerUnoriented: {
@@ -58,7 +65,7 @@ export const ThermometerVariants = {
         names: {en: "unoriented thermometers", cz: "bezbaněčné teploměry"},
         canHaveNoGivens: true,
         requiresSolution: true,
-        add: thermometerVariant("thermometerUnoriented", ThermometerUnoriented),
+        add: thermometerVariant("thermometerUnoriented"),
     },
 
     upAndDown: {
@@ -66,6 +73,6 @@ export const ThermometerVariants = {
         names: {en: "up and down", cz: "nahoru a dolů"},
         canHaveNoGivens: true,
         requiresSolution: true,
-        add: thermometerVariant("upAndDown", UpAndDown),
+        add: thermometerVariant("upAndDown"),
     },
 } satisfies Record<string, InsideVariant>;

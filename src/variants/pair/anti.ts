@@ -5,7 +5,10 @@ import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
-function antiPiece(name: "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant" | "antikangaroo" | "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard"): InsideVariant["add"] {
+type AntiName = "antiferz" | "antiking" | "antiknight" | "anticamel" | "antignu" | "antielephant"
+    | "antikangaroo" | "antigiraffe" | "antizebra" | "antibison" | "antiantelope" | "antiwizard";
+
+function antiPiece(name: AntiName): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens} = ctx;
         let regions: number[][] = [];
