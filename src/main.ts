@@ -449,10 +449,10 @@ export class Main {
         // printer.nextSudoku = Puzzles.basic({size: 9, rules: "offset", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 2000});
 
 
-        // printer.nextSudoku = Creator.get.figural.beer10x10();
-        // printer.nextSudoku = Creator.get.figural.mario16x12();
-        // printer.nextSudoku = Creator.get.figural.fish12x12();
-        // printer.nextSudoku = Creator.get.figural.knight16x16();
+        // printer.nextSudoku = Puzzles.figural.beer10x10();
+        // printer.nextSudoku = Puzzles.figural.mario16x12();
+        // printer.nextSudoku = Puzzles.figural.fish12x12();
+        // printer.nextSudoku = Puzzles.figural.knight16x16();
 
         // printer.nextSudoku = Puzzles.samurai.surplusDeficit();
 

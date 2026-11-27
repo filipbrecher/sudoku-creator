@@ -869,17 +869,17 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.figural.beer10x10()": {
+  "Puzzles.figural.beer10x10()": {
     "hash": "61fbda3d4bfd81c2",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.figural.mario16x12()": {
+  "Puzzles.figural.mario16x12()": {
     "hash": "0f178be87a86caa3",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.figural.fish12x12()": {
+  "Puzzles.figural.fish12x12()": {
     "hash": "916acf4c25ff127d",
     "puzzles": 1,
     "built": 1
@@ -1155,7 +1155,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.figural.knight16x16()": {
+  "Puzzles.figural.knight16x16()": {
     "hash": "4c05c2a5d17e87c2",
     "puzzles": 1,
     "built": 1

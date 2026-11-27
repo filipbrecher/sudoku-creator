@@ -235,10 +235,10 @@ export class Tournaments {
             sudokus.push(Puzzles.nonstandard.shifted(9));
             heights.push(300);
             points.push(15);
-            sudokus.push(Creator.get.figural.beer10x10());
+            sudokus.push(Puzzles.figural.beer10x10());
             heights.push(280);
             points.push(21);
-            sudokus.push(Creator.get.figural.mario16x12());
+            sudokus.push(Puzzles.figural.mario16x12());
             heights.push(900);
             points.push(42);
 
@@ -339,7 +339,7 @@ export class Tournaments {
             points.push(45);
             sudokus.push(Puzzles.basic({size: 9, rules: "childSudoku", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000, levels: {solver: "child", normal: "singles"}}));
             points.push(38);
-            sudoku = Creator.get.figural.knight16x16();
+            sudoku = Puzzles.figural.knight16x16();
             sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.board.fullBinaries.length, 0, 1), ["OŘ", "LÓ", "AT", "马", "馬", "말"]);
             sudoku.name = "(OŘ LÓ AT 马 馬 말) slovní antiknight bez řádků a sloupců";
             sudokus.push(sudoku);
@@ -802,7 +802,7 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push("5 + 5 + 5");
 
-            sudokus.push(Creator.get.figural.fish12x12());
+            sudokus.push(Puzzles.figural.fish12x12());
             points.push(20);
 
             for (let i = 0; i < 2; i++) {
