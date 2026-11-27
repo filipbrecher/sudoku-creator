@@ -33,7 +33,6 @@ export const EstimateVariation = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): HintValues {
-            let _this = EstimateVariation.logic;
             if (hintValues === null) {
                 throw new SudokuError("Internal", "EstimateVariation.logic.solve", "HintValues is null in lowerUpperEstimateVariation.");
             }
@@ -61,11 +60,11 @@ export const EstimateVariation = {
                     if (hintValues!.length > 1) {
                         throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation");
                     }
-                    return _this.verify(binaries, fullBinary, hintValue, isBiggest);
+                    return EstimateVariation.logic.verify(binaries, fullBinary, hintValue, isBiggest);
                 case (SolveType.SOLVE_HINT):
                     throw new SudokuError("Internal", "EstimateVariation.logic.solve", "Solve hint solve type should not be able to be called on lowerUpperEstimateVariation.");
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValue, [isBiggest]);
+                    EstimateVariation.logic.solveBinaries(binaries, fullBinary, hintValue, [isBiggest]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "LowerUpperEstimateVariation cannot have more than one hintValue.");

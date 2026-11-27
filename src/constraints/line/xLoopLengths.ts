@@ -115,17 +115,16 @@ export const XLoopLengths = {
         },
 
         assessHintLimit(binaries: number[], hintValue: string): boolean {
-            let _this = XLoopLengths.logic;
-            let shifts = _this.binariesToShifts(binaries);
-            let realHint = _this.parseHint(hintValue);
-            let closedLoopsLength = _this.getClosedLoopsLength(shifts);
+            let shifts = XLoopLengths.logic.binariesToShifts(binaries);
+            let realHint = XLoopLengths.logic.parseHint(hintValue);
+            let closedLoopsLength = XLoopLengths.logic.getClosedLoopsLength(shifts);
             for (const loopLength of closedLoopsLength) {
                 if (!realHint.includes(loopLength)) {
                     return false;
                 }
                 realHint.splice(realHint.indexOf(loopLength), 1);
             }
-            let unclosedLoopsLength = _this.getUnclosedLoopsLength(_this.getUnclosedLoops(shifts));
+            let unclosedLoopsLength = XLoopLengths.logic.getUnclosedLoopsLength(XLoopLengths.logic.getUnclosedLoops(shifts));
             for (const loopLength of ArrayUtils.deepcopyArray1d(unclosedLoopsLength)) {
                 if (realHint.includes(loopLength)) {
                     realHint.splice(realHint.indexOf(loopLength), 1);
@@ -141,18 +140,17 @@ export const XLoopLengths = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
-            let _this = XLoopLengths.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [XLoopLengths.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(XLoopLengths.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], false, null);
+                    ConstraintCommon.solveBinariesWithBruteforce(XLoopLengths.logic, binaries, fullBinary, hintValues![0], false, null);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, false);
+                    return ConstraintCommon.solveAllWithBruteforce(XLoopLengths.logic, binaries, fullBinary, hintValues!, false);
                 default:
                     return null;
             }

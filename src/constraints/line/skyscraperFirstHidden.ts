@@ -86,13 +86,12 @@ export const SkyscraperFirstHidden = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = SkyscraperFirstHidden.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [SkyscraperFirstHidden.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(SkyscraperFirstHidden.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
                     if (hintValues![0] === 0) {
                         Thermometer.logic.solve(binaries);
@@ -103,11 +102,11 @@ export const SkyscraperFirstHidden = {
                             }
                         }
                     } else {
-                        ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                        ConstraintCommon.solveBinariesWithBruteforce(SkyscraperFirstHidden.logic, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     }
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
+                    return SkyscraperFirstHidden.logic.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }

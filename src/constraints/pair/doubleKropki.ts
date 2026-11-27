@@ -56,21 +56,20 @@ export const DoubleKropki = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = DoubleKropki.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [DoubleKropki.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(DoubleKropki.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
+                    DoubleKropki.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return null;
                     }
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
+                    return PairCommon.solveAllCommon(DoubleKropki.logic, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

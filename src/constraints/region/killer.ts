@@ -47,18 +47,17 @@ export const Killer = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = Killer.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [Killer.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, hintValues!);
+                    return Killer.logic.solveHint(binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    ConstraintCommon.solveBinariesWithBruteforce(Killer.logic, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                    return ConstraintCommon.solveAllWithBruteforce(Killer.logic, binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }

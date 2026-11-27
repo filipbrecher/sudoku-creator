@@ -84,21 +84,20 @@ export const Clockface = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = Clockface.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [Clockface.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(Clockface.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
+                    Clockface.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return null;
                     }
-                    return QuadCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, fullBinary]);
+                    return QuadCommon.solveAllCommon(Clockface.logic, binaries, hintValues!, [digitsRepeat, fullBinary]);
                 default:
                     return null;
             }

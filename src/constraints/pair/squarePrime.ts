@@ -111,20 +111,19 @@ export const SquarePrime = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, doSquare: boolean, doPrime: boolean, digitsRepeat: boolean): HintValues {
-            let _this = SquarePrime.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, doSquare, doPrime)];
+                    return [SquarePrime.logic.getHint(binaries, doSquare, doPrime)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, doSquare, doPrime);
+                    let newHintValue = SquarePrime.logic.getHint(binaries, doSquare, doPrime);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, doSquare, doPrime]);
+                    SquarePrime.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, doSquare, doPrime]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
@@ -132,7 +131,7 @@ export const SquarePrime = {
                     } else if (( !doPrime || !doSquare) && hintValues!.length === 2) {
                         return null;
                     }
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, doSquare, doPrime]);
+                    return PairCommon.solveAllCommon(SquarePrime.logic, binaries, hintValues!, [digitsRepeat, doSquare, doPrime]);
                 default:
                     return null;
             }

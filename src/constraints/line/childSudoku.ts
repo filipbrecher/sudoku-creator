@@ -127,23 +127,22 @@ export const ChildSudoku = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = ChildSudoku.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, fullBinary)];
+                    return [ChildSudoku.logic.getHint(binaries, fullBinary)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, fullBinary);
+                    let newHintValue = ChildSudoku.logic.getHint(binaries, fullBinary);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    ChildSudoku.logic.solveBinaries(binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return _this.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
+                    return ChildSudoku.logic.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }

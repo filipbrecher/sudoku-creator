@@ -28,15 +28,14 @@ export const QuadSum = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = QuadSum.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [QuadSum.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(QuadSum.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    ConstraintCommon.solveBinariesWithBruteforce(QuadSum.logic, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

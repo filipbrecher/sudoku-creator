@@ -82,27 +82,26 @@ export const Makodoku = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = Makodoku.logic;
             let maxSize = BinaryUtils.getLastBitShift(fullBinary) + 1;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, maxSize)];
+                    return [Makodoku.logic.getHint(binaries, maxSize)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, maxSize);
+                    let newHintValue = Makodoku.logic.getHint(binaries, maxSize);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, maxSize]);
+                    Makodoku.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, maxSize]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return null;
                     }
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, maxSize]);
+                    return PairCommon.solveAllCommon(Makodoku.logic, binaries, hintValues!, [digitsRepeat, maxSize]);
                 default:
                     return null;
             }

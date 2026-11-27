@@ -55,15 +55,14 @@ export const XSkyscraperVisible = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = XSkyscraperVisible.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [XSkyscraperVisible.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(XSkyscraperVisible.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                    ConstraintCommon.solveBinariesWithBruteforce(XSkyscraperVisible.logic, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

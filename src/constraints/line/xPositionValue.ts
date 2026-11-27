@@ -48,18 +48,17 @@ export const XPositionValue = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = XPositionValue.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [XPositionValue.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(XPositionValue.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
+                    XPositionValue.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                    return ConstraintCommon.solveAll(XPositionValue.logic, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

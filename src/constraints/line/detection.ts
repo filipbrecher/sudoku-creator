@@ -65,15 +65,14 @@ export const Detection = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = Detection.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [Detection.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(Detection.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], digitsRepeat);
+                    Detection.logic.solveBinaries(binaries, hintValues![0], digitsRepeat);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

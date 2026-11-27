@@ -90,20 +90,19 @@ export const PlusMinusLine = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isPlus: boolean): HintValues {
-            let _this = PlusMinusLine.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, isPlus)];
+                    return [PlusMinusLine.logic.getHint(binaries, isPlus)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, isPlus);
+                    let newHintValue = PlusMinusLine.logic.getHint(binaries, isPlus);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveAll(binaries, hintValues![0], digitsRepeat, isPlus);
+                    PlusMinusLine.logic.solveAll(binaries, hintValues![0], digitsRepeat, isPlus);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

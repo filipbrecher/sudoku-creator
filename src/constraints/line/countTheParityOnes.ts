@@ -68,23 +68,22 @@ export const CountTheParityOnes = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, countEven: boolean): HintValues {
-            let _this = CountTheParityOnes.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, countEven)];
+                    return [CountTheParityOnes.logic.getHint(binaries, countEven)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, countEven);
+                    let newHintValue = CountTheParityOnes.logic.getHint(binaries, countEven);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [countEven]);
+                    CountTheParityOnes.logic.solveBinaries(binaries, fullBinary, hintValues![0], [countEven]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [countEven]);
+                    return ConstraintCommon.solveAll(CountTheParityOnes.logic, binaries, fullBinary, hintValues!, [countEven]);
                 default:
                     return null;
             }

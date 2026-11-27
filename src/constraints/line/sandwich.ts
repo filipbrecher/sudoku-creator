@@ -138,18 +138,17 @@ export const Sandwich = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = Sandwich.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return _this.getHint(binaries, fullBinary, true);
+                    return Sandwich.logic.getHint(binaries, fullBinary, true);
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, fullBinary, hintValues!);
+                    return Sandwich.logic.solveHint(binaries, fullBinary, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, null]);
+                    Sandwich.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, null]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, ArrayUtils.createArray1d(binaries.length, 0)]);
+                    return ConstraintCommon.solveAll(Sandwich.logic, binaries, fullBinary, hintValues!, [digitsRepeat, ArrayUtils.createArray1d(binaries.length, 0)]);
                 default:
                     return null;
             }

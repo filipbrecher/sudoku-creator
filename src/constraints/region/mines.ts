@@ -104,7 +104,6 @@ export const Mines = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = Mines.logic;
             let mines = 0;
             let mineCount = Math.ceil(BinaryUtils.countBits32(fullBinary) / 3);
             let leftFullBinary = fullBinary;
@@ -116,17 +115,17 @@ export const Mines = {
             }
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, mines)];
+                    return [Mines.logic.getHint(binaries, mines)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, mines);
+                    let newHintValue = Mines.logic.getHint(binaries, mines);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, mines]);
+                    Mines.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, mines]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

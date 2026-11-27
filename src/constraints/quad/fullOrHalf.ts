@@ -119,21 +119,20 @@ export const FullOrHalf = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number): HintValues {
-            let _this = FullOrHalf.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [FullOrHalf.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(FullOrHalf.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], []);
+                    FullOrHalf.logic.solveBinaries(binaries, hintValues![0], []);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return null;
                     }
-                    return QuadCommon.solveAllCommon(_this, binaries, hintValues!, []);
+                    return QuadCommon.solveAllCommon(FullOrHalf.logic, binaries, hintValues!, []);
                 default:
                     return null;
             }

@@ -105,21 +105,20 @@ export const KropkiSquared = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = KropkiSquared.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, true)];
+                    return [KropkiSquared.logic.getHint(binaries, true)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, hintValues!);
+                    return KropkiSquared.logic.solveHint(binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
+                    KropkiSquared.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 4) {
                         return null;
                     }
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
+                    return PairCommon.solveAllCommon(KropkiSquared.logic, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

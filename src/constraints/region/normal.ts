@@ -171,47 +171,45 @@ export const Normal = {
 
         solve(mode: NormalMode, binaries: number[], fullBinary: number): void {
             // todo - hidden solves only work with N binaries with the possible values of 1-N
-            let _this = Normal.logic;
-
             let binarySize = BinaryUtils.countBits32(fullBinary);
             let doubles = mode === "doubles" || mode === "triples";
             let triples = mode === "triples";
             if (mode === "nakedSingles") {
-                _this.solveNakedSingle(binaries, fullBinary);
+                Normal.logic.solveNakedSingle(binaries, fullBinary);
                 return;
             }
             if (mode === "hiddenSingles") {
                 if (binarySize <= binaries.length) {
-                    _this.solveHiddenSingle(binaries, fullBinary);
+                    Normal.logic.solveHiddenSingle(binaries, fullBinary);
                 }
                 return;
             }
 
-            _this.solveNakedSingle(binaries, fullBinary);
+            Normal.logic.solveNakedSingle(binaries, fullBinary);
             if (binarySize < binaries.length) { // every value must be present at least once
-                _this.solveHiddenSingle(binaries, fullBinary);
+                Normal.logic.solveHiddenSingle(binaries, fullBinary);
                 if (doubles) {
-                    _this.solveHiddenDouble(binaries, fullBinary);
+                    Normal.logic.solveHiddenDouble(binaries, fullBinary);
                 }
                 if (triples) {
-                    _this.solveHiddenTriple(binaries, fullBinary);
+                    Normal.logic.solveHiddenTriple(binaries, fullBinary);
                 }
             } else if (binarySize > binaries.length) { // every value must be present at most once
                 if (doubles) {
-                    _this.solveNakedDouble(binaries);
+                    Normal.logic.solveNakedDouble(binaries);
                 }
                 if (triples) {
-                    _this.solveNakedTriple(binaries);
+                    Normal.logic.solveNakedTriple(binaries);
                 }
             } else { // normal case
-                _this.solveHiddenSingle(binaries, fullBinary);
+                Normal.logic.solveHiddenSingle(binaries, fullBinary);
                 if (doubles) {
-                    _this.solveHiddenDouble(binaries, fullBinary);
-                    _this.solveNakedDouble(binaries);
+                    Normal.logic.solveHiddenDouble(binaries, fullBinary);
+                    Normal.logic.solveNakedDouble(binaries);
                 }
                 if (triples) {
-                    _this.solveHiddenTriple(binaries, fullBinary);
-                    _this.solveNakedTriple(binaries);
+                    Normal.logic.solveHiddenTriple(binaries, fullBinary);
+                    Normal.logic.solveNakedTriple(binaries);
                 }
             }
         },

@@ -36,21 +36,20 @@ export const GreaterThanConsecutive = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = GreaterThanConsecutive.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [GreaterThanConsecutive.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(GreaterThanConsecutive.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
+                    GreaterThanConsecutive.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return null;
                     }
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
+                    return PairCommon.solveAllCommon(GreaterThanConsecutive.logic, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

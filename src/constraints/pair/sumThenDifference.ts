@@ -57,23 +57,22 @@ export const SumThenDifference = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = SumThenDifference.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, fullBinary)];
+                    return [SumThenDifference.logic.getHint(binaries, fullBinary)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, fullBinary);
+                    let newHintValue = SumThenDifference.logic.getHint(binaries, fullBinary);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
+                    SumThenDifference.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, fullBinary]);
+                    return PairCommon.solveAllCommon(SumThenDifference.logic, binaries, hintValues!, [digitsRepeat, fullBinary]);
                 default:
                     return null;
             }

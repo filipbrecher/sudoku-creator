@@ -121,18 +121,17 @@ export const Neighbors = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number, digitsRepeat: boolean, length: number | null): HintValues {
-            let _this = Neighbors.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, length)];
+                    return [Neighbors.logic.getHint(binaries, length)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, hintValues!);
+                    return Neighbors.logic.solveHint(binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
+                    Neighbors.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                    return ConstraintCommon.solveAll(Neighbors.logic, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

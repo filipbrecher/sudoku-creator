@@ -119,8 +119,7 @@ export const FirstSeen = {
             let digitsRepeat: boolean = parameters[0]
             let positions: (1 | 2)[] = parameters[1];
             let types: (0 | 1 | 2 | 3 | 4)[] = parameters[2];
-            let _this = FirstSeen.logic;
-            let hintBits = _this.getHintBitsFromHintValue(hintValue);
+            let hintBits = FirstSeen.logic.getHintBitsFromHintValue(hintValue);
             for (let i = 0; i < hintBits.length; i++) {
                 let position = positions[i];
                 let type = types[i];
@@ -204,18 +203,17 @@ export const FirstSeen = {
             binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number,
             digitsRepeat: boolean, positions: (1 | 2)[], types: (0 | 1 | 2 | 3 | 4)[]
         ): HintValues {
-            let _this = FirstSeen.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return _this.getHint(binaries, positions, types, true);
+                    return FirstSeen.logic.getHint(binaries, positions, types, true);
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, hintValues!, positions, types);
+                    return FirstSeen.logic.solveHint(binaries, hintValues!, positions, types);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, positions, types]);
+                    FirstSeen.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, positions, types]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, positions, types]);
+                    return ConstraintCommon.solveAll(FirstSeen.logic, binaries, fullBinary, hintValues!, [digitsRepeat, positions, types]);
                 default:
                     return null;
             }

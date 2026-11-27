@@ -36,18 +36,17 @@ export const Difference = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = Difference.logic
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [Difference.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(Difference.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
+                    Difference.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat]);
+                    return PairCommon.solveAllCommon(Difference.logic, binaries, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

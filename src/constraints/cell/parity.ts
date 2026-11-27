@@ -23,15 +23,14 @@ export const Parity = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, solveEven: boolean, solveOdd: boolean): HintValues {
-            let _this = Parity.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [Parity.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(Parity.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], solveEven, solveOdd);
+                    Parity.logic.solveBinaries(binaries, hintValues![0], solveEven, solveOdd);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

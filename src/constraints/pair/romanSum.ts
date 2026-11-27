@@ -71,23 +71,22 @@ export const RomanSum = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, sums: number[]): HintValues {
-            let _this = RomanSum.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, sums)];
+                    return [RomanSum.logic.getHint(binaries, sums)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, sums);
+                    let newHintValue = RomanSum.logic.getHint(binaries, sums);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, sums]);
+                    RomanSum.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, sums]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, sums]);
+                    return PairCommon.solveAllCommon(RomanSum.logic, binaries, hintValues!, [digitsRepeat, sums]);
                 default:
                     return null;
             }

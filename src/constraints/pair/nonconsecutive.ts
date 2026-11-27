@@ -32,14 +32,12 @@ export const Nonconsecutive = {
         solve(binaries: number[], digitsRepeat: boolean): void {
             let first = binaries[0];
             let second = binaries[1];
-
-            let _this = Nonconsecutive.logic;
             let wasDifferent = true;
             while (wasDifferent) {
                 let oldFirst = first;
                 let oldSecond = second;
-                second = _this.solveOneWay(oldFirst, oldSecond, digitsRepeat);
-                first = _this.solveOneWay(second, oldFirst, digitsRepeat);
+                second = Nonconsecutive.logic.solveOneWay(oldFirst, oldSecond, digitsRepeat);
+                first = Nonconsecutive.logic.solveOneWay(second, oldFirst, digitsRepeat);
                 if (oldFirst === first && oldSecond === second) {
                     wasDifferent = false;
                 }

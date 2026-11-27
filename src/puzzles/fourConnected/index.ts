@@ -384,19 +384,17 @@ export const FourConnectedPuzzles = {
 
     // glue: the glue between the sudokus (one of FourConnectedPuzzles.functions.getData().glues), random if null
     random6666(glue: string | null = null): Sudoku | null {
-        let _this = FourConnectedPuzzles.functions;
-
-        let data = _this.getData();
+        let data = FourConnectedPuzzles.functions.getData();
 
         if (glue !== null && data.glues.indexOf(glue) === -1) {
             throw new SudokuError("InvalidArgument", "FourConnectedPuzzles.random6666", "Invalid glue type: " + glue);
         }
         data.glue = glue ?? ArrayUtils.getRandomElementWithWeights(data.glues, data.glueWeights);
 
-        let sudokus = _this.getSudokus(data);
+        let sudokus = FourConnectedPuzzles.functions.getSudokus(data);
 
         let sudoku = new Sudoku(13 + data.sizeIncrease[0] + data.sizeIncrease[2], 13 + data.sizeIncrease[1] + data.sizeIncrease[3]);
-        _this.setSudokuName(sudoku, sudokus, data);
+        FourConnectedPuzzles.functions.setSudokuName(sudoku, sudokus, data);
 
         data.areas = [
             RegionUtils.getRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6),
@@ -405,11 +403,11 @@ export const FourConnectedPuzzles = {
             RegionUtils.getRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6)
         ];
 
-        data.glueOrthogonals = _this.getGlueOrthogonals(sudoku, data.sizeIncrease);
+        data.glueOrthogonals = FourConnectedPuzzles.functions.getGlueOrthogonals(sudoku, data.sizeIncrease);
 
         let successful: boolean;
         console.log("4 - FOR EACH");
-        [sudoku, successful] = _this.tryBuildEachSudoku(sudoku, sudokus, data);
+        [sudoku, successful] = FourConnectedPuzzles.functions.tryBuildEachSudoku(sudoku, sudokus, data);
         if ( !successful) { return null; }
 
         sudoku.updateLevels({solver: "child"});
@@ -417,7 +415,7 @@ export const FourConnectedPuzzles = {
         sudoku.updateBuilderTries(500, 10, 5000);
 
         console.log("4 - GLUE");
-        sudoku = _this.tryBuildGlue(sudoku, sudokus, data);
+        sudoku = FourConnectedPuzzles.functions.tryBuildGlue(sudoku, sudokus, data);
 
         if (sudoku.hasTask) {
             let variants: VariantName[] = [];

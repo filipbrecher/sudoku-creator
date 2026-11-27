@@ -71,18 +71,17 @@ export const SkyscraperVisible = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = SkyscraperVisible.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return _this.getHint(binaries, true);
+                    return SkyscraperVisible.logic.getHint(binaries, true);
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, hintValues!);
+                    return SkyscraperVisible.logic.solveHint(binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
+                    SkyscraperVisible.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                    return ConstraintCommon.solveAll(SkyscraperVisible.logic, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

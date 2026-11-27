@@ -224,19 +224,18 @@ export const NextToSmallestBiggest = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isSmallest: boolean): HintValues {
-            let _this = NextToSmallestBiggest.logic;
             let middleBit = isSmallest ? BinaryUtils.getFirstBit(fullBinary) : BinaryUtils.getLastBit(fullBinary);
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, middleBit)];
+                    return [NextToSmallestBiggest.logic.getHint(binaries, middleBit)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, middleBit, hintValues!);
+                    return NextToSmallestBiggest.logic.solveHint(binaries, middleBit, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, middleBit]);
+                    NextToSmallestBiggest.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, middleBit]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, middleBit]);
+                    return ConstraintCommon.solveAll(NextToSmallestBiggest.logic, binaries, fullBinary, hintValues!, [digitsRepeat, middleBit]);
                 default:
                     return null;
             }

@@ -208,18 +208,17 @@ export const Quadruple = {
         },
 
         solve(binaries: number[], hintValues: number[] | null, solveType: number): HintValues {
-            let _this = Quadruple.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [Quadruple.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, hintValues!);
+                    return Quadruple.logic.solveHint(binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], []);
+                    Quadruple.logic.solveBinaries(binaries, hintValues![0], []);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return QuadCommon.solveAllCommon(_this, binaries, hintValues!, []);
+                    return QuadCommon.solveAllCommon(Quadruple.logic, binaries, hintValues!, []);
                 default:
                     return null;
             }

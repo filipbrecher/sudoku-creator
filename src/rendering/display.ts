@@ -447,25 +447,23 @@ export class Display {
                     }
                     let skipRight = areNbIn[Style.RIGHT];
                     let skipBottom = areNbIn[Style.BOTTOM];
-
-                    let _this = Display.outskirt.region;
                     let fullSides = [0, 0, 0, 0];
                     for (let j = 0; j < 4; j++) {
                         if ( !areNbIn[j]) {
-                            fullSides[j] |= _this.SideForNoNb[j];
+                            fullSides[j] |= Display.outskirt.region.SideForNoNb[j];
                         }
                     }
 
                     for (let j = 0; j < 4; j++) { // QUAD
-                        let nbs = _this.nbForDiagonalDir[j];
+                        let nbs = Display.outskirt.region.nbForDiagonalDir[j];
                         let isFirst = areNbIn[nbs[0]];
                         let isSecond = areNbIn[nbs[1]];
                         let isThird = areNbIn[nbs[2]];
                         if (isFirst && ( !isSecond || !isThird)) {
-                            fullSides[_this.dirByDirAndCheck[j].first] |= _this.sideByDirAndCheck[j].first;
+                            fullSides[Display.outskirt.region.dirByDirAndCheck[j].first] |= Display.outskirt.region.sideByDirAndCheck[j].first;
                         }
                         if (isThird && ( !isFirst || !isSecond)) {
-                            fullSides[_this.dirByDirAndCheck[j].second] |= _this.sideByDirAndCheck[j].second;
+                            fullSides[Display.outskirt.region.dirByDirAndCheck[j].second] |= Display.outskirt.region.sideByDirAndCheck[j].second;
                         }
                     }
                     for (let j = 0; j < 4; j++) {
@@ -475,7 +473,7 @@ export class Display {
                         if (j === Style.BOTTOM && skipBottom) {
                             continue;
                         }
-                        _this.displayOne(square, j, fullSides[j], bWidth, bStyle, bColor);
+                        Display.outskirt.region.displayOne(square, j, fullSides[j], bWidth, bStyle, bColor);
                     }
                 }
             },

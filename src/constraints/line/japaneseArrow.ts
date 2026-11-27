@@ -190,15 +190,14 @@ export const JapaneseArrow = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
-            let _this = JapaneseArrow.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries)];
+                    return [JapaneseArrow.logic.getHint(binaries)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                    return ConstraintCommon.solveHint(JapaneseArrow.logic, binaries, hintValues!);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
+                    JapaneseArrow.logic.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

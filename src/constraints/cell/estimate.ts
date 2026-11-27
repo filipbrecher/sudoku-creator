@@ -42,18 +42,17 @@ export const Estimate = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, isBiggest: boolean): HintValues {
-            let _this = Estimate.logic;
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, fullBinary, isBiggest)];
+                    return [Estimate.logic.getHint(binaries, fullBinary, isBiggest)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    return _this.solveHint(binaries, fullBinary, hintValues!, isBiggest);
+                    return Estimate.logic.solveHint(binaries, fullBinary, hintValues!, isBiggest);
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
+                    Estimate.logic.solveBinaries(binaries, fullBinary, hintValues![0], [isBiggest]);
                     return null;
                 case (SolveType.SOLVE_ALL):
-                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [isBiggest]);
+                    return ConstraintCommon.solveAll(Estimate.logic, binaries, fullBinary, hintValues!, [isBiggest]);
                 default:
                     return null;
             }

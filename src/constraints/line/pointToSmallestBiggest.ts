@@ -81,21 +81,20 @@ export const PointToSmallestBiggest = {
         },
 
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean, isSmallest: boolean): HintValues {
-            let _this = PointToSmallestBiggest.logic;
             let pointTo = isSmallest ? BinaryUtils.getFirstBit(fullBinary) : BinaryUtils.getLastBit(fullBinary);
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    return [_this.getHint(binaries, pointTo)];
+                    return [PointToSmallestBiggest.logic.getHint(binaries, pointTo)];
                 case (SolveType.VERIFY):
                 case (SolveType.SOLVE_HINT):
-                    let newHintValue = _this.getHint(binaries, pointTo);
+                    let newHintValue = PointToSmallestBiggest.logic.getHint(binaries, pointTo);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
                 case (SolveType.SOLVE_BINARIES):
-                    _this.solveBinaries(binaries, hintValues![0], digitsRepeat, pointTo);
+                    PointToSmallestBiggest.logic.solveBinaries(binaries, hintValues![0], digitsRepeat, pointTo);
                     return null;
                 case (SolveType.SOLVE_ALL):
                     return null;

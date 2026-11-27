@@ -119,21 +119,20 @@ export const XLoopLengthsPuzzles = {
         if (size < 2) {
             throw new SudokuError("InvalidArgument", "XLoopLengthsPuzzles.getHintCombinations", "Can't call getHintCombinations in xLoopLengths function with size smaller than 2.");
         }
-        let _this = XLoopLengthsPuzzles.functions;
         let hints: string[] = [];
-        _this.addNextCycle(size, 1, [], hints);
+        XLoopLengthsPuzzles.functions.addNextCycle(size, 1, [], hints);
 
         let sudokus: Sudoku[] = [];
         let fullBinary = (1 << size) - 1;
         if (getSingle) {
-            _this.addSingle(size, hints, sudokus, fullBinary);
+            XLoopLengthsPuzzles.functions.addSingle(size, hints, sudokus, fullBinary);
         }
         if (getDouble) {
             let firstToTry = [fullBinary];
             if (tryInitial) {
                 firstToTry = [BinaryUtils.getFirstBit(fullBinary), BinaryUtils.getFirstBit(fullBinary) << 1, BinaryUtils.getLastBit(fullBinary)];
             }
-            _this.addDouble(size, hints, sudokus, fullBinary, firstToTry, printAll);
+            XLoopLengthsPuzzles.functions.addDouble(size, hints, sudokus, fullBinary, firstToTry, printAll);
         }
 
         return sudokus;
