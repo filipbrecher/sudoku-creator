@@ -2,6 +2,7 @@ import { basic } from "./basic.js";
 import { FiguralPuzzles } from "./figural.js";
 import { FourConnectedPuzzles } from "./fourConnected/index.js";
 import { MashupPuzzles } from "./mashup.js";
+import { NonconsecutivePuzzles } from "./nonconsecutive.js";
 import { NonstandardPuzzles } from "./nonstandard/index.js";
 import { NormalPuzzles } from "./normal.js";
 import { SamuraiPuzzles } from "./samurai.js";
@@ -23,4 +24,5 @@ export const Puzzles = {
     skyscraper: SkyscraperPuzzles,
     xSkyscraperVisible: XSkyscraperVisiblePuzzles,
     xLoopLengths: XLoopLengthsPuzzles,
+    nonconsecutive: NonconsecutivePuzzles,
 };

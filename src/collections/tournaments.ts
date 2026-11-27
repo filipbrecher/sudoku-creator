@@ -1,5 +1,4 @@
 import { Sum } from "../constraints/pair/sum.js";
-import { Creator } from "../creation/creator.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
@@ -187,7 +186,7 @@ export class Tournaments {
                 ],
             ];
             for (let i = 0; i < lines.length; i++) {
-                let sudoku = Creator.get.nonconsecutive.byLines99region33(lines[i]);
+                let sudoku = Puzzles.nonconsecutive.byLines99region33(lines[i]);
                 sudoku.name = "BRECHER - " + sudoku.name;
                 sudoku.name = "7) " + sudoku.name + " - 23 bodů";
                 printer.nextSudoku = sudoku;

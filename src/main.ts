@@ -505,14 +505,14 @@ export class Main {
             // printer.nextSudoku = Creator.get.palindrome.long66region23();
             // printer.nextSudoku = Creator.get.palindrome.long99region33();
 
-            // printer.nextSudoku = Creator.get.nonconsecutive.rows99region33();
-            // printer.nextSudoku = Creator.get.nonconsecutive.regions66region23();
-            // printer.nextSudoku = Creator.get.nonconsecutive.diagonally99();
-            // printer.nextSudoku = Creator.get.nonconsecutive.diagonally66();
-            // printer.nextSudoku = Creator.get.nonconsecutive.diagonallyDownRight99region33();
-            // printer.nextSudoku = Creator.get.nonconsecutive.diagonallyDownRight66region23();
-            // printer.nextSudoku = Creator.get.nonconsecutive.knight66region23();
-            // printer.nextSudoku = Creator.get.nonconsecutive.camel99();
+            // printer.nextSudoku = Puzzles.nonconsecutive.rows99region33();
+            // printer.nextSudoku = Puzzles.nonconsecutive.regions66region23();
+            // printer.nextSudoku = Puzzles.nonconsecutive.diagonally99();
+            // printer.nextSudoku = Puzzles.nonconsecutive.diagonally66();
+            // printer.nextSudoku = Puzzles.nonconsecutive.diagonallyDownRight99region33();
+            // printer.nextSudoku = Puzzles.nonconsecutive.diagonallyDownRight66region23();
+            // printer.nextSudoku = Puzzles.nonconsecutive.knight66region23();
+            // printer.nextSudoku = Puzzles.nonconsecutive.camel99();
 
             // printer.nextSudoku = Creator.get.consecutive.line66region23();
             // printer.nextSudoku = Creator.get.consecutive.line99region33();
