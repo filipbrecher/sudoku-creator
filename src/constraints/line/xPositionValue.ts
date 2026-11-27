@@ -13,7 +13,7 @@ export const XPositionValue = {
         getHint(binaries: number[]): number {
             let position = BinaryUtils.getFirstBitShift(binaries[0]);
             if (position >= binaries.length) {
-                throw new SudokuError("Unsupported", "XPositionValue.logic.getHint", "xPositionValue can't be used with some possible values bigger than the sudoku sizes.");
+                throw new SudokuError("InvalidArgument", "XPositionValue.logic.getHint", "xPositionValue can't be used with some possible values bigger than the sudoku sizes.");
             }
             return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
         },
@@ -70,6 +70,11 @@ export const XPositionValue = {
     },
     solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return XPositionValue.logic.solve(binaries, fullBinary, hintValues, solveType, true);
+    },
+    // why the regions can't have this constraint, checked by the variant before adding it
+    unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+        let first = fullBinaries[region[0]] ?? 0;
+        return BinaryUtils.getLastBitShift(first) + 1 > region.length ? "The first cell can have a number bigger than the region's length." : null;
     },
 
     display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

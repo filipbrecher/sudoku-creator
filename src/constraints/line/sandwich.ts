@@ -14,7 +14,7 @@ export const Sandwich = {
     logic: {
         getHint(binaries: number[], fullBinary: number, determinate: boolean): number[] {
             if (binaries.length === 1) {
-                throw new SudokuError("Unsupported", "Sandwich.logic.getHint", "Can't use sandwich on regions with region length of 1");
+                throw new SudokuError("InvalidArgument", "Sandwich.logic.getHint", "Can't use sandwich on regions with region length of 1");
             }
             let smallest = BinaryUtils.getFirstBit(fullBinary);
             let biggest = BinaryUtils.getLastBit(fullBinary);
@@ -160,6 +160,10 @@ export const Sandwich = {
     },
     solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Sandwich.logic.solve(binaries, fullBinary, hintValues, solveType, true);
+    },
+    // why the regions can't have this constraint, checked by the variant before adding it
+    unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+        return region.length < 2 ? "Can't use sandwich on regions of length 1." : null;
     },
 
     display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

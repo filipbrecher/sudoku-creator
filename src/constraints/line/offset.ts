@@ -11,7 +11,7 @@ export const Offset = {
         solve(binaries: number[], fullBinary: number): void {
             let lowestPossible = BinaryUtils.getFirstBitShift(fullBinary) + 1;
             if (lowestPossible > binaries.length) {
-                throw new SudokuError("Unsupported", "Offset.logic.solve", "Can't use offset in a region where no number can be smaller than the sudoku width.");
+                throw new SudokuError("InvalidArgument", "Offset.logic.solve", "Can't use offset in a region where no number can be smaller than the sudoku width.");
             }
             let grey = binaries[0];
             let hint = binaries[1];
@@ -44,6 +44,15 @@ export const Offset = {
 
     solve(levels: ResolvedLevels, binaries: number[], fullBinary: number): void {
         Offset.logic.solve(binaries, fullBinary);
+    },
+    // why the regions can't have this constraint, checked by the variant before adding it
+    unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+        let fullBinary = 0;
+        for (let i = 0; i < region.length; i++) {
+            fullBinary |= fullBinaries[region[i]] ?? 0;
+        }
+        let lowestPossible = BinaryUtils.getFirstBitShift(fullBinary) + 1;
+        return lowestPossible > region.length ? "No number of the region can be smaller than its length." : null;
     },
 
     display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

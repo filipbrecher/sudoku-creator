@@ -6,7 +6,7 @@ import { XSum } from "../../constraints/line/xSum.js";
 import { Normal } from "../../constraints/region/normal.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueSolve } from "../../model/types.js";
-import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
+import { OutsideContext, OutsideVariant, checkRegions, emptyClueRegions } from "../variant.js";
 
 function outsideSumOfSomeVariant(name: "outsideSumOfTwo" | "outsideSumOfThree"): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
@@ -60,6 +60,7 @@ function outsideParitySumVariant(name: keyof typeof constraints): OutsideVariant
     const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
+        checkRegions(name, constraint, sudoku, regions, diagonalRegions);
         let solve: ClueSolve;
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         sudoku.addClues(regions, {

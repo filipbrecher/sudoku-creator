@@ -12,7 +12,7 @@ export const XSum = {
             let sum = 0;
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;
             if (first > binaries.length) {
-                throw new SudokuError("Unsupported", "XSum.logic.getHint", "Can't have xSum for binary values that exceed the binaries length.");
+                throw new SudokuError("InvalidArgument", "XSum.logic.getHint", "Can't have xSum for binary values that exceed the binaries length.");
             }
             for (let i = 0; i < first; i++) {
                 sum += BinaryUtils.getFirstBitShift(binaries[i]) + 1;
@@ -69,5 +69,10 @@ export const XSum = {
     },
     solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return XSum.logic.solve(binaries, fullBinary, hintValues, solveType, true);
+    },
+    // why the regions can't have this constraint, checked by the variant before adding it
+    unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+        let first = fullBinaries[region[0]] ?? 0;
+        return BinaryUtils.getLastBitShift(first) + 1 > region.length ? "The first cell can have a number bigger than the region's length." : null;
     },
 };

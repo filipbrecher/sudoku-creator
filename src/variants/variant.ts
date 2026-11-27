@@ -1,4 +1,5 @@
 import { Levels } from "../engine/levels.js";
+import { SudokuError } from "../errors.js";
 import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
 
@@ -82,4 +83,24 @@ export function retry(sudoku: Sudoku, tries: number, goal: "solution" | "task", 
         return [copy, false];
     }
     return [sudoku, true];
+}
+
+// throws an Unsupported error when the constraint can't be used on one of the regions, so that the variant fails
+// before any of its clues are added (and not later, while the sudoku is being solved)
+export function checkRegions(
+    name: string, constraint: object, sudoku: Sudoku, ...regionLists: number[][][]
+): void {
+    // only some constraints have unsupportedReason
+    let check = (<{unsupportedReason?(region: number[], fullBinaries: (number | null)[]): string | null}>constraint).unsupportedReason;
+    if (check === undefined) {
+        return;
+    }
+    for (const regions of regionLists) {
+        for (let i = 0; i < regions.length; i++) {
+            let reason = check(regions[i], sudoku.board.fullBinaries);
+            if (reason !== null) {
+                throw new SudokuError("Unsupported", `Variants.add(${name})`, reason);
+            }
+        }
+    }
 }

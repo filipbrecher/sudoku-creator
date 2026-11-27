@@ -12,7 +12,7 @@ export const Neighbors = {
         getHint(binaries: number[], length: number | null): string {
             if (length === null) {
                 if (binaries.length < 3) {
-                    throw new SudokuError("Unsupported", "Neighbors.logic.getHint", "Can't use neighbors with regions of length smaller than 3.");
+                    throw new SudokuError("InvalidArgument", "Neighbors.logic.getHint", "Can't use neighbors with regions of length smaller than 3.");
                 }
                 length = Math.floor(Math.random() * (binaries.length - 2)) + 2;
             } else {
@@ -145,6 +145,9 @@ export const Neighbors = {
         solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, true, null);
         },
+        unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+            return region.length < 3 ? "Can't use it on regions shorter than 3." : null;
+        },
     },
 
     neighbors2: {
@@ -153,6 +156,9 @@ export const Neighbors = {
         },
         solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, true, 2);
+        },
+        unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+            return region.length < 2 ? "Can't use it on regions shorter than 2." : null;
         },
     },
 
@@ -163,6 +169,9 @@ export const Neighbors = {
         solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, true, 3);
         },
+        unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+            return region.length < 3 ? "Can't use it on regions shorter than 3." : null;
+        },
     },
 
     neighbors4: {
@@ -172,6 +181,9 @@ export const Neighbors = {
         solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, true, 4);
         },
+        unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+            return region.length < 4 ? "Can't use it on regions shorter than 4." : null;
+        },
     },
 
     neighbors5: {
@@ -180,6 +192,9 @@ export const Neighbors = {
         },
         solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, true, 5);
+        },
+        unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+            return region.length < 5 ? "Can't use it on regions shorter than 5." : null;
         },
     },
 };

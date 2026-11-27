@@ -3,7 +3,7 @@ import { Sandwich } from "../../constraints/line/sandwich.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueDisplay, ClueSolve } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
-import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
+import { OutsideContext, OutsideVariant, checkRegions, emptyClueRegions } from "../variant.js";
 
 const constraints = {
     sandwich: Sandwich,
@@ -22,6 +22,7 @@ export function sandwichVariant(name: keyof typeof constraints): OutsideVariant[
         flattenedDirs = RegionUtils.getOppositeDirs(flattenedDirs);
         regions = RegionUtils.getGridlinesForArea(area, sudoku.width, flattenedDirs & RegionUtils.ALL_DIRS_4);
         hintPos = hintPos === null ? null : RegionUtils.getHintPosForDirectionalRegions(regions);
+        checkRegions(name, constraint, sudoku, regions);
 
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         if (name === "sandwich") {

@@ -30,7 +30,7 @@ export const XLoopLengths = {
                         loopLength++;
                         position = shifts[position];
                         if (position >= shifts.length) {
-                            throw new SudokuError("Unsupported", "XLoopLengths.logic.getHint", "Number in region of xLoopLengths is too high");
+                            throw new SudokuError("InvalidArgument", "XLoopLengths.logic.getHint", "Number in region of xLoopLengths is too high");
                         }
                     }
                     hint.push(loopLength);
@@ -159,6 +159,15 @@ export const XLoopLengths = {
 
     solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
         return XLoopLengths.logic.solve(binaries, fullBinary, hintValues, solveType);
+    },
+    // why the regions can't have this constraint, checked by the variant before adding it
+    unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+        for (let i = 0; i < region.length; i++) {
+            if (BinaryUtils.getLastBitShift(fullBinaries[region[i]] ?? 0) + 1 > region.length) {
+                return "A cell can have a number bigger than the region's length.";
+            }
+        }
+        return null;
     },
 
     display(frame: Frame, region: [number, number][], hintValues: string[] | null, hintPos: [number, number] | null): void {

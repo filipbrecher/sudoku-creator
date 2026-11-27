@@ -4,7 +4,7 @@ import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
-import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
+import { OutsideContext, OutsideVariant, checkRegions, emptyClueRegions } from "../variant.js";
 
 const constraints = {
     childSudoku: ChildSudoku,
@@ -19,6 +19,7 @@ export function neighborsVariant(name: keyof typeof constraints): OutsideVariant
     const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
+        checkRegions(name, constraint, sudoku, regions, diagonalRegions);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
             normalRegions,

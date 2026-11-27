@@ -15,7 +15,7 @@ export const NextToSmallestBiggest = {
     logic: {
         getHint(binaries: number[], middleBit: number): number {
             if (binaries.length === 1) {
-                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToOne on regions with region length of 1");
+                throw new SudokuError("InvalidArgument", "NextToSmallestBiggest.logic.getHint", "Can't use nextToOne on regions with region length of 1");
             }
             let positions = [];
             for (let i = 0; i < binaries.length; i++) {
@@ -249,6 +249,9 @@ export const NextToSmallestBiggest = {
         solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return NextToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, true, true);
         },
+        unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+            return region.length < 2 ? "Can't use nextToSmallest/nextToBiggest on regions of length 1." : null;
+        },
     },
 
     nextToBiggest: {
@@ -257,6 +260,9 @@ export const NextToSmallestBiggest = {
         },
         solveDigitsRepeat(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return NextToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, true, false);
+        },
+        unsupportedReason(region: number[], fullBinaries: (number | null)[]): string | null {
+            return region.length < 2 ? "Can't use nextToSmallest/nextToBiggest on regions of length 1." : null;
         },
     },
 
