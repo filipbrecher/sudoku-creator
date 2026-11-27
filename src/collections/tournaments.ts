@@ -205,34 +205,34 @@ export class Tournaments {
             let heights: number[] = [];
             let points: number[] = [];
 
-            sudokus.push(Creator.get.variations.doubleSkyscraper(5, 1));
+            sudokus.push(Puzzles.nonstandard.doubleSkyscraper(5, 1));
             heights.push(220);
             points.push(12);
-            sudokus.push(Creator.get.variations.halvedSquares(6));
+            sudokus.push(Puzzles.nonstandard.halvedSquares(6));
             heights.push(300);
             points.push(10);
-            sudokus.push(Creator.get.variations.splitSquares(6));
+            sudokus.push(Puzzles.nonstandard.splitSquares(6));
             heights.push(300);
             points.push(12);
-            sudokus.push(Creator.get.variations.nonconsecutiveSpiral(9));
+            sudokus.push(Puzzles.nonstandard.nonconsecutiveSpiral(9));
             heights.push(300);
             points.push(23);
-            sudokus.push(Creator.get.variations.parquet(9, false))
+            sudokus.push(Puzzles.nonstandard.parquet(9, false))
             heights.push(290);
             points.push(17);
-            sudokus.push(Creator.get.variations.suguru(5, 5, 1, 5, 1000));
+            sudokus.push(Puzzles.nonstandard.suguru(5, 5, 1, 5, 1000));
             heights.push(290);
             points.push(3);
-            sudokus.push(Creator.get.variations.suguru(10, 10, 2, 6, 1000));
+            sudokus.push(Puzzles.nonstandard.suguru(10, 10, 2, 6, 1000));
             heights.push(280);
             points.push(11);
-            sudokus.push(Creator.get.variations.japaneseArrows(4, 4, 2000, 1, 3));
+            sudokus.push(Puzzles.nonstandard.japaneseArrows(4, 4, 2000, 1, 3));
             heights.push(300);
             points.push(4);
-            sudokus.push(Creator.get.variations.japaneseArrows(6, 6, 2000, 1, 3));
+            sudokus.push(Puzzles.nonstandard.japaneseArrows(6, 6, 2000, 1, 3));
             heights.push(300);
             points.push(10);
-            sudokus.push(Creator.get.variations.shifted(9));
+            sudokus.push(Puzzles.nonstandard.shifted(9));
             heights.push(300);
             points.push(15);
             sudokus.push(Creator.get.figural.beer10x10());
@@ -320,7 +320,7 @@ export class Tournaments {
             points.push(8);
             sudokus.push(Puzzles.basic({size: 6, binarySize: [1,2,3,4,8,16], rules: "kropki", regionType: "region", subHeight: 2, subWidth: 3, givens: 5}));
             points.push(6);
-            sudokus.push(Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, false, false));
+            sudokus.push(Puzzles.nonstandard.lowerUpperEstimate(9, "region", 3, 3, false, false));
             points.push(38);
             sudokus.push(Puzzles.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: true, solutionTries: 1000, levels: {solver: "child"}}));
             points.push(45);
@@ -448,16 +448,16 @@ export class Tournaments {
             let sudokus: Sudoku[] = [];
 
 
-            sudokus.push(Creator.get.variations.multidimensional(3, 3, false));
+            sudokus.push(Puzzles.nonstandard.multidimensional(3, 3, false));
             points.push(2);
             heights.push(560);
-            sudokus.push(Creator.get.variations.lowerUpperEstimate(6, "irregular", 6, 6, false, false));
+            sudokus.push(Puzzles.nonstandard.lowerUpperEstimate(6, "irregular", 6, 6, false, false));
             points.push(8);
             heights.push(200);
-            sudokus.push(Creator.get.variations.duodoku(6, true, 2, 3));
+            sudokus.push(Puzzles.nonstandard.duodoku(6, true, 2, 3));
             points.push(6);
             heights.push(200);
-            sudokus.push(Creator.get.variations.halvedSquares(4, false));
+            sudokus.push(Puzzles.nonstandard.halvedSquares(4, false));
             points.push(2);
             heights.push(200);
             for (let i = 0; i < sudokus.length; i++) {
@@ -501,34 +501,34 @@ export class Tournaments {
             let points: number[] = [];
             let heights: number[] = [];
 
-            sudokus.push(Creator.get.variations.doubleSkyscraper(4, 1));
+            sudokus.push(Puzzles.nonstandard.doubleSkyscraper(4, 1));
             points.push(6);
             heights.push(700);
             sudokus.push(Puzzles.basic({size: 6, rules: "skyscraper", regionType: "none", noGivens: true, outsideCluesAreForced: false}));
             points.push(13);
             heights.push(220);
-            sudokus.push(Creator.get.variations.mokunarabe(8, 8, "sanmoku", true, true, 7))
+            sudokus.push(Puzzles.nonstandard.mokunarabe(8, 8, "sanmoku", true, true, 7))
             points.push(5);
             heights.push(220);
-            sudokus.push(Creator.get.variations.mokunarabe(8, 8, "sanmoku", false, true, 3))
+            sudokus.push(Puzzles.nonstandard.mokunarabe(8, 8, "sanmoku", false, true, 3))
             points.push(3);
             heights.push(220);
-            sudokus.push(Creator.get.variations.mokunarabe(8, 8, "yonmoku", true, true, 3))
+            sudokus.push(Puzzles.nonstandard.mokunarabe(8, 8, "yonmoku", true, true, 3))
             points.push(6);
             heights.push(220);
-            sudokus.push(Creator.get.variations.mokunarabe(8, 8, "gomoku", true, true, 3))
+            sudokus.push(Puzzles.nonstandard.mokunarabe(8, 8, "gomoku", true, true, 3))
             points.push(6);
             heights.push(220);
-            sudokus.push(Creator.get.variations.suguru(8, 8, 2, 5, 1000, true));
+            sudokus.push(Puzzles.nonstandard.suguru(8, 8, 2, 5, 1000, true));
             points.push(8);
             heights.push(220);
-            sudokus.push(Creator.get.variations.suguru(8, 8, 5, 6, 1000, false));
+            sudokus.push(Puzzles.nonstandard.suguru(8, 8, 5, 6, 1000, false));
             points.push(8);
             heights.push(220);
-            sudokus.push(Creator.get.variations.japaneseArrows(5, 5, 1000, 1, 4));
+            sudokus.push(Puzzles.nonstandard.japaneseArrows(5, 5, 1000, 1, 4));
             points.push(4);
             heights.push(220);
-            sudokus.push(Creator.get.variations.japaneseArrows(7, 7, 1000, 4, 5));
+            sudokus.push(Puzzles.nonstandard.japaneseArrows(7, 7, 1000, 4, 5));
             points.push(9);
             heights.push(220);
 
@@ -840,32 +840,32 @@ export class Tournaments {
             let sudokus: Sudoku[] = [];
             let points: (number | string)[] = [];
 
-            sudoku = Creator.get.variations.suguru(9, 9, 4, 6, 100, true);
+            sudoku = Puzzles.nonstandard.suguru(9, 9, 4, 6, 100, true);
             sudokus.push(sudoku);
             points.push(7);
 
-            sudoku = Creator.get.variations.mokunarabe(10, 10, "sanmoku", true, false, 3);
+            sudoku = Puzzles.nonstandard.mokunarabe(10, 10, "sanmoku", true, false, 3);
             sudokus.push(sudoku);
             points.push(3);
 
-            sudoku = Creator.get.variations.mokunarabe(10, 10, "sanmoku", true, false, 7);
+            sudoku = Puzzles.nonstandard.mokunarabe(10, 10, "sanmoku", true, false, 7);
             sudokus.push(sudoku);
             points.push(1);
 
-            sudoku = Creator.get.variations.mokunarabe(20, 5, "sanmoku", true, true, 7);
+            sudoku = Puzzles.nonstandard.mokunarabe(20, 5, "sanmoku", true, true, 7);
             sudokus.push(sudoku);
             points.push(30);
 
-            sudoku = Creator.get.variations.mokunarabe(10, 10, "yonmoku", true, true, 3);
+            sudoku = Puzzles.nonstandard.mokunarabe(10, 10, "yonmoku", true, true, 3);
             sudokus.push(sudoku);
             points.push(12);
 
-            sudoku = Creator.get.variations.mokunarabe(10, 20, "yonmoku", true, true, 7);
+            sudoku = Puzzles.nonstandard.mokunarabe(10, 20, "yonmoku", true, true, 7);
             sudokus.push(sudoku);
             points.push(6);
 
             for (let i = 0; i < 6; i++) {
-                sudoku = Creator.get.variations.japaneseArrows(4, 4, 1000, 4, Math.floor(Math.random() * 2) + 2);
+                sudoku = Puzzles.nonstandard.japaneseArrows(4, 4, 1000, 4, Math.floor(Math.random() * 2) + 2);
                 sudokus.push(sudoku);
                 points.push(1);
             }

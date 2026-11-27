@@ -34,122 +34,122 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.duodoku(9, true, 3, 3)": {
+  "Puzzles.nonstandard.duodoku(9, true, 3, 3)": {
     "hash": "1ce96d1314b5affc",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.multidimensional(5, 3, true)": {
+  "Puzzles.nonstandard.multidimensional(5, 3, true)": {
     "hash": "7771d5c11c4ed846",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.shifted(9)": {
+  "Puzzles.nonstandard.shifted(9)": {
     "hash": "28f4aef87dcba14a",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.inAndOut()": {
+  "Puzzles.nonstandard.inAndOut()": {
     "hash": "df892e87bf9777e3",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.parquet(4, true)": {
+  "Puzzles.nonstandard.parquet(4, true)": {
     "hash": "1abf29d94dfcada8",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.parquet(6, true)": {
+  "Puzzles.nonstandard.parquet(6, true)": {
     "hash": "de0cdcdd22383dfa",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.parquet(9, true)": {
+  "Puzzles.nonstandard.parquet(9, true)": {
     "hash": "517c79dae0f717e5",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.parquetOther66(true)": {
+  "Puzzles.nonstandard.parquetOther66(true)": {
     "hash": "7bebbbf9a88a0d42",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.halvedSquares(4, false)": {
+  "Puzzles.nonstandard.halvedSquares(4, false)": {
     "hash": "942b1548300a73a1",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.halvedSquares(6, false)": {
+  "Puzzles.nonstandard.halvedSquares(6, false)": {
     "hash": "43dd31083bebc2f2",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.halvedSquares(8, true)": {
+  "Puzzles.nonstandard.halvedSquares(8, true)": {
     "hash": "d9b2cc3148a0a96d",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.splitSquares(4)": {
+  "Puzzles.nonstandard.splitSquares(4)": {
     "hash": "19088439ce7390e9",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.splitSquares(6)": {
+  "Puzzles.nonstandard.splitSquares(6)": {
     "hash": "63ebb25069f955ba",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.splitSquaresEverywhere(4)": {
+  "Puzzles.nonstandard.splitSquaresEverywhere(4)": {
     "hash": "4c6c572311912364",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.splitSquaresEverywhere(6)": {
+  "Puzzles.nonstandard.splitSquaresEverywhere(6)": {
     "hash": "a17f75727360c3c7",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.disjointGroups(6)": {
+  "Puzzles.nonstandard.disjointGroups(6)": {
     "hash": "8a32413c6e34de8f",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.nonconsecutiveSpiral(9)": {
+  "Puzzles.nonstandard.nonconsecutiveSpiral(9)": {
     "hash": "c06f2752b0d5f6f7",
     "puzzles": 1,
     "built": 0
   },
-  "Creator.get.variations.suguru(10, 15, 2, 6, 50)": {
+  "Puzzles.nonstandard.suguru(10, 15, 2, 6, 50)": {
     "hash": "16933dea479a71b7",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.suguru(25, 25, 6, 8, 100, true)": {
+  "Puzzles.nonstandard.suguru(25, 25, 6, 8, 100, true)": {
     "hash": "a5c85e188ae16b90",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.mokunarabe(8, 8, \"sanmoku\", true, false)": {
+  "Puzzles.nonstandard.mokunarabe(8, 8, \"sanmoku\", true, false)": {
     "hash": "3fbc8ed1e52d11fb",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.mokunarabe(8, 8, \"sanmoku\", true, true, 7)": {
+  "Puzzles.nonstandard.mokunarabe(8, 8, \"sanmoku\", true, true, 7)": {
     "hash": "4566677b90ea8b97",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.mokunarabe(10, 10, \"yonmoku\", true, true)": {
+  "Puzzles.nonstandard.mokunarabe(10, 10, \"yonmoku\", true, true)": {
     "hash": "e1c9d25fdbd3d95a",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.mokunarabe(10, 10, \"gomoku\", true, true)": {
+  "Puzzles.nonstandard.mokunarabe(10, 10, \"gomoku\", true, true)": {
     "hash": "81c6f1c9580ca237",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4)": {
+  "Puzzles.nonstandard.japaneseArrows(5, 5, 5000, 5, 4)": {
     "hash": "b8cea7071fa08dcb",
     "puzzles": 1,
     "built": 1
@@ -1090,17 +1090,17 @@
     "puzzles": 24,
     "built": 24
   },
-  "Creator.get.variations.lowerUpperEstimate(9, \"region\", 3, 3, true, false)": {
+  "Puzzles.nonstandard.lowerUpperEstimate(9, \"region\", 3, 3, true, false)": {
     "hash": "39ea3eac132e2c56",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.lowerUpperEstimate(9, \"region\", 3, 3, false, false)": {
+  "Puzzles.nonstandard.lowerUpperEstimate(9, \"region\", 3, 3, false, false)": {
     "hash": "3b709f703754a5e1",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.variations.suguru(30, 30, 6, 8, 100, true)": {
+  "Puzzles.nonstandard.suguru(30, 30, 6, 8, 100, true)": {
     "hash": "5652281efa8d5b9f",
     "puzzles": 1,
     "built": 1

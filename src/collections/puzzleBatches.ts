@@ -1,4 +1,3 @@
-import { Creator } from "../creation/creator.js";
 import { Levels } from "../engine/levels.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Puzzles } from "../puzzles/index.js";
@@ -169,7 +168,7 @@ export class PuzzleBatches {
 
             // // (disjoint groups, diagonal, irregular)
             // for (let i = 0; i < 4; i++) {
-            //     printer.nextSudoku = Creator.get.variations.disjointGroups(6);
+            //     printer.nextSudoku = Puzzles.nonstandard.disjointGroups(6);
             // }
             // for (let i = 0; i < 4; i++) {
             //     printer.nextSudoku = Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
@@ -178,7 +177,7 @@ export class PuzzleBatches {
             //     printer.nextSudoku = Puzzles.basic({size: 6, regionType: "irregular"});
             // }
             // for (let i = 0; i < 2; i++) {
-            //     printer.nextSudoku = Creator.get.variations.disjointGroups(9);
+            //     printer.nextSudoku = Puzzles.nonstandard.disjointGroups(9);
             // }
             // for (let i = 0; i < 2; i++) {
             //     printer.nextSudoku = Puzzles.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
@@ -321,19 +320,19 @@ export class PuzzleBatches {
                 Puzzles.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
                 Puzzles.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3}),
                 Puzzles.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.variations.disjointGroups(6),
-                Creator.get.variations.parquet(6),
-                Creator.get.variations.nonconsecutiveSpiral(6),
-                Creator.get.variations.shifted(6),
-                Creator.get.variations.shifted(6),
-                Creator.get.variations.splitSquares(4),
-                Creator.get.variations.splitSquares(4),
-                Creator.get.variations.halvedSquares(4),
-                Creator.get.variations.halvedSquares(4),
-                Creator.get.variations.duodoku(4, true, 2, 2),
-                Creator.get.variations.duodoku(6, true, 2, 3),
-                Creator.get.variations.duodoku(6, true, 2, 3),
-                Creator.get.variations.duodoku(6, true, 2, 3),
+                Puzzles.nonstandard.disjointGroups(6),
+                Puzzles.nonstandard.parquet(6),
+                Puzzles.nonstandard.nonconsecutiveSpiral(6),
+                Puzzles.nonstandard.shifted(6),
+                Puzzles.nonstandard.shifted(6),
+                Puzzles.nonstandard.splitSquares(4),
+                Puzzles.nonstandard.splitSquares(4),
+                Puzzles.nonstandard.halvedSquares(4),
+                Puzzles.nonstandard.halvedSquares(4),
+                Puzzles.nonstandard.duodoku(4, true, 2, 2),
+                Puzzles.nonstandard.duodoku(6, true, 2, 3),
+                Puzzles.nonstandard.duodoku(6, true, 2, 3),
+                Puzzles.nonstandard.duodoku(6, true, 2, 3),
                 */
 
                 /*
@@ -365,17 +364,17 @@ export class PuzzleBatches {
                 */
 
                 // other
-                Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
-                Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
-                Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
-                Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
-                Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
-                Creator.get.variations.suguru(10, 10, 2, 5, 1000, false),
-                Creator.get.variations.japaneseArrows(4, 4, 5000, 2, 3),
-                Creator.get.variations.japaneseArrows(4, 4, 5000, 2, 3),
-                Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4),
-                Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4),
-                Creator.get.variations.japaneseArrows(5, 10, 5000, 10, 4),
+                Puzzles.nonstandard.suguru(10, 10, 2, 5, 1000, false),
+                Puzzles.nonstandard.suguru(10, 10, 2, 5, 1000, false),
+                Puzzles.nonstandard.suguru(10, 10, 2, 5, 1000, false),
+                Puzzles.nonstandard.suguru(10, 10, 2, 5, 1000, false),
+                Puzzles.nonstandard.suguru(10, 10, 2, 5, 1000, false),
+                Puzzles.nonstandard.suguru(10, 10, 2, 5, 1000, false),
+                Puzzles.nonstandard.japaneseArrows(4, 4, 5000, 2, 3),
+                Puzzles.nonstandard.japaneseArrows(4, 4, 5000, 2, 3),
+                Puzzles.nonstandard.japaneseArrows(5, 5, 5000, 5, 4),
+                Puzzles.nonstandard.japaneseArrows(5, 5, 5000, 5, 4),
+                Puzzles.nonstandard.japaneseArrows(5, 10, 5000, 10, 4),
             ];
 
             let id = 1;
@@ -478,27 +477,27 @@ export class PuzzleBatches {
         variants(copyCount: number): void {
             let printer = new Printer();
 
-            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(3);
-            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(4);
-            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(5);
-            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(6, 5);
+            printer.nextSudoku = Puzzles.nonstandard.doubleSkyscraper(3);
+            printer.nextSudoku = Puzzles.nonstandard.doubleSkyscraper(4);
+            printer.nextSudoku = Puzzles.nonstandard.doubleSkyscraper(5);
+            printer.nextSudoku = Puzzles.nonstandard.doubleSkyscraper(6, 5);
             printer.setLastDimensions(4, null, 650);
 
-            printer.nextSudoku = Creator.get.variations.suguru(5, 5, 1, 4, 1000);
+            printer.nextSudoku = Puzzles.nonstandard.suguru(5, 5, 1, 4, 1000);
             printer.setLastDimensions(1, 180, 180);
-            printer.nextSudoku = Creator.get.variations.suguru(5, 10, 2, 5, 1000);
+            printer.nextSudoku = Puzzles.nonstandard.suguru(5, 10, 2, 5, 1000);
             printer.setLastDimensions(1, 180, 360);
-            printer.nextSudoku = Creator.get.variations.suguru(10, 10, 3, 6, 1000);
+            printer.nextSudoku = Puzzles.nonstandard.suguru(10, 10, 3, 6, 1000);
             printer.setLastDimensions(1, 360, 360);
-            printer.nextSudoku = Creator.get.variations.suguru(10, 15, 3, 6, 1000);
+            printer.nextSudoku = Puzzles.nonstandard.suguru(10, 15, 3, 6, 1000);
             printer.setLastDimensions(1, 360, 540);
 
-            printer.nextSudoku = Creator.get.variations.shifted(4);
-            printer.nextSudoku = Creator.get.variations.shifted(6);
-            printer.nextSudoku = Creator.get.variations.shifted(9);
-            printer.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(5);
-            printer.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(6);
-            printer.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
+            printer.nextSudoku = Puzzles.nonstandard.shifted(4);
+            printer.nextSudoku = Puzzles.nonstandard.shifted(6);
+            printer.nextSudoku = Puzzles.nonstandard.shifted(9);
+            printer.nextSudoku = Puzzles.nonstandard.nonconsecutiveSpiral(5);
+            printer.nextSudoku = Puzzles.nonstandard.nonconsecutiveSpiral(6);
+            printer.nextSudoku = Puzzles.nonstandard.nonconsecutiveSpiral(9);
             printer.setLastDimensions(6, 280, 280);
 
             printer.printInBatches(2, true, true);
@@ -507,16 +506,16 @@ export class PuzzleBatches {
         japaneseArrows(copyCount: number): void {
             let printer = new Printer();
 
-            printer.nextSudoku = Creator.get.variations.japaneseArrows(1, 10, 200, 1, 6);
-            printer.nextSudoku = Creator.get.variations.japaneseArrows(2, 10, 1000, 1, 5);
-            printer.nextSudoku = Creator.get.variations.japaneseArrows(3, 10, 3000, 2, 4);
-            printer.nextSudoku = Creator.get.variations.japaneseArrows(4, 10, 20000, 3, 4);
+            printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(1, 10, 200, 1, 6);
+            printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(2, 10, 1000, 1, 5);
+            printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(3, 10, 3000, 2, 4);
+            printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(4, 10, 20000, 3, 4);
             printer.setLastDimensions(4, null, 650);
-            printer.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1, 3);
+            printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(5, 5, 1000, 1, 3);
             printer.setLastDimensions(1, null, 220);
-            printer.nextSudoku = Creator.get.variations.japaneseArrows(5, 10, 1000, 5, 4);
+            printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(5, 10, 1000, 5, 4);
             printer.setLastDimensions(1, null, 440);
-            printer.nextSudoku = Creator.get.variations.japaneseArrows(7, 7, 30000, 5, 4);
+            printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(7, 7, 30000, 5, 4);
             printer.setLastDimensions(1, null, 650);
 
             printer.nextSudoku = Puzzles.basic({size: 4, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 2});

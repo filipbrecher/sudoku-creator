@@ -200,7 +200,7 @@ export class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Creator.get.variations and SudokuUtils.addOutside/InsideRule
+        // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Puzzles.nonstandard and SudokuUtils.addOutside/InsideRule
 
         // return;
         // this.create.testRule("evenPlusOddSum", false, 1000);
@@ -253,37 +253,37 @@ export class Main {
             // }
         }
 
-        // printer.nextSudoku = Creator.get.variations.duodoku(9, true, 3, 3);
-        // printer.nextSudoku = Creator.get.variations.multidimensional(5, 3, true);
-        // printer.nextSudoku = Creator.get.variations.shifted(9);
-        // printer.nextSudoku = Creator.get.variations.inAndOut();
-        // printer.nextSudoku = Creator.get.variations.parquet(4, true);
-        // printer.nextSudoku = Creator.get.variations.parquet(6, true);
-        // printer.nextSudoku = Creator.get.variations.parquet(9, true);
-        // printer.nextSudoku = Creator.get.variations.parquetOther66(true);
-        // printer.nextSudoku = Creator.get.variations.halvedSquares(4, false);
-        // printer.nextSudoku = Creator.get.variations.halvedSquares(6, false);
-        // printer.nextSudoku = Creator.get.variations.halvedSquares(8, true);
-        // printer.nextSudoku = Creator.get.variations.splitSquares(4);
-        // printer.nextSudoku = Creator.get.variations.splitSquares(6);
-        // printer.nextSudoku = Creator.get.variations.splitSquaresEverywhere(4);
-        // printer.nextSudoku = Creator.get.variations.splitSquaresEverywhere(6);
-        // printer.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, true, false);
-        // printer.nextSudoku = Creator.get.variations.lowerUpperEstimate(9, "region", 3, 3, false, false);
-        // printer.nextSudoku = Creator.get.variations.disjointGroups(6);
-        // printer.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
-        // printer.nextSudoku = Creator.get.variations.doubleSkyscraper(5, 1);
-        // printer.nextSudoku = Creator.get.variations.suguru(10, 15, 2, 6, 50);
-        // printer.nextSudoku = Creator.get.variations.suguru(15, 15, 3, 5, 500);
-        // printer.nextSudoku = Creator.get.variations.suguru(20, 20, 3, 6, 500);
-        // printer.nextSudoku = Creator.get.variations.suguru(25, 25, 6, 8, 100, true);
-        // printer.nextSudoku = Creator.get.variations.suguru(30, 30, 6, 8, 100, true);
-        // printer.nextSudoku = Creator.get.variations.suguru(50, 50, 6, 8, 100, true);
-        // printer.nextSudoku = Creator.get.variations.mokunarabe(8, 8, "sanmoku", true, false);
-        // printer.nextSudoku = Creator.get.variations.mokunarabe(8, 8, "sanmoku", true, true, 7);
-        // printer.nextSudoku = Creator.get.variations.mokunarabe(10, 10, "yonmoku", true, true);
-        // printer.nextSudoku = Creator.get.variations.mokunarabe(10, 10, "gomoku", true, true);
-        // printer.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4);
+        // printer.nextSudoku = Puzzles.nonstandard.duodoku(9, true, 3, 3);
+        // printer.nextSudoku = Puzzles.nonstandard.multidimensional(5, 3, true);
+        // printer.nextSudoku = Puzzles.nonstandard.shifted(9);
+        // printer.nextSudoku = Puzzles.nonstandard.inAndOut();
+        // printer.nextSudoku = Puzzles.nonstandard.parquet(4, true);
+        // printer.nextSudoku = Puzzles.nonstandard.parquet(6, true);
+        // printer.nextSudoku = Puzzles.nonstandard.parquet(9, true);
+        // printer.nextSudoku = Puzzles.nonstandard.parquetOther66(true);
+        // printer.nextSudoku = Puzzles.nonstandard.halvedSquares(4, false);
+        // printer.nextSudoku = Puzzles.nonstandard.halvedSquares(6, false);
+        // printer.nextSudoku = Puzzles.nonstandard.halvedSquares(8, true);
+        // printer.nextSudoku = Puzzles.nonstandard.splitSquares(4);
+        // printer.nextSudoku = Puzzles.nonstandard.splitSquares(6);
+        // printer.nextSudoku = Puzzles.nonstandard.splitSquaresEverywhere(4);
+        // printer.nextSudoku = Puzzles.nonstandard.splitSquaresEverywhere(6);
+        // printer.nextSudoku = Puzzles.nonstandard.lowerUpperEstimate(9, "region", 3, 3, true, false);
+        // printer.nextSudoku = Puzzles.nonstandard.lowerUpperEstimate(9, "region", 3, 3, false, false);
+        // printer.nextSudoku = Puzzles.nonstandard.disjointGroups(6);
+        // printer.nextSudoku = Puzzles.nonstandard.nonconsecutiveSpiral(9);
+        // printer.nextSudoku = Puzzles.nonstandard.doubleSkyscraper(5, 1);
+        // printer.nextSudoku = Puzzles.nonstandard.suguru(10, 15, 2, 6, 50);
+        // printer.nextSudoku = Puzzles.nonstandard.suguru(15, 15, 3, 5, 500);
+        // printer.nextSudoku = Puzzles.nonstandard.suguru(20, 20, 3, 6, 500);
+        // printer.nextSudoku = Puzzles.nonstandard.suguru(25, 25, 6, 8, 100, true);
+        // printer.nextSudoku = Puzzles.nonstandard.suguru(30, 30, 6, 8, 100, true);
+        // printer.nextSudoku = Puzzles.nonstandard.suguru(50, 50, 6, 8, 100, true);
+        // printer.nextSudoku = Puzzles.nonstandard.mokunarabe(8, 8, "sanmoku", true, false);
+        // printer.nextSudoku = Puzzles.nonstandard.mokunarabe(8, 8, "sanmoku", true, true, 7);
+        // printer.nextSudoku = Puzzles.nonstandard.mokunarabe(10, 10, "yonmoku", true, true);
+        // printer.nextSudoku = Puzzles.nonstandard.mokunarabe(10, 10, "gomoku", true, true);
+        // printer.nextSudoku = Puzzles.nonstandard.japaneseArrows(5, 5, 5000, 5, 4);
 
 
         // printer.nextSudoku = Puzzles.basic({size: 8, binarySize: 9, rules: ["antiknight", "antizebra"], regionType: "none", noGivens: false, solutionTries: 85, givens: 64});

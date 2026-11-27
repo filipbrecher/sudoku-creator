@@ -11,30 +11,30 @@ export const cases = {
         "Puzzles.normal._99region33removePrioritiesTest()",
         "Puzzles.normal.irregularBySolutionCount(4, 1)",
         "Puzzles.normal.irregularBySolutionCount(5, 1)",
-        "Creator.get.variations.duodoku(9, true, 3, 3)",
-        "Creator.get.variations.multidimensional(5, 3, true)",
-        "Creator.get.variations.shifted(9)",
-        "Creator.get.variations.inAndOut()",
-        "Creator.get.variations.parquet(4, true)",
-        "Creator.get.variations.parquet(6, true)",
-        "Creator.get.variations.parquet(9, true)",
-        "Creator.get.variations.parquetOther66(true)",
-        "Creator.get.variations.halvedSquares(4, false)",
-        "Creator.get.variations.halvedSquares(6, false)",
-        "Creator.get.variations.halvedSquares(8, true)",
-        "Creator.get.variations.splitSquares(4)",
-        "Creator.get.variations.splitSquares(6)",
-        "Creator.get.variations.splitSquaresEverywhere(4)",
-        "Creator.get.variations.splitSquaresEverywhere(6)",
-        "Creator.get.variations.disjointGroups(6)",
-        "Creator.get.variations.nonconsecutiveSpiral(9)",
-        "Creator.get.variations.suguru(10, 15, 2, 6, 50)",
-        "Creator.get.variations.suguru(25, 25, 6, 8, 100, true)",
-        "Creator.get.variations.mokunarabe(8, 8, \"sanmoku\", true, false)",
-        "Creator.get.variations.mokunarabe(8, 8, \"sanmoku\", true, true, 7)",
-        "Creator.get.variations.mokunarabe(10, 10, \"yonmoku\", true, true)",
-        "Creator.get.variations.mokunarabe(10, 10, \"gomoku\", true, true)",
-        "Creator.get.variations.japaneseArrows(5, 5, 5000, 5, 4)",
+        "Puzzles.nonstandard.duodoku(9, true, 3, 3)",
+        "Puzzles.nonstandard.multidimensional(5, 3, true)",
+        "Puzzles.nonstandard.shifted(9)",
+        "Puzzles.nonstandard.inAndOut()",
+        "Puzzles.nonstandard.parquet(4, true)",
+        "Puzzles.nonstandard.parquet(6, true)",
+        "Puzzles.nonstandard.parquet(9, true)",
+        "Puzzles.nonstandard.parquetOther66(true)",
+        "Puzzles.nonstandard.halvedSquares(4, false)",
+        "Puzzles.nonstandard.halvedSquares(6, false)",
+        "Puzzles.nonstandard.halvedSquares(8, true)",
+        "Puzzles.nonstandard.splitSquares(4)",
+        "Puzzles.nonstandard.splitSquares(6)",
+        "Puzzles.nonstandard.splitSquaresEverywhere(4)",
+        "Puzzles.nonstandard.splitSquaresEverywhere(6)",
+        "Puzzles.nonstandard.disjointGroups(6)",
+        "Puzzles.nonstandard.nonconsecutiveSpiral(9)",
+        "Puzzles.nonstandard.suguru(10, 15, 2, 6, 50)",
+        "Puzzles.nonstandard.suguru(25, 25, 6, 8, 100, true)",
+        "Puzzles.nonstandard.mokunarabe(8, 8, \"sanmoku\", true, false)",
+        "Puzzles.nonstandard.mokunarabe(8, 8, \"sanmoku\", true, true, 7)",
+        "Puzzles.nonstandard.mokunarabe(10, 10, \"yonmoku\", true, true)",
+        "Puzzles.nonstandard.mokunarabe(10, 10, \"gomoku\", true, true)",
+        "Puzzles.nonstandard.japaneseArrows(5, 5, 5000, 5, 4)",
         "Puzzles.basic({size: 8, binarySize: 9, rules: [\"antiknight\", \"antizebra\"], regionType: \"none\", noGivens: false, solutionTries: 85, givens: 64})",
         "Puzzles.basic({size: 5, rules: \"antiAntiknight\", regionType: \"none\", solutionTries: 1})",
         "Puzzles.basic({size: 4, rules: \"antiAntiknight\", regionType: \"region\", subHeight: 2, subWidth: 2})",
@@ -226,9 +226,9 @@ export const cases = {
         "PuzzleBatches.create.fourConnected(1, 2, true)",
         "PuzzleBatches.create.small66(2)",
         "PuzzleBatches.create.antiVariants(2)",
-        "Creator.get.variations.lowerUpperEstimate(9, \"region\", 3, 3, true, false)",
-        "Creator.get.variations.lowerUpperEstimate(9, \"region\", 3, 3, false, false)",
-        "Creator.get.variations.suguru(30, 30, 6, 8, 100, true)",
+        "Puzzles.nonstandard.lowerUpperEstimate(9, \"region\", 3, 3, true, false)",
+        "Puzzles.nonstandard.lowerUpperEstimate(9, \"region\", 3, 3, false, false)",
+        "Puzzles.nonstandard.suguru(30, 30, 6, 8, 100, true)",
         "Puzzles.basic({size: 9, rules: \"skyscraperFirstHidden\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, solutionTries: 1000})",
         "Puzzles.basic({size: 7, rules: \"xSkyscraperVisible\", regionType: \"irregular\", solutionTries: 100, givens: 3})",
         "Puzzles.basic({size: 9, rules: \"xSum\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false})",
@@ -259,10 +259,10 @@ export const cases = {
         "PuzzleBatches.create.all(9, 12, true, false, false, true, true)", // 144 s
         "PuzzleBatches.create.variants(2)", // over 150 s
         "Puzzles.normal.irregularBySolutionCount(6, 1)", // 70 s
-        "Creator.get.variations.doubleSkyscraper(5, 1)", // over 150 s
-        "Creator.get.variations.suguru(15, 15, 3, 5, 500)", // over 150 s
-        "Creator.get.variations.suguru(20, 20, 3, 6, 500)", // over 150 s
-        "Creator.get.variations.suguru(50, 50, 6, 8, 100, true)", // 101 s
+        "Puzzles.nonstandard.doubleSkyscraper(5, 1)", // over 150 s
+        "Puzzles.nonstandard.suguru(15, 15, 3, 5, 500)", // over 150 s
+        "Puzzles.nonstandard.suguru(20, 20, 3, 6, 500)", // over 150 s
+        "Puzzles.nonstandard.suguru(50, 50, 6, 8, 100, true)", // 101 s
         "Puzzles.basic({size: 9, rules: \"childSudoku\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})", // over 150 s
         "Puzzles.basic({size: 9, rules: \"lowerEstimate\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 10000, givens: 5})", // 82 s
         "Puzzles.samurai.surplusDeficit()", // over 150 s
