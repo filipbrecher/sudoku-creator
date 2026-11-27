@@ -41,7 +41,7 @@ export const Sandwich = {
             }
             if (determinate) {
                 if (possibleSums.length === 0) {
-                    throw new SudokuError("Internal", "Sandwich.logic.getHint", "Didn't find the smallest and/or biggest number in the region.");
+                    throw new SudokuError("InvalidArgument", "Sandwich.logic.getHint", "Didn't find the smallest and/or biggest number in the region.");
                 }
                 return [ArrayUtils.getRandomElement(possibleSums)];
             } else {

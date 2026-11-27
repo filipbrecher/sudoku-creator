@@ -24,7 +24,7 @@ export const NextToSmallestBiggest = {
                 }
             }
             if (positions.length === 0) {
-                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToSmallestBiggest with regions that may not contain the middle number.");
+                throw new SudokuError("InvalidArgument", "NextToSmallestBiggest.logic.getHint", "Can't use nextToSmallestBiggest with regions that may not contain the middle number.");
             }
             let position = positions.length === 1 ? positions[0] : ArrayUtils.getRandomElement(positions);
             let hintValue = 0;

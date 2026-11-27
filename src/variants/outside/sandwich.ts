@@ -1,5 +1,6 @@
 import { NextToSmallestBiggest } from "../../constraints/line/nextToSmallestBiggest.js";
 import { Sandwich } from "../../constraints/line/sandwich.js";
+import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { ClueDisplay, ClueSolve } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
@@ -22,9 +23,13 @@ export function sandwichVariant(name: keyof typeof constraints): OutsideVariant[
         flattenedDirs = RegionUtils.getOppositeDirs(flattenedDirs);
         regions = RegionUtils.getGridlinesForArea(area, sudoku.width, flattenedDirs & RegionUtils.ALL_DIRS_4);
         hintPos = hintPos === null ? null : RegionUtils.getHintPosForDirectionalRegions(regions);
+        // the region must contain the smallest and the biggest number, which is only certain when digits don't repeat
+        if (digitsRepeat) {
+            throw new SudokuError("Unsupported", `Variants.add(${name})`, `${name} can't be added in a sudoku where digits can repeat.`);
+        }
         checkRegions(name, constraint, sudoku, regions);
 
-        solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
+        solve = constraint.solve;
         if (name === "sandwich") {
             display = Sandwich.display;
         } else {
