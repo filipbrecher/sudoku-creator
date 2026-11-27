@@ -170,7 +170,11 @@ export const Normal = {
         },
 
         solve(mode: NormalMode, binaries: number[], fullBinary: number): void {
-            // todo - hidden solves only work with N binaries with the possible values of 1-N
+            // binarySize is the count of possible numbers (they don't have to be 1 to N, gaps are fine). Naked singles always
+            // work; the rest depends on the count of numbers compared to the count of cells:
+            //   fewer numbers than cells - every number is there at least once, so only the hidden techniques work
+            //   more numbers than cells - every number is there at most once, so only naked doubles and triples work
+            //   as many numbers as cells - every number is there exactly once, so both work
             let binarySize = BinaryUtils.countBits32(fullBinary);
             let doubles = mode === "doubles" || mode === "triples";
             let triples = mode === "triples";

@@ -569,7 +569,7 @@ export class Tournaments {
     };
 
     public static turnaj3 = {
-        // 30 minutes - normal difficulty round TODO
+        // 30 minutes - normal difficulty round
         roundOne(copyCount: number): void {
             let printer = new Printer();
             let sudoku: Sudoku;

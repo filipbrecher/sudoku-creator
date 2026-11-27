@@ -199,7 +199,7 @@ export class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // todo - write the descriptions/rules of the variants and nonstandard puzzles to README - based on Puzzles.basic, Puzzles.nonstandard and the variants
+        // todo - describe the rules of the variants and nonstandard puzzles in the documentation for puzzle authors and solvers
 
         // return;
         // this.create.testVariant("evenPlusOddSum", false, 1000);

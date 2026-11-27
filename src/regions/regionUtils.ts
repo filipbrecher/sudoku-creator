@@ -1526,8 +1526,9 @@ export class RegionUtils {
 
     // JAPANESE ARROW LINES
 
-    // TODO improve getJapaneseArrowLines and getRaysForArea by including an option to jump
-    //  because the lines will end at an empty cell even though there may be more cells further on in that direction
+    // getJapaneseArrowLines and getRaysForArea don't jump over empty cells: a line ends at the first cell outside the
+    // area, even if there are more cells of the area further in that direction
+    // TODO add an option to jump over them
 
     // the lines only go to the first edge, so this wouldn't work for a donut
     public static getJapaneseArrowLines(ids: number[], masterWidth: number): number[][] {

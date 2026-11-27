@@ -84,7 +84,6 @@ export class Renderer {
             sudokuWidth = renderScope.to.x - renderScope.from.x + 1;
         }
 
-        // TODO make the sudoku not expand if possible, because it is larger than maxHeight and maxWidth
         if (maxHeight !== null) {
             maxHeight -= 6;
         }
