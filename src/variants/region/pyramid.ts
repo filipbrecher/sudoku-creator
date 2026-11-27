@@ -12,7 +12,7 @@ import { Frame } from "../../rendering/frame.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 // the grey cells of one pyramid clue: the pair and the cell with the hint
-function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+export function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
     if (region.length < 2 || hintPos === null) {
         return;
     }
