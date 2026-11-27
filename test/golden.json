@@ -14,13 +14,13 @@
     "puzzles": 13,
     "built": 13
   },
-  "Puzzles.normal._99region33BruteforceTest()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/normal/_99region33BruteforceTest.json\")))": {
     "hash": "20faf079022380b1",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.normal._99region33removePrioritiesTest()": {
-    "hash": "6dfc480b3c54fc2a",
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/normal/_99region33removePrioritiesTest.json\")))": {
+    "hash": "1d8b8079a36c8b71",
     "puzzles": 1,
     "built": 1
   },
@@ -49,7 +49,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonstandard.inAndOut()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonstandard/inAndOut.json\")))": {
     "hash": "df892e87bf9777e3",
     "puzzles": 1,
     "built": 1
@@ -869,12 +869,12 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.figural.beer10x10()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/figural/beer10x10.json\")))": {
     "hash": "61fbda3d4bfd81c2",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.figural.mario16x12()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/figural/mario16x12.json\")))": {
     "hash": "0f178be87a86caa3",
     "puzzles": 1,
     "built": 1
@@ -884,7 +884,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.testing._66Irreg()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/testing/_66Irreg.json\")))": {
     "hash": "3c67b569baea8228",
     "puzzles": 1,
     "built": 1
@@ -894,52 +894,52 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.samurai._66666region23_32()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/samurai/_66666region23_32.json\")))": {
     "hash": "7722f35c8777e79f",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.samurai._6666Circle()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/samurai/_6666Circle.json\")))": {
     "hash": "1ff395d73be5e64a",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.samurai._66444Circle()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/samurai/_66444Circle.json\")))": {
     "hash": "eb648d491f1140dc",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.samurai.stretched6666()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/samurai/stretched6666.json\")))": {
     "hash": "e24a056f4f9ff882",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.samurai.stretched9999()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/samurai/stretched9999.json\")))": {
     "hash": "6f86f6b5f77b5e7e",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.mashup.differentBinary6_4()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/mashup/differentBinary6_4.json\")))": {
     "hash": "b393bf101e6d24f5",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.skyscraper.nonconsecutiveHints66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/skyscraper/nonconsecutiveHints66region23.json\")))": {
     "hash": "7d8c0969e36f1c28",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.skyscraper.recursionTopLeft66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/skyscraper/recursionTopLeft66region23.json\")))": {
     "hash": "bf5ab44c046634c1",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.skyscraper.recursion66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/skyscraper/recursion66region23.json\")))": {
     "hash": "99e848d73ea93905",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.skyscraper.recursion44region22()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/skyscraper/recursion44region22.json\")))": {
     "hash": "65c793452bd6765f",
     "puzzles": 1,
     "built": 1
@@ -949,7 +949,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.xSkyscraperVisible.topLeft66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/topLeft66region23.json\")))": {
     "hash": "ebe97d9f294697d3",
     "puzzles": 1,
     "built": 1
@@ -959,27 +959,27 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.xSkyscraperVisible.noClues55()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/noClues55.json\")))": {
     "hash": "d754e8bc4fc7033b",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.xSkyscraperVisible.noClues55Diagonal()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/noClues55Diagonal.json\")))": {
     "hash": "06db80c313aec578",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.xSkyscraperVisible.noClues44region22()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/noClues44region22.json\")))": {
     "hash": "88c3ed4f66c93683",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.xSkyscraperVisible.noClues44()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/noClues44.json\")))": {
     "hash": "260167dcb8b94746",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/quadrupleSkyscraperRecursionQuadruple66region23.json\")))": {
     "hash": "bab8b82f38fcf86f",
     "puzzles": 1,
     "built": 1
@@ -999,42 +999,42 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.renban.custom66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/renban/custom66region23.json\")))": {
     "hash": "7e61d6dfb0b9cb37",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonconsecutive.rows99region33()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/rows99region33.json\")))": {
     "hash": "48bafc354ff5d341",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonconsecutive.regions66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/regions66region23.json\")))": {
     "hash": "ad1f368d55d8bede",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonconsecutive.diagonally99()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/diagonally99.json\")))": {
     "hash": "acb41b60e7bd08a5",
     "puzzles": 1,
     "built": 0
   },
-  "Puzzles.nonconsecutive.diagonally66()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/diagonally66.json\")))": {
     "hash": "adcf11d39b5a70ee",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonconsecutive.diagonallyDownRight99region33()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/diagonallyDownRight99region33.json\")))": {
     "hash": "337a712210c5f5cb",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonconsecutive.diagonallyDownRight66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/diagonallyDownRight66region23.json\")))": {
     "hash": "3da74b542dc183b4",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonconsecutive.knight66region23()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/knight66region23.json\")))": {
     "hash": "0375f97c055b796c",
     "puzzles": 1,
     "built": 1
@@ -1044,7 +1044,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.normal.testing()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/normal/testing.json\")))": {
     "hash": "03c9da74a70ff58d",
     "puzzles": 1,
     "built": 1
@@ -1226,7 +1226,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.figural.knight16x16()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/figural/knight16x16.json\")))": {
     "hash": "4c05c2a5d17e87c2",
     "puzzles": 1,
     "built": 1
@@ -1236,12 +1236,12 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.samurai._99699()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/samurai/_99699.json\")))": {
     "hash": "9efeb179e4a86eab",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.mashup.ultimate16_9_6_4()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/mashup/ultimate16_9_6_4.json\")))": {
     "hash": "bafb3a17e1070f67",
     "puzzles": 1,
     "built": 1
@@ -1251,12 +1251,12 @@
     "puzzles": 1,
     "built": 0
   },
-  "Puzzles.mashup.sizes99to11n2()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/mashup/sizes99to11n2.json\")))": {
     "hash": "666dd48b9c1ad152",
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.xSkyscraperVisible.noClues66region23Diagonal()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/noClues66region23Diagonal.json\")))": {
     "hash": "3d604893a418e79c",
     "puzzles": 1,
     "built": 0
@@ -1276,7 +1276,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Puzzles.nonconsecutive.camel99()": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/nonconsecutive/camel99.json\")))": {
     "hash": "44df250f7001b825",
     "puzzles": 1,
     "built": 1

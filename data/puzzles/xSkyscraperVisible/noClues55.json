@@ -1,0 +1,69 @@
+{
+  "format": "sudoku-creator/puzzle",
+  "version": 1,
+  "name": "X viditelné mrakodrapy",
+  "definition": {
+    "height": 7,
+    "width": 7,
+    "cells": [
+      null, null, null, null, null, null, null,
+      null, [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], null,
+      null, [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], null,
+      null, [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], null,
+      null, [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], null,
+      null, [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], null,
+      null, null, null, null, null, null, null
+    ],
+    "taskCells": [
+      null, null, null, null, null, null, null,
+      null, "hidden", "hidden", "hidden", "hidden", "hidden", null,
+      null, "hidden", "hidden", "hidden", "hidden", "hidden", null,
+      null, "hidden", "hidden", "hidden", "hidden", "hidden", null,
+      null, "hidden", "hidden", "hidden", "hidden", "hidden", null,
+      null, "hidden", "hidden", "hidden", "hidden", "hidden", null,
+      null, null, null, null, null, null, null
+    ],
+    "clues": [
+      {"solve": "normal", "region": [8, 9, 10, 11, 12], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [15, 16, 17, 18, 19], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [22, 23, 24, 25, 26], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [29, 30, 31, 32, 33], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [36, 37, 38, 39, 40], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [8, 15, 22, 29, 36], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [9, 16, 23, 30, 37], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [10, 17, 24, 31, 38], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [11, 18, 25, 32, 39], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "normal", "region": [12, 19, 26, 33, 40], "levels": {"normal": "triples"}, "default": true, "forced": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [36, 29, 22, 15, 8], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [37, 30, 23, 16, 9], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [38, 31, 24, 17, 10], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [39, 32, 25, 18, 11], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [40, 33, 26, 19, 12], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [8, 9, 10, 11, 12], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [15, 16, 17, 18, 19], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [22, 23, 24, 25, 26], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [29, 30, 31, 32, 33], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [36, 37, 38, 39, 40], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [8, 15, 22, 29, 36], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [9, 16, 23, 30, 37], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [10, 17, 24, 31, 38], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [11, 18, 25, 32, 39], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [12, 19, 26, 33, 40], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [12, 11, 10, 9, 8], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [19, 18, 17, 16, 15], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [26, 25, 24, 23, 22], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [33, 32, 31, 30, 29], "forced": true, "hasHint": true},
+      {"solve": "xSkyscraperVisible", "display": "xSkyscraperVisible", "region": [40, 39, 38, 37, 36], "forced": true, "hasHint": true}
+    ],
+    "displays": [
+      {"display": "border.area", "region": [8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 29, 30, 31, 32, 33, 36, 37, 38, 39, 40]}
+    ],
+    "build": {
+      "tries": {
+        "solution": 1000,
+        "taskPerSolution": 1,
+        "task": 1000
+      }
+    }
+  }
+}
