@@ -361,7 +361,7 @@ export const FourConnectedPuzzles = {
 
                 let glueArea: number[] = [];
                 for (let i = 0; i < glueOrthogonals.length; i++) {
-                    glueArea.push((glueOrthogonals[i][0] + glueOrthogonals[i][0]) / 2);
+                    glueArea.push((glueOrthogonals[i][0] + glueOrthogonals[i][1]) / 2);
                 }
                 sudoku.updateRemovePriority(glueArea, data.removePriorities.glueBinary);
 
