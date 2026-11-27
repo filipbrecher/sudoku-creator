@@ -484,15 +484,15 @@ export class Main {
             // printer.nextSudoku = Puzzles.skyscraper.recursion44region22();
             // printer.nextSudoku = Puzzles.skyscraper.renbanRegionsInHintsRecursion66region23();
 
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.topLeft66region23();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues66IrregularRegion();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues66region23Diagonal();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues55();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues55Diagonal();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues44region22();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.noClues44();
-            // printer.nextSudoku = Creator.get.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.topLeft66region23();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues66IrregularRegion();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues66region23Diagonal();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues55();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues55Diagonal();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues44region22();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues44();
+            // printer.nextSudoku = Puzzles.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23();
 
             // printer.nextSudoku = Creator.get.killer.noClues99IrregularRegion();
             // printer.nextSudoku = Creator.get.killer.noClues99region33();

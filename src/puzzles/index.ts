@@ -7,6 +7,7 @@ import { NormalPuzzles } from "./normal.js";
 import { SamuraiPuzzles } from "./samurai.js";
 import { SkyscraperPuzzles } from "./skyscraper.js";
 import { TestingPuzzles } from "./testing.js";
+import { XSkyscraperVisiblePuzzles } from "./xSkyscraperVisible.js";
 
 // All puzzle factories (was Creator.get). The puzzle files import each other directly, not this file.
 export const Puzzles = {
@@ -19,4 +20,5 @@ export const Puzzles = {
     nonstandard: NonstandardPuzzles,
     figural: FiguralPuzzles,
     skyscraper: SkyscraperPuzzles,
+    xSkyscraperVisible: XSkyscraperVisiblePuzzles,
 };

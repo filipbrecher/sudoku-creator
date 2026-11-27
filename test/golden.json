@@ -944,42 +944,42 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce()": {
+  "Puzzles.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce()": {
     "hash": "e46c479f40368267",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.topLeft66region23()": {
+  "Puzzles.xSkyscraperVisible.topLeft66region23()": {
     "hash": "ebe97d9f294697d3",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.noClues66IrregularRegion()": {
+  "Puzzles.xSkyscraperVisible.noClues66IrregularRegion()": {
     "hash": "53c5944041dd9af9",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.noClues55()": {
+  "Puzzles.xSkyscraperVisible.noClues55()": {
     "hash": "d754e8bc4fc7033b",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.noClues55Diagonal()": {
+  "Puzzles.xSkyscraperVisible.noClues55Diagonal()": {
     "hash": "06db80c313aec578",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.noClues44region22()": {
+  "Puzzles.xSkyscraperVisible.noClues44region22()": {
     "hash": "88c3ed4f66c93683",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.noClues44()": {
+  "Puzzles.xSkyscraperVisible.noClues44()": {
     "hash": "260167dcb8b94746",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23()": {
+  "Puzzles.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23()": {
     "hash": "bab8b82f38fcf86f",
     "puzzles": 1,
     "built": 1
@@ -1185,7 +1185,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.xSkyscraperVisible.noClues66region23Diagonal()": {
+  "Puzzles.xSkyscraperVisible.noClues66region23Diagonal()": {
     "hash": "3d604893a418e79c",
     "puzzles": 1,
     "built": 0
