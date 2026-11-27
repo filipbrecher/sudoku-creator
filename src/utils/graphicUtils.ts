@@ -147,21 +147,21 @@ export class GraphicUtils {
             throw new SudokuError("InvalidArgument", "GraphicUtils.unicodeCharacterRenders", "Input must be a single character.");
         }
 
-        const tmpEl = document.createElement('span');
-        document.body.appendChild(tmpEl);
+        const span = document.createElement('span');
+        document.body.appendChild(span);
 
-        tmpEl.style.visibility = 'hidden';
-        tmpEl.style.fontFamily = 'Arial, sans-serif';
+        span.style.visibility = 'hidden';
+        span.style.fontFamily = 'Arial, sans-serif';
 
-        tmpEl.innerText = '঱';
-        const defaultWidth = tmpEl.offsetWidth;
-        const defaultHeight = tmpEl.offsetHeight;
+        span.innerText = '঱';
+        const defaultWidth = span.offsetWidth;
+        const defaultHeight = span.offsetHeight;
 
-        tmpEl.innerText = char;
-        const charWidth = tmpEl.offsetWidth;
-        const charHeight = tmpEl.offsetHeight;
+        span.innerText = char;
+        const charWidth = span.offsetWidth;
+        const charHeight = span.offsetHeight;
 
-        document.body.removeChild(tmpEl);
+        document.body.removeChild(span);
         const placeholder = document.createElement('span');
         const testChar = document.createElement('span');
         document.body.appendChild(placeholder);

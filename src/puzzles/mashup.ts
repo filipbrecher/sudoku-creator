@@ -204,8 +204,8 @@ export const MashupPuzzles = {
             [9, 11], [11, 31], [27, 15], [18, 0], [41, 16]
         ];
         for (let i = 0; i < ninePos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let eightPos: [number, number][] = [
@@ -215,16 +215,16 @@ export const MashupPuzzles = {
             false, true, false, true
         ];
         for (let i = 0; i < eightPos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 255, eightPos[i], 8, 8, eightOtherDir[i] ? 4 : 2, eightOtherDir[i] ? 2 : 4);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 255, eightPos[i], 8, 8, eightOtherDir[i] ? 4 : 2, eightOtherDir[i] ? 2 : 4);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let sevenPos: [number, number][] = [
             [1, 0], [26, 26], [34, 8], [43, 0]
         ];
         for (let i = 0; i < sevenPos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 127, sevenPos[i], 7, 7);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 127, sevenPos[i], 7, 7);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let sixPos: [number, number][] = [
@@ -234,16 +234,16 @@ export const MashupPuzzles = {
             true, false, false, true, false, false
         ];
         for (let i = 0; i < sixPos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, sixOtherDir[i] ? 3 : 2, sixOtherDir[i] ? 2 : 3);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, sixOtherDir[i] ? 3 : 2, sixOtherDir[i] ? 2 : 3);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let fivePos: [number, number][] = [
             [12, 5], [3, 26], [0, 5], [7, 32], [12, 27], [22, 31], [32, 23], [28, 6], [45, 32], [39, 28], [23, 34]
         ];
         for (let i = 0; i < fivePos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 31, fivePos[i], 5, 5);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 31, fivePos[i], 5, 5);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let fourPos: [number, number][] = [
@@ -251,8 +251,8 @@ export const MashupPuzzles = {
             [24, 21], [29, 1], [38, 13], [41, 13], [36, 1], [43, 9], [32, 30], [29, 36]
         ];
         for (let i = 0; i < fourPos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let threePos: [number, number][] = [
@@ -260,8 +260,8 @@ export const MashupPuzzles = {
             [41, 0], [46, 7], [44, 25], [44, 35], [41, 37], [27, 36]
         ];
         for (let i = 0; i < threePos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 7, threePos[i], 3, 3);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 7, threePos[i], 3, 3);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let twoPos: [number, number][] = [
@@ -270,16 +270,16 @@ export const MashupPuzzles = {
             [47, 6], [46, 24], [43, 37], [33, 35], [32, 36]
         ];
         for (let i = 0; i < twoPos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 3, twoPos[i], 2, 2);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 3, twoPos[i], 2, 2);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let onePos: [number, number][] = [
             [31, 31]
         ];
         for (let i = 0; i < onePos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 1, onePos[i], 1, 1);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 1, onePos[i], 1, 1);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         sudoku.updateLevels({normal: "singles"});
@@ -295,8 +295,8 @@ export const MashupPuzzles = {
             [11, 7], [4, 31], [21, 11], [40, 18]
         ];
         for (let i = 0; i < ninePos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 511, ninePos[i], 9, 9, 3, 3);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let eightPos: [number, number][] = [
@@ -306,16 +306,16 @@ export const MashupPuzzles = {
             false, true, false, false
         ];
         for (let i = 0; i < eightPos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 255, eightPos[i], 8, 8, eightOtherDir[i] ? 4 : 2, eightOtherDir[i] ? 2 : 4);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 255, eightPos[i], 8, 8, eightOtherDir[i] ? 4 : 2, eightOtherDir[i] ? 2 : 4);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let sevenPos: [number, number][] = [
             [6, 11], [11, 32], [16, 17], [28, 21], [43, 30], [38, 11]
         ];
         for (let i = 0; i < sevenPos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 127, sevenPos[i], 7, 7);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 127, sevenPos[i], 7, 7);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let sixPos: [number, number][] = [
@@ -325,16 +325,16 @@ export const MashupPuzzles = {
             true, false, true, false, true, false, true
         ];
         for (let i = 0; i < sixPos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, sixOtherDir[i] ? 3 : 2, sixOtherDir[i] ? 2 : 3);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 63, sixPos[i], 6, 6, sixOtherDir[i] ? 3 : 2, sixOtherDir[i] ? 2 : 3);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let fivePos: [number, number][] = [
             [5, 19], [0, 14], [0, 29], [19, 5], [21, 22], [19, 35], [31, 26], [42, 35], [36, 17], [45, 13]
         ];
         for (let i = 0; i < fivePos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 31, fivePos[i], 5, 5);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 31, fivePos[i], 5, 5);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let fourPos: [number, number][] = [
@@ -343,8 +343,8 @@ export const MashupPuzzles = {
             [46, 2], [45, 5], [46, 8]
         ];
         for (let i = 0; i < fourPos.length; i++) {
-            let regs = SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addRegionSudoku(sudoku, 15, fourPos[i], 4, 4, 2, 2);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let threePos: [number, number][] = [
@@ -352,8 +352,8 @@ export const MashupPuzzles = {
             [47, 26], [29, 14], [36, 21], [31, 12], [43, 0], [44, 10], [46, 12], [35, 3], [35, 4]
         ];
         for (let i = 0; i < threePos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 7, threePos[i], 3, 3);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 7, threePos[i], 3, 3);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let twoPos: [number, number][] = [
@@ -362,16 +362,16 @@ export const MashupPuzzles = {
             [23, 4], [18, 18], [17, 36], [18, 37], [37, 23], [37, 24], [37, 25], [43, 17], [45, 1]
         ];
         for (let i = 0; i < twoPos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 3, twoPos[i], 2, 2);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 3, twoPos[i], 2, 2);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         let onePos: [number, number][] = [
             [15, 11], [10, 22], [20, 27], [48, 22]
         ];
         for (let i = 0; i < onePos.length; i++) {
-            let regs = SudokuUtils.addNonRegionSudoku(sudoku, 1, onePos[i], 1, 1);
-            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regs[0]);
+            let regions = SudokuUtils.addNonRegionSudoku(sudoku, 1, onePos[i], 1, 1);
+            sudoku.addCustomDisplay(Display.custom.mashup.displaySudokuSize, regions[0]);
         }
 
         sudoku.updateLevels({normal: "singles"});
@@ -763,7 +763,7 @@ export const MashupPuzzles = {
             two: Shapes.getRectangle(7, sudoku.width, 6, 6),
             three: Shapes.getRectangle(14, sudoku.width, 6, 6),
         }
-        let normalRegs = {
+        let normalRegions = {
             one: SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3, {}),
             two: SudokuUtils.addRegionSudoku(sudoku, 63, 7, 6, 6, 2, 3, {}),
             three: SudokuUtils.addRegionSudoku(sudoku, 63, 14, 6, 6, 2, 3, {}),
@@ -771,7 +771,7 @@ export const MashupPuzzles = {
 
         if (variant1 !== "none") {
             let added: boolean;
-            [sudoku, added] = Variants.tryAdd(sudoku, variant1, {area: areas.one, height: 6, width: 6, normalRegions: normalRegs.one, digitsRepeat: false, noGivens: false});
+            [sudoku, added] = Variants.tryAdd(sudoku, variant1, {area: areas.one, height: 6, width: 6, normalRegions: normalRegions.one, digitsRepeat: false, noGivens: false});
             if ( !added) { // the requested variant can't be in this sudoku, so the puzzle fails
                 sudoku.hasSolution = false;
                 sudoku.hasTask = false;
@@ -780,7 +780,7 @@ export const MashupPuzzles = {
         }
         if (variant2 !== "none") {
             let added: boolean;
-            [sudoku, added] = Variants.tryAdd(sudoku, variant2, {area: areas.two, height: 6, width: 6, normalRegions: normalRegs.two, digitsRepeat: false, noGivens: false});
+            [sudoku, added] = Variants.tryAdd(sudoku, variant2, {area: areas.two, height: 6, width: 6, normalRegions: normalRegions.two, digitsRepeat: false, noGivens: false});
             if ( !added) { // the requested variant can't be in this sudoku, so the puzzle fails
                 sudoku.hasSolution = false;
                 sudoku.hasTask = false;
@@ -789,7 +789,7 @@ export const MashupPuzzles = {
         }
         if (variant3 !== "none") {
             let added: boolean;
-            [sudoku, added] = Variants.tryAdd(sudoku, variant3, {area: areas.three, height: 6, width: 6, normalRegions: normalRegs.three, digitsRepeat: false, noGivens: false});
+            [sudoku, added] = Variants.tryAdd(sudoku, variant3, {area: areas.three, height: 6, width: 6, normalRegions: normalRegions.three, digitsRepeat: false, noGivens: false});
             if ( !added) { // the requested variant can't be in this sudoku, so the puzzle fails
                 sudoku.hasSolution = false;
                 sudoku.hasTask = false;

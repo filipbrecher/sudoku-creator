@@ -14,7 +14,7 @@ export function splitSquares(size: 4 | 6): Sudoku {
     sudoku.setRenderScope({from: {y: 0, x: 0}, to: {y: size - 1, x: size - 1}});
     let area = Shapes.getRectangle(0, sudoku.width, height, width);
     let rows: number[][]; let cols: number[][]; let regions: number[][];
-    let visibleArea: number[]; let visibleRegs: number[][];
+    let visibleArea: number[]; let visibleRegions: number[][];
     let horizontalLines: number[]; let verticalLines: number[];
     switch (size) {
         case 4:
@@ -48,9 +48,9 @@ export function splitSquares(size: 4 | 6): Sudoku {
             });
 
             visibleArea = Shapes.getRectangle(0, sudoku.width, 4, 4);
-            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 2);
+            visibleRegions = Shapes.getRegionsForRectangle(visibleArea, 2, 2);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-            sudoku.addCustomDisplays(Normal.display, visibleRegs);
+            sudoku.addCustomDisplays(Normal.display, visibleRegions);
             horizontalLines = [0, 2, 8, 10];
             verticalLines = [5, 7, 13, 15];
             sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayHorizontalLine, horizontalLines);
@@ -103,9 +103,9 @@ export function splitSquares(size: 4 | 6): Sudoku {
             });
 
             visibleArea = Shapes.getRectangle(0, sudoku.width, 6, 6);
-            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 3);
+            visibleRegions = Shapes.getRegionsForRectangle(visibleArea, 2, 3);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-            sudoku.addCustomDisplays(Normal.display, visibleRegs);
+            sudoku.addCustomDisplays(Normal.display, visibleRegions);
             horizontalLines = [0, 2, 4, 12, 14, 16, 24, 26, 28];
             verticalLines = [7, 9, 11, 19, 21, 23, 31, 33, 35];
             sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayHorizontalLine, horizontalLines);
@@ -200,9 +200,9 @@ export function splitSquaresEverywhere(size: 4 | 6): Sudoku {
     });
 
     // add custom displays and binary displays
-    let visibleRegs = Shapes.getRegionsForRectangle(visibleArea, subHeight, subWidth);
+    let visibleRegions = Shapes.getRegionsForRectangle(visibleArea, subHeight, subWidth);
     sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-    sudoku.addCustomDisplays(Normal.display, visibleRegs);
+    sudoku.addCustomDisplays(Normal.display, visibleRegions);
 
     let horizontalLines = [];
     let verticalLines = [];

@@ -550,8 +550,8 @@ export class Tournaments {
             let printer = new Printer();
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
-                let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
-                sudoku = Variants.add(sudoku, "antiknight", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegs, digitsRepeat: false, noGivens: false});
+                let normalRegions = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
+                sudoku = Variants.add(sudoku, "antiknight", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegions, digitsRepeat: false, noGivens: false});
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
                 sudoku.name = `${i + 1}) 6x6 antiknight`;
@@ -900,8 +900,8 @@ export class Tournaments {
             let printer = new Printer();
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
-                let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
-                sudoku = Variants.add(sudoku, "antiking", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegs, digitsRepeat: false, noGivens: false});
+                let normalRegions = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
+                sudoku = Variants.add(sudoku, "antiking", {area: ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), height: 6, width: 6, normalRegions: normalRegions, digitsRepeat: false, noGivens: false});
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
                 sudoku.name = `${i + 1}) 6x6 antiking`;

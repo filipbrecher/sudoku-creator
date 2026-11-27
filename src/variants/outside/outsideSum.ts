@@ -11,17 +11,17 @@ import { OutsideContext, OutsideVariant, checkRegions, emptyClueRegions } from "
 function outsideSumOfSomeVariant(name: "outsideSumOfTwo" | "outsideSumOfThree"): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
-        let outsideRegs: number[][];
+        let outsideRegions: number[][];
         let solve: ClueSolve;
         let regionLength = name === "outsideSumOfTwo" ? 2 : 3;
         solve = digitsRepeat ? OutsideSum.solveDigitsRepeat : OutsideSum.solve;
-        outsideRegs = [];
+        outsideRegions = [];
         for (let i = 0; i < regions.length; i++) {
             if (regions[i].length >= regionLength) {
-                outsideRegs.push(regions[i].slice(0, regionLength));
+                outsideRegions.push(regions[i].slice(0, regionLength));
             }
         }
-        regions = outsideRegs;
+        regions = outsideRegions;
         sudoku.addClues(regions, {
             solve,
             levels,
@@ -31,11 +31,11 @@ function outsideSumOfSomeVariant(name: "outsideSumOfTwo" | "outsideSumOfThree"):
             hasHint: true,
             removePriority,
         }, {hintPos});
-        outsideRegs = [];
+        outsideRegions = [];
         for (let i = 0; i < diagonalRegions.length; i++) {
-            outsideRegs.push(diagonalRegions[i].slice(0, regionLength));
+            outsideRegions.push(diagonalRegions[i].slice(0, regionLength));
         }
-        diagonalRegions = outsideRegs;
+        diagonalRegions = outsideRegions;
         sudoku.addClues(diagonalRegions, {
             solve: OutsideSum.solveDigitsRepeat,
             levels,
@@ -92,22 +92,22 @@ export const OutsideSumVariants = {
         canHaveNoGivens: true,
         add(ctx: OutsideContext): Sudoku {
             let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
-            let outsideRegs: number[][];
+            let outsideRegions: number[][];
             // can be funky if variants with Normal.display repeat digits but digitsRepeat is false and vice versa
             let outlinedRegions = [];
             for (let i = 0; i < sudoku.clues.length; i++) {
-                if (sudoku.clues[i]._display === Normal.display) {
+                if (sudoku.clues[i].displayFunction === Normal.display) {
                     outlinedRegions.push(sudoku.clues[i].region);
                 }
             }
-            outsideRegs = [];
+            outsideRegions = [];
             regions = regions.concat(diagonalRegions);
             for (let i = 0; i < regions.length; i++) {
                 let region = regions[i];
-                let isInRegs = [];
+                let isInRegions = [];
                 for (let j = 0; j < outlinedRegions.length; j++) {
                     if (outlinedRegions[j].indexOf(region[0]) !== -1) {
-                        isInRegs.push(j);
+                        isInRegions.push(j);
                     }
                 }
                 let outsideReg: number[] = [region[0]];
@@ -115,7 +115,7 @@ export const OutsideSumVariants = {
                     let id = region[j];
                     let changedRegions = false;
                     for (let k = 0; k < outlinedRegions.length; k++) {
-                        let shouldBeOut = isInRegs.indexOf(k) === -1;
+                        let shouldBeOut = isInRegions.indexOf(k) === -1;
                         let isOut = outlinedRegions[k].indexOf(id) === -1;
                         if (
                             (shouldBeOut && !isOut) ||
@@ -132,13 +132,13 @@ export const OutsideSumVariants = {
                     }
                 }
                 if (outsideReg.length > 1) {
-                    outsideRegs.push(outsideReg);
+                    outsideRegions.push(outsideReg);
                 }
             }
-            regions = outsideRegs;
-            let diagonalRegsCount = diagonalRegions.length;
+            regions = outsideRegions;
+            let diagonalRegionsCount = diagonalRegions.length;
             diagonalRegions = [];
-            for (let i = 0; i < diagonalRegsCount; i++) {
+            for (let i = 0; i < diagonalRegionsCount; i++) {
                 diagonalRegions.push(regions.pop()!);
             }
             sudoku.addClues(regions, {

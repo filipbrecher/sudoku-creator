@@ -3,7 +3,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Square } from "./square.js";
 
 export class CustomBinaryDisplay {
-    private _display: BinaryDisplay;
+    private displayFunction: BinaryDisplay;
     private region: number[]; // cellIds
     private parameters: any[] | null; // any must not be null
 
@@ -12,7 +12,7 @@ export class CustomBinaryDisplay {
         region: number[],
         parameters: any[] | null,
     ) {
-        this._display = display;
+        this.displayFunction = display;
         this.region = region;
         this.parameters = parameters;
     }
@@ -22,10 +22,10 @@ export class CustomBinaryDisplay {
     }
 
     public display(square: Square, isNotSameInTask: boolean, notRenderOne: boolean): void {
-        this._display(square, isNotSameInTask, notRenderOne, this.parameters);
+        this.displayFunction(square, isNotSameInTask, notRenderOne, this.parameters);
     }
 
     public deepcopy(): CustomBinaryDisplay {
-        return new CustomBinaryDisplay(this._display, this.region, this.parameters); // shouldn't be a problem not deep-copying parameters
+        return new CustomBinaryDisplay(this.displayFunction, this.region, this.parameters); // shouldn't be a problem not deep-copying parameters
     }
 }

@@ -29,10 +29,10 @@ export const XSkyscraperVisiblePuzzles = {
             isForced: true,
         });
 
-        let xSkyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
+        let xSkyscraperRegions = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
         let allDiagonals = Shapes.getDiagonalsByDirections([1, 1], sudoku.width, 7, 7, Directions.ALL_DIRS_DIAGONAL);
-        xSkyscraperRegs = xSkyscraperRegs.concat(allDiagonals);
-        sudoku.addClues(xSkyscraperRegs, {
+        xSkyscraperRegions = xSkyscraperRegions.concat(allDiagonals);
+        sudoku.addClues(xSkyscraperRegions, {
             solve: XSkyscraperVisible.solve,
             display: XSkyscraperVisible.display,
             isDefault: false,
@@ -44,10 +44,10 @@ export const XSkyscraperVisiblePuzzles = {
         sudoku.updateBuilderTries(5, 1, 50);
         sudoku.updateLevels({solver: "bruteforce"});
 
-        let regCreator = new RegionCreator(area, sudoku.width);
-        regCreator.setRegionConditions(1, 1, true, 7, 7, 7);
-        regCreator.createNewRegionSizes();
-        SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, 1000, {
+        let regionCreator = new RegionCreator(area, sudoku.width);
+        regionCreator.setRegionConditions(1, 1, true, 7, 7, 7);
+        regionCreator.createNewRegionSizes();
+        SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regionCreator, 1000, {
             solve: Normal.solve,
             levels: {normal: "triples"},
             display: Normal.display,
@@ -85,10 +85,10 @@ export const XSkyscraperVisiblePuzzles = {
         sudoku.updateBoardPreset("task", area, 0);
         sudoku.updateBuilderTries(2000, 1, 2000);
 
-        let regCreator = new RegionCreator(area, sudoku.width);
-        regCreator.setRegionConditions(1, 1, true, 6, 6, 6);
-        regCreator.createNewRegionSizes();
-        SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, 200, {
+        let regionCreator = new RegionCreator(area, sudoku.width);
+        regionCreator.setRegionConditions(1, 1, true, 6, 6, 6);
+        regionCreator.createNewRegionSizes();
+        SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regionCreator, 200, {
             solve: Normal.solve,
             levels: {normal: "triples"},
             display: Normal.display,
@@ -187,16 +187,16 @@ export const XSkyscraperVisiblePuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 63, [2, 2], 6, 6, 2, 3);
 
-        let skyscraperRegs = Shapes.getGridlinesForArea(sudokuArea, sudoku.width, Directions.ALL_DIRS_4);
-        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
-        sudoku.addClues(skyscraperRegs, {
+        let skyscraperRegions = Shapes.getGridlinesForArea(sudokuArea, sudoku.width, Directions.ALL_DIRS_4);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegions);
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
             isDefault: true,
             isForced: true,
             hasHint: true,
         }, {hintPos: skyscraperHintPoss});
-        skyscraperRegs = [
+        skyscraperRegions = [
             Shapes.getStraightLineByDirection([1, 2], sudoku.width, 6, Directions.RIGHT),
             Shapes.getStraightLineByDirection([1, 7], sudoku.width, 6, Directions.LEFT),
             Shapes.getStraightLineByDirection([2, 8], sudoku.width, 6, Directions.DOWN),
@@ -206,8 +206,8 @@ export const XSkyscraperVisiblePuzzles = {
             Shapes.getStraightLineByDirection([2, 1], sudoku.width, 6, Directions.DOWN),
             Shapes.getStraightLineByDirection([7, 1], sudoku.width, 6, Directions.UP),
         ];
-        skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
-        sudoku.addClues(skyscraperRegs, {
+        skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegions);
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
             isDefault: true,
@@ -215,10 +215,10 @@ export const XSkyscraperVisiblePuzzles = {
             hasHint: true,
         }, {hintPos: skyscraperHintPoss});
 
-        let xRegs = Shapes.getGridlinesForArea(hintArea, sudoku.width, Directions.ALL_DIRS_4);
+        let xRegions = Shapes.getGridlinesForArea(hintArea, sudoku.width, Directions.ALL_DIRS_4);
         let xDiagonals = Shapes.getDiagonalsByDirections([1, 1], sudoku.width, 8, 8, Directions.ALL_DIRS_DIAGONAL);
-        xRegs = xRegs.concat(xDiagonals);
-        sudoku.addClues(xRegs, {
+        xRegions = xRegions.concat(xDiagonals);
+        sudoku.addClues(xRegions, {
             solve: XSkyscraperVisible.solveDigitsRepeat,
             display: XSkyscraperVisible.display,
             isDefault: false,

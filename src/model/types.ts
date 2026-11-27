@@ -3,23 +3,6 @@ import { Frame } from "../rendering/frame.js";
 import { Square } from "../rendering/square.js";
 import { VariantName } from "../variants/index.js";
 
-
-
-// Puzzles.fourConnected
-export type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", variants: VariantName[], y: number, x: number};
-export type FourConnectDataType = {
-    regionTypes: string[], regionTypeWeights: number[],
-    variantCounts: number[], variantCountWeights: number[], similarVariantTolerance: number,
-    variants: VariantName[], variantWeights: number[], noVariantsName: string, incompatibleVariants: VariantName[][],
-    glues: string[], glueTranslations: string[], glueWeights: number[], checkForConnectionGlues: string[], glue: string,
-    removePriorities: {sudokuBinary: number, insideVariant: number, outsideVariant: number, glueBinary: number},
-    sizeIncrease: number[],
-    areas: number[][],
-    glueOrthogonals: [number, number][],
-    normalRegions: [number[][], number[][], number[][], number[][]];
-};
-
-
 // the solve of a clue (e.g. Killer.solve)
 // The binaries a clue's solve gets are the cells of its region. What the region is depends on the folder of the constraint
 // (src/constraints/...):
@@ -43,7 +26,6 @@ export type BinaryDisplay = (square: Square, isNotSameInTask: boolean, doNotRend
 export type NullFreeHintValues = number[] | string[];
 export type HintValues = number[] | string[] | null;
 export type HintValue = number | string;
-
 
 // options of a Clue (Sudoku.addClue, Sudoku.addClues); a missing or null option gets its default
 export type ClueOptions = {

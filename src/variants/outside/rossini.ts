@@ -9,18 +9,18 @@ export const RossiniVariants = {
         names: {en: "rossini", cz: "rossini"},
         add(ctx: OutsideContext): Sudoku {
             let {sudoku, height, width, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos} = ctx;
-            let outsideRegs: number[][];
+            let outsideRegions: number[][];
             let solve: ClueSolve;
             if (height < 3 || width < 3) {
                 regions = [];
                 return emptyClueRegions(sudoku, noGivens, regions, diagonalRegions);
             }
             solve = digitsRepeat ? Rossini.solveDigitsRepeat : Rossini.solve;
-            outsideRegs = [];
+            outsideRegions = [];
             for (let i = 0; i < regions.length; i++) {
-                outsideRegs.push(regions[i].slice(0, 3));
+                outsideRegions.push(regions[i].slice(0, 3));
             }
-            regions = outsideRegs;
+            regions = outsideRegions;
             sudoku.addClues(regions, {
                 solve,
                 levels,
@@ -30,11 +30,11 @@ export const RossiniVariants = {
                 hasHint: true,
                 removePriority,
             }, {hintPos});
-            outsideRegs = [];
+            outsideRegions = [];
             for (let i = 0; i < diagonalRegions.length; i++) {
-                outsideRegs.push(diagonalRegions[i].slice(0, 3));
+                outsideRegions.push(diagonalRegions[i].slice(0, 3));
             }
-            diagonalRegions = outsideRegs;
+            diagonalRegions = outsideRegions;
             sudoku.addClues(diagonalRegions, {
                 solve: Rossini.solveDigitsRepeat,
                 levels,

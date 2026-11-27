@@ -28,16 +28,16 @@ export const ProductInASquareVariants = {
                     minBlackDotsCount = Math.floor(Math.random() * (max - min + 1)) + min;
                 }
 
-                let forcedBlackDotRegs: number[][] = [];
-                let defaultRegs: number[][] = [];
+                let forcedBlackDotRegions: number[][] = [];
+                let defaultRegions: number[][] = [];
                 let blackDotsLeft = minBlackDotsCount;
                 let dotsLeft = regions.length;
                 for (let i = 0; i < regions.length; i++) {
                     if (Math.random() < blackDotsLeft / dotsLeft) {
-                        forcedBlackDotRegs.push(regions[i]);
+                        forcedBlackDotRegions.push(regions[i]);
                         blackDotsLeft--;
                     } else {
-                        defaultRegs.push(regions[i]);
+                        defaultRegions.push(regions[i]);
                     }
                     dotsLeft--;
                 }
@@ -48,7 +48,7 @@ export const ProductInASquareVariants = {
                     true,
                     ProductInASquare.solve,
                     ProductInASquare.solveDigitsRepeat,
-                    defaultRegs,
+                    defaultRegions,
                     {
                         levels,
                         display: ProductInASquare.display,
@@ -64,7 +64,7 @@ export const ProductInASquareVariants = {
                     true,
                     ProductInASquare.solve,
                     ProductInASquare.solveDigitsRepeat,
-                    forcedBlackDotRegs,
+                    forcedBlackDotRegions,
                     {
                         levels,
                         display: ProductInASquare.display,

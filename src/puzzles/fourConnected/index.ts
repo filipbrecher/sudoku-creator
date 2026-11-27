@@ -3,16 +3,17 @@ import { SudokuError } from "../../errors.js";
 import { Log } from "../../log.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { FourConnectDataType, FourConnectSudokuType, NormalRegionType } from "../../model/types.js";
+import { NormalRegionType } from "../../model/types.js";
 import { Directions } from "../../regions/directions.js";
 import { Shapes } from "../../regions/shapes.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { VariantName, Variants } from "../../variants/index.js";
 import { Glue, Glues } from "./glues.js";
+import { FourConnectedData, FourConnectedSudoku } from "./types.js";
 
 export const FourConnectedPuzzles = {
     functions : {
-        getData(): FourConnectDataType {
+        getData(): FourConnectedData {
             let regions: {type: string, weight: number}[] = [
                 {type: "none", weight: 2}, {type: "wide", weight: 15}, {type: "tall", weight: 10},
                 {type: "irregular", weight: 3}, {type: "scattered", weight: 2},
@@ -69,7 +70,7 @@ export const FourConnectedPuzzles = {
                 ["prime", "prvočísly", 1], ["squarePrime", "druhými mocninami a prvočísly", 1], ["makodoku", "makodoku", 1],
             ];
 
-            let data: FourConnectDataType = {
+            let data: FourConnectedData = {
                 regionTypes: [],
                 regionTypeWeights: [],
                 variantCounts: [],
@@ -156,8 +157,8 @@ export const FourConnectedPuzzles = {
             return data!;
         },
 
-        getSudokus(data: FourConnectDataType): FourConnectSudokuType[] {
-            let sudokus: FourConnectSudokuType[] = []; // first is top-left, then top-right, bottom-right, bottom-left,
+        getSudokus(data: FourConnectedData): FourConnectedSudoku[] {
+            let sudokus: FourConnectedSudoku[] = []; // first is top-left, then top-right, bottom-right, bottom-left,
             for (let i = 0; i < 4; i++) {
                 sudokus.push({
                     regionType: ArrayUtils.getRandomElementWithWeights(data.regionTypes, data.regionTypeWeights),
@@ -180,7 +181,7 @@ export const FourConnectedPuzzles = {
             return sudokus;
         },
 
-        setVariantsAndSizeIncrease(sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
+        setVariantsAndSizeIncrease(sudokus: FourConnectedSudoku[], data: FourConnectedData): void {
             let tooSame = true;
             let variantsToAdd: VariantName[][] = [[], [], [], []];
             while (tooSame) {
@@ -243,7 +244,7 @@ export const FourConnectedPuzzles = {
             }
         },
 
-        setSudokuName(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
+        setSudokuName(sudoku: Sudoku, sudokus: FourConnectedSudoku[], data: FourConnectedData): void {
             let sudokuName = "";
             let arrows = ["↖ ", "↗ ", "↘ ", "↙ "];
             for (let i = 0; i < sudokus.length; i++) {
@@ -282,7 +283,7 @@ export const FourConnectedPuzzles = {
             return glueOrthogonals;
         },
 
-        tryBuildEachSudoku(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): [Sudoku, boolean] {
+        tryBuildEachSudoku(sudoku: Sudoku, sudokus: FourConnectedSudoku[], data: FourConnectedData): [Sudoku, boolean] {
             for (let i = 0; i < sudokus.length; i++) {
                 let oneSudoku = sudokus[i];
                 let area = data.areas[i];
@@ -330,7 +331,7 @@ export const FourConnectedPuzzles = {
             return [sudoku, true];
         },
 
-        checkForGlueConnection(sudoku: Sudoku, data: FourConnectDataType): boolean {
+        checkForGlueConnection(sudoku: Sudoku, data: FourConnectedData): boolean {
             if (data.checkForConnectionGlues.indexOf(data.glue) === -1) {
                 return true;
             }
@@ -353,7 +354,7 @@ export const FourConnectedPuzzles = {
             return true;
         },
 
-        tryBuildGlue(sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType): Sudoku {
+        tryBuildGlue(sudoku: Sudoku, sudokus: FourConnectedSudoku[], data: FourConnectedData): Sudoku {
             let glueOrthogonals = data.glueOrthogonals
             let isConnected = false;
             let triesLeft = 20;

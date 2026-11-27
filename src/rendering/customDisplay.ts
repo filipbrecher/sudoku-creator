@@ -3,7 +3,7 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Frame } from "./frame.js";
 
 export class CustomDisplay {
-    private _display: ClueDisplay;
+    private displayFunction: ClueDisplay;
     private region: number[]; // cellIds
     private parameters: any[] | null; // any must not be null
 
@@ -12,17 +12,17 @@ export class CustomDisplay {
         region: number[],
         parameters: any[] | null,
     ) {
-        this._display = display;
+        this.displayFunction = display;
         this.region = region;
         this.parameters = parameters;
     }
 
     public display(frame: Frame): void {
         let region = ArrayUtils.createArrayXYFrom1d(this.region, frame.sudokuWidth);
-        this._display(frame, region, null, null, this.parameters);
+        this.displayFunction(frame, region, null, null, this.parameters);
     }
 
     public deepcopy(): CustomDisplay {
-        return new CustomDisplay(this._display, this.region, this.parameters); // shouldn't be a problem not deep-copying parameters
+        return new CustomDisplay(this.displayFunction, this.region, this.parameters); // shouldn't be a problem not deep-copying parameters
     }
 }

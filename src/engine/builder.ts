@@ -423,7 +423,7 @@ export class Builder {
             let toRemoveIndexes: [(0 | 1), (0 | 1)] = [0, 0];
 
             let removeId: number;
-            let removedBin: number; // binary
+            let removedBinary: number; // binary
             while (true) {
                 // get type to remove
                 let typeToRemove = Builder.task.getTypeToRemove(binMin, binMax, binCount, binToRemoveCount, cluesMin, cluesMax, clueCount, cluesToRemoveCount, priorities, toRemoveByPriorities, toRemoveIndexes);
@@ -442,7 +442,7 @@ export class Builder {
                 switch (typeToRemove) {
                     case 0:
                         removeId = <number>toRemoveByPriority.pop();
-                        removedBin = sudoku.task.board[removeId]!;
+                        removedBinary = sudoku.task.board[removeId]!;
                         sudoku.task.board[removeId] = sudoku.task.fullBinaries[removeId];
                         binToRemoveCount--;
                         break;
@@ -462,7 +462,7 @@ export class Builder {
                 } else if (solutionCount === 2) {
                     // restore
                     switch (typeToRemove) {
-                        case 0: sudoku.task.board[removeId] = removedBin!; break;
+                        case 0: sudoku.task.board[removeId] = removedBinary!; break;
                         case 1: sudoku.task.cluesArePresent[removeId] = true; break;
                     }
                 } else {

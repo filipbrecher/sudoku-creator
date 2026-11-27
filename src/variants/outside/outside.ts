@@ -12,14 +12,14 @@ export const OutsideVariants = {
         increasesMargin: true,
         add(ctx: OutsideContext): Sudoku {
             let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
-            let outsideRegs: number[][];
+            let outsideRegions: number[][];
             let solve: ClueSolve;
             solve = digitsRepeat ? Outside.solveDigitsRepeat : Outside.solve;
-            outsideRegs = [];
+            outsideRegions = [];
             for (let i = 0; i < regions.length; i++) {
-                outsideRegs.push(regions[i].slice(0, 3));
+                outsideRegions.push(regions[i].slice(0, 3));
             }
-            regions = outsideRegs;
+            regions = outsideRegions;
             sudoku.addClues(regions, {
                 solve,
                 levels,
@@ -30,11 +30,11 @@ export const OutsideVariants = {
                 removePriority,
             });
 
-            outsideRegs = [];
+            outsideRegions = [];
             for (let i = 0; i < diagonalRegions.length; i++) {
-                outsideRegs.push(diagonalRegions[i].slice(0, 3));
+                outsideRegions.push(diagonalRegions[i].slice(0, 3));
             }
-            diagonalRegions = outsideRegs;
+            diagonalRegions = outsideRegions;
             sudoku.addClues(diagonalRegions, {
                 solve: Outside.solveDigitsRepeat,
                 levels,

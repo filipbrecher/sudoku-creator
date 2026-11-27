@@ -47,8 +47,8 @@ export function inAndOut(): Sudoku {
 
     for (let i = 0; i < regions.length; i++) {
         let region = regions[i];
-        let outsideRegs = Shapes.getGridlinesForArea(region, sudoku.width, Directions.RIGHT | Directions.DOWN);
-        sudoku.addClues(outsideRegs, {
+        let outsideRegions = Shapes.getGridlinesForArea(region, sudoku.width, Directions.RIGHT | Directions.DOWN);
+        sudoku.addClues(outsideRegions, {
             solve: Outside.solve,
             display: Display.custom.nonstandard.inAndOut.displayHintsWithArrow,
             isDefault: false,

@@ -55,7 +55,7 @@ export const FiguralPuzzles = {
             });
         }
 
-        let moreRegs = [
+        let moreRegions = [
             [39, 48, 57, 66, 75],
             [41, 50, 59, 68, 77],
             [43, 52, 61, 70, 79],
@@ -66,11 +66,11 @@ export const FiguralPuzzles = {
                 area.push(regions[i][j]);
             }
         }
-        for (let i = 0; i < moreRegs.length; i++) {
-            for (let j = 0; j < moreRegs[i].length; j++) {
-                area.push(moreRegs[i][j]);
+        for (let i = 0; i < moreRegions.length; i++) {
+            for (let j = 0; j < moreRegions[i].length; j++) {
+                area.push(moreRegions[i][j]);
             }
-            sudoku.updateRemovePriority(moreRegs[i], 0);
+            sudoku.updateRemovePriority(moreRegions[i], 0);
         }
         let gridlines = Shapes.getGridlinesForArea(area, sudoku.width, Directions.RIGHT | Directions.DOWN);
         sudoku.addClues(gridlines, {

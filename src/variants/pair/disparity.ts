@@ -18,7 +18,7 @@ export const DisparityVariants = {
             regions = Pairs.getNeighborPairsForArea(area, sudoku.width);
             let outlinedRegions: number[][] = [];
             for (let i = 0; i < sudoku.clues.length; i++) {
-                if (sudoku.clues[i]._display === Normal.display) {
+                if (sudoku.clues[i].displayFunction === Normal.display) {
                     outlinedRegions.push(sudoku.clues[i].region);
                 }
             }
@@ -26,19 +26,19 @@ export const DisparityVariants = {
             let disparityRegions: number[][] = [];
             for (let i = 0; i < regions.length; i++) {
                 let region = regions[i];
-                let isInRegs: [number[], number[]] = [[], []];
+                let isInRegions: [number[], number[]] = [[], []];
                 for (let j = 0; j < 2; j++) {
                     for (let k = 0; k < outlinedRegions.length; k++) {
                         if (outlinedRegions[k].indexOf(region[j]) !== -1) {
-                            isInRegs[j].push(k);
+                            isInRegions[j].push(k);
                         }
                     }
                 }
                 let areAcrossBoldLine = true;
-                if (isInRegs[0].length === isInRegs[1].length) {
+                if (isInRegions[0].length === isInRegions[1].length) {
                     let areSame = true;
-                    for (let j = 0; j < isInRegs[0].length; j++) {
-                        if (isInRegs[0][j] !== isInRegs[1][j]) {
+                    for (let j = 0; j < isInRegions[0].length; j++) {
+                        if (isInRegions[0][j] !== isInRegions[1][j]) {
                             areSame = false;
                             break;
                         }

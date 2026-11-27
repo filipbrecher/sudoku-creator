@@ -7,14 +7,14 @@ export class FortressRegions {
 
     // for fortress area, fillInPercent is of a value between 0 a 1;
     private static getFortressAreaForArea(ids: number[], masterWidth: number, fillInPercent: number): number[] | null {
-        let regCreator = new RegionCreator(ids, masterWidth);
-        regCreator.setRegionConditions(0.4, 0, true, 1, 1, 4);
-        regCreator.createNewRegionSizes();
-        regCreator.createNewBoard();
-        if ( !regCreator.hasBoard) {
+        let regionCreator = new RegionCreator(ids, masterWidth);
+        regionCreator.setRegionConditions(0.4, 0, true, 1, 1, 4);
+        regionCreator.createNewRegionSizes();
+        regionCreator.createNewBoard();
+        if ( !regionCreator.hasBoard) {
             return null;
         }
-        let regions = regCreator.regions;
+        let regions = regionCreator.regions;
         ArrayUtils.shuffle(regions);
         let leftCellsCount = ids.length;
         let threshold = fillInPercent * leftCellsCount;

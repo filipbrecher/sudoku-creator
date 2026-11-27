@@ -22,7 +22,7 @@ export class Solver {
         let hints = state.hints;
         if (solverLevel === "baby") {
             for (let i = 0; i < cluesArePresent.length; i++) {
-                if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
+                if (cluesArePresent[i] && clues[i].solveFunction === Normal.solve) {
                     clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.NAKED_SINGLES);
                 }
             }
@@ -30,7 +30,7 @@ export class Solver {
             for (let i = 0; i < cluesArePresent.length; i++) {
                 let clue = clues[i];
                 let hint = hints[i];
-                if (cluesArePresent[i] && clue._solve !== Normal.solve) {
+                if (cluesArePresent[i] && clue.solveFunction !== Normal.solve) {
                     if (clue.hasHint && hint === null) {
                         throw new SudokuError("Internal", "Solver.solveOnce", "Hint is null for a Clue which hasHint === true.");
                     }
@@ -40,7 +40,7 @@ export class Solver {
                     }
                     clue.solve(state.board, hint, state.fullBinaries, levels);
                     for (let j = 0; j < cluesArePresent.length; j++) {
-                        if (cluesArePresent[j] && clues[j]._solve === Normal.solve) {
+                        if (cluesArePresent[j] && clues[j].solveFunction === Normal.solve) {
                             clues[j].solve(state.board, hints[j], state.fullBinaries, Solver.HIDDEN_SINGLES);
                         }
                     }
@@ -56,7 +56,7 @@ export class Solver {
             }
         } else if (solverLevel === "child") {
             for (let i = 0; i < cluesArePresent.length; i++) {
-                if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
+                if (cluesArePresent[i] && clues[i].solveFunction === Normal.solve) {
                     clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.NAKED_SINGLES);
                 }
             }
@@ -64,7 +64,7 @@ export class Solver {
             for (let i = 0; i < cluesArePresent.length; i++) {
                 let clue = clues[i];
                 let hint = hints[i];
-                if (cluesArePresent[i] && clue._solve !== Normal.solve) {
+                if (cluesArePresent[i] && clue.solveFunction !== Normal.solve) {
                     let boardCopy = ArrayUtils.deepcopy(boardBefore);
                     clue.solve(boardCopy, hint, state.fullBinaries, levels);
                     for (let j = 0; j < boardCopy.length; j++) {
@@ -75,7 +75,7 @@ export class Solver {
                 }
             }
             for (let i = 0; i < cluesArePresent.length; i++) {
-                if (cluesArePresent[i] && clues[i]._solve === Normal.solve) {
+                if (cluesArePresent[i] && clues[i].solveFunction === Normal.solve) {
                     clues[i].solve(state.board, hints[i], state.fullBinaries, Solver.HIDDEN_SINGLES);
                 }
             }

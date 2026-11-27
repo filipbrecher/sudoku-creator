@@ -32,15 +32,16 @@ import { Normal } from "../../constraints/region/normal.js";
 import { SudokuError } from "../../errors.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
-import { ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType } from "../../model/types.js";
+import { ClueDisplay, ClueSolve } from "../../model/types.js";
 import { Directions } from "../../regions/directions.js";
 import { HintPositions } from "../../regions/hintPositions.js";
 import { LittleKillerRegions } from "../../regions/littleKiller.js";
 import { Shapes } from "../../regions/shapes.js";
 import { Display } from "../../rendering/display.js";
+import { FourConnectedData, FourConnectedSudoku } from "./types.js";
 
 // The glues of the four connected sudokus (FourConnectedPuzzles.functions.tryBuildGlue): what each glue adds between them.
-type GlueContext = {sudoku: Sudoku, sudokus: FourConnectSudokuType[], data: FourConnectDataType};
+type GlueContext = {sudoku: Sudoku, sudokus: FourConnectedSudoku[], data: FourConnectedData};
 export type Glue = (ctx: GlueContext) => void;
 
 // clues with a hint between the sudokus, on the pairs of cells across the one-cell gap
@@ -85,7 +86,7 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
             HintPositions.getHintPosForDirectionalRegions(regions[3]),
         ];
 
-        let allRegs = regions[0].concat(regions[1], regions[2], regions[3]);
+        let allRegions = regions[0].concat(regions[1], regions[2], regions[3]);
         let allHints = hints[0].concat(hints[1], hints[2], hints[3]);
         switch (glue) {
             case "skyscraper":
@@ -133,27 +134,27 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
             case "outsideSumOfThree": {
                 sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 0b11);
                 let regionLength = glue === "outsideSumOfTwo" ? 2 : 3;
-                let outsideSumRegs: number[][] = [];
-                for (let i = 0; i < allRegs.length; i++) {
-                    outsideSumRegs.push(allRegs[i].slice(0, regionLength));
+                let outsideSumRegions: number[][] = [];
+                for (let i = 0; i < allRegions.length; i++) {
+                    outsideSumRegions.push(allRegions[i].slice(0, regionLength));
                 }
-                allRegs = outsideSumRegs;
+                allRegions = outsideSumRegions;
                 solve = OutsideSum.solve;
                 break;
             }
             case "outside": {
                 sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
-                let outsideRegs: number[][] = [];
-                for (let i = 0; i < allRegs.length; i++) {
-                    outsideRegs.push(allRegs[i].slice(0, 3));
+                let outsideRegions: number[][] = [];
+                for (let i = 0; i < allRegions.length; i++) {
+                    outsideRegions.push(allRegions[i].slice(0, 3));
                 }
-                allRegs = outsideRegs;
+                allRegions = outsideRegions;
                 solve = Outside.solve;
                 break;
             }
             default: throw new SudokuError("Internal", "onOutsideLines", "Impossible to reach");
         }
-        sudoku.addClues(allRegs, {
+        sudoku.addClues(allRegions, {
             solve,
             isDefault: true,
             isForced: true,
@@ -200,15 +201,15 @@ export const Glues = {
                 area.push(rows[i][j]);
             }
         }
-        let diagonalRegs = Shapes.getRegionsForRectangle(area, 2, 3);
-        sudoku.addClues(rows.concat(columns, diagonalRegs), {
+        let diagonalRegions = Shapes.getRegionsForRectangle(area, 2, 3);
+        sudoku.addClues(rows.concat(columns, diagonalRegions), {
             solve: Normal.solve,
             isDefault: true,
             isForced: true,
         })
         sudoku.updateBoardPreset("fullBinary", area, 63);
-        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displayOctagonSquareOutline, [diagonalRegs[0], diagonalRegs[3], diagonalRegs[4]]);
-        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displaySquareOutline, [diagonalRegs[1], diagonalRegs[2], diagonalRegs[5]]);
+        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displayOctagonSquareOutline, [diagonalRegions[0], diagonalRegions[3], diagonalRegions[4]]);
+        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displaySquareOutline, [diagonalRegions[1], diagonalRegions[2], diagonalRegions[5]]);
     },
 
     skyscraper: onOutsideLines("skyscraper"),
@@ -228,20 +229,20 @@ export const Glues = {
     secondSeenOtherParity: onOutsideLines("secondSeenOtherParity"),
 
     littleKiller({sudoku, sudokus, data}: GlueContext): void {
-        let lilKillerRegions = [
+        let allLittleKillerLines = [
             LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[0].y, sudokus[0].x], sudoku.width, 6, 6, Directions.RIGHT | Directions.DOWN, 2, 4),
             LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[1].y, sudokus[1].x], sudoku.width, 6, 6, Directions.DOWN | Directions.LEFT, 2, 4, false),
             LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[2].y, sudokus[2].x], sudoku.width, 6, 6, Directions.LEFT | Directions.UP, 2, 4),
             LittleKillerRegions.getLittleKillerLinesForRectangle([sudokus[3].y, sudokus[3].x], sudoku.width, 6, 6, Directions.UP | Directions.RIGHT, 2, 4, false),
         ];
 
-        let oneBin = [(1 << 12) - 1 - 0b1, (1 << 18) - 1 - 0b11, (1 << 24) - 1 - 0b111];
-        let binary = oneBin.concat(oneBin);
+        let oneSideHintSums = [(1 << 12) - 1 - 0b1, (1 << 18) - 1 - 0b11, (1 << 24) - 1 - 0b111];
+        let binary = oneSideHintSums.concat(oneSideHintSums);
         for (let i = 0; i < 4; i++) {
-            let lilKillerRegs = lilKillerRegions[i];
-            let lilKillerHints: number[] = [];
-            for (let j = 0; j < lilKillerRegs.length; j++) {
-                lilKillerHints.push(lilKillerRegs[j].shift()!)
+            let littleKillerLines = allLittleKillerLines[i];
+            let littleKillerHints: number[] = [];
+            for (let j = 0; j < littleKillerLines.length; j++) {
+                littleKillerHints.push(littleKillerLines[j].shift()!)
             }
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
@@ -250,17 +251,17 @@ export const Glues = {
                 true,
                 Killer.solve,
                 Killer.solveDigitsRepeat,
-                lilKillerRegs,
+                littleKillerLines,
                 {
                     display: Display.line.littleKiller.display,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,
                 },
-                {hintPos: lilKillerHints}
+                {hintPos: littleKillerHints}
             );
-            sudoku.updateBoardPreset("fullBinary", lilKillerHints, binary);
-            sudoku.addCustomDisplay(Normal.displayGreyBackground, lilKillerHints);
+            sudoku.updateBoardPreset("fullBinary", littleKillerHints, binary);
+            sudoku.addCustomDisplay(Normal.displayGreyBackground, littleKillerHints);
         }
     },
 

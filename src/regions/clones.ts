@@ -25,11 +25,11 @@ export class CloneRegions {
             if ( !regionCreator.hasBoard) {
                 continue;
             }
-            let regs = regionCreator.regions;
+            let regions = regionCreator.regions;
             let cloneRegion: number[] = [];
-            for (let i = 0; i < regs.length; i++) {
-                if (regs[i].length === size) {
-                    cloneRegion = regs[i];
+            for (let i = 0; i < regions.length; i++) {
+                if (regions[i].length === size) {
+                    cloneRegion = regions[i];
                     break;
                 }
             }

@@ -87,15 +87,15 @@ export const SamuraiPuzzles = {
             fourth: Shapes.getRectangle([10, 10], sudoku.width, 9, 9),
         }
 
-        let skyscraperRegs = {
+        let skyscraperRegions = {
             first: Shapes.getGridlinesForArea(areas.first, sudoku.width, Directions.LEFT | Directions.UP),
             second: Shapes.getGridlinesForArea(areas.second, sudoku.width, Directions.UP | Directions.RIGHT),
             third: Shapes.getGridlinesForArea(areas.third, sudoku.width, Directions.DOWN | Directions.LEFT),
             fourth: Shapes.getGridlinesForArea(areas.fourth, sudoku.width, Directions.RIGHT | Directions.DOWN),
         }
-        let allSkyscraperRegs = skyscraperRegs.first.concat(skyscraperRegs.second, skyscraperRegs.third, skyscraperRegs.fourth);
-        let hintPoss = HintPositions.getHintPosForDirectionalRegions(allSkyscraperRegs);
-        sudoku.addClues(allSkyscraperRegs, {
+        let allSkyscraperRegions = skyscraperRegions.first.concat(skyscraperRegions.second, skyscraperRegions.third, skyscraperRegions.fourth);
+        let hintPoss = HintPositions.getHintPosForDirectionalRegions(allSkyscraperRegions);
+        sudoku.addClues(allSkyscraperRegions, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
             isDefault: true,
@@ -103,13 +103,13 @@ export const SamuraiPuzzles = {
             hasHint: true,
         }, {hintPos: hintPoss});
 
-        let secondSkyRegs = [
+        let secondSkyRegions = [
             [161, 142, 123, 104, 85, 66, 47, 28, 9],
             [181, 182, 183, 184, 185, 186, 187, 188, 189],
             [179, 178, 177, 176, 175, 174, 173, 172, 171],
             [199, 218, 237, 256, 275, 294, 313, 332, 351]
         ];
-        sudoku.addClues(secondSkyRegs, {
+        sudoku.addClues(secondSkyRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
             isDefault: true,

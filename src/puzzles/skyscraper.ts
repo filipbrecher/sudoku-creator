@@ -22,9 +22,9 @@ export const SkyscraperPuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width);
-        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
-        sudoku.addClues(skyscraperRegs, {
+        let skyscraperRegions = Shapes.getGridlinesForArea(area, sudoku.width);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegions);
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
             isDefault: true,
@@ -32,8 +32,8 @@ export const SkyscraperPuzzles = {
             hasHint: true,
         }, {hintPos: skyscraperHintPoss});
 
-        let nonconsecRegs = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [7, 14], [14, 21], [21, 28], [28, 35], [35, 42]];
-        sudoku.addClues(nonconsecRegs, {
+        let nonconsecRegions = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [7, 14], [14, 21], [21, 28], [28, 35], [35, 42]];
+        sudoku.addClues(nonconsecRegions, {
             solve: Nonconsecutive.solve,
             isDefault: true,
             isForced: true,
@@ -53,17 +53,17 @@ export const SkyscraperPuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width);
-        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
-        sudoku.addClues(skyscraperRegs, {
+        let skyscraperRegions = Shapes.getGridlinesForArea(area, sudoku.width);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegions);
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
             isDefault: true,
             isForced: true,
             hasHint: true,
         }, {hintPos: skyscraperHintPoss});
-        skyscraperRegs = [[1, 2, 3, 4, 5, 6], [7, 14, 21, 28, 35, 42]];
-        sudoku.addClues(skyscraperRegs, {
+        skyscraperRegions = [[1, 2, 3, 4, 5, 6], [7, 14, 21, 28, 35, 42]];
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
             isDefault: true,
@@ -87,22 +87,22 @@ export const SkyscraperPuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 511, [1, 1], 9, 9, 3, 3);
 
-        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
-        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
-        sudoku.addClues(skyscraperRegs, {
+        let skyscraperRegions = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegions);
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
             isDefault: true,
             isForced: true,
             hasHint: true,
         }, {hintPos: skyscraperHintPoss});
-        skyscraperRegs = [
+        skyscraperRegions = [
             [11, 22, 33, 44, 55, 66, 77, 88, 99], [1, 2, 3, 4, 5, 6, 7, 8, 9],
             [9, 8, 7, 6, 5, 4, 3, 2, 1], [21, 32, 43, 54, 65, 76, 87, 98, 109],
             [109, 98, 87, 76, 65, 54, 43, 32, 21], [119, 118, 117, 116, 115, 114, 113, 112, 111],
             [111, 112, 113, 114, 115, 116, 117, 118, 119], [99, 88, 77, 66, 55, 44, 33, 22, 11]
         ];
-        sudoku.addClues(skyscraperRegs, {
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
             isDefault: true,
@@ -124,18 +124,18 @@ export const SkyscraperPuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 63, [1, 1], 6, 6, 2, 3);
 
-        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
-        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
-        sudoku.addClues(skyscraperRegs, {
+        let skyscraperRegions = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegions);
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
             isDefault: true,
             isForced: true,
             hasHint: true,
         }, {hintPos: skyscraperHintPoss});
-        skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
+        skyscraperRegions = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
             [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
-        sudoku.addClues(skyscraperRegs, {
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
             isDefault: true,
@@ -158,18 +158,18 @@ export const SkyscraperPuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 15, [1, 1], 4, 4, 2, 2);
 
-        let skyscraperRegs = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
-        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegs);
-        sudoku.addClues(skyscraperRegs, {
+        let skyscraperRegions = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
+        let skyscraperHintPoss = HintPositions.getHintPosForDirectionalRegions(skyscraperRegions);
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solve,
             display: Skyscraper.display,
             isDefault: true,
             isForced: true,
             hasHint: true,
         }, {hintPos: skyscraperHintPoss});
-        skyscraperRegs = [[6, 12, 18, 24], [1, 2, 3, 4], [4, 3, 2, 1], [11, 17, 23, 29],
+        skyscraperRegions = [[6, 12, 18, 24], [1, 2, 3, 4], [4, 3, 2, 1], [11, 17, 23, 29],
             [29, 23, 17, 11], [34, 33, 32, 31], [31, 32, 33, 34], [24, 18, 12, 6]];
-        sudoku.addClues(skyscraperRegs, {
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
             isDefault: true,
@@ -194,9 +194,9 @@ export const SkyscraperPuzzles = {
         let area = Shapes.getRectangle([1, 1], sudoku.width, 6, 6);
         sudoku = Variants.add(sudoku, "skyscraper", {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: true});
 
-        let skyscraperRegs = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
+        let skyscraperRegions = [[8, 16, 24, 32, 40, 48], [1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], [15, 23, 31, 39, 47, 55],
             [55, 47, 39, 31, 23, 15], [62, 61, 60, 59, 58, 57], [57, 58, 59, 60, 61, 62], [48, 40, 32, 24, 16, 8]];
-        sudoku.addClues(skyscraperRegs, {
+        sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
             isDefault: true,

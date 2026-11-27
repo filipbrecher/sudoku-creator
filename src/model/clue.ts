@@ -14,11 +14,11 @@ export class Clue {
         return null;
     }
 
-    public _solve: ClueSolve = Clue.doNothing;
+    public solveFunction: ClueSolve = Clue.doNothing;
     public readonly levels: Levels = {}; // the strategy levels of this clue (the sudoku's levels win)
     private lastSudokuLevels: Levels | null = null; // resolveLevels is cached for the last sudoku levels object
     private lastResolvedLevels: ResolvedLevels | null = null;
-    public _display: ClueDisplay = Display.none;
+    public displayFunction: ClueDisplay = Display.none;
 
     public readonly isDefault: boolean;
     public readonly isForced: boolean;
@@ -34,12 +34,12 @@ export class Clue {
     constructor(region: number[], options: ClueOptions) { // region: positions of the binaries
         const {solve, levels = null, display = null, isDefault, isForced, hasHint = false, hintPos = null, defaultHintValues = null} = options;
         let removePriority = options.removePriority ?? null;
-        this._solve = solve;
+        this.solveFunction = solve;
         if (levels !== null) {
             this.levels = levels;
         }
         if (display !== null) {
-            this._display = display;
+            this.displayFunction = display;
         }
 
         this.isDefault = isDefault;
@@ -127,7 +127,7 @@ export class Clue {
                 binaries[0] = 0;
                 newHintValues = [];
             } else {
-                newHintValues = this._solve(levels, binaries, maxBinary, ArrayUtils.deepcopy(oldHintValues), solveType)!;
+                newHintValues = this.solveFunction(levels, binaries, maxBinary, ArrayUtils.deepcopy(oldHintValues), solveType)!;
             }
             let setHintValues = false;
             if (oldHintValues !== null && newHintValues !== null && levels.clueOutput === "solved") {
@@ -144,7 +144,7 @@ export class Clue {
                 hint.setHintValues(board, this.hintPos, newHintValues);
             }
         } else { // !this.hasHint
-            this._solve(levels, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
+            this.solveFunction(levels, binaries, maxBinary, null, -1); // the third and fourth parameter should be non-existent
         }
 
         for (let i = 0; i < this.region.length; i++) {
@@ -170,14 +170,14 @@ export class Clue {
                 hintValues = hint.getHintValues(frame.state.board, this.hintPos);
             }
         }
-        this._display(frame, region, <(number[] & string[]) | null>hintValues, hintPos, null);
+        this.displayFunction(frame, region, <(number[] & string[]) | null>hintValues, hintPos, null);
     }
 
     public deepcopy(): Clue {
         return new Clue(this.region, {
-            solve: this._solve,
+            solve: this.solveFunction,
             levels: this.levels,
-            display: this._display,
+            display: this.displayFunction,
             isDefault: this.isDefault,
             isForced: this.isForced,
             hasHint: this.hasHint,

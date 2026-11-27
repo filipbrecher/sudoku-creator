@@ -101,10 +101,10 @@ export const NormalPuzzles = {
 
         SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, 0, size, size);
 
-        let regCreator = new RegionCreator(size**2, size);
-        regCreator.forcedRegionSizes = ArrayUtils.createArray1d(size, size);
-        regCreator.setRegionConditions();
-        regCreator.createNewRegionSizes();
+        let regionCreator = new RegionCreator(size**2, size);
+        regionCreator.forcedRegionSizes = ArrayUtils.createArray1d(size, size);
+        regionCreator.setRegionConditions();
+        regionCreator.createNewRegionSizes();
 
         let tries = 0;
         let regsFound = false;
@@ -121,11 +121,11 @@ export const NormalPuzzles = {
             if (tries % 100 === 0) {
                 Log.debug("NormalPuzzles.irregularBySolutionCount", `size: ${size}, tries: ${tries}`);
             }
-            regCreator.createNewBoard();
-            if ( !regCreator.hasBoard) {
+            regionCreator.createNewBoard();
+            if ( !regionCreator.hasBoard) {
                 continue;
             }
-            const regions = regCreator.regions;
+            const regions = regionCreator.regions;
             let copy2 = copy.deepcopy();
             copy2.addClues(regions, {
                 solve: Normal.solve,

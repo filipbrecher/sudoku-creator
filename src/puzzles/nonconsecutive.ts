@@ -52,8 +52,8 @@ export const NonconsecutivePuzzles = {
 
         SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
-        let orthogonalRegs = Pairs.getNeighborPairsForArea(area, sudoku.width, Directions.RIGHT);
-        sudoku.addClues(orthogonalRegs, {
+        let orthogonalRegions = Pairs.getNeighborPairsForArea(area, sudoku.width, Directions.RIGHT);
+        sudoku.addClues(orthogonalRegions, {
             solve: Nonconsecutive.solve,
             isDefault: true,
             isForced: true,
@@ -72,8 +72,8 @@ export const NonconsecutivePuzzles = {
         SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
         let sudokuRegions = Shapes.getRegionsForRectangle(area, 2, 3);
-        let orthogonalRegs = Pairs.getNeighborPairsForRegions(sudokuRegions, sudoku.width);
-        sudoku.addClues(orthogonalRegs, {
+        let orthogonalRegions = Pairs.getNeighborPairsForRegions(sudokuRegions, sudoku.width);
+        sudoku.addClues(orthogonalRegions, {
             solve: Nonconsecutive.solve,
             isDefault: true,
             isForced: true,

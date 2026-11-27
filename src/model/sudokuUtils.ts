@@ -113,11 +113,11 @@ export class SudokuUtils {
                     throw new SudokuError("InvalidArgument", "SudokuUtils.addNormalRegions", "IrregularRegionSize must not be null when creating an irregular region sudoku.");
                 }
                 normalRegions = SudokuUtils.addNonRegionSudoku(sudoku, fullBinary, from, height, width, levels, binRemovePties);
-                let regCreator = new RegionCreator(area, sudoku.width);
-                regCreator.setRegionConditions(1, 1, true, irregularRegionSize, irregularRegionSize, irregularRegionSize);
-                regCreator.createNewRegionSizes();
+                let regionCreator = new RegionCreator(area, sudoku.width);
+                regionCreator.setRegionConditions(1, 1, true, irregularRegionSize, irregularRegionSize, irregularRegionSize);
+                regionCreator.createNewRegionSizes();
                 sudoku.updateBuilderTries(5, 1, 5);
-                let irregularRegions = SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regCreator, Math.floor((1.6)**irregularRegionSize), {
+                let irregularRegions = SudokuUtils.buildSudokuSolutionWithIrregularRegions(sudoku, regionCreator, Math.floor((1.6)**irregularRegionSize), {
                     solve: Normal.solve,
                     levels,
                     display: Normal.display,
@@ -166,7 +166,7 @@ export class SudokuUtils {
             if ( !clue.hasHint) {
                 continue;
             }
-            if (displayFunction === clue._display) {
+            if (displayFunction === clue.displayFunction) {
                 if (clue.region.length < 2) {
                     throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "Some of the clue regions' lengths are smaller than 2.");
                 }

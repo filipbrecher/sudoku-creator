@@ -20,7 +20,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
     let cols: number[][];
     let regions: number[][];
     let pairs: [number, number][];
-    let visibleArea: number[]; let visibleRegs: number[][]; let diagonals: number[];
+    let visibleArea: number[]; let visibleRegions: number[][]; let diagonals: number[];
     switch (size) {
         case 4:
             area = Shapes.getRectangle(0, sudoku.width, 6, 4);
@@ -56,9 +56,9 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             });
 
             visibleArea = Shapes.getRectangle(0, sudoku.width, 4, 4);
-            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 2);
+            visibleRegions = Shapes.getRegionsForRectangle(visibleArea, 2, 2);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-            sudoku.addCustomDisplays(Normal.display, visibleRegs);
+            sudoku.addCustomDisplays(Normal.display, visibleRegions);
             diagonals = [0, 2, 5, 7, 8, 10, 13, 15];
             sudoku.addCustomDisplay(Display.custom.nonstandard.halvedSquares.displayDiagonals, diagonals);
 
@@ -114,9 +114,9 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             });
 
             visibleArea = Shapes.getRectangle(0, sudoku.width, 6, 6);
-            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 3);
+            visibleRegions = Shapes.getRegionsForRectangle(visibleArea, 2, 3);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-            sudoku.addCustomDisplays(Normal.display, visibleRegs);
+            sudoku.addCustomDisplays(Normal.display, visibleRegions);
             diagonals = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24, 26, 28, 31, 33, 35];
             sudoku.addCustomDisplay(Display.custom.nonstandard.halvedSquares.displayDiagonals, diagonals);
 
@@ -180,9 +180,9 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             });
 
             visibleArea = Shapes.getRectangle(0, sudoku.width, 8, 8);
-            visibleRegs = Shapes.getRegionsForRectangle(visibleArea, 2, 4);
+            visibleRegions = Shapes.getRegionsForRectangle(visibleArea, 2, 4);
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
-            sudoku.addCustomDisplays(Normal.display, visibleRegs);
+            sudoku.addCustomDisplays(Normal.display, visibleRegions);
             diagonals = [0, 2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 25, 27, 29, 31,
                 32, 34, 36, 38, 41, 43, 45, 47, 48, 50, 52, 54, 57, 59, 61, 63];
             sudoku.addCustomDisplay(Display.custom.nonstandard.halvedSquares.displayDiagonals, diagonals);
