@@ -455,8 +455,8 @@ export class Main {
 
         // printer.nextSudoku = Creator.get.samurai.surplusDeficit();
 
-        // printer.nextSudoku = Creator.get.testing._66Irreg();
-        // printer.nextSudoku = Creator.get.testing.onlyOutline(6, 6, 2, 3);
+        // printer.nextSudoku = Puzzles.testing._66Irreg();
+        // printer.nextSudoku = Puzzles.testing.onlyOutline(6, 6, 2, 3);
 
         {
             // printer.nextSudoku = Creator.get.samurai.custom(4, 3);

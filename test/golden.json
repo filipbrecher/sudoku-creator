@@ -884,12 +884,12 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.testing._66Irreg()": {
+  "Puzzles.testing._66Irreg()": {
     "hash": "3c67b569baea8228",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.testing.onlyOutline(6, 6, 2, 3)": {
+  "Puzzles.testing.onlyOutline(6, 6, 2, 3)": {
     "hash": "ce99aff871d8110e",
     "puzzles": 1,
     "built": 1
