@@ -4,6 +4,7 @@ import { SudokuUtils } from "../creation/sudokuUtils.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Display } from "../rendering/display.js";
+import { Printer } from "../rendering/printer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Variants } from "../variants/index.js";
 
@@ -31,7 +32,7 @@ export class Tournaments {
     public static turnaj1 = {
         // 60 minutes
         roundOne(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
             let sudoku: Sudoku;
 
             let sudokus: Sudoku[] = [];
@@ -81,16 +82,16 @@ export class Tournaments {
             for (let i = 0; i < sudokus.length; i++) {
                 let sudoku = sudokus[i];
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-                creator.nextSudoku = sudokus[i];
+                printer.nextSudoku = sudokus[i];
             }
-            creator.setLastDimensions(6, 290, 290);
+            printer.setLastDimensions(6, 290, 290);
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 15 minutes
         sprint(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             let taskDefaults: number[][] = [
                 [
@@ -169,8 +170,8 @@ export class Tournaments {
                     sudoku.name = "FILIP";
                 }
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-                creator.nextSudoku = sudoku;
-                creator.setLastDimensions(1, heights[i], null);
+                printer.nextSudoku = sudoku;
+                printer.setLastDimensions(1, heights[i], null);
             }
 
             let lines: number[][][] = [
@@ -188,16 +189,16 @@ export class Tournaments {
                 let sudoku = Creator.get.nonconsecutive.byLines99region33(lines[i]);
                 sudoku.name = "BRECHER - " + sudoku.name;
                 sudoku.name = "7) " + sudoku.name + " - 23 bodů";
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
-            creator.setLastDimensions(lines.length, 300, null);
+            printer.setLastDimensions(lines.length, 300, null);
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 42 minutes
         variantRound(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             let sudokus: Sudoku[] = [];
             let heights: number[] = [];
@@ -243,34 +244,34 @@ export class Tournaments {
             for (let i = 0; i < sudokus.length; i++) {
                 let sudoku = sudokus[i];
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-                creator.nextSudoku = sudokus[i];
-                creator.setLastDimensions(1, heights[i], null);
+                printer.nextSudoku = sudokus[i];
+                printer.setLastDimensions(1, heights[i], null);
 
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 30 minutes
         roundFour(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             let sudoku = Creator.get.mashup.clump19x19();
             sudoku.name = Tournaments.getNameWithPoints(1, sudoku.name, "45+15");
-            creator.nextSudoku = sudoku;
+            printer.nextSudoku = sudoku;
 
             let left = 2;
             while (left > 0) {
                 let sudoku = Creator.get.fourConnected.random6666();
                 if (sudoku !== null) {
                     sudoku.name = `${2 - left + 2}) ${sudoku.name} - 10+10+10+10+5 bodů`;
-                    creator.nextSudoku = sudoku;
+                    printer.nextSudoku = sudoku;
                     left--;
                 }
             }
-            creator.setLastDimensions(2, 415, null);
+            printer.setLastDimensions(2, 415, null);
 
-            creator.printInBatches(copyCount, true, true);
+            printer.printInBatches(copyCount, true, true);
         },
 
         // racing against each other with 2 minute timers with 2 seconds bronstein leeway
@@ -278,27 +279,27 @@ export class Tournaments {
         let sudokuCount = (peopleCount * (peopleCount - 1)) / 2;
         let sudoku: Sudoku;
 
-        let creator = new Creator();
+        let printer = new Printer();
         for (let i = 0; i < sudokuCount; i++) {
             sudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
             sudoku.name = `${i + 1}) 6x6`;
-            creator.nextSudoku = sudoku;
+            printer.nextSudoku = sudoku;
         }
         for (let i = 0; i < sudokuCount; i++) {
             sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "singles"}});
             sudoku.name = `${i + 1}) 9x9`;
-            creator.nextSudoku = sudoku;
+            printer.nextSudoku = sudoku;
         }
-        creator.setLastDimensions(sudokuCount * 2, 450, null);
+        printer.setLastDimensions(sudokuCount * 2, 450, null);
 
-        creator.printInBatches(2, true);
+        printer.printInBatches(2, true);
     },
     };
 
     public static turnaj2 = {
         // 60 minutes - basic
         roundOne(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
             let sudoku: Sudoku;
             let sudokus: Sudoku[] = [];
             let points: number[] = [];
@@ -346,28 +347,28 @@ export class Tournaments {
             for (let i = 0; i < sudokus.length; i++) {
                 let sudoku = sudokus[i];
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-                creator.nextSudoku = sudokus[i];
+                printer.nextSudoku = sudokus[i];
                 if (i < 6) {
-                    creator.setLastDimensions(1, 230, 230);
+                    printer.setLastDimensions(1, 230, 230);
                 } else if (i < 8) {
-                    creator.setLastDimensions(1, 340, 340);
+                    printer.setLastDimensions(1, 340, 340);
                 } else if (i < 14) {
                     if (i===13) {
-                        creator.setLastDimensions(1, 330, 460);
+                        printer.setLastDimensions(1, 330, 460);
                         continue;
                     }
-                    creator.setLastDimensions(1, 290, 290);
+                    printer.setLastDimensions(1, 290, 290);
                 } else {
-                    creator.setLastDimensions(1, 670, 670);
+                    printer.setLastDimensions(1, 670, 670);
                 }
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 15 minutes - sprint
         roundTwo(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             let taskDefaults: number[][] = [
             [
@@ -439,8 +440,8 @@ export class Tournaments {
                 if (mapping[i][0]) {
                     sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), mapping[i][2]);
                 }
-                creator.nextSudoku = sudoku;
-                creator.setLastDimensions(1, heights[i], null);
+                printer.nextSudoku = sudoku;
+                printer.setLastDimensions(1, heights[i], null);
             }
 
             let sudokus: Sudoku[] = [];
@@ -461,39 +462,39 @@ export class Tournaments {
             for (let i = 0; i < sudokus.length; i++) {
                 let sudoku = sudokus[i];
                 sudoku.name = Tournaments.getNameWithPoints(i + taskDefaults.length + 1, sudoku.name, points[i + taskDefaults.length]);
-                creator.nextSudoku = sudoku;
-                creator.setLastDimensions(1, heights[i + taskDefaults.length], null);
+                printer.nextSudoku = sudoku;
+                printer.setLastDimensions(1, heights[i + taskDefaults.length], null);
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 45 minutes - four variant and clump
         roundThree(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             // let sudoku = Creator.get.mashup.clump25x19();
             // sudoku.name = Tournaments.getNameWithPoints(1, sudoku.name, "70+10");
-            // creator.nextSudoku = sudoku;
-            // creator.setLastDimensions(1, 950, 690);
+            // printer.nextSudoku = sudoku;
+            // printer.setLastDimensions(1, 950, 690);
 
             let left = 2;
             while (left > 0) {
                 let sudoku = Creator.get.fourConnected.random6666();
                 if (sudoku !== null) {
                     sudoku.name = `${2 - left + 2}) ${sudoku.name} - 10+10+5+5 bodů`;
-                    creator.nextSudoku = sudoku;
+                    printer.nextSudoku = sudoku;
                     left--;
                 }
             }
-            creator.setLastDimensions(2, 415, null);
+            printer.setLastDimensions(2, 415, null);
 
-            creator.printInBatches(copyCount, true, true);
+            printer.printInBatches(copyCount, true, true);
         },
 
         // 15 minutes - inserted logic
         roundFour(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             let sudokus: Sudoku[] = [];
             let points: number[] = [];
@@ -534,11 +535,11 @@ export class Tournaments {
             for (let i = 0; i < sudokus.length; i++) {
                 let sudoku = sudokus[i];
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-                creator.nextSudoku = sudokus[i];
-                creator.setLastDimensions(1, heights[i], heights[i]);
+                printer.nextSudoku = sudokus[i];
+                printer.setLastDimensions(1, heights[i], heights[i]);
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // racing against each other with 2 minute timers with 2 seconds bronstein leeway
@@ -546,7 +547,7 @@ export class Tournaments {
             let sudokuCount = (peopleCount * (peopleCount - 1)) / 2;
             let sudoku: Sudoku;
 
-            let creator = new Creator();
+            let printer = new Printer();
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
                 let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
@@ -554,23 +555,23 @@ export class Tournaments {
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
                 sudoku.name = `${i + 1}) 6x6 antiknight`;
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "singles"}});
                 sudoku.name = `${i + 1}) 9x9`;
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
-            creator.setLastDimensions(sudokuCount * 2, 450, null);
+            printer.setLastDimensions(sudokuCount * 2, 450, null);
 
-            creator.printInBatches(2, true);
+            printer.printInBatches(2, true);
         },
     };
 
     public static turnaj3 = {
         // 30 minutes - normal difficulty round TODO
         roundOne(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
             let sudoku: Sudoku;
             let sudokus: Sudoku[] = [];
 
@@ -616,21 +617,21 @@ export class Tournaments {
                 let sudoku = sudokus[i];
                 let points = i < 12 ? 12 : 36;
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points);
-                creator.nextSudoku = sudokus[i];
+                printer.nextSudoku = sudokus[i];
                 if (i < 100) {
-                    creator.setLastDimensions(1, 300, 300);
+                    printer.setLastDimensions(1, 300, 300);
                 } else {
-                    creator.setLastDimensions(1, 670, 670);
+                    printer.setLastDimensions(1, 670, 670);
                 }
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 15 minutes - some quick easy and fun puzzles
         roundTwo(copyCount: number): void {
 
-            let creator = new Creator();
+            let printer = new Printer();
 
             let taskDefaults: number[][] = [
                 [
@@ -712,8 +713,8 @@ export class Tournaments {
                     ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
                     [...symbolSets[i]]
                 );
-                creator.nextSudoku = sudoku;
-                creator.setLastDimensions(1, 170, null);
+                printer.nextSudoku = sudoku;
+                printer.setLastDimensions(1, 170, null);
             }
 
             for (let i = 0; i < taskDefaults.length; i++) {
@@ -723,16 +724,16 @@ export class Tournaments {
                 if (mapping[i][0]) {
                     sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), mapping[i][2]);
                 }
-                creator.nextSudoku = sudoku;
-                creator.setLastDimensions(1, heights[i], null);
+                printer.nextSudoku = sudoku;
+                printer.setLastDimensions(1, heights[i], null);
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 50 minutes - puzzles combined from multiples sudokus and easy puzzles with weird values inside
         roundThree(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
             let sudoku: Sudoku | null;
             let sudokus: Sudoku[] = [];
             let points: (number | string)[] = [];
@@ -815,25 +816,25 @@ export class Tournaments {
             for (let i = 0; i < sudokus.length; i++) {
                 let sudoku = sudokus[i];
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-                creator.nextSudoku = sudokus[i];
+                printer.nextSudoku = sudokus[i];
                 if (i < 1) {
-                    creator.setLastDimensions(1, 300, 700);
-                    creator.setLastRelativeSizes(1, { height: 2, width: 9 });
+                    printer.setLastDimensions(1, 300, 700);
+                    printer.setLastRelativeSizes(1, { height: 2, width: 9 });
                 } else if (i < 10) {
-                    creator.setLastDimensions(1, 210, null);
+                    printer.setLastDimensions(1, 210, null);
                 } else if (i < 12) {
-                    creator.setLastDimensions(1, 660, null);
+                    printer.setLastDimensions(1, 660, null);
                 } else if (i < 14) {
-                    creator.setLastDimensions(1, 430, null);
+                    printer.setLastDimensions(1, 430, null);
                 }
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // 15 minutes - logic
         roundFour(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
             let sudoku: Sudoku | null;
             let sudokus: Sudoku[] = [];
             let points: (number | string)[] = [];
@@ -871,24 +872,24 @@ export class Tournaments {
             for (let i = 0; i < sudokus.length; i++) {
                 let sudoku = sudokus[i];
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, sudoku.name, points[i]);
-                creator.nextSudoku = sudokus[i];
+                printer.nextSudoku = sudokus[i];
                 if (i < 1) {
-                    creator.setLastDimensions(1, 200, null);
+                    printer.setLastDimensions(1, 200, null);
                 } else if (i < 3) {
-                    creator.setLastDimensions(1, 210, null);
+                    printer.setLastDimensions(1, 210, null);
                 } else if (i < 4) {
-                    creator.setLastDimensions(1, 300, 700);
-                    creator.setLastRelativeSizes(1, { height: 1, width: 9 });
+                    printer.setLastDimensions(1, 300, 700);
+                    printer.setLastRelativeSizes(1, { height: 1, width: 9 });
                 } else if (i < 5) {
-                    creator.setLastDimensions(1, 210, null);
+                    printer.setLastDimensions(1, 210, null);
                 } else if (i < 6) {
-                    creator.setLastDimensions(1, 240, 480);
+                    printer.setLastDimensions(1, 240, 480);
                 } else {
-                    creator.setLastDimensions(1, 110, null);
+                    printer.setLastDimensions(1, 110, null);
                 }
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         // racing against each other
@@ -896,7 +897,7 @@ export class Tournaments {
             let sudokuCount = (peopleCount * (peopleCount - 1)) / 2;
             let sudoku: Sudoku;
 
-            let creator = new Creator();
+            let printer = new Printer();
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = new Sudoku(6, 6);
                 let normalRegs = SudokuUtils.addNormalRegions(sudoku, 0, 63, 6, 6, "region", 2, 3, null, {});
@@ -904,16 +905,16 @@ export class Tournaments {
                 sudoku.updateGivens("binaries", 8, null);
                 Builder.build(sudoku);
                 sudoku.name = `${i + 1}) 6x6 antiking`;
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
             for (let i = 0; i < sudokuCount; i++) {
                 sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "singles"}});
                 sudoku.name = `${i + 1}) 9x9`;
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
-            creator.setLastDimensions(sudokuCount * 2, 450, null);
+            printer.setLastDimensions(sudokuCount * 2, 450, null);
 
-            creator.printInBatches(2, true);
+            printer.printInBatches(2, true);
         },
     };
 
@@ -922,7 +923,7 @@ export class Tournaments {
         // quick and easy puzzles
         roundTwo(copyCount: number): void {
 
-            let creator = new Creator();
+            let printer = new Printer();
 
             let symbolSets: string[] = [
                 "⑨ⷉ⽫⋂≸", "⌦⎣ⷁ⩪⏔ⷭ", "☲⑶ⴤ⁆☛", "⭰ⱍⶩⷨ⏣⧦", "⥦↰ₜ⭽⣗", "័ώਚᦚౡ",
@@ -937,11 +938,11 @@ export class Tournaments {
                     ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
                     [...symbolSets[i]]
                 );
-                creator.nextSudoku = sudoku;
-                creator.setLastDimensions(1, 170, null);
+                printer.nextSudoku = sudoku;
+                printer.setLastDimensions(1, 170, null);
             }
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
     };
 }

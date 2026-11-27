@@ -64,9 +64,9 @@ async function loadProject() {
     for (const file of moduleFiles(path.join(ROOT, "src"))) {
         Object.assign(scope, await import(pathToFileURL(file).href));
     }
-    // batch functions don't return their sudokus, they hand them to a Creator
-    const nextSudoku = Object.getOwnPropertyDescriptor(scope.Creator.prototype, "nextSudoku");
-    Object.defineProperty(scope.Creator.prototype, "nextSudoku", {
+    // batch functions don't return their sudokus, they hand them to a Printer
+    const nextSudoku = Object.getOwnPropertyDescriptor(scope.Printer.prototype, "nextSudoku");
+    Object.defineProperty(scope.Printer.prototype, "nextSudoku", {
         set(sudoku) { captured.push(sudoku); nextSudoku.set.call(this, sudoku); },
         configurable: true,
     });

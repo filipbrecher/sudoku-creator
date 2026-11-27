@@ -1,6 +1,7 @@
 import { Creator } from "../creation/creator.js";
 import { Levels } from "../engine/levels.js";
 import { Sudoku } from "../model/sudoku.js";
+import { Printer } from "../rendering/printer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
 
@@ -8,117 +9,117 @@ export class PuzzleBatches {
 
     public static create = {
         small66(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
-            creator.nextSudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, regionType: "none"});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, regionType: "irregular"});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "nonconsecutive", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "consecutive", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.setLastDimensions(12, 200, null);
+            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "none"});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "irregular"});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "nonconsecutive", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "consecutive", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.setLastDimensions(12, 200, null);
             let left = 2;
             while (left > 0) {
                 let sudoku = Creator.get.fourConnected.random6666()
                 if (sudoku !== null) {
-                    creator.nextSudoku = sudoku;
+                    printer.nextSudoku = sudoku;
                     left--;
                 }
             }
-            creator.setLastDimensions(2, 415, null);
+            printer.setLastDimensions(2, 415, null);
 
-            creator.printInBatches(copyCount, true);
+            printer.printInBatches(copyCount, true);
         },
 
         regionAndLineSmall66(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
-            creator.nextSudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "sumArrow", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: ["palindrome", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: ["palindrome", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "palindrome"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            creator.setLastDimensions(12, 200, null);
+            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "sumArrow", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["palindrome", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["palindrome", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "palindrome"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.setLastDimensions(12, 200, null);
 
-            creator.printInBatches(copyCount, true, true);
+            printer.printInBatches(copyCount, true, true);
         },
 
         antiVariants(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "antiferz", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "anticamel", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antignu", regionType: "none"});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antielephant", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antigiraffe", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antizebra", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antibison", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "antiantelope", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.setLastDimensions(12, 200, null);
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "antiferz", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "anticamel", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antignu", regionType: "none"});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antielephant", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antigiraffe", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antizebra", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antibison", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiantelope", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.setLastDimensions(12, 200, null);
 
-            creator.nextSudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antiking", regionType: "region", subHeight: 3, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antiknight", regionType: "region", subHeight: 3, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "anticamel", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 2000});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antielephant", regionType: "region", subHeight: 3, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antikangaroo", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antigiraffe", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antizebra", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antibison", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antiantelope", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "antiwizard", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
-            creator.setLastDimensions(12, 290, null);
+            printer.nextSudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiking", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiknight", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "anticamel", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 2000});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antielephant", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antikangaroo", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antigiraffe", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antizebra", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antibison", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiantelope", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiwizard", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.setLastDimensions(12, 290, null);
 
-            creator.printInBatches(copyCount, true, true);
+            printer.printInBatches(copyCount, true, true);
         },
 
         smallXLoopLengths(): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             for (let i = 0; i < 4; i++) {
-                creator.nextSudoku = Creator.get.basic({size: 4, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false, levels: {solver: "bruteforce"}});
+                printer.nextSudoku = Creator.get.basic({size: 4, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false, levels: {solver: "bruteforce"}});
             }
-            creator.setLastDimensions(4, 160, null);
+            printer.setLastDimensions(4, 160, null);
             for (let i = 0; i < 3; i++) {
                 let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "child"}});
                 sudoku.name += " - lehké";
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
             for (let i = 0; i < 3; i++) {
                 let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000});
                 sudoku.name += " - středně těžké";
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
             for (let i = 0; i < 3; i++) {
                 let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
                 sudoku.name += " - nejtěžší";
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
             }
-            creator.setLastDimensions(9, 220, null);
+            printer.setLastDimensions(9, 220, null);
 
-            creator.printInBatches(1, true, true);
+            printer.printInBatches(1, true, true);
         },
 
         forSimon(): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
             // // (evenOrOdd, fortress), (antiking, antiknight), (nonconsecutive, consecutive)
             // // (greaterThanConsecutive, greaterThanOrEqual),  (sum, difference), (product, quotient), (quadro, fullOrHalf)
@@ -129,19 +130,19 @@ export class PuzzleBatches {
             // for (let i = 0; i < two.length; i++) {
             //     let noGivens = Variants.canHaveNoGivens(two[i][0]);
             //     for (let j = 0; j < 6; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 6, rules: two[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: two[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(two[i][1]);
             //     for (let j = 0; j < 6; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 6, rules: two[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: two[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(two[i][0]);
             //     for (let j = 0; j < 3; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 9, rules: two[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: two[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(two[i][1]);
             //     for (let j = 0; j < 3; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 9, rules: two[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: two[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             // }
 
@@ -150,47 +151,47 @@ export class PuzzleBatches {
             // for (let i = 2; i < 3; i++) {
             //     let noGivens = Variants.canHaveNoGivens(one[i]);
             //     for (let j = 0; j < 12; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 6, rules: one[i], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: one[i], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     for (let j = 0; j < 6; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 9, rules: one[i], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 2000});
+            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: one[i], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 2000});
             //     }
             // }
 
             // // one paper - 1st side nonconsecutive + evenOrOdd(jen 9x9), 2nd side nonconsecutive, no region (7x7)
             // for (let i = 0; i < 12; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 7, rules: "nonconsecutive", regionType: "none", noGivens: false, outsideCluesAreForced: 500});
+            //     printer.nextSudoku = Creator.get.basic({size: 7, rules: "nonconsecutive", regionType: "none", noGivens: false, outsideCluesAreForced: 500});
             // }
             // for (let i = 0; i < 6; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 9, rules: ["nonconsecutive", "evenOrOdd"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: 20000});
+            //     printer.nextSudoku = Creator.get.basic({size: 9, rules: ["nonconsecutive", "evenOrOdd"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: 20000});
             // }
 
             // // (disjoint groups, diagonal, irregular)
             // for (let i = 0; i < 4; i++) {
-            //     creator.nextSudoku = Creator.get.variations.disjointGroups(6);
+            //     printer.nextSudoku = Creator.get.variations.disjointGroups(6);
             // }
             // for (let i = 0; i < 4; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            //     printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
             // }
             // for (let i = 0; i < 4; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 6, regionType: "irregular"});
+            //     printer.nextSudoku = Creator.get.basic({size: 6, regionType: "irregular"});
             // }
             // for (let i = 0; i < 2; i++) {
-            //     creator.nextSudoku = Creator.get.variations.disjointGroups(9);
+            //     printer.nextSudoku = Creator.get.variations.disjointGroups(9);
             // }
             // for (let i = 0; i < 2; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
+            //     printer.nextSudoku = Creator.get.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
             // }
             // for (let i = 0; i < 2; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: 1000});
+            //     printer.nextSudoku = Creator.get.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: 1000});
             // }
 
             // // extra
             // for (let i = 0; i < 12; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 6, regionType: "scattered", subHeight: 2, subWidth: 3});
+            //     printer.nextSudoku = Creator.get.basic({size: 6, regionType: "scattered", subHeight: 2, subWidth: 3});
             // }
             // for (let i = 0; i < 6; i++) {
-            //     creator.nextSudoku = Creator.get.basic({size: 9, regionType: "scattered", subHeight: 3, subWidth: 3});
+            //     printer.nextSudoku = Creator.get.basic({size: 9, regionType: "scattered", subHeight: 3, subWidth: 3});
             // }
             // let twoExtra: [VariantName, VariantName][] = [["even", "odd"], ["groupSum", "squarePrime"],
             //     ["thermometerUnoriented", "thermometerUnoriented"], ["skyscraper", "xSkyscraperVisible"], ["outsideSumOfTwo", "outsideSumOfThree"],
@@ -203,30 +204,30 @@ export class PuzzleBatches {
             //         noGivens = false;
             //     }
             //     for (let j = 0; j < count; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(twoExtra[i][1]);
             //     if (twoExtra[i][1] === "outsideSumOfThree") {
             //         noGivens = false;
             //     }
             //     for (let j = 0; j < count; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(twoExtra[i][0]);
             //     for (let j = 0; j < 3; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(twoExtra[i][1]);
             //     for (let j = 0; j < 3; j++) {
-            //         creator.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             // }
 
-            creator.printOnce(false, true, true);
+            printer.printOnce(false, true, true);
         },
 
         forMisa(): void {
-            let creator = new Creator();
+            let printer = new Printer();
             let sudokus = [
                 /*
                 // 4x4
@@ -383,16 +384,16 @@ export class PuzzleBatches {
                     sudoku.name = "normální";
                 }
                 sudoku.name = `${id}) ` + sudoku.name;
-                creator.nextSudoku = sudokus[i];
-                // creator.setLastDimensions(1, 210, 210);
-                creator.setLastDimensions(1, id > 6 ? 300 : 280, id > 6 ? 600 : 280);
+                printer.nextSudoku = sudokus[i];
+                // printer.setLastDimensions(1, 210, 210);
+                printer.setLastDimensions(1, id > 6 ? 300 : 280, id > 6 ? 600 : 280);
             }
 
-            creator.printInBatches(1, true, true);
+            printer.printInBatches(1, true, true);
         },
 
         all(size: 6 | 9, sudokuCount: number, doSingles: boolean, doDoubles: boolean, includeAnnoying: boolean = false, shuffle: boolean = true, doChildStrategy: boolean = false): void {
-            let creator = new Creator();
+            let printer = new Printer();
             let subHeight = size === 6 ? 2 : 3;
             let subWidth = 3;
             let solverLevel: Levels["solver"] = doChildStrategy ? "child" : "normal";
@@ -466,83 +467,83 @@ export class PuzzleBatches {
             }
 
             for (let i = 0; i < sudokus.length; i++) {
-                creator.nextSudoku = sudokus[i];
+                printer.nextSudoku = sudokus[i];
             }
             let printSize = size === 6 ? 200 : 290;
-            creator.setLastDimensions(sudokus.length, printSize, printSize);
-            creator.printOnce(false, true, true);
+            printer.setLastDimensions(sudokus.length, printSize, printSize);
+            printer.printOnce(false, true, true);
         },
 
         variants(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
-            creator.nextSudoku = Creator.get.variations.doubleSkyscraper(3);
-            creator.nextSudoku = Creator.get.variations.doubleSkyscraper(4);
-            creator.nextSudoku = Creator.get.variations.doubleSkyscraper(5);
-            creator.nextSudoku = Creator.get.variations.doubleSkyscraper(6, 5);
-            creator.setLastDimensions(4, null, 650);
+            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(3);
+            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(4);
+            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(5);
+            printer.nextSudoku = Creator.get.variations.doubleSkyscraper(6, 5);
+            printer.setLastDimensions(4, null, 650);
 
-            creator.nextSudoku = Creator.get.variations.suguru(5, 5, 1, 4, 1000);
-            creator.setLastDimensions(1, 180, 180);
-            creator.nextSudoku = Creator.get.variations.suguru(5, 10, 2, 5, 1000);
-            creator.setLastDimensions(1, 180, 360);
-            creator.nextSudoku = Creator.get.variations.suguru(10, 10, 3, 6, 1000);
-            creator.setLastDimensions(1, 360, 360);
-            creator.nextSudoku = Creator.get.variations.suguru(10, 15, 3, 6, 1000);
-            creator.setLastDimensions(1, 360, 540);
+            printer.nextSudoku = Creator.get.variations.suguru(5, 5, 1, 4, 1000);
+            printer.setLastDimensions(1, 180, 180);
+            printer.nextSudoku = Creator.get.variations.suguru(5, 10, 2, 5, 1000);
+            printer.setLastDimensions(1, 180, 360);
+            printer.nextSudoku = Creator.get.variations.suguru(10, 10, 3, 6, 1000);
+            printer.setLastDimensions(1, 360, 360);
+            printer.nextSudoku = Creator.get.variations.suguru(10, 15, 3, 6, 1000);
+            printer.setLastDimensions(1, 360, 540);
 
-            creator.nextSudoku = Creator.get.variations.shifted(4);
-            creator.nextSudoku = Creator.get.variations.shifted(6);
-            creator.nextSudoku = Creator.get.variations.shifted(9);
-            creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(5);
-            creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(6);
-            creator.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
-            creator.setLastDimensions(6, 280, 280);
+            printer.nextSudoku = Creator.get.variations.shifted(4);
+            printer.nextSudoku = Creator.get.variations.shifted(6);
+            printer.nextSudoku = Creator.get.variations.shifted(9);
+            printer.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(5);
+            printer.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(6);
+            printer.nextSudoku = Creator.get.variations.nonconsecutiveSpiral(9);
+            printer.setLastDimensions(6, 280, 280);
 
-            creator.printInBatches(2, true, true);
+            printer.printInBatches(2, true, true);
         },
 
         japaneseArrows(copyCount: number): void {
-            let creator = new Creator();
+            let printer = new Printer();
 
-            creator.nextSudoku = Creator.get.variations.japaneseArrows(1, 10, 200, 1, 6);
-            creator.nextSudoku = Creator.get.variations.japaneseArrows(2, 10, 1000, 1, 5);
-            creator.nextSudoku = Creator.get.variations.japaneseArrows(3, 10, 3000, 2, 4);
-            creator.nextSudoku = Creator.get.variations.japaneseArrows(4, 10, 20000, 3, 4);
-            creator.setLastDimensions(4, null, 650);
-            creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1, 3);
-            creator.setLastDimensions(1, null, 220);
-            creator.nextSudoku = Creator.get.variations.japaneseArrows(5, 10, 1000, 5, 4);
-            creator.setLastDimensions(1, null, 440);
-            creator.nextSudoku = Creator.get.variations.japaneseArrows(7, 7, 30000, 5, 4);
-            creator.setLastDimensions(1, null, 650);
+            printer.nextSudoku = Creator.get.variations.japaneseArrows(1, 10, 200, 1, 6);
+            printer.nextSudoku = Creator.get.variations.japaneseArrows(2, 10, 1000, 1, 5);
+            printer.nextSudoku = Creator.get.variations.japaneseArrows(3, 10, 3000, 2, 4);
+            printer.nextSudoku = Creator.get.variations.japaneseArrows(4, 10, 20000, 3, 4);
+            printer.setLastDimensions(4, null, 650);
+            printer.nextSudoku = Creator.get.variations.japaneseArrows(5, 5, 1000, 1, 3);
+            printer.setLastDimensions(1, null, 220);
+            printer.nextSudoku = Creator.get.variations.japaneseArrows(5, 10, 1000, 5, 4);
+            printer.setLastDimensions(1, null, 440);
+            printer.nextSudoku = Creator.get.variations.japaneseArrows(7, 7, 30000, 5, 4);
+            printer.setLastDimensions(1, null, 650);
 
-            creator.nextSudoku = Creator.get.basic({size: 4, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 2});
-            creator.nextSudoku = Creator.get.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 9, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 3, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 4, binarySize: 3, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 2});
-            creator.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 3});
-            creator.nextSudoku = Creator.get.basic({size: 9, binarySize: 8, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 3, subWidth: 3});
-            creator.setLastDimensions(6, null, 300);
+            printer.nextSudoku = Creator.get.basic({size: 4, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 2});
+            printer.nextSudoku = Creator.get.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 9, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 4, binarySize: 3, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 2});
+            printer.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Creator.get.basic({size: 9, binarySize: 8, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.setLastDimensions(6, null, 300);
 
-            creator.printInBatches(2, true, true);
+            printer.printInBatches(2, true, true);
         },
 
         fourConnected(copyCount: number, sudokuCount: number, printSolution: boolean = true): void {
-        let creator = new Creator();
+        let printer = new Printer();
 
         let left = sudokuCount;
         while (left > 0) {
             let sudoku = Creator.get.fourConnected.random6666();
             if (sudoku !== null) {
                 sudoku.name = `${sudokuCount - left + 1}. ${sudoku.name}`;
-                creator.nextSudoku = sudoku;
+                printer.nextSudoku = sudoku;
                 left--;
             }
         }
-        creator.setLastDimensions(sudokuCount, 415, null);
+        printer.setLastDimensions(sudokuCount, 415, null);
 
-        creator.printInBatches(copyCount, printSolution, true, 13);
+        printer.printInBatches(copyCount, printSolution, true, 13);
     },
     }
 
