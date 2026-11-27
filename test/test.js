@@ -71,8 +71,7 @@ async function loadProject() {
         set(sudoku) { captured.push(sudoku); nextSudoku.set.call(this, sudoku); },
         configurable: true,
     });
-    scope.Builder.doPrint = false;
-    scope.Builder.doPrintEach = false;
+    scope.Log.echo = null; // the console is quiet anyway; this also skips formatting the echoed entries
     return scope;
 }
 
