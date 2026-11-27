@@ -498,7 +498,7 @@ export class Main {
             // printer.nextSudoku = Puzzles.killer.customDonut99region33();
             // printer.nextSudoku = Puzzles.killer.customHoles99region33();
 
-            // printer.nextSudoku = Creator.get.renban.custom66region23();
+            // printer.nextSudoku = Puzzles.renban.custom66region23();
 
             // printer.nextSudoku = Puzzles.palindrome.longestTry66region23();
             // printer.nextSudoku = Puzzles.palindrome.longLong66region23();

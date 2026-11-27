@@ -204,7 +204,7 @@ export const cases = {
         "Puzzles.killer.noClues99region33()",
         "Puzzles.killer.customDonut99region33()",
         "Puzzles.killer.customHoles99region33()",
-        "Creator.get.renban.custom66region23()",
+        "Puzzles.renban.custom66region23()",
         "Puzzles.nonconsecutive.rows99region33()",
         "Puzzles.nonconsecutive.regions66region23()",
         "Puzzles.nonconsecutive.diagonally99()",

@@ -8,6 +8,7 @@ import { NonconsecutivePuzzles } from "./nonconsecutive.js";
 import { NonstandardPuzzles } from "./nonstandard/index.js";
 import { NormalPuzzles } from "./normal.js";
 import { PalindromePuzzles } from "./palindrome.js";
+import { RenbanPuzzles } from "./renban.js";
 import { SamuraiPuzzles } from "./samurai.js";
 import { SkyscraperPuzzles } from "./skyscraper.js";
 import { TestingPuzzles } from "./testing.js";
@@ -31,4 +32,5 @@ export const Puzzles = {
     consecutive: ConsecutivePuzzles,
     palindrome: PalindromePuzzles,
     killer: KillerPuzzles,
+    renban: RenbanPuzzles,
 };
