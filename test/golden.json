@@ -14,22 +14,22 @@
     "puzzles": 13,
     "built": 13
   },
-  "Creator.get.normal._99region33BruteforceTest()": {
+  "Puzzles.normal._99region33BruteforceTest()": {
     "hash": "20faf079022380b1",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.normal._99region33removePrioritiesTest()": {
+  "Puzzles.normal._99region33removePrioritiesTest()": {
     "hash": "6dfc480b3c54fc2a",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.normal.irregularBySolutionCount(4, 1)": {
+  "Puzzles.normal.irregularBySolutionCount(4, 1)": {
     "hash": "cd3c6a90a84c7357",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.normal.irregularBySolutionCount(5, 1)": {
+  "Puzzles.normal.irregularBySolutionCount(5, 1)": {
     "hash": "d36a5b3f8bffd0db",
     "puzzles": 1,
     "built": 1
@@ -1044,7 +1044,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.normal.testing()": {
+  "Puzzles.normal.testing()": {
     "hash": "03c9da74a70ff58d",
     "puzzles": 1,
     "built": 1

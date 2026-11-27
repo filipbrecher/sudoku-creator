@@ -222,14 +222,14 @@ export class Main {
         // return;
         let printer = new Printer();
 
-        // printer.nextSudoku = Creator.get.normal._99region33BruteforceTest();
-        // printer.nextSudoku = Creator.get.normal._99region33removePrioritiesTest();
+        // printer.nextSudoku = Puzzles.normal._99region33BruteforceTest();
+        // printer.nextSudoku = Puzzles.normal._99region33removePrioritiesTest();
 
         {
-            // printer.nextSudoku = Creator.get.normal.irregularBySolutionCount(4, 1);
-            // printer.nextSudoku = Creator.get.normal.irregularBySolutionCount(5, 1);
-            // printer.nextSudoku = Creator.get.normal.irregularBySolutionCount(6, 1);
-            // printer.nextSudoku = Creator.get.normal.irregularBySolutionCount(6, 1);
+            // printer.nextSudoku = Puzzles.normal.irregularBySolutionCount(4, 1);
+            // printer.nextSudoku = Puzzles.normal.irregularBySolutionCount(5, 1);
+            // printer.nextSudoku = Puzzles.normal.irregularBySolutionCount(6, 1);
+            // printer.nextSudoku = Puzzles.normal.irregularBySolutionCount(6, 1);
             // printer.setLastDimensions(4, 330, 330);
 
             // for (let i = 0; i < 24; i++) {
@@ -520,7 +520,7 @@ export class Main {
 
         }
 
-        // printer.nextSudoku = Creator.get.normal.testing();
+        // printer.nextSudoku = Puzzles.normal.testing();
 
         // printer.printOnce(true, true);
         printer.printInBatches(1, true, true);

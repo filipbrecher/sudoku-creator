@@ -166,7 +166,7 @@ export class Tournaments {
                 200, 200, 200, 300, 300, 300
             ];
             for (let i = 0; i < taskDefaults.length; i++) {
-                let sudoku = Creator.get.normal.withSetGivens(...params[i], taskDefaults[i]);
+                let sudoku = Puzzles.normal.withSetGivens(...params[i], taskDefaults[i]);
                 if (i === 5) {
                     sudoku.name = "FILIP";
                 }
@@ -435,7 +435,7 @@ export class Tournaments {
                 [true, "土上止正比北", ["土", "上", "止", "正", "比", "北"], "znakové"], [false, "", [], "normální"], [false, "", [], "diagonální"]
             ];
             for (let i = 0; i < taskDefaults.length; i++) {
-                let sudoku = Creator.get.normal.withSetGivens(...params[i], taskDefaults[i]);
+                let sudoku = Puzzles.normal.withSetGivens(...params[i], taskDefaults[i]);
                 let name = (mapping[i][0] ? `(${mapping[i][1]}) ` : "") + mapping[i][3];
                 sudoku.name = Tournaments.getNameWithPoints(i + 1, name, points[i]);
                 if (mapping[i][0]) {
@@ -719,7 +719,7 @@ export class Tournaments {
             }
 
             for (let i = 0; i < taskDefaults.length; i++) {
-                let sudoku = Creator.get.normal.withSetGivens(...params[i], taskDefaults[i]);
+                let sudoku = Puzzles.normal.withSetGivens(...params[i], taskDefaults[i]);
                 let name = (mapping[i][0] ? `(${mapping[i][1]}) ` : "") + mapping[i][3];
                 sudoku.name = Tournaments.getNameWithPoints(i + 6 + 1, name, points[i]);
                 if (mapping[i][0]) {

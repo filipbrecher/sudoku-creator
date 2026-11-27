@@ -7,10 +7,10 @@ export const cases = {
         "PuzzleBatches.create.regionAndLineSmall66(2)",
         "PuzzleBatches.create.forSimon()",
         "PuzzleBatches.create.japaneseArrows(2)",
-        "Creator.get.normal._99region33BruteforceTest()",
-        "Creator.get.normal._99region33removePrioritiesTest()",
-        "Creator.get.normal.irregularBySolutionCount(4, 1)",
-        "Creator.get.normal.irregularBySolutionCount(5, 1)",
+        "Puzzles.normal._99region33BruteforceTest()",
+        "Puzzles.normal._99region33removePrioritiesTest()",
+        "Puzzles.normal.irregularBySolutionCount(4, 1)",
+        "Puzzles.normal.irregularBySolutionCount(5, 1)",
         "Creator.get.variations.duodoku(9, true, 3, 3)",
         "Creator.get.variations.multidimensional(5, 3, true)",
         "Creator.get.variations.shifted(9)",
@@ -213,7 +213,7 @@ export const cases = {
         "Creator.get.nonconsecutive.diagonallyDownRight66region23()",
         "Creator.get.nonconsecutive.knight66region23()",
         "Creator.get.consecutive.line66region23()",
-        "Creator.get.normal.testing()",
+        "Puzzles.normal.testing()",
         "Puzzles.basic({size: 6, rules: \"childSudoku\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})",
         "Puzzles.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, levels: {solver: \"child\"}, require: [{solver: \"child\"}]})",
         "Puzzles.basic({size: 6, regionType: \"region\", subHeight: 2, subWidth: 3, levels: {normal: \"triples\"}, require: [{normal: \"doubles\"}, {solver: \"normal\"}]})",
@@ -258,7 +258,7 @@ export const cases = {
         "PuzzleBatches.create.forMisa()", // 101 s
         "PuzzleBatches.create.all(9, 12, true, false, false, true, true)", // 144 s
         "PuzzleBatches.create.variants(2)", // over 150 s
-        "Creator.get.normal.irregularBySolutionCount(6, 1)", // 70 s
+        "Puzzles.normal.irregularBySolutionCount(6, 1)", // 70 s
         "Creator.get.variations.doubleSkyscraper(5, 1)", // over 150 s
         "Creator.get.variations.suguru(15, 15, 3, 5, 500)", // over 150 s
         "Creator.get.variations.suguru(20, 20, 3, 6, 500)", // over 150 s
