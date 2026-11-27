@@ -47,15 +47,14 @@ import { Levels } from "../engine/levels.js";
 import { Solver } from "../engine/solver.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { BasicOptions, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, NormalRegionType } from "../model/types.js";
+import { ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, NormalRegionType } from "../model/types.js";
+import { basic } from "../puzzles/basic.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { Style } from "../rendering/style.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { GraphicUtils } from "../utils/graphicUtils.js";
 import { InsideVariantName, VariantName, Variants } from "../variants/index.js";
-import { Variant } from "../variants/variant.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 
 export class Creator {
@@ -63,131 +62,9 @@ export class Creator {
 
     public static get = {
 
-        basic(options: BasicOptions): Sudoku {
-            let {size, rules = null, regionType, subHeight = null, subWidth = null, noGivens = null, outsideCluesAreForced = null,
-                diagonalOutsideClues = null, solutionTries = null, givens = null, levels = null, require = null} = options;
-            const binarySize = options.binarySize ?? size;
-            if (noGivens === null) {
-                noGivens = false;
-            }
-            if (outsideCluesAreForced === null) {
-                outsideCluesAreForced = true;
-            }
-            if (diagonalOutsideClues === null) {
-                diagonalOutsideClues = false;
-            }
-            if (solutionTries === null) {
-                solutionTries = 200;
-            }
-            let additionalSize = 0;
-            if (rules !== null) {
-                if ( !Array.isArray(rules)) {
-                    rules = [rules];
-                }
-                for (let i = 0; i < rules.length; i++) {
-                    let rule: any = rules[i];
-                    if (Variants.isOutside(rule)) {
-                        additionalSize = 2;
-                        break;
-                    }
-                }
-            }
-            let sudoku = new Sudoku(size + additionalSize, size + additionalSize);
-            sudoku.name = "";
-            let from = (additionalSize / 2) * (sudoku.width + 1);
-            let area = RegionUtils.getRectangle(from, sudoku.width, size, size);
-            let fullBinary: number;
-            let digitsRepeat: boolean;
-            if (typeof  binarySize === "number") {
-                if (binarySize > 31) {
-                    throw "Can't create basic sudoku of binarySize bigger than 31.";
-                } else if (binarySize < 1) {
-                    throw "Can't create basic sudoku of binarySize smaller than 1.";
-                }
-                fullBinary = (1 << binarySize) - 1;
-                digitsRepeat = binarySize < size;
-                if (size !== binarySize) {
-                    sudoku.name += `(1-${binarySize}) `;
-                }
-            } else {
-                fullBinary = 0;
-                if (binarySize.length < 1) {
-                    throw "Can't create basic sudoku with no binarySize.";
-                }
-                for (let i = 0; i < binarySize.length; i++) {
-                    if (binarySize[i] > 31) {
-                        throw "Can't create basic sudoku of binarySize bigger than 31.";
-                    } else if (binarySize[i] < 1) {
-                        throw "Can't create basic sudoku of binarySize smaller than 1.";
-                    }
-                    fullBinary |= 1 << (binarySize[i] - 1);
-                }
-                sudoku.name += `(${GraphicUtils.getNumberListSortedShort(binarySize)})`;
-                digitsRepeat = binarySize.length < size;
-            }
-            let normalRegions = SudokuUtils.addNormalRegions(sudoku, from, fullBinary, size, size, regionType, subHeight, subWidth, size);
-
-            let noRuleCanHaveNoGivens = true; // none of the variants can have no givens
-            if (rules !== null) {
-                for (let i = 0; i < rules.length; i++) {
-                    let nextRule: VariantName = rules[i];
-                    let variant: Variant = Variants.all[nextRule];
-                    let thisNoGivens = noGivens ? Variants.canHaveNoGivens(nextRule) : false;
-                    if (thisNoGivens) {
-                        noRuleCanHaveNoGivens = false;
-                    }
-                    if (variant.placement === "inside") {
-                        sudoku = Variants.add(sudoku, nextRule, {area, height: size, width: size, normalRegions, digitsRepeat, noGivens: thisNoGivens});
-                    } else {
-                        let dirs = diagonalOutsideClues ? RegionUtils.ALL_DIRS_8 : RegionUtils.ALL_DIRS_4;
-                        if (variant.directions !== undefined) {
-                            dirs &= variant.directions;
-                        }
-                        sudoku = Variants.add(sudoku, nextRule, {area, height: size, width: size, normalRegions, digitsRepeat, hasHintPos: false, directions: dirs, noGivens: thisNoGivens, areForced: outsideCluesAreForced});
-                        if (noGivens && variant.keepsGivens !== true) {
-                            sudoku.updateBoardPreset("task", area, 0);
-                        }
-                    }
-                    if ( !sudoku.hasSolution && Variants.requiresSolution(nextRule)) {
-                        return sudoku;
-                    }
-                    if ( !sudoku.hasTask && Variants.requiresTask(nextRule)) {
-                        return sudoku;
-                    }
-                    if (i !== 0) {
-                        sudoku.name += ", ";
-                    }
-                    sudoku.name += Variants.translate(rules[i], "cz");
-                }
-            }
-            if (noGivens && noRuleCanHaveNoGivens) {
-                sudoku.updateBoardPreset("task", area, 0);
-            }
-
-            if (sudoku.name === "") {
-                sudoku.name = null;
-            }
-
-            if (require !== null) {
-                sudoku.updateRequire(require);
-            }
-            if (levels !== null) {
-                sudoku.updateLevels(levels);
-            }
-            sudoku.updateBuilderTries(solutionTries, 2, 2 * solutionTries);
-            const minGivens = (givens === null || typeof givens === "number") ? givens : givens.min;
-            const maxGivens = (givens === null || typeof givens === "number") ? givens : givens.max;
-            sudoku.updateGivens("binaries", minGivens, maxGivens);
-            Builder.build(sudoku);
-            if (rules !== null) {
-                sudoku.setRenderMargin(SudokuUtils.getRenderMarginsForRules(sudoku, rules));
-            }
-            return sudoku;
-        },
-
         normal: {
             _99region33removePrioritiesTest(): Sudoku {
-                let sudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
+                let sudoku = basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
 
                 let area = RegionUtils.getRectangle(0, sudoku.width, 9, 9);
                 let removePriorities = ArrayUtils.createArray1dIncremented(area.length, 0, 1);

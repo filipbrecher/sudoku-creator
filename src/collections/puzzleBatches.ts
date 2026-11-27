@@ -1,6 +1,7 @@
 import { Creator } from "../creation/creator.js";
 import { Levels } from "../engine/levels.js";
 import { Sudoku } from "../model/sudoku.js";
+import { Puzzles } from "../puzzles/index.js";
 import { Printer } from "../rendering/printer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
@@ -11,18 +12,18 @@ export class PuzzleBatches {
         small66(copyCount: number): void {
             let printer = new Printer();
 
-            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "none"});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "irregular"});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "nonconsecutive", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "consecutive", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, regionType: "none"});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, regionType: "irregular"});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "nonconsecutive", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "consecutive", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
             printer.setLastDimensions(12, 200, null);
             let left = 2;
             while (left > 0) {
@@ -40,18 +41,18 @@ export class PuzzleBatches {
         regionAndLineSmall66(copyCount: number): void {
             let printer = new Printer();
 
-            printer.nextSudoku = Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "sumArrow", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["palindrome", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["palindrome", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "palindrome"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: ["renban", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "sumArrow", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: ["palindrome", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: ["palindrome", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: ["renban", "arithmeticSequence"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: ["renban", "palindrome"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: ["renban", "sumArrow"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true});
             printer.setLastDimensions(12, 200, null);
 
             printer.printInBatches(copyCount, true, true);
@@ -60,32 +61,32 @@ export class PuzzleBatches {
         antiVariants(copyCount: number): void {
             let printer = new Printer();
 
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "antiferz", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "anticamel", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antignu", regionType: "none"});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antielephant", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antigiraffe", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antizebra", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antibison", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "antiantelope", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, binarySize: 5, rules: "antiferz", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, binarySize: 5, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "anticamel", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antignu", regionType: "none"});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antielephant", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antigiraffe", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antizebra", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antibison", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "antiantelope", regionType: "region", subHeight: 2, subWidth: 3});
             printer.setLastDimensions(12, 200, null);
 
-            printer.nextSudoku = Creator.get.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiking", regionType: "region", subHeight: 3, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiknight", regionType: "region", subHeight: 3, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "anticamel", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 2000});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antielephant", regionType: "region", subHeight: 3, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antikangaroo", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antigiraffe", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antizebra", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antibison", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiantelope", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "antiwizard", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.nextSudoku = Puzzles.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antiking", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antiknight", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "anticamel", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 2000});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antielephant", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antikangaroo", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antigiraffe", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antizebra", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antibison", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antiantelope", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "antiwizard", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 500});
             printer.setLastDimensions(12, 290, null);
 
             printer.printInBatches(copyCount, true, true);
@@ -95,21 +96,21 @@ export class PuzzleBatches {
             let printer = new Printer();
 
             for (let i = 0; i < 4; i++) {
-                printer.nextSudoku = Creator.get.basic({size: 4, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false, levels: {solver: "bruteforce"}});
+                printer.nextSudoku = Puzzles.basic({size: 4, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false, levels: {solver: "bruteforce"}});
             }
             printer.setLastDimensions(4, 160, null);
             for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "child"}});
+                let sudoku = Puzzles.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "child"}});
                 sudoku.name += " - lehké";
                 printer.nextSudoku = sudoku;
             }
             for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000});
+                let sudoku = Puzzles.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000});
                 sudoku.name += " - středně těžké";
                 printer.nextSudoku = sudoku;
             }
             for (let i = 0; i < 3; i++) {
-                let sudoku = Creator.get.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
+                let sudoku = Puzzles.basic({size: 6, rules: "xLoopLengths", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
                 sudoku.name += " - nejtěžší";
                 printer.nextSudoku = sudoku;
             }
@@ -130,19 +131,19 @@ export class PuzzleBatches {
             // for (let i = 0; i < two.length; i++) {
             //     let noGivens = Variants.canHaveNoGivens(two[i][0]);
             //     for (let j = 0; j < 6; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: two[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Puzzles.basic({size: 6, rules: two[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(two[i][1]);
             //     for (let j = 0; j < 6; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: two[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Puzzles.basic({size: 6, rules: two[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(two[i][0]);
             //     for (let j = 0; j < 3; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: two[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Puzzles.basic({size: 9, rules: two[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(two[i][1]);
             //     for (let j = 0; j < 3; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: two[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Puzzles.basic({size: 9, rules: two[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             // }
 
@@ -151,19 +152,19 @@ export class PuzzleBatches {
             // for (let i = 2; i < 3; i++) {
             //     let noGivens = Variants.canHaveNoGivens(one[i]);
             //     for (let j = 0; j < 12; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: one[i], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Puzzles.basic({size: 6, rules: one[i], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     for (let j = 0; j < 6; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: one[i], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 2000});
+            //         printer.nextSudoku = Puzzles.basic({size: 9, rules: one[i], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 2000});
             //     }
             // }
 
             // // one paper - 1st side nonconsecutive + evenOrOdd(jen 9x9), 2nd side nonconsecutive, no region (7x7)
             // for (let i = 0; i < 12; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 7, rules: "nonconsecutive", regionType: "none", noGivens: false, outsideCluesAreForced: 500});
+            //     printer.nextSudoku = Puzzles.basic({size: 7, rules: "nonconsecutive", regionType: "none", noGivens: false, outsideCluesAreForced: 500});
             // }
             // for (let i = 0; i < 6; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 9, rules: ["nonconsecutive", "evenOrOdd"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: 20000});
+            //     printer.nextSudoku = Puzzles.basic({size: 9, rules: ["nonconsecutive", "evenOrOdd"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: 20000});
             // }
 
             // // (disjoint groups, diagonal, irregular)
@@ -171,27 +172,27 @@ export class PuzzleBatches {
             //     printer.nextSudoku = Creator.get.variations.disjointGroups(6);
             // }
             // for (let i = 0; i < 4; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            //     printer.nextSudoku = Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3});
             // }
             // for (let i = 0; i < 4; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 6, regionType: "irregular"});
+            //     printer.nextSudoku = Puzzles.basic({size: 6, regionType: "irregular"});
             // }
             // for (let i = 0; i < 2; i++) {
             //     printer.nextSudoku = Creator.get.variations.disjointGroups(9);
             // }
             // for (let i = 0; i < 2; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
+            //     printer.nextSudoku = Puzzles.basic({size: 9, rules: "diagonal", regionType: "region", subHeight: 3, subWidth: 3});
             // }
             // for (let i = 0; i < 2; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: 1000});
+            //     printer.nextSudoku = Puzzles.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: 1000});
             // }
 
             // // extra
             // for (let i = 0; i < 12; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 6, regionType: "scattered", subHeight: 2, subWidth: 3});
+            //     printer.nextSudoku = Puzzles.basic({size: 6, regionType: "scattered", subHeight: 2, subWidth: 3});
             // }
             // for (let i = 0; i < 6; i++) {
-            //     printer.nextSudoku = Creator.get.basic({size: 9, regionType: "scattered", subHeight: 3, subWidth: 3});
+            //     printer.nextSudoku = Puzzles.basic({size: 9, regionType: "scattered", subHeight: 3, subWidth: 3});
             // }
             // let twoExtra: [VariantName, VariantName][] = [["even", "odd"], ["groupSum", "squarePrime"],
             //     ["thermometerUnoriented", "thermometerUnoriented"], ["skyscraper", "xSkyscraperVisible"], ["outsideSumOfTwo", "outsideSumOfThree"],
@@ -204,22 +205,22 @@ export class PuzzleBatches {
             //         noGivens = false;
             //     }
             //     for (let j = 0; j < count; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Puzzles.basic({size: 6, rules: twoExtra[i][0], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(twoExtra[i][1]);
             //     if (twoExtra[i][1] === "outsideSumOfThree") {
             //         noGivens = false;
             //     }
             //     for (let j = 0; j < count; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 6, rules: twoExtra[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
+            //         printer.nextSudoku = Puzzles.basic({size: 6, rules: twoExtra[i][1], regionType: "region", subHeight: 2, subWidth: 3, noGivens, outsideCluesAreForced: 1000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(twoExtra[i][0]);
             //     for (let j = 0; j < 3; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Puzzles.basic({size: 9, rules: twoExtra[i][0], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             //     noGivens = Variants.canHaveNoGivens(twoExtra[i][1]);
             //     for (let j = 0; j < 3; j++) {
-            //         printer.nextSudoku = Creator.get.basic({size: 9, rules: twoExtra[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
+            //         printer.nextSudoku = Puzzles.basic({size: 9, rules: twoExtra[i][1], regionType: "region", subHeight: 3, subWidth: 3, noGivens, outsideCluesAreForced: 20000});
             //     }
             // }
 
@@ -231,95 +232,95 @@ export class PuzzleBatches {
             let sudokus = [
                 /*
                 // 4x4
-                Creator.get.basic({size: 4, regionType: "region", subHeight: 2, subWidth: 2}),
-                Creator.get.basic({size: 4, regionType: "region", subHeight: 2, subWidth: 2}),
-                Creator.get.basic({size: 4, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 2, givens: 3}),
-                Creator.get.basic({size: 4, rules: "evenOrOdd", regionType: "region", subHeight: 2, subWidth: 2}),
-                Creator.get.basic({size: 4, rules: "greaterThanConsecutive", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "sum", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "product", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "quadruple", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "clone", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "killer", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "thermometer", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
-                Creator.get.basic({size: 4, rules: "outsideSumOfTwo", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
-                Creator.get.basic({size: 4, rules: "outside", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
-                Creator.get.basic({size: 4, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
-                Creator.get.basic({size: 4, rules: "neighbors", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
-                Creator.get.basic({size: 4, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
+                Puzzles.basic({size: 4, regionType: "region", subHeight: 2, subWidth: 2}),
+                Puzzles.basic({size: 4, regionType: "region", subHeight: 2, subWidth: 2}),
+                Puzzles.basic({size: 4, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 2, givens: 3}),
+                Puzzles.basic({size: 4, rules: "evenOrOdd", regionType: "region", subHeight: 2, subWidth: 2}),
+                Puzzles.basic({size: 4, rules: "greaterThanConsecutive", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "sum", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "product", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "quadruple", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "clone", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "killer", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "thermometer", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
+                Puzzles.basic({size: 4, rules: "outsideSumOfTwo", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
+                Puzzles.basic({size: 4, rules: "outside", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
+                Puzzles.basic({size: 4, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true}),
+                Puzzles.basic({size: 4, rules: "neighbors", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
+                Puzzles.basic({size: 4, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 2, noGivens: true, outsideCluesAreForced: false}),
                 */
 
                 /*
                 // 6x6 1st paper
-                Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "evenOrOdd", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "evenOrOdd", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "even", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "even", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "nonconsecutive", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "consecutive", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "greaterThanOrEqual", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "kropki", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "kropki", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "sum", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "sum", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "difference", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "evenOrOdd", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "evenOrOdd", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "even", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "even", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "antiking", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "nonconsecutive", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "consecutive", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "greaterThanOrEqual", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "kropki", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "kropki", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "XV", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "sum", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "sum", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "difference", regionType: "region", subHeight: 2, subWidth: 3}),
                 */
 
                 /*
                 // 6x6 2nd paper
-                Creator.get.basic({size: 6, rules: "difference", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "product", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "product", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "plusMinusLine", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "quadruple", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "quadruple", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "fullOrHalf", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "groupSum", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "quadSum", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "thermometer", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "thermometer", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "sumArrow", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "detection", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "detection", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "pointToSmallest", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "pointToBiggest", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "mines", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "mines", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "difference", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "product", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "product", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "quotient", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "plusMinusLine", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "quadruple", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "quadruple", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "fullOrHalf", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "groupSum", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "quadSum", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "palindrome", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "thermometer", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "thermometer", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "sumArrow", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "detection", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "detection", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "pointToSmallest", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "pointToBiggest", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "mines", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "mines", regionType: "region", subHeight: 2, subWidth: 3}),
                 */
 
                 /*
                 // 6x6 3rd paper
-                Creator.get.basic({size: 6, rules: "fortress", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "fortress", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "extraRegion", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "extraRegion", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "clone", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "clone", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3}),
-                Creator.get.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "fortress", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "fortress", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "extraRegion", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "extraRegion", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "clone", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "clone", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3}),
+                Puzzles.basic({size: 6, rules: "renban", regionType: "region", subHeight: 2, subWidth: 3}),
                 Creator.get.variations.disjointGroups(6),
                 Creator.get.variations.parquet(6),
                 Creator.get.variations.nonconsecutiveSpiral(6),
@@ -337,30 +338,30 @@ export class PuzzleBatches {
 
                 /*
                 // 6x6 4th paper
-                Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "firstSeenEven", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "baby", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "firstSeenOdd", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "baby", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {solver: "baby", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {solver: "baby", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "neighbors", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "neighbors2", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "neighbors3", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
-                Creator.get.basic({size: 6, rules: "neighbors4", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "skyscraper", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "outsideSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "xSum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "sandwich", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "littleKiller", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "nextToSmallest", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "outside", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "firstSeenEven", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "baby", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "firstSeenOdd", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {solver: "baby", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {solver: "baby", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "childSudoku", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {solver: "baby", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "neighbors", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "neighbors2", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "neighbors3", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
+                Puzzles.basic({size: 6, rules: "neighbors4", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false, levels: {solver: "child", normal: "singles"}}),
                 */
 
                 // other
@@ -460,7 +461,7 @@ export class PuzzleBatches {
                         break;
                     }
                 }
-                let sudoku = Creator.get.basic({size, rules: nextRules, regionType: "region", subHeight, subWidth, noGivens, outsideCluesAreForced: false, solutionTries: 1000, levels: {solver: solverLevel}});
+                let sudoku = Puzzles.basic({size, rules: nextRules, regionType: "region", subHeight, subWidth, noGivens, outsideCluesAreForced: false, solutionTries: 1000, levels: {solver: solverLevel}});
                 if (sudoku.hasTask) {
                     sudokus.push(sudoku);
                 }
@@ -518,12 +519,12 @@ export class PuzzleBatches {
             printer.nextSudoku = Creator.get.variations.japaneseArrows(7, 7, 30000, 5, 4);
             printer.setLastDimensions(1, null, 650);
 
-            printer.nextSudoku = Creator.get.basic({size: 4, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 2});
-            printer.nextSudoku = Creator.get.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 9, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 3, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 4, binarySize: 3, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 2});
-            printer.nextSudoku = Creator.get.basic({size: 6, binarySize: 5, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 3});
-            printer.nextSudoku = Creator.get.basic({size: 9, binarySize: 8, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 4, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 2});
+            printer.nextSudoku = Puzzles.basic({size: 6, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 9, rules: "japaneseArrowDiagonal", regionType: "region", subHeight: 3, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 4, binarySize: 3, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 2});
+            printer.nextSudoku = Puzzles.basic({size: 6, binarySize: 5, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 2, subWidth: 3});
+            printer.nextSudoku = Puzzles.basic({size: 9, binarySize: 8, rules: "japaneseArrowAllDirs", regionType: "region", subHeight: 3, subWidth: 3});
             printer.setLastDimensions(6, null, 300);
 
             printer.printInBatches(2, true, true);
