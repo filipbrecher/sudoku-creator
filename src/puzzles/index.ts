@@ -1,4 +1,5 @@
 import { basic } from "./basic.js";
+import { FourConnectedPuzzles } from "./fourConnected/index.js";
 import { MashupPuzzles } from "./mashup.js";
 import { NormalPuzzles } from "./normal.js";
 import { SamuraiPuzzles } from "./samurai.js";
@@ -11,4 +12,5 @@ export const Puzzles = {
     normal: NormalPuzzles,
     samurai: SamuraiPuzzles,
     mashup: MashupPuzzles,
+    fourConnected: FourConnectedPuzzles,
 };

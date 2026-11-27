@@ -5,7 +5,7 @@ import { VariantName } from "../variants/index.js";
 
 
 
-// Creator.get.fourConnected
+// Puzzles.fourConnected
 export type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: VariantName[], y: number, x: number};
 export type FourConnectDataType = {
     regionTypes: string[], regionTypeWeights: number[],

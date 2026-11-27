@@ -27,7 +27,7 @@ export class PuzzleBatches {
             printer.setLastDimensions(12, 200, null);
             let left = 2;
             while (left > 0) {
-                let sudoku = Creator.get.fourConnected.random6666()
+                let sudoku = Puzzles.fourConnected.random6666()
                 if (sudoku !== null) {
                     printer.nextSudoku = sudoku;
                     left--;
@@ -422,7 +422,7 @@ export class PuzzleBatches {
             }
 
             if (doDoubles) {
-                let data = Creator.get.fourConnected.functions.getData();
+                let data = Puzzles.fourConnected.functions.getData();
                 for (let i = 0; i < Variants.names.length; i++) {
                     let firstRule = Variants.names[i];
                     if (rulesToExclude.indexOf(firstRule) !== -1) {
@@ -535,7 +535,7 @@ export class PuzzleBatches {
 
         let left = sudokuCount;
         while (left > 0) {
-            let sudoku = Creator.get.fourConnected.random6666();
+            let sudoku = Puzzles.fourConnected.random6666();
             if (sudoku !== null) {
                 sudoku.name = `${sudokuCount - left + 1}. ${sudoku.name}`;
                 printer.nextSudoku = sudoku;

@@ -263,7 +263,7 @@ export class Tournaments {
 
             let left = 2;
             while (left > 0) {
-                let sudoku = Creator.get.fourConnected.random6666();
+                let sudoku = Puzzles.fourConnected.random6666();
                 if (sudoku !== null) {
                     sudoku.name = `${2 - left + 2}) ${sudoku.name} - 10+10+10+10+5 bodů`;
                     printer.nextSudoku = sudoku;
@@ -481,7 +481,7 @@ export class Tournaments {
 
             let left = 2;
             while (left > 0) {
-                let sudoku = Creator.get.fourConnected.random6666();
+                let sudoku = Puzzles.fourConnected.random6666();
                 if (sudoku !== null) {
                     sudoku.name = `${2 - left + 2}) ${sudoku.name} - 10+10+5+5 bodů`;
                     printer.nextSudoku = sudoku;
@@ -808,7 +808,7 @@ export class Tournaments {
             for (let i = 0; i < 2; i++) {
                 sudoku = null;
                 while (sudoku === null) {
-                    sudoku = Creator.get.fourConnected.random6666();
+                    sudoku = Puzzles.fourConnected.random6666();
                 }
                 sudokus.push(sudoku);
                 points.push("14+14+9+9");
