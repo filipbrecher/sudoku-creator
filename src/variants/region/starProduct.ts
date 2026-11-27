@@ -1,7 +1,7 @@
 import { StarProduct } from "../../constraints/region/starProduct.js";
-import { SudokuUtils } from "../../creation/sudokuUtils.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
+import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 

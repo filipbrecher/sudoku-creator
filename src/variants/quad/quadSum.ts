@@ -1,7 +1,7 @@
 import { Clockface } from "../../constraints/quad/clockface.js";
 import { QuadSum } from "../../constraints/quad/quadSum.js";
-import { SudokuUtils } from "../../creation/sudokuUtils.js";
 import { Sudoku } from "../../model/sudoku.js";
+import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 

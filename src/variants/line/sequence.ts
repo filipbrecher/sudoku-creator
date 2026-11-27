@@ -1,9 +1,9 @@
 import { ArithmeticSequence } from "../../constraints/line/arithmeticSequence.js";
 import { GeometricSequence } from "../../constraints/line/geometricSequence.js";
 import { Consecutive } from "../../constraints/pair/consecutive.js";
-import { SudokuUtils } from "../../creation/sudokuUtils.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
+import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";

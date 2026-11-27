@@ -1,16 +1,16 @@
 import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
-import { Clue } from "../model/clue.js";
-import { Hint } from "../model/hint.js";
-import { Sudoku } from "../model/sudoku.js";
-import { ClueDisplay, ClueOptions, ClueSolve, NormalRegionType, NullFreeHintValues, PerClueOptions } from "../model/types.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
+import { Clue } from "./clue.js";
+import { Hint } from "./hint.js";
+import { Sudoku } from "./sudoku.js";
+import { ClueDisplay, ClueOptions, ClueSolve, NormalRegionType, NullFreeHintValues, PerClueOptions } from "./types.js";
 
 export class SudokuUtils {
 

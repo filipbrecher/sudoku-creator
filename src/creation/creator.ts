@@ -46,6 +46,7 @@ import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
 import { Solver } from "../engine/solver.js";
 import { Sudoku } from "../model/sudoku.js";
+import { SudokuUtils } from "../model/sudokuUtils.js";
 import { BasicOptions, ClueDisplay, ClueSolve, FourConnectDataType, FourConnectSudokuType, NormalRegionType } from "../model/types.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
@@ -56,7 +57,6 @@ import { GraphicUtils } from "../utils/graphicUtils.js";
 import { InsideVariantName, VariantName, Variants } from "../variants/index.js";
 import { Variant } from "../variants/variant.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
-import { SudokuUtils } from "./sudokuUtils.js";
 
 export class Creator {
     // GET

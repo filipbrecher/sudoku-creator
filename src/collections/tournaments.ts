@@ -1,8 +1,8 @@
 import { Sum } from "../constraints/pair/sum.js";
 import { Creator } from "../creation/creator.js";
-import { SudokuUtils } from "../creation/sudokuUtils.js";
 import { Builder } from "../engine/builder.js";
 import { Sudoku } from "../model/sudoku.js";
+import { SudokuUtils } from "../model/sudokuUtils.js";
 import { Display } from "../rendering/display.js";
 import { Printer } from "../rendering/printer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";

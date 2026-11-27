@@ -1,9 +1,9 @@
 import { Tournaments } from "./collections/tournaments.js";
 import { ArithmeticSequence } from "./constraints/line/arithmeticSequence.js";
 import { Creator } from "./creation/creator.js";
-import { SudokuUtils } from "./creation/sudokuUtils.js";
 import { Builder } from "./engine/builder.js";
 import { Sudoku } from "./model/sudoku.js";
+import { SudokuUtils } from "./model/sudokuUtils.js";
 import { NormalRegionType } from "./model/types.js";
 import { Printer } from "./rendering/printer.js";
 import { Renderer } from "./rendering/renderer.js";

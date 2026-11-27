@@ -1,7 +1,7 @@
 import { ChildSudoku } from "../../constraints/line/childSudoku.js";
 import { Neighbors } from "../../constraints/line/neighbors.js";
-import { SudokuUtils } from "../../creation/sudokuUtils.js";
 import { Sudoku } from "../../model/sudoku.js";
+import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";

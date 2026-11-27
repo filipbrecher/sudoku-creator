@@ -1,7 +1,7 @@
 import { Killer } from "../../constraints/region/killer.js";
-import { SudokuUtils } from "../../creation/sudokuUtils.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
+import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, OutsideContext, Variant, VariantContext, emptyClueRegions } from "../variant.js";

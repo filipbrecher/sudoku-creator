@@ -1,9 +1,9 @@
 import { MeanArrow } from "../../constraints/line/meanArrow.js";
 import { SkyscraperArrow } from "../../constraints/line/skyscraperArrow.js";
 import { SumArrow } from "../../constraints/line/sumArrow.js";
-import { SudokuUtils } from "../../creation/sudokuUtils.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
+import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
