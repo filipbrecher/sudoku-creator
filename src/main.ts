@@ -493,10 +493,10 @@ export class Main {
             // printer.nextSudoku = Puzzles.xSkyscraperVisible.noClues44();
             // printer.nextSudoku = Puzzles.xSkyscraperVisible.quadrupleSkyscraperRecursionQuadruple66region23();
 
-            // printer.nextSudoku = Creator.get.killer.noClues99IrregularRegion();
-            // printer.nextSudoku = Creator.get.killer.noClues99region33();
-            // printer.nextSudoku = Creator.get.killer.customDonut99region33();
-            // printer.nextSudoku = Creator.get.killer.customHoles99region33();
+            // printer.nextSudoku = Puzzles.killer.noClues99IrregularRegion();
+            // printer.nextSudoku = Puzzles.killer.noClues99region33();
+            // printer.nextSudoku = Puzzles.killer.customDonut99region33();
+            // printer.nextSudoku = Puzzles.killer.customHoles99region33();
 
             // printer.nextSudoku = Creator.get.renban.custom66region23();
 

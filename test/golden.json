@@ -984,17 +984,17 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.killer.noClues99region33()": {
+  "Puzzles.killer.noClues99region33()": {
     "hash": "8361cf26606f56fc",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.killer.customDonut99region33()": {
+  "Puzzles.killer.customDonut99region33()": {
     "hash": "47eda0f08f52c5c2",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.killer.customHoles99region33()": {
+  "Puzzles.killer.customHoles99region33()": {
     "hash": "6ae134119b76d807",
     "puzzles": 1,
     "built": 1
@@ -1190,7 +1190,7 @@
     "puzzles": 1,
     "built": 0
   },
-  "Creator.get.killer.noClues99IrregularRegion()": {
+  "Puzzles.killer.noClues99IrregularRegion()": {
     "hash": "b9a8515719dab501",
     "puzzles": 1,
     "built": 0

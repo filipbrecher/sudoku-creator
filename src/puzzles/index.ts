@@ -2,6 +2,7 @@ import { basic } from "./basic.js";
 import { ConsecutivePuzzles } from "./consecutive.js";
 import { FiguralPuzzles } from "./figural.js";
 import { FourConnectedPuzzles } from "./fourConnected/index.js";
+import { KillerPuzzles } from "./killer.js";
 import { MashupPuzzles } from "./mashup.js";
 import { NonconsecutivePuzzles } from "./nonconsecutive.js";
 import { NonstandardPuzzles } from "./nonstandard/index.js";
@@ -29,4 +30,5 @@ export const Puzzles = {
     nonconsecutive: NonconsecutivePuzzles,
     consecutive: ConsecutivePuzzles,
     palindrome: PalindromePuzzles,
+    killer: KillerPuzzles,
 };
