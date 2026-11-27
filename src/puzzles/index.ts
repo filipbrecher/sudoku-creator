@@ -1,5 +1,6 @@
 import { basic } from "./basic.js";
 import { NormalPuzzles } from "./normal.js";
+import { SamuraiPuzzles } from "./samurai.js";
 import { TestingPuzzles } from "./testing.js";
 
 // All puzzle factories (was Creator.get). The puzzle files import each other directly, not this file.
@@ -7,4 +8,5 @@ export const Puzzles = {
     testing: TestingPuzzles,
     basic,
     normal: NormalPuzzles,
+    samurai: SamuraiPuzzles,
 };

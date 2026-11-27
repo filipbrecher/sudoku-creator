@@ -183,11 +183,11 @@ export const cases = {
         "Creator.get.figural.fish12x12()",
         "Puzzles.testing._66Irreg()",
         "Puzzles.testing.onlyOutline(6, 6, 2, 3)",
-        "Creator.get.samurai._66666region23_32()",
-        "Creator.get.samurai._6666Circle()",
-        "Creator.get.samurai._66444Circle()",
-        "Creator.get.samurai.stretched6666()",
-        "Creator.get.samurai.stretched9999()",
+        "Puzzles.samurai._66666region23_32()",
+        "Puzzles.samurai._6666Circle()",
+        "Puzzles.samurai._66444Circle()",
+        "Puzzles.samurai.stretched6666()",
+        "Puzzles.samurai.stretched9999()",
         "Creator.get.mashup.differentBinary6_4()",
         "Creator.get.skyscraper.nonconsecutiveHints66region23()",
         "Creator.get.skyscraper.recursionTopLeft66region23()",
@@ -240,8 +240,8 @@ export const cases = {
         "Puzzles.basic({size: 9, rules: \"upperEstimate\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 10000, givens: 5})",
         "Puzzles.basic({size: 9, rules: \"meanArrow\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})",
         "Creator.get.figural.knight16x16()",
-        "Creator.get.samurai.custom(4, 3)",
-        "Creator.get.samurai._99699()",
+        "Puzzles.samurai.custom(4, 3)",
+        "Puzzles.samurai._99699()",
         "Creator.get.mashup.ultimate16_9_6_4()",
         "Creator.get.mashup.killer6_s()",
         "Creator.get.mashup.sizes99to11n2()",
@@ -265,8 +265,8 @@ export const cases = {
         "Creator.get.variations.suguru(50, 50, 6, 8, 100, true)", // 101 s
         "Puzzles.basic({size: 9, rules: \"childSudoku\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: true, levels: {clueOutput: \"solved\", normal: \"singles\"}})", // over 150 s
         "Puzzles.basic({size: 9, rules: \"lowerEstimate\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 10000, givens: 5})", // 82 s
-        "Creator.get.samurai.surplusDeficit()", // over 150 s
-        "Creator.get.samurai.skyscraperMiddleRecursion9999region33()", // over 150 s
+        "Puzzles.samurai.surplusDeficit()", // over 150 s
+        "Puzzles.samurai.skyscraperMiddleRecursion9999region33()", // over 150 s
         "Creator.get.mashup.clones6_s()", // over 150 s
         "Creator.get.mashup.sizes99to11()", // 149 s
         "Creator.get.mashup.fiveConnectedSimon()", // over 150 s

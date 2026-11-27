@@ -894,27 +894,27 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.samurai._66666region23_32()": {
+  "Puzzles.samurai._66666region23_32()": {
     "hash": "7722f35c8777e79f",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.samurai._6666Circle()": {
+  "Puzzles.samurai._6666Circle()": {
     "hash": "1ff395d73be5e64a",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.samurai._66444Circle()": {
+  "Puzzles.samurai._66444Circle()": {
     "hash": "eb648d491f1140dc",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.samurai.stretched6666()": {
+  "Puzzles.samurai.stretched6666()": {
     "hash": "e24a056f4f9ff882",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.samurai.stretched9999()": {
+  "Puzzles.samurai.stretched9999()": {
     "hash": "6f86f6b5f77b5e7e",
     "puzzles": 1,
     "built": 1
@@ -1160,12 +1160,12 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.samurai.custom(4, 3)": {
+  "Puzzles.samurai.custom(4, 3)": {
     "hash": "6f61e590070bc660",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.samurai._99699()": {
+  "Puzzles.samurai._99699()": {
     "hash": "9efeb179e4a86eab",
     "puzzles": 1,
     "built": 1

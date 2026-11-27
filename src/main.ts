@@ -454,20 +454,20 @@ export class Main {
         // printer.nextSudoku = Creator.get.figural.fish12x12();
         // printer.nextSudoku = Creator.get.figural.knight16x16();
 
-        // printer.nextSudoku = Creator.get.samurai.surplusDeficit();
+        // printer.nextSudoku = Puzzles.samurai.surplusDeficit();
 
         // printer.nextSudoku = Puzzles.testing._66Irreg();
         // printer.nextSudoku = Puzzles.testing.onlyOutline(6, 6, 2, 3);
 
         {
-            // printer.nextSudoku = Creator.get.samurai.custom(4, 3);
-            // printer.nextSudoku = Creator.get.samurai._66666region23_32();
-            // printer.nextSudoku = Creator.get.samurai._99699();
-            // printer.nextSudoku = Creator.get.samurai._6666Circle();
-            // printer.nextSudoku = Creator.get.samurai._66444Circle();
-            // printer.nextSudoku = Creator.get.samurai.stretched6666();
-            // printer.nextSudoku = Creator.get.samurai.stretched9999();
-            // printer.nextSudoku = Creator.get.samurai.skyscraperMiddleRecursion9999region33();
+            // printer.nextSudoku = Puzzles.samurai.custom(4, 3);
+            // printer.nextSudoku = Puzzles.samurai._66666region23_32();
+            // printer.nextSudoku = Puzzles.samurai._99699();
+            // printer.nextSudoku = Puzzles.samurai._6666Circle();
+            // printer.nextSudoku = Puzzles.samurai._66444Circle();
+            // printer.nextSudoku = Puzzles.samurai.stretched6666();
+            // printer.nextSudoku = Puzzles.samurai.stretched9999();
+            // printer.nextSudoku = Puzzles.samurai.skyscraperMiddleRecursion9999region33();
 
             // printer.nextSudoku = Creator.get.mashup.ultimate16_9_6_4();
             // printer.nextSudoku = Creator.get.mashup.clones6_s();
