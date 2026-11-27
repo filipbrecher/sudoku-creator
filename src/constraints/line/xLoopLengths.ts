@@ -100,7 +100,6 @@ export const XLoopLengths = {
                     loops.push([loopLength, start, position]);
                 }
             }
-            // console.log(loops);
             return loops;
         },
 

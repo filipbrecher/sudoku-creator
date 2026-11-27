@@ -13,7 +13,7 @@ import { shifted } from "./shifted.js";
 import { splitSquares, splitSquaresEverywhere } from "./splitSquares.js";
 import { suguru } from "./suguru.js";
 
-// Puzzles that aren't (only) sudokus: other grid shapes, other genres and mixes (was NonstandardPuzzles).
+// Puzzles that aren't (only) sudokus: other grid shapes, other genres and mixes.
 export const NonstandardPuzzles = {
     duodoku,
     multidimensional,

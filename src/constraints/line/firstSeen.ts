@@ -129,7 +129,6 @@ export const FirstSeen = {
                 let fullThisParity = fullBinary & thisParityMask;
                 let fullOtherParity = fullBinary & otherParityMask;
 
-                // console.log(ArrayUtils.deepcopy(binaries));
                 if (type === 3) {
                     binaries[0] &= thisParityMask;
                 } else if (type === 4) {

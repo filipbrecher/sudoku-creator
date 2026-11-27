@@ -15,7 +15,7 @@ import { TestingPuzzles } from "./testing.js";
 import { XLoopLengthsPuzzles } from "./xLoopLengths.js";
 import { XSkyscraperVisiblePuzzles } from "./xSkyscraperVisible.js";
 
-// All puzzle factories (was Creator.get). The puzzle files import each other directly, not this file.
+// All puzzle factories. The puzzle files import each other directly, not this file.
 export const Puzzles = {
     testing: TestingPuzzles,
     basic,

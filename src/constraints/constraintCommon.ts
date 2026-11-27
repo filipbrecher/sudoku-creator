@@ -128,12 +128,6 @@ export const ConstraintCommon = {
 
     // VERIFY, SOLVE_HINT
     solveHint(constraint: SolveHintConstraint, binaries: number[], hintValues: NullFreeHintValues): NullFreeHintValues {
-        // let newHintValue = constraint.getHint(binaries);
-        // if (hintValues.indexOf(newHintValue) === -1) {
-        //     binaries[0] = 0;
-        //     return [];
-        // }
-        // return [newHintValue];
         let newHintValue = constraint.getHint(binaries);
         for (let i = 0; i < hintValues.length; i++) {
             if (hintValues[i] === newHintValue) {

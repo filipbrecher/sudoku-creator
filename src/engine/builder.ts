@@ -75,11 +75,6 @@ export class Builder {
                 Solver.solve(sudoku.solution, {normal: "doubles"});
 
                 extraBits = BinaryUtils.countExtraBits32(sudoku.solution.board);
-
-                // if (extraBits < 100) {
-                //     Renderer.render(sudoku.solution);
-                //     console.log("extraBits", extraBits);
-                // }
             }
 
             return extraBits === 0;
@@ -378,8 +373,6 @@ export class Builder {
             Log.debug("Builder.task", "clues:", clues);
             Log.debug("Builder.task", "full binaries:", sudoku.board.fullBinaries, sudoku.board.defaults.task);
             Renderer.render(sudoku.solution, null, null, null,true);
-            // Renderer.render(sudoku.solutionWithTaskClues, null, null, null, true);
-            // Renderer.render(sudoku.task, null, null, null, true);
         },
 
         logState(sudoku: Sudoku, isBefore: boolean): void {
@@ -432,8 +425,6 @@ export class Builder {
             let removeId: number;
             let removedBin: number; // binary
             while (true) {
-                // Builder.task.logState(sudoku, true);
-
                 // get type to remove
                 let typeToRemove = Builder.task.getTypeToRemove(binMin, binMax, binCount, binToRemoveCount, cluesMin, cluesMax, clueCount, cluesToRemoveCount, priorities, toRemoveByPriorities, toRemoveIndexes);
                 if (typeToRemove === -1) {
@@ -463,8 +454,6 @@ export class Builder {
                 }
 
                 let solutionCount = Solver.countSolutionsUnsolved(sudoku.task, sudoku.levels);
-                // Renderer.render(sudoku.task);
-                // Builder.task.logState(sudoku, false);
 
 
                 if (solutionCount === 0) {

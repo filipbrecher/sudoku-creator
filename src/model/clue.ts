@@ -9,7 +9,7 @@ import { Hint } from "./hint.js";
 import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
 
 export class Clue {
-    // the solve of a clue that doesn't restrict anything (was Solve.doNothing)
+    // the solve of a clue that doesn't restrict anything
     private static doNothing(levels: ResolvedLevels, binaries: number[], maxBinary: number, hintValues: number[] | null = null): null {
         return null;
     }

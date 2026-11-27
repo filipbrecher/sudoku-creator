@@ -359,16 +359,6 @@ export class RegionUtils {
         return line;
     }
 
-    // public static getLines(from: number | [y: number, x: number], masterWidth: number, length: number, directions: number): number[][] {
-    //     let lines: number[][] = [];
-    //     while (directions !== 0) {
-    //         let direction = BinaryUtils.getFirstBit(directions);
-    //         directions &= ~direction;
-    //         lines.push(RegionUtils.getLineByDirection(from, masterWidth, length, direction));
-    //     }
-    //     return lines;
-    // }
-
     // generates diagonals starting from each corner - can generate for rectangles (height !== width)
     public static getDiagonalsByDirections(
         upLeftCornerId: number | [y: number, x: number], masterWidth: number, height: number, width: number,
