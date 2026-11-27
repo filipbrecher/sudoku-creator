@@ -8,7 +8,7 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", constraint: typeof ArithmeticSequence | typeof GeometricSequence): InsideVariant["add"] {
+function sequenceVariant(name: "arithmeticSequence" | "geometricSequence", constraint: typeof ArithmeticSequence | typeof GeometricSequence): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -18,7 +18,7 @@ function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", const
         let count: number;
         turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
         min = Math.min(3, area.length);
-        if (rule === "arithmeticSequence") {
+        if (name === "arithmeticSequence") {
             max = Math.ceil(Math.sqrt(area.length) * 2/3);
             count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2.5);
         } else {
@@ -34,7 +34,7 @@ function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", const
 
         sudoku.updateBuilderTries(5, 2, 10);
         let succeeded: boolean;
-        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 20), "task", `${rule} line creation`, sudoku => {
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 20), "task", `${name} line creation`, sudoku => {
             regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
             if (regions.length > 0) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(

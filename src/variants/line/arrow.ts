@@ -8,7 +8,7 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function arrowVariant(rule: "skyscraperArrow" | "sumArrow" | "meanArrow", constraint: typeof SkyscraperArrow | typeof SumArrow | typeof MeanArrow): InsideVariant["add"] {
+function arrowVariant(name: "skyscraperArrow" | "sumArrow" | "meanArrow", constraint: typeof SkyscraperArrow | typeof SumArrow | typeof MeanArrow): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -17,7 +17,7 @@ function arrowVariant(rule: "skyscraperArrow" | "sumArrow" | "meanArrow", constr
         let max: number;
         let count: number;
         turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
-        if (rule === "skyscraperArrow") {
+        if (name === "skyscraperArrow") {
             min = Math.min(4, area.length);
         } else {
             min = Math.min(3, area.length);
@@ -27,7 +27,7 @@ function arrowVariant(rule: "skyscraperArrow" | "sumArrow" | "meanArrow", constr
 
         sudoku.updateBuilderTries(5, 2, 10);
         let succeeded: boolean;
-        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 100), "solution", `${rule} line creation`, sudoku => {
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 100), "solution", `${name} line creation`, sudoku => {
             if (Math.random() < 0.1) {
                 count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
             }

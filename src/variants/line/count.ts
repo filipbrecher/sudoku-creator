@@ -7,7 +7,7 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function countVariant(rule: "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes", constraint: typeof CountTheParityOnes.countTheEvenOnes | typeof CountTheParityOnes.countTheOddOnes | typeof CountDifferentOnes): InsideVariant["add"] {
+function countVariant(name: "countTheEvenOnes" | "countTheOddOnes" | "countDifferentOnes", constraint: typeof CountTheParityOnes.countTheEvenOnes | typeof CountTheParityOnes.countTheOddOnes | typeof CountDifferentOnes): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -22,7 +22,7 @@ function countVariant(rule: "countTheEvenOnes" | "countTheOddOnes" | "countDiffe
 
         sudoku.updateBuilderTries(5, 2, 10);
         let succeeded: boolean;
-        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 100), "task", `${rule} line creation`, sudoku => {
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 100), "task", `${name} line creation`, sudoku => {
             if (Math.random() < 0.1) {
                 count = Math.floor(Math.random() * 3) + Math.ceil(area.length**0.5 / 2);
             }
@@ -30,7 +30,7 @@ function countVariant(rule: "countTheEvenOnes" | "countTheOddOnes" | "countDiffe
             for (let i = 0; i < regions.length; i++) {
                 let sumRegion = ArrayUtils.deepcopy(regions[i]);
                 let sumPos = sumRegion.shift();
-                if (rule === "countDifferentOnes") {
+                if (name === "countDifferentOnes") {
                     SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                         sudoku,
                         normalRegions,

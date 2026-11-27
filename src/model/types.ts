@@ -6,13 +6,13 @@ import { VariantName } from "../variants/index.js";
 
 
 // Puzzles.fourConnected
-export type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", rules: VariantName[], y: number, x: number};
+export type FourConnectSudokuType = {regionType: "none" | "wide" | "tall" | "irregular" | "scattered", variants: VariantName[], y: number, x: number};
 export type FourConnectDataType = {
     regionTypes: string[], regionTypeWeights: number[],
-    ruleCounts: number[], ruleCountWeights: number[], similarRuleTolerance: number,
-    rules: VariantName[], ruleWeights: number[], noRulesName: string, incompatibleRules: VariantName[][],
+    variantCounts: number[], variantCountWeights: number[], similarVariantTolerance: number,
+    variants: VariantName[], variantWeights: number[], noVariantsName: string, incompatibleVariants: VariantName[][],
     glues: string[], glueTranslations: string[], glueWeights: number[], checkForConnectionGlues: string[], glue: string,
-    removePriorities: {sudokuBinary: number, insideRule: number, outsideRule: number, glueBinary: number},
+    removePriorities: {sudokuBinary: number, insideVariant: number, outsideVariant: number, glueBinary: number},
     sizeIncrease: number[],
     areas: number[][],
     glueOrthogonals: [number, number][],
@@ -20,13 +20,13 @@ export type FourConnectDataType = {
 };
 
 
-// Clue[clueType][rule].solve
+// the solve of a clue (e.g. Killer.solve)
 // The binaries a clue's solve gets are the cells of its region. What the region is depends on the folder of the constraint
 // (src/constraints/...):
 //   cell - one cell
 //   pair - always a pair of two cells
 //   quad - always four squares in the order from top left in the clockwise direction
-//   line - a line of cells which is considered to be in order (but the order may not matter for some rules), has length bigger than 1
+//   line - a line of cells which is considered to be in order (but the order may not matter for some constraints), has length bigger than 1
 //   region - cells can be in any order and form an area of interconnected cells
 export type ClueSolve =
 // => number[] are values of possible hints. If it returns null, then nothing changed
@@ -34,7 +34,7 @@ export type ClueSolve =
     ((levels: ResolvedLevels, binaries: number[], maxBinary: number, hintValues: string[] | null, solveType: number) => HintValues) |
     ((levels: ResolvedLevels, binaries: number[], maxBinary: number) => void);
 
-// Clue[clueType][rule].display and custom sudoku renders
+// the display of a clue (e.g. Killer.display) and custom sudoku renders
 export type ClueDisplay = (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null, parameters: any[] | null) => void;
 // for renderer
 export type BinaryDisplay = (square: Square, isNotSameInTask: boolean, doNotRender: boolean, parameters: any[] | null) => void;
@@ -66,7 +66,7 @@ export type PerClueOptions = { [K in keyof ClueOptions]?: Required<ClueOptions>[
 export type BasicOptions = {
     size: number;
     binarySize?: number | number[] | null; // a number n means the digits 1-n, an array lists the digits; default: size
-    rules?: VariantName[] | VariantName | null; // default: no rules
+    variants?: VariantName[] | VariantName | null; // default: no variants
     regionType: NormalRegionType;
     subHeight?: number | null;
     subWidth?: number | null;

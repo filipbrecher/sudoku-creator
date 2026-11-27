@@ -23,7 +23,7 @@ export const OutsideVariants = {
             sudoku.addClues(regions, {
                 solve,
                 levels,
-                display: Display.line.displayIncreaseMarginRule,
+                display: Display.line.displayIncreaseMargin,
                 isDefault: false,
                 isForced: areForced,
                 hasHint: true,
@@ -38,7 +38,7 @@ export const OutsideVariants = {
             sudoku.addClues(diagonalRegions, {
                 solve: Outside.solveDigitsRepeat,
                 levels,
-                display: Display.line.displayIncreaseMarginRule,
+                display: Display.line.displayIncreaseMargin,
                 isDefault: false,
                 isForced: areForced,
                 hasHint: true,

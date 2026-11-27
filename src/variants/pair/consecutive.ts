@@ -6,14 +6,14 @@ import { ClueDisplay, ClueSolve } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
-function consecutiveVariant(rule: "consecutive" | "greaterThanConsecutive"): InsideVariant["add"] {
+function consecutiveVariant(name: "consecutive" | "greaterThanConsecutive"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
         let display: ClueDisplay | null;
         regions = RegionUtils.getNeighborPairsForArea(area, sudoku.width);
-        if (rule === "consecutive") {
+        if (name === "consecutive") {
             solve = digitsRepeat ? Consecutive.solveDigitsRepeat : Consecutive.solve;
             display = Consecutive.display;
         } else {

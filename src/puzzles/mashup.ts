@@ -753,9 +753,9 @@ export const MashupPuzzles = {
         return sudoku;
     },
 
-    threeSideBySide6x6(rule1: InsideVariantName | "none", rule2: InsideVariantName | "none", rule3: InsideVariantName | "none", pairSolve: ClueSolve, pairDisplay: ClueDisplay, ruleName: string): Sudoku {
+    threeSideBySide6x6(variant1: InsideVariantName | "none", variant2: InsideVariantName | "none", variant3: InsideVariantName | "none", pairSolve: ClueSolve, pairDisplay: ClueDisplay, variantName: string): Sudoku {
         let sudoku = new Sudoku(6, 20);
-        sudoku.name = `${rule1} - ${rule2} - ${rule3} joined with ${ruleName}`;
+        sudoku.name = `${variant1} - ${variant2} - ${variant3} joined with ${variantName}`;
 
         let areas = {
             one: RegionUtils.getRectangle(0, sudoku.width, 6, 6),
@@ -768,14 +768,14 @@ export const MashupPuzzles = {
             three: SudokuUtils.addRegionSudoku(sudoku, 63, 14, 6, 6, 2, 3, {}),
         }
 
-        if (rule1 !== "none") {
-            sudoku = Variants.add(sudoku, rule1, {area: areas.one, height: 6, width: 6, normalRegions: normalRegs.one, digitsRepeat: false, noGivens: false});
+        if (variant1 !== "none") {
+            sudoku = Variants.add(sudoku, variant1, {area: areas.one, height: 6, width: 6, normalRegions: normalRegs.one, digitsRepeat: false, noGivens: false});
         }
-        if (rule2 !== "none") {
-            sudoku = Variants.add(sudoku, rule2, {area: areas.two, height: 6, width: 6, normalRegions: normalRegs.two, digitsRepeat: false, noGivens: false});
+        if (variant2 !== "none") {
+            sudoku = Variants.add(sudoku, variant2, {area: areas.two, height: 6, width: 6, normalRegions: normalRegs.two, digitsRepeat: false, noGivens: false});
         }
-        if (rule3 !== "none") {
-            sudoku = Variants.add(sudoku, rule3, {area: areas.three, height: 6, width: 6, normalRegions: normalRegs.three, digitsRepeat: false, noGivens: false});
+        if (variant3 !== "none") {
+            sudoku = Variants.add(sudoku, variant3, {area: areas.three, height: 6, width: 6, normalRegions: normalRegs.three, digitsRepeat: false, noGivens: false});
         }
 
         let pairs: [number, number][] = [

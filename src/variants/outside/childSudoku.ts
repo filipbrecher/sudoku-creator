@@ -19,7 +19,7 @@ export function neighborsVariant(constraint: typeof ChildSudoku | typeof Neighbo
             regions,
             {
                 levels,
-                display: Display.line.displayIncreaseMarginRule,
+                display: Display.line.displayIncreaseMargin,
                 isDefault: false,
                 isForced: areForced,
                 hasHint: true,
@@ -36,7 +36,7 @@ export function neighborsVariant(constraint: typeof ChildSudoku | typeof Neighbo
             diagonalRegions,
             {
                 levels,
-                display: Display.line.displayIncreaseMarginRule,
+                display: Display.line.displayIncreaseMargin,
                 isDefault: false,
                 isForced: areForced,
                 hasHint: true,

@@ -48,35 +48,35 @@ export class Tournaments {
             sudoku.name = "roztroušené";
             sudokus.push(sudoku);
             points.push(6);
-            sudokus.push(Puzzles.basic({size: 6, rules: "thermometerUnoriented", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "thermometerUnoriented", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
             points.push(9);
-            sudokus.push(Puzzles.basic({size: 6, rules: ["offset", "quadruple"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, solutionTries: 1000}));
+            sudokus.push(Puzzles.basic({size: 6, variants: ["offset", "quadruple"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, solutionTries: 1000}));
             points.push(10);
-            sudokus.push(Puzzles.basic({size: 6, rules: "detection", regionType: "region", subHeight: 2, subWidth: 3}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "detection", regionType: "region", subHeight: 2, subWidth: 3}));
             points.push(3);
-            sudokus.push(Puzzles.basic({size: 6, binarySize: [1, 2, 3, 6, 7, 8], rules: "romanIntersection", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
+            sudokus.push(Puzzles.basic({size: 6, binarySize: [1, 2, 3, 6, 7, 8], variants: "romanIntersection", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
             points.push(6);
-            sudokus.push(Puzzles.basic({size: 6, rules: "clockface", regionType: "region", subHeight: 2, subWidth: 3, solutionTries: 1000, givens: 1}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "clockface", regionType: "region", subHeight: 2, subWidth: 3, solutionTries: 1000, givens: 1}));
             points.push(9);
-            sudokus.push(Puzzles.basic({size: 6, rules: "killer", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "killer", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
             points.push(7);
-            sudokus.push(Puzzles.basic({size: 6, rules: "skyscraperFirstHidden", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "skyscraperFirstHidden", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false}));
             points.push(10);
-            sudokus.push(Puzzles.basic({size: 6, rules: "secondSeenEvenSecondOdd", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "secondSeenEvenSecondOdd", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, outsideCluesAreForced: false}));
             points.push(7);
-            sudokus.push(Puzzles.basic({size: 6, rules: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "starProduct", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
             points.push(7);
             sudokus.push(Puzzles.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3, levels: {normal: "triples"}, require: [{normal: "doubles"}]}));
             points.push(13);
-            sudokus.push(Puzzles.basic({size: 9, rules: "clone", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, levels: {normal: "singles"}}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "clone", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Puzzles.basic({size: 9, rules: "geometricSequence", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: true, levels: {normal: "singles"}}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "geometricSequence", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: true, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Puzzles.basic({size: 9, rules: "xPositionValue", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, levels: {normal: "singles"}}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "xPositionValue", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Puzzles.basic({size: 9, rules: "nextToBiggest", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, levels: {normal: "singles"}}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "nextToBiggest", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, levels: {normal: "singles"}}));
             points.push(31);
-            sudokus.push(Puzzles.basic({size: 9, rules: "countDifferentOnes", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, levels: {normal: "singles"}}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "countDifferentOnes", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, levels: {normal: "singles"}}));
             points.push(31);
 
             for (let i = 0; i < sudokus.length; i++) {
@@ -304,39 +304,39 @@ export class Tournaments {
             let sudokus: Sudoku[] = [];
             let points: number[] = [];
 
-            sudokus.push(Puzzles.basic({size: 6, rules: "offset", regionType: "irregular", solutionTries: 500, givens: 3}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "offset", regionType: "irregular", solutionTries: 500, givens: 3}));
             points.push(15);
-            sudokus.push(Puzzles.basic({size: 6, rules: "differencePyramid", regionType: "region", subHeight: 2, subWidth: 3}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "differencePyramid", regionType: "region", subHeight: 2, subWidth: 3}));
             points.push(8);
-            sudokus.push(Puzzles.basic({size: 6, rules: "skyscraperFirstHidden", regionType: "none", noGivens: true, outsideCluesAreForced: false}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "skyscraperFirstHidden", regionType: "none", noGivens: true, outsideCluesAreForced: false}));
             points.push(11);
-            sudokus.push(Puzzles.basic({size: 6, rules: ["even", "difference"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
+            sudokus.push(Puzzles.basic({size: 6, variants: ["even", "difference"], regionType: "region", subHeight: 2, subWidth: 3, noGivens: true}));
             points.push(8);
-            sudoku = Puzzles.basic({size: 6, rules: "clone", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, givens: 5});
+            sudoku = Puzzles.basic({size: 6, variants: "clone", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, givens: 5});
             sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), ["A", "B", "C", "D", "E", "F"]);
             sudoku.name = "A-F písmenné klony";
             sudokus.push(sudoku);
             points.push(8);
-            sudokus.push(Puzzles.basic({size: 6, binarySize: [1,2,3,4,8,16], rules: "kropki", regionType: "region", subHeight: 2, subWidth: 3, givens: 5}));
+            sudokus.push(Puzzles.basic({size: 6, binarySize: [1,2,3,4,8,16], variants: "kropki", regionType: "region", subHeight: 2, subWidth: 3, givens: 5}));
             points.push(6);
             sudokus.push(Puzzles.nonstandard.lowerUpperEstimate(9, "region", 3, 3, false, false));
             points.push(38);
-            sudokus.push(Puzzles.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: true, solutionTries: 1000, levels: {solver: "child"}}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: true, solutionTries: 1000, levels: {solver: "child"}}));
             points.push(45);
-            sudokus.push(Puzzles.basic({size: 9, rules: ["countDifferentOnes", "killerRepeat"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 1000}));
+            sudokus.push(Puzzles.basic({size: 9, variants: ["countDifferentOnes", "killerRepeat"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 1000}));
             points.push(23);
-            sudokus.push(Puzzles.basic({size: 9, rules: "renban", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 1000}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "renban", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 1000}));
             points.push(34);
-            sudoku = Puzzles.basic({size: 9, rules: "antiknight", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
+            sudoku = Puzzles.basic({size: 9, variants: "antiknight", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000});
             sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1), ["C", "D", "I", "J", "O", "Q", "U", "V", "Y"]);
             sudoku.name = "(CDIJOQUVY) písmenný antiknight";
             sudokus.push(sudoku);
             points.push(29);
-            sudokus.push(Puzzles.basic({size: 9, rules: "starProduct", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 1000}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "starProduct", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, solutionTries: 1000}));
             points.push(19);
-            sudokus.push(Puzzles.basic({size: 9, binarySize: [2,3,4,9,10,11,12,13,14], rules: ["mines", "nonconsecutive"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 20000, givens: 8}));
+            sudokus.push(Puzzles.basic({size: 9, binarySize: [2,3,4,9,10,11,12,13,14], variants: ["mines", "nonconsecutive"], regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 20000, givens: 8}));
             points.push(45);
-            sudokus.push(Puzzles.basic({size: 9, rules: "childSudoku", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000, levels: {solver: "child", normal: "singles"}}));
+            sudokus.push(Puzzles.basic({size: 9, variants: "childSudoku", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 1000, levels: {solver: "child", normal: "singles"}}));
             points.push(38);
             sudoku = Puzzles.figural.knight16x16();
             sudoku.addBinaryDisplay(Display.binary.default.displayMapped, ArrayUtils.createArray1dIncremented(sudoku.board.fullBinaries.length, 0, 1), ["OŘ", "LÓ", "AT", "马", "馬", "말"]);
@@ -503,7 +503,7 @@ export class Tournaments {
             sudokus.push(Puzzles.nonstandard.doubleSkyscraper(4, 1));
             points.push(6);
             heights.push(700);
-            sudokus.push(Puzzles.basic({size: 6, rules: "skyscraper", regionType: "none", noGivens: true, outsideCluesAreForced: false}));
+            sudokus.push(Puzzles.basic({size: 6, variants: "skyscraper", regionType: "none", noGivens: true, outsideCluesAreForced: false}));
             points.push(13);
             heights.push(220);
             sudokus.push(Puzzles.nonstandard.mokunarabe(8, 8, "sanmoku", true, true, 7))
@@ -577,40 +577,40 @@ export class Tournaments {
 
             sudoku = Puzzles.basic({size: 9, regionType: "region", subHeight: 3, subWidth: 3});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "skyscraper", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 15, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "skyscraper", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 15, max: null}});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "neighbors5", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
+            sudoku = Puzzles.basic({size: 9, variants: "neighbors5", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "meanArrow", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 25, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "meanArrow", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 25, max: null}});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "renban", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 25, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "renban", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 25, max: null}});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "xSum", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 5, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "xSum", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 5, max: null}});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "quadruple", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true});
+            sudoku = Puzzles.basic({size: 9, variants: "quadruple", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "firstSeenEvenFirstOdd", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 5, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "firstSeenEvenFirstOdd", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 5, max: null}});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "differencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 27, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "differencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 27, max: null}});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "sum", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true});
+            sudoku = Puzzles.basic({size: 9, variants: "sum", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "XV", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 6, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "XV", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: true, diagonalOutsideClues: false, givens: {min: 6, max: null}});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "thermometerUnoriented", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 22, max: null}});
+            sudoku = Puzzles.basic({size: 9, variants: "thermometerUnoriented", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, diagonalOutsideClues: false, givens: {min: 22, max: null}});
             sudokus.push(sudoku);
 
             sudoku = Puzzles.basic({size: 9, regionType: "irregular", noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "killer", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
+            sudoku = Puzzles.basic({size: 9, variants: "killer", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
+            sudoku = Puzzles.basic({size: 9, variants: "neighbors2", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "sumOrDifferencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
+            sudoku = Puzzles.basic({size: 9, variants: "sumOrDifferencePyramid", regionType: "region", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "clockface", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
+            sudoku = Puzzles.basic({size: 9, variants: "clockface", regionType: "region", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
-            sudoku = Puzzles.basic({size: 9, rules: "starProduct", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
+            sudoku = Puzzles.basic({size: 9, variants: "starProduct", regionType: "irregular", subHeight: 3, subWidth: 3, noGivens: false, outsideCluesAreForced: false, diagonalOutsideClues: false, solutionTries: 10000, levels: {solver: "bruteforce"}, require: [{solver: "bruteforce"}]});
             sudokus.push(sudoku);
 
             for (let i = 0; i < sudokus.length; i++) {
@@ -738,7 +738,7 @@ export class Tournaments {
             let sudokus: Sudoku[] = [];
             let points: (number | string)[] = [];
 
-            sudoku = Puzzles.basic({size: 6, rules: "antiknight", regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 6, variants: "antiknight", regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
             sudoku.addBinaryDisplay(
                 Display.binary.default.displayMapped,
                 ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
@@ -748,7 +748,7 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(10);
 
-            sudoku = Puzzles.basic({size: 5, rules: "clone", regionType: "none", noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 5, variants: "clone", regionType: "none", noGivens: true, outsideCluesAreForced: false, diagonalOutsideClues: false, levels: {normal: "singles"}});
             sudoku.addBinaryDisplay(
                 Display.binary.default.displayMapped,
                 ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
@@ -758,7 +758,7 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(5);
 
-            sudoku = Puzzles.basic({size: 6, rules: "diagonal", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, levels: {normal: "nakedSingles"}});
+            sudoku = Puzzles.basic({size: 6, variants: "diagonal", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, levels: {normal: "nakedSingles"}});
             sudoku.addBinaryDisplay(
                 Display.binary.default.displayMapped,
                 ArrayUtils.createArray1dIncremented(sudoku.height * sudoku.width, 0, 1),
@@ -768,32 +768,32 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(8);
 
-            sudoku = Puzzles.basic({size: 6, binarySize: [1, 2, 3, 4, 5, 7], rules: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 6, binarySize: [1, 2, 3, 4, 5, 7], variants: "arithmeticSequence", regionType: "region", subHeight: 2, subWidth: 3, noGivens: true, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(11);
 
-            sudoku = Puzzles.basic({size: 6, binarySize: 4, rules: "antiferz", regionType: "none", noGivens: false, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 6, binarySize: 4, variants: "antiferz", regionType: "none", noGivens: false, levels: {normal: "singles"}});
             sudoku.name = "(1-4) antiferz(1-1)"
             sudokus.push(sudoku);
             points.push(7);
 
-            sudoku = Puzzles.basic({size: 6, binarySize: [1, 3, 5], rules: "quadSum", regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 6, binarySize: [1, 3, 5], variants: "quadSum", regionType: "region", subHeight: 2, subWidth: 3, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(6);
 
-            sudoku = Puzzles.basic({size: 6, binarySize: [2, 3], rules: "xSum", regionType: "irregular", noGivens: false, outsideCluesAreForced: false});
+            sudoku = Puzzles.basic({size: 6, binarySize: [2, 3], variants: "xSum", regionType: "irregular", noGivens: false, outsideCluesAreForced: false});
             sudokus.push(sudoku);
             points.push(6);
 
-            sudoku = Puzzles.basic({size: 6, binarySize: [1, 2, 3, 5, 8, 13], rules: "firstPairOfSameParitySum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 6, binarySize: [1, 2, 3, 5, 8, 13], variants: "firstPairOfSameParitySum", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, outsideCluesAreForced: false, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(12);
 
-            sudoku = Puzzles.basic({size: 4, binarySize: [1, 3, 4, 7, 9], rules: "prime", regionType: "none", noGivens: false, outsideCluesAreForced: false, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 4, binarySize: [1, 3, 4, 7, 9], variants: "prime", regionType: "none", noGivens: false, outsideCluesAreForced: false, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(3);
 
-            sudoku = Puzzles.basic({size: 6, binarySize: [1, 2, 3, 7, 8, 9], rules: "offset", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, levels: {normal: "singles"}});
+            sudoku = Puzzles.basic({size: 6, binarySize: [1, 2, 3, 7, 8, 9], variants: "offset", regionType: "region", subHeight: 2, subWidth: 3, noGivens: false, levels: {normal: "singles"}});
             sudokus.push(sudoku);
             points.push(8);
 

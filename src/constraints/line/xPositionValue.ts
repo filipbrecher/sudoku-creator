@@ -13,7 +13,7 @@ export const XPositionValue = {
         getHint(binaries: number[]): number {
             let position = BinaryUtils.getFirstBitShift(binaries[0]);
             if (position >= binaries.length) {
-                throw new SudokuError("Unsupported", "XPositionValue.logic.getHint", "xPositionValue rule can't be used with some possible values bigger than the sudoku sizes.");
+                throw new SudokuError("Unsupported", "XPositionValue.logic.getHint", "xPositionValue can't be used with some possible values bigger than the sudoku sizes.");
             }
             return BinaryUtils.getFirstBitShift(binaries[position]) + 1;
         },

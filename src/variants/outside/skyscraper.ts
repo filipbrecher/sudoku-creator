@@ -6,14 +6,14 @@ import { Sudoku } from "../../model/sudoku.js";
 import { ClueDisplay, ClueSolve } from "../../model/types.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 
-function skyscraperVariant(rule: "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible", constraint: typeof Skyscraper | typeof SkyscraperVisible | typeof SkyscraperFirstHidden | typeof XSkyscraperVisible): OutsideVariant["add"] {
+function skyscraperVariant(name: "skyscraper" | "skyscraperVisible" | "skyscraperFirstHidden" | "xSkyscraperVisible", constraint: typeof Skyscraper | typeof SkyscraperVisible | typeof SkyscraperFirstHidden | typeof XSkyscraperVisible): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
         let solve: ClueSolve;
         let display: ClueDisplay | null;
-        let skyscraperIsDefault = rule !== "xSkyscraperVisible" && hasHintPos;
-        hintPos = rule === "xSkyscraperVisible" ? null : hintPos;
-        diagonalHintPos = rule === "xSkyscraperVisible" ? null : diagonalHintPos;
+        let skyscraperIsDefault = name !== "xSkyscraperVisible" && hasHintPos;
+        hintPos = name === "xSkyscraperVisible" ? null : hintPos;
+        diagonalHintPos = name === "xSkyscraperVisible" ? null : diagonalHintPos;
 
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         display = constraint.display;

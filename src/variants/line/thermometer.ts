@@ -6,7 +6,7 @@ import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function thermometerVariant(rule: "thermometer" | "thermometerUnoriented" | "upAndDown", constraint: typeof Thermometer | typeof ThermometerUnoriented | typeof UpAndDown): InsideVariant["add"] {
+function thermometerVariant(name: "thermometer" | "thermometerUnoriented" | "upAndDown", constraint: typeof Thermometer | typeof ThermometerUnoriented | typeof UpAndDown): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -21,7 +21,7 @@ function thermometerVariant(rule: "thermometer" | "thermometerUnoriented" | "upA
 
         sudoku.updateBuilderTries(5, 2, 10);
         let succeeded: boolean;
-        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5)) + 10 * area.length, "solution", `${rule} line creation`, sudoku => {
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5)) + 10 * area.length, "solution", `${name} line creation`, sudoku => {
             if (Math.random() < 0.1) {
                 count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
             }

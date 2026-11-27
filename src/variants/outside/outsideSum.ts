@@ -8,12 +8,12 @@ import { Sudoku } from "../../model/sudoku.js";
 import { ClueSolve } from "../../model/types.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 
-function outsideSumOfSomeVariant(rule: "outsideSumOfTwo" | "outsideSumOfThree"): OutsideVariant["add"] {
+function outsideSumOfSomeVariant(name: "outsideSumOfTwo" | "outsideSumOfThree"): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
         let outsideRegs: number[][];
         let solve: ClueSolve;
-        let regionLength = rule === "outsideSumOfTwo" ? 2 : 3;
+        let regionLength = name === "outsideSumOfTwo" ? 2 : 3;
         solve = digitsRepeat ? OutsideSum.solveDigitsRepeat : OutsideSum.solve;
         outsideRegs = [];
         for (let i = 0; i < regions.length; i++) {
@@ -84,7 +84,7 @@ export const OutsideSumVariants = {
         add(ctx: OutsideContext): Sudoku {
             let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
             let outsideRegs: number[][];
-            // can be funky if rules with Normal.display repeat digits but digitsRepeat is false and vice versa
+            // can be funky if variants with Normal.display repeat digits but digitsRepeat is false and vice versa
             let outlinedRegions = [];
             for (let i = 0; i < sudoku.clues.length; i++) {
                 if (sudoku.clues[i]._display === Normal.display) {

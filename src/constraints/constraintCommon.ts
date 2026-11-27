@@ -21,7 +21,7 @@ export const ConstraintCommon = {
         return extraBitCount;
     },
 
-    bruteforceCycle(rule: BruteforceConstraint, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean): number[] {
+    bruteforceCycle(constraint: BruteforceConstraint, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean): number[] {
         let copy = ArrayUtils.deepcopy(binaries);
 
         let extraBitCount = ConstraintCommon.getExtraBitCount(copy, fullBinary, digitsRepeat);
@@ -29,13 +29,13 @@ export const ConstraintCommon = {
         if (extraBitCount === -1) {
             return [0]
         } else if (extraBitCount === 0) {
-            if (rule.getHint(copy) === hintValue) {
+            if (constraint.getHint(copy) === hintValue) {
                 return copy;
             } else {
                 return [0];
             }
         } else {
-            if ( !rule.assessHintLimit(copy, hintValue)) {
+            if ( !constraint.assessHintLimit(copy, hintValue)) {
                 return [0];
             }
 
@@ -46,7 +46,7 @@ export const ConstraintCommon = {
                 if ((copy[choice] & 1 << i) !== 0) {
                     copy[choice] = 1 << i;
 
-                    let solution = ConstraintCommon.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
+                    let solution = ConstraintCommon.bruteforceCycle(constraint, copy, fullBinary, hintValue, digitsRepeat);
                     if (solution[0] !== 0) {
                         return solution;
                     }
@@ -60,12 +60,12 @@ export const ConstraintCommon = {
         return [0];
     },
 
-    solveBinariesWithBruteforce(rule: BruteforceConstraint, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean, possible: number[] | null): void {
+    solveBinariesWithBruteforce(constraint: BruteforceConstraint, binaries: number[], fullBinary: number, hintValue: HintValue, digitsRepeat: boolean, possible: number[] | null): void {
         if (possible === null || possible.length === 0) {
             possible = ArrayUtils.createArray1d(binaries.length, 0); // bits we confirmed are possible
         } else {
             // check if there is a solution for this hintValue
-            let solution = ConstraintCommon.bruteforceCycle(rule, binaries, fullBinary, hintValue, digitsRepeat);
+            let solution = ConstraintCommon.bruteforceCycle(constraint, binaries, fullBinary, hintValue, digitsRepeat);
             if (solution[0] === 0) {
                 binaries[0] = 0;
                 return;
@@ -84,7 +84,7 @@ export const ConstraintCommon = {
                 if ((possible[i] & nextBit) === 0) {
                     let copy = ArrayUtils.deepcopy(binaries);
                     copy[i] = nextBit;
-                    let solution = ConstraintCommon.bruteforceCycle(rule, copy, fullBinary, hintValue, digitsRepeat);
+                    let solution = ConstraintCommon.bruteforceCycle(constraint, copy, fullBinary, hintValue, digitsRepeat);
                     if (solution[0] === 0) { // unsuccessful
                         binaries[i] &= ~nextBit;
                     } else { // successful
@@ -101,7 +101,7 @@ export const ConstraintCommon = {
         }
     },
 
-    solveAllWithBruteforce(rule: BruteforceConstraint, binaries: number[], fullBinary: number, hintValues: NullFreeHintValues, digitsRepeat: boolean): NullFreeHintValues {
+    solveAllWithBruteforce(constraint: BruteforceConstraint, binaries: number[], fullBinary: number, hintValues: NullFreeHintValues, digitsRepeat: boolean): NullFreeHintValues {
         let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
         let newHintValues = [];
         let commonPossibleBinaries = ArrayUtils.createArray1d(binaries.length, 0);
@@ -109,7 +109,7 @@ export const ConstraintCommon = {
             let copy = ArrayUtils.deepcopy(binaries);
 
             // get all possible binaries for a hintValue;
-            ConstraintCommon.solveBinariesWithBruteforce(rule, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
+            ConstraintCommon.solveBinariesWithBruteforce(constraint, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
             if (copy[0] !== 0) { // if the hintValue is possible
                 newHintValues.push(hintValues[i]);
                 for (let j = 0; j < copy.length; j++) {
@@ -127,14 +127,14 @@ export const ConstraintCommon = {
     // NO BRUTEFORCE
 
     // VERIFY, SOLVE_HINT
-    solveHint(rule: SolveHintConstraint, binaries: number[], hintValues: NullFreeHintValues): NullFreeHintValues {
-        // let newHintValue = rule.getHint(binaries);
+    solveHint(constraint: SolveHintConstraint, binaries: number[], hintValues: NullFreeHintValues): NullFreeHintValues {
+        // let newHintValue = constraint.getHint(binaries);
         // if (hintValues.indexOf(newHintValue) === -1) {
         //     binaries[0] = 0;
         //     return [];
         // }
         // return [newHintValue];
-        let newHintValue = rule.getHint(binaries);
+        let newHintValue = constraint.getHint(binaries);
         for (let i = 0; i < hintValues.length; i++) {
             if (hintValues[i] === newHintValue) {
                 return <NullFreeHintValues>[newHintValue];
@@ -144,13 +144,13 @@ export const ConstraintCommon = {
         return [];
     },
 
-    solveAll(rule: SolveAllConstraint, binaries: number[], fullBinary: number, hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
+    solveAll(constraint: SolveAllConstraint, binaries: number[], fullBinary: number, hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
         let newBinaries = ArrayUtils.createArray1d(binaries.length, 0);
         let newHintValues = [];
         for (let i = 0; i < hintValues.length; i++) {
             let copy = ArrayUtils.deepcopy(binaries);
 
-            rule.solveBinaries(copy, fullBinary, hintValues[i], parameters);
+            constraint.solveBinaries(copy, fullBinary, hintValues[i], parameters);
             if (copy[0] !== 0) { // if the hintValue is possible
                 newHintValues.push(hintValues[i])
                 for (let j = 0; j < copy.length; j++) {

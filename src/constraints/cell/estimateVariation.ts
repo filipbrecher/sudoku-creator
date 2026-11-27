@@ -59,11 +59,11 @@ export const EstimateVariation = {
                     throw new SudokuError("Unsupported", "EstimateVariation.logic.solve", "Can't use lowerUpperEstimateVariation with non-default clues");
                 case (SolveType.VERIFY):
                     if (hintValues!.length > 1) {
-                        throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation rule");
+                        throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation");
                     }
                     return _this.verify(binaries, fullBinary, hintValue, isBiggest);
                 case (SolveType.SOLVE_HINT):
-                    throw new SudokuError("Internal", "EstimateVariation.logic.solve", "Solve hint solve type should not be able to be called on lowerUpperEstimateVariation rule.");
+                    throw new SudokuError("Internal", "EstimateVariation.logic.solve", "Solve hint solve type should not be able to be called on lowerUpperEstimateVariation.");
                 case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValue, [isBiggest]);
                     return null;

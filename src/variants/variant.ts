@@ -40,7 +40,7 @@ export type InsideVariant = VariantCommon & {
 
 export type OutsideVariant = VariantCommon & {
     placement: "outside";
-    increasesMargin?: boolean; // its clues are drawn further from the grid (Display.line.displayIncreaseMarginRule)
+    increasesMargin?: boolean; // its clues are drawn further from the grid (Display.line.displayIncreaseMargin)
     directions?: number; // Puzzles.basic only uses these directions (RegionUtils directions)
     keepsGivens?: boolean; // with noGivens, Puzzles.basic doesn't empty the grid
     add(ctx: OutsideContext): Sudoku;

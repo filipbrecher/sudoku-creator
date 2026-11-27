@@ -4,11 +4,11 @@ import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
-function japaneseArrowVariant(rule: "japaneseArrowDiagonal" | "japaneseArrowAllDirs"): InsideVariant["add"] {
+function japaneseArrowVariant(name: "japaneseArrowDiagonal" | "japaneseArrowAllDirs"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
-        if (rule === "japaneseArrowDiagonal") {
+        if (name === "japaneseArrowDiagonal") {
             regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_DIAGONAL);
         } else {
             regions = RegionUtils.getRaysForArea(area, sudoku.width, RegionUtils.ALL_DIRS_8);

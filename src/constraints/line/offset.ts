@@ -11,7 +11,7 @@ export const Offset = {
         solve(binaries: number[], fullBinary: number): void {
             let lowestPossible = BinaryUtils.getFirstBitShift(fullBinary) + 1;
             if (lowestPossible > binaries.length) {
-                throw new SudokuError("Unsupported", "Offset.logic.solve", "Can't use offset rule in a region where no number can be smaller than the sudoku width.");
+                throw new SudokuError("Unsupported", "Offset.logic.solve", "Can't use offset in a region where no number can be smaller than the sudoku width.");
             }
             let grey = binaries[0];
             let hint = binaries[1];

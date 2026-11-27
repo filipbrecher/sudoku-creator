@@ -3,16 +3,16 @@ import { Sudoku } from "../../model/sudoku.js";
 import { ClueSolve } from "../../model/types.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
-function parityVariant(rule: "evenOrOdd" | "evenAndOdd" | "even" | "odd", constraint: typeof Parity.evenOrOdd | typeof Parity.evenAndOdd | typeof Parity.even | typeof Parity.odd): InsideVariant["add"] {
+function parityVariant(name: "evenOrOdd" | "evenAndOdd" | "even" | "odd", constraint: typeof Parity.evenOrOdd | typeof Parity.evenAndOdd | typeof Parity.even | typeof Parity.odd): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, noGivens, levels, removePriority} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
-        if (rule === "evenOrOdd") {
+        if (name === "evenOrOdd") {
             solve = Parity.evenOdd.solve;
-        } else if (rule === "evenAndOdd") {
+        } else if (name === "evenAndOdd") {
             solve = Parity.evenOdd.solve;
-        } else if (rule === "even") {
+        } else if (name === "even") {
             solve = Parity.even.solve;
         } else {
             solve = Parity.odd.solve;
@@ -23,7 +23,7 @@ function parityVariant(rule: "evenOrOdd" | "evenAndOdd" | "even" | "odd", constr
                 levels,
                 display: constraint.display,
                 isDefault: false,
-                isForced: rule === "evenOrOdd",
+                isForced: name === "evenOrOdd",
                 hasHint: true,
                 removePriority,
             });

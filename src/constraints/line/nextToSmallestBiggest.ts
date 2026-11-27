@@ -15,7 +15,7 @@ export const NextToSmallestBiggest = {
     logic: {
         getHint(binaries: number[], middleBit: number): number {
             if (binaries.length === 1) {
-                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToOne rule on regions with region length of 1");
+                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToOne on regions with region length of 1");
             }
             let positions = [];
             for (let i = 0; i < binaries.length; i++) {
@@ -24,7 +24,7 @@ export const NextToSmallestBiggest = {
                 }
             }
             if (positions.length === 0) {
-                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToSmallestBiggest rule with regions that may not contain the middle number.");
+                throw new SudokuError("Unsupported", "NextToSmallestBiggest.logic.getHint", "Can't use nextToSmallestBiggest with regions that may not contain the middle number.");
             }
             let position = positions.length === 1 ? positions[0] : ArrayUtils.getRandomElement(positions);
             let hintValue = 0;

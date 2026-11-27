@@ -8,7 +8,7 @@ import { ConstraintCommon } from "../constraintCommon.js";
 import { SolveType } from "../solveType.js";
 import { Skyscraper } from "./skyscraper.js";
 
-// this rule tells you whether x skyscrapers are seen, where x is the first number, 0 tells you it is not true, 1 tells that it is true
+// this constraint tells you whether x skyscrapers are seen, where x is the first number, 0 tells you it is not true, 1 tells that it is true
 export const XSkyscraperVisible = {
     logic: {
         getHint(binaries: number[]): number {

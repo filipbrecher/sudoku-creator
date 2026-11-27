@@ -12,12 +12,12 @@ export const Neighbors = {
         getHint(binaries: number[], length: number | null): string {
             if (length === null) {
                 if (binaries.length < 3) {
-                    throw new SudokuError("Unsupported", "Neighbors.logic.getHint", "Can't use neighbors rule with regions of length smaller than 3.");
+                    throw new SudokuError("Unsupported", "Neighbors.logic.getHint", "Can't use neighbors with regions of length smaller than 3.");
                 }
                 length = Math.floor(Math.random() * (binaries.length - 2)) + 2;
             } else {
                 if (length > binaries.length) {
-                    throw new SudokuError("InvalidArgument", "Neighbors.logic.getHint", `Can't have hint lengths: ${length} for neighbors rule larger than binaries.length: ${binaries.length}`);
+                    throw new SudokuError("InvalidArgument", "Neighbors.logic.getHint", `Can't have hint lengths: ${length} for neighbors larger than binaries.length: ${binaries.length}`);
                 }
             }
             let startingPos = Math.floor(Math.random() * (binaries.length - length + 1));

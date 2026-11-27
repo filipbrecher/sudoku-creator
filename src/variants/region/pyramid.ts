@@ -18,7 +18,7 @@ function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues
     Normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
 }
 
-function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid"): InsideVariant["add"] {
+function pyramidVariant(name: "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -27,10 +27,10 @@ function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "
         let min: number;
         let max: number;
         let count: number;
-        if (rule === "differencePyramid") {
+        if (name === "differencePyramid") {
             solve = Difference.solve;
             solveDigitsRepeat = Difference.solveDigitsRepeat;
-        } else if (rule === "sumOrDifferencePyramid") {
+        } else if (name === "sumOrDifferencePyramid") {
             solve = SumOrDifference.solve;
             solveDigitsRepeat = SumOrDifference.solveDigitsRepeat;
         } else {

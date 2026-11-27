@@ -700,7 +700,7 @@ export class Display {
         },
 
         // display like childSudoku - displayed values must not be larger than the largest fullBinary from the region
-        displayIncreaseMarginRule(frame: Frame, region: [number, number][], hintValues: string[] | number[] | null, hintPos: [number, number] | null): void {
+        displayIncreaseMargin(frame: Frame, region: [number, number][], hintValues: string[] | number[] | null, hintPos: [number, number] | null): void {
             if (hintValues === null || hintValues.length === 0) {
                 return;
             }

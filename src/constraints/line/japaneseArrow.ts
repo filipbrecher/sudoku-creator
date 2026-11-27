@@ -215,7 +215,7 @@ export const JapaneseArrow = {
         return JapaneseArrow.logic.solve(binaries, fullBinary, hintValues, solveType, true);
     },
 
-    // for japaneseArrows variation with countDifferentOnes rule
+    // for japaneseArrows variation with the countDifferentOnes constraint
     displayBigArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
         if (hintPos === null || region.length < 1) {
             return;

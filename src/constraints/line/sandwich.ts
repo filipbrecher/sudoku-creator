@@ -14,7 +14,7 @@ export const Sandwich = {
     logic: {
         getHint(binaries: number[], fullBinary: number, determinate: boolean): number[] {
             if (binaries.length === 1) {
-                throw new SudokuError("Unsupported", "Sandwich.logic.getHint", "Can't use sandwich rule on regions with region length of 1");
+                throw new SudokuError("Unsupported", "Sandwich.logic.getHint", "Can't use sandwich on regions with region length of 1");
             }
             let smallest = BinaryUtils.getFirstBit(fullBinary);
             let biggest = BinaryUtils.getLastBit(fullBinary);
@@ -41,7 +41,7 @@ export const Sandwich = {
             }
             if (determinate) {
                 if (possibleSums.length === 0) {
-                    throw new SudokuError("Internal", "Sandwich.logic.getHint", "Didn't find the smallest and/or biggest number in the region in sandwich rule.");
+                    throw new SudokuError("Internal", "Sandwich.logic.getHint", "Didn't find the smallest and/or biggest number in the region.");
                 }
                 return [ArrayUtils.getRandomElement(possibleSums)];
             } else {

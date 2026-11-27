@@ -4,12 +4,12 @@ import { ClueSolve } from "../../model/types.js";
 import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
 import { SudokuError } from "../../errors.js";
 
-function firstSeenVariant(rule: "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" | "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" | "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity", constraint: typeof FirstSeen.firstSeenEven | typeof FirstSeen.secondSeenEven | typeof FirstSeen.firstSeenOdd | typeof FirstSeen.secondSeenOdd | typeof FirstSeen.firstSeenEvenOrFirstOdd | typeof FirstSeen.secondSeenEvenOrSecondOdd | typeof FirstSeen.firstSeenEvenFirstOdd | typeof FirstSeen.firstSeenEvenSecondOdd | typeof FirstSeen.secondSeenEvenFirstOdd | typeof FirstSeen.secondSeenEvenSecondOdd | typeof FirstSeen.secondSeenSameParity | typeof FirstSeen.firstSeenOtherParity | typeof FirstSeen.secondSeenOtherParity): OutsideVariant["add"] {
+function firstSeenVariant(name: "firstSeenEven" | "secondSeenEven" | "firstSeenOdd" | "secondSeenOdd" | "firstSeenEvenOrFirstOdd" | "secondSeenEvenOrSecondOdd" | "firstSeenEvenFirstOdd" | "firstSeenEvenSecondOdd" | "secondSeenEvenFirstOdd" | "secondSeenEvenSecondOdd" | "secondSeenSameParity" | "firstSeenOtherParity" | "secondSeenOtherParity", constraint: typeof FirstSeen.firstSeenEven | typeof FirstSeen.secondSeenEven | typeof FirstSeen.firstSeenOdd | typeof FirstSeen.secondSeenOdd | typeof FirstSeen.firstSeenEvenOrFirstOdd | typeof FirstSeen.secondSeenEvenOrSecondOdd | typeof FirstSeen.firstSeenEvenFirstOdd | typeof FirstSeen.firstSeenEvenSecondOdd | typeof FirstSeen.secondSeenEvenFirstOdd | typeof FirstSeen.secondSeenEvenSecondOdd | typeof FirstSeen.secondSeenSameParity | typeof FirstSeen.firstSeenOtherParity | typeof FirstSeen.secondSeenOtherParity): OutsideVariant["add"] {
     return (ctx: OutsideContext): Sudoku => {
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hasHintPos, areForced} = ctx;
         let solve: ClueSolve;
         if (hasHintPos) {
-            throw new SudokuError("InvalidArgument", "firstSeenVariant", `${rule} can't have a hintPos`);
+            throw new SudokuError("InvalidArgument", "firstSeenVariant", `${name} can't have a hintPos`);
         }
         solve = digitsRepeat ? constraint.solveDigitsRepeat : constraint.solve;
         sudoku.addClues(regions, {

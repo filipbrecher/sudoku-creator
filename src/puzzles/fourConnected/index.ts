@@ -15,10 +15,10 @@ export const FourConnectedPuzzles = {
                 {type: "none", weight: 2}, {type: "wide", weight: 15}, {type: "tall", weight: 10},
                 {type: "irregular", weight: 3}, {type: "scattered", weight: 2},
             ];
-            let ruleCounts: {count: number, weight: number}[] = [ // rule counts in each sudoku separately
+            let variantCounts: {count: number, weight: number}[] = [ // variant counts in each sudoku separately
                 {count: 0, weight: 3}, {count: 1, weight: 14}, {count: 2, weight: 1},
             ];
-            let rules: [VariantName, number][] = [
+            let variants: [VariantName, number][] = [
                 ["skyscraper", 3], ["skyscraperVisible", 3], ["skyscraperFirstHidden", 1], ["xSkyscraperVisible", 3],
                 ["outsideSum", 3], ["outsideSumOfTwo", 3], ["outsideSumOfThree", 3], ["xSum", 3],
                 ["evenOddSum", 3], ["evenPlusOddSum", 3], ["firstPairOfSameParitySum", 3],
@@ -70,13 +70,13 @@ export const FourConnectedPuzzles = {
             let data: FourConnectDataType = {
                 regionTypes: [],
                 regionTypeWeights: [],
-                ruleCounts: [],
-                ruleCountWeights: [],
-                similarRuleTolerance: 0.3, // 1 means we don't care if rules repeat, 0 means that there must be no same rules, 0.3 by default
-                rules: [],
-                ruleWeights: [],
-                noRulesName: "normální",
-                incompatibleRules: [
+                variantCounts: [],
+                variantCountWeights: [],
+                similarVariantTolerance: 0.3, // 1 means we don't care if variants repeat, 0 means that there must be no same variants, 0.3 by default
+                variants: [],
+                variantWeights: [],
+                noVariantsName: "normální",
+                incompatibleVariants: [
                     [
                         "skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible",
                         "outsideSum", "outsideSumOfTwo", "outsideSumOfThree", "xSum", "evenOddSum", "evenPlusOddSum", "firstPairOfSameParitySum",
@@ -97,11 +97,11 @@ export const FourConnectedPuzzles = {
                     ], // similar rendering - orthogonal and quad + outskirt
 
                     ["diagonal", "antiking", "antiknight", "disparity"], // sudoku has hardly any solutions when together
-                    ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "skyscraperArrow"], // similar rules
-                    ["evenOrOdd", "evenAndOdd", "even", "odd"], // similar rules
-                    ["consecutive", "consecutiveLine"], // similar rules
-                    ["greaterThanOrEqual", "thermometer", "thermometerUnoriented", "upAndDown"], // similar rules
-                    ["killer", "killerRepeat", "sumArrow", "littleKiller"], // similar rules
+                    ["skyscraper", "skyscraperVisible", "skyscraperFirstHidden", "xSkyscraperVisible", "skyscraperArrow"], // similar variants
+                    ["evenOrOdd", "evenAndOdd", "even", "odd"], // similar variants
+                    ["consecutive", "consecutiveLine"], // similar variants
+                    ["greaterThanOrEqual", "thermometer", "thermometerUnoriented", "upAndDown"], // similar variants
+                    ["killer", "killerRepeat", "sumArrow", "littleKiller"], // similar variants
 
                     ["extraRegion", "clone", "killer", "killerRepeat", "japaneseArrowDiagonal", "japaneseArrowAllDirs", "detection"], // arrows collide with killer hints and with outskirt region
                     ["plusMinusLine", "starProduct"], // horizontal line is not much visible behind the star
@@ -127,7 +127,7 @@ export const FourConnectedPuzzles = {
                 glue: "",
                 checkForConnectionGlues: ["greaterThanOrEqual", "romanIntersection",
                     "sum", "difference", "sumOrDifference", "sumThenDifference", "product", "quotient"], // basically isForced === false && hintPos === null
-                removePriorities: {sudokuBinary: 1, insideRule: 2, outsideRule: 2, glueBinary: 1},
+                removePriorities: {sudokuBinary: 1, insideVariant: 2, outsideVariant: 2, glueBinary: 1},
                 sizeIncrease: [],
                 areas: [],
                 glueOrthogonals: [],
@@ -138,13 +138,13 @@ export const FourConnectedPuzzles = {
                 data.regionTypes.push(regions[i].type);
                 data.regionTypeWeights.push(regions[i].weight);
             }
-            for (let i = 0; i < ruleCounts.length; i++) {
-                data.ruleCounts.push(ruleCounts[i].count);
-                data.ruleCountWeights.push(ruleCounts[i].weight);
+            for (let i = 0; i < variantCounts.length; i++) {
+                data.variantCounts.push(variantCounts[i].count);
+                data.variantCountWeights.push(variantCounts[i].weight);
             }
-            for (let i = 0; i < rules.length; i++) {
-                data.rules.push(rules[i][0]);
-                data.ruleWeights.push(rules[i][1]);
+            for (let i = 0; i < variants.length; i++) {
+                data.variants.push(variants[i][0]);
+                data.variantWeights.push(variants[i][1]);
             }
             for (let i = 0; i < glues.length; i++) {
                 data.glues.push(glues[i][0]);
@@ -159,12 +159,12 @@ export const FourConnectedPuzzles = {
             for (let i = 0; i < 4; i++) {
                 sudokus.push({
                     regionType: ArrayUtils.getRandomElementWithWeights(data.regionTypes, data.regionTypeWeights),
-                    rules: [],
+                    variants: [],
                     y: 0,
                     x: 0,
                 });
             }
-            FourConnectedPuzzles.functions.setRulesAndSizeIncrease(sudokus, data);
+            FourConnectedPuzzles.functions.setVariantsAndSizeIncrease(sudokus, data);
 
             sudokus[0].y = data.sizeIncrease[0];
             sudokus[0].x = data.sizeIncrease[3];
@@ -178,66 +178,66 @@ export const FourConnectedPuzzles = {
             return sudokus;
         },
 
-        setRulesAndSizeIncrease(sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
+        setVariantsAndSizeIncrease(sudokus: FourConnectSudokuType[], data: FourConnectDataType): void {
             let tooSame = true;
-            let rulesToAdd: VariantName[][] = [[], [], [], []];
+            let variantsToAdd: VariantName[][] = [[], [], [], []];
             while (tooSame) {
                 data.sizeIncrease = [0, 0, 0, 0];
                 for (let i = 0; i < sudokus.length; i++) {
-                    let ruleCount = ArrayUtils.getRandomElementWithWeights(data.ruleCounts, data.ruleCountWeights);
-                    let areRulesCompatible: boolean[] = ArrayUtils.createArray1d(data.rules.length, true);
-                    rulesToAdd[i] = [];
-                    while (ruleCount > 0) {
-                        let possibleRules: string[] = [];
+                    let variantCount = ArrayUtils.getRandomElementWithWeights(data.variantCounts, data.variantCountWeights);
+                    let areVariantsCompatible: boolean[] = ArrayUtils.createArray1d(data.variants.length, true);
+                    variantsToAdd[i] = [];
+                    while (variantCount > 0) {
+                        let possibleVariants: string[] = [];
                         let possibleWeights: number[] = [];
-                        for (let j = 0; j < data.rules.length; j++) {
-                            if (areRulesCompatible[j]) {
-                                possibleRules.push(data.rules[j]);
-                                possibleWeights.push(data.ruleWeights[j]);
+                        for (let j = 0; j < data.variants.length; j++) {
+                            if (areVariantsCompatible[j]) {
+                                possibleVariants.push(data.variants[j]);
+                                possibleWeights.push(data.variantWeights[j]);
                             }
                         }
-                        if (possibleRules.length === 0) {
+                        if (possibleVariants.length === 0) {
                             break;
                         }
-                        let nextRule = ArrayUtils.getRandomElementWithWeights(possibleRules, possibleWeights);
-                        areRulesCompatible[data.rules.indexOf(nextRule)] = false;
-                        for (let j = 0; j < data.rules.length; j++) {
-                            if (areRulesCompatible[j]) {
-                                for (let k = 0; k < data.incompatibleRules.length; k++) {
-                                    if (data.incompatibleRules[k].indexOf(nextRule) !== -1 && data.incompatibleRules[k].indexOf(data.rules[j]) !== -1) {
-                                        areRulesCompatible[j] = false;
+                        let nextVariant = ArrayUtils.getRandomElementWithWeights(possibleVariants, possibleWeights);
+                        areVariantsCompatible[data.variants.indexOf(nextVariant)] = false;
+                        for (let j = 0; j < data.variants.length; j++) {
+                            if (areVariantsCompatible[j]) {
+                                for (let k = 0; k < data.incompatibleVariants.length; k++) {
+                                    if (data.incompatibleVariants[k].indexOf(nextVariant) !== -1 && data.incompatibleVariants[k].indexOf(data.variants[j]) !== -1) {
+                                        areVariantsCompatible[j] = false;
                                         break;
                                     }
                                 }
                             }
                         }
 
-                        rulesToAdd[i].push(nextRule);
-                        if (Variants.isOutside(nextRule)) {
+                        variantsToAdd[i].push(nextVariant);
+                        if (Variants.isOutside(nextVariant)) {
                             data.sizeIncrease[i] = 1;
                             data.sizeIncrease[(i + 3) % 4] = 1;
                         }
-                        ruleCount--;
+                        variantCount--;
                     }
                 }
 
                 let used = [];
                 let repeatedCount = 0;
                 for (let i = 0; i < sudokus.length; i++) {
-                    for (let j = 0; j < rulesToAdd[i].length; j++) {
-                        if (used.indexOf(rulesToAdd[i][j]) === -1) {
-                            used.push(rulesToAdd[i][j]);
+                    for (let j = 0; j < variantsToAdd[i].length; j++) {
+                        if (used.indexOf(variantsToAdd[i][j]) === -1) {
+                            used.push(variantsToAdd[i][j]);
                         } else {
                             repeatedCount++;
                         }
                     }
                 }
-                if (Math.random() < data.similarRuleTolerance**repeatedCount) {
+                if (Math.random() < data.similarVariantTolerance**repeatedCount) {
                     tooSame = false;
                 }
             }
             for (let i = 0; i < sudokus.length; i++) {
-                sudokus[i].rules = rulesToAdd[i];
+                sudokus[i].variants = variantsToAdd[i];
             }
         },
 
@@ -246,15 +246,15 @@ export const FourConnectedPuzzles = {
             let arrows = ["↖ ", "↗ ", "↘ ", "↙ "];
             for (let i = 0; i < sudokus.length; i++) {
                 sudokuName += arrows[i];
-                let rules = sudokus[i].rules;
-                if (rules.length === 0) {
-                    sudokuName += data.noRulesName;
+                let variants = sudokus[i].variants;
+                if (variants.length === 0) {
+                    sudokuName += data.noVariantsName;
                 }
-                for (let j = 0; j < rules.length; j++) {
+                for (let j = 0; j < variants.length; j++) {
                     if (j !== 0) {
                         sudokuName += " + ";
                     }
-                    sudokuName += Variants.translate(rules[j], "cz");
+                    sudokuName += Variants.translate(variants[j], "cz");
                 }
                 sudokuName += " ・ ";
             }
@@ -300,23 +300,23 @@ export const FourConnectedPuzzles = {
                     return [sudoku, false];
                 }
 
-                for (let j = 0; j < oneSudoku.rules.length; j++) {
-                    let nextRule: any = oneSudoku.rules[j];
-                    let noGivens = Variants.canHaveNoGivens(nextRule);
-                    if (Variants.isOutside(nextRule)) {
+                for (let j = 0; j < oneSudoku.variants.length; j++) {
+                    let nextVariant: any = oneSudoku.variants[j];
+                    let noGivens = Variants.canHaveNoGivens(nextVariant);
+                    if (Variants.isOutside(nextVariant)) {
                         let outsideDirs = [RegionUtils.UP, RegionUtils.RIGHT, RegionUtils.DOWN, RegionUtils.LEFT];
                         let dirs = outsideDirs[i] | outsideDirs[(i + 3) % 4];
-                        sudoku = Variants.add(sudoku, nextRule, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: dirs, noGivens, areForced: false, removePriority: data.removePriorities.outsideRule});
+                        sudoku = Variants.add(sudoku, nextVariant, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, hasHintPos: false, directions: dirs, noGivens, areForced: false, removePriority: data.removePriorities.outsideVariant});
                     } else {
-                        if (!Variants.isInside(nextRule)) {
-                            throw new SudokuError("InvalidArgument", "FourConnectedPuzzles.functions.tryBuildEachSudoku", "Invalid variant name: " + nextRule);
+                        if (!Variants.isInside(nextVariant)) {
+                            throw new SudokuError("InvalidArgument", "FourConnectedPuzzles.functions.tryBuildEachSudoku", "Invalid variant name: " + nextVariant);
                         }
-                        sudoku = Variants.add(sudoku, nextRule, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, noGivens, removePriority: data.removePriorities.insideRule});
+                        sudoku = Variants.add(sudoku, nextVariant, {area, height: 6, width: 6, normalRegions, digitsRepeat: false, noGivens, removePriority: data.removePriorities.insideVariant});
                     }
-                    if ( !sudoku.hasSolution && Variants.requiresSolution(nextRule)) {
+                    if ( !sudoku.hasSolution && Variants.requiresSolution(nextVariant)) {
                         return [sudoku, false];
                     }
-                    if ( !sudoku.hasTask && Variants.requiresTask(nextRule)) {
+                    if ( !sudoku.hasTask && Variants.requiresTask(nextVariant)) {
                         return [sudoku, false];
                     }
                 }
@@ -420,11 +420,11 @@ export const FourConnectedPuzzles = {
         sudoku = _this.tryBuildGlue(sudoku, sudokus, data);
 
         if (sudoku.hasTask) {
-            let rules: VariantName[] = [];
+            let variants: VariantName[] = [];
             for (let i = 0; i < sudokus.length; i++) {
-                rules = rules.concat(sudokus[i].rules);
+                variants = variants.concat(sudokus[i].variants);
             }
-            sudoku.renderMargin = SudokuUtils.getRenderMarginsForRules(sudoku, rules);
+            sudoku.renderMargin = SudokuUtils.getRenderMarginsForVariants(sudoku, variants);
             return sudoku;
         }
         return null;

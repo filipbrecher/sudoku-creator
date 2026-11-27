@@ -88,7 +88,7 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
             case "skyscraper":
                 sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
                 for (let i = 0; i < 4; i++) {
-                    if (sudokus[i].rules.indexOf("nonconsecutive") !== -1) {
+                    if (sudokus[i].variants.indexOf("nonconsecutive") !== -1) {
                         sudoku.updateBoardPreset("fullBinary", hints[i], 0b1111);
                     }
                 }

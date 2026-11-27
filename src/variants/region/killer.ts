@@ -6,7 +6,7 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
 import { InsideVariant, OutsideContext, Variant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
-function killerVariant(rule: "killer" | "killerRepeat"): InsideVariant["add"] {
+function killerVariant(name: "killer" | "killerRepeat"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
         let regions: number[][] = [];
@@ -26,7 +26,7 @@ function killerVariant(rule: "killer" | "killerRepeat"): InsideVariant["add"] {
                     sudoku,
                     normalRegions,
                     digitsRepeat,
-                    rule === "killerRepeat",
+                    name === "killerRepeat",
                     Killer.solve,
                     Killer.solveDigitsRepeat,
                     regions,

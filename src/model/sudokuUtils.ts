@@ -151,7 +151,7 @@ export class SudokuUtils {
     }
 
     public static getRenderMargins(sudoku: Sudoku): [number, number, number, number] {
-        let displayFunction: ClueDisplay = Display.line.displayIncreaseMarginRule;
+        let displayFunction: ClueDisplay = Display.line.displayIncreaseMargin;
         let margins: [number, number, number, number] = [0, 0, 0, 0];
         for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
             if ( !sudoku.task.cluesArePresent[i]) {
@@ -163,7 +163,7 @@ export class SudokuUtils {
             }
             if (displayFunction === clue._display) {
                 if (clue.region.length < 2) {
-                    throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "Can't use getRenderMarginsForRule function when some of the clue regions' lengths are smaller than 2.");
+                    throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "Some of the clue regions' lengths are smaller than 2.");
                 }
                 let dirs: number[];
                 switch (clue.region[0] - clue.region[1]) {
@@ -176,7 +176,7 @@ export class SudokuUtils {
                     case sudoku.width + 1: dirs = [1, 2]; break;
                     case sudoku.width - 1: dirs = [2, 3]; break;
                     default:
-                        throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "Can't use getRenderMarginsForRule function with Clue that has region which first two cells are not neighboring (in 8 dirs).");
+                        throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "A clue has a region whose first two cells are not neighboring (in 8 dirs).");
                 }
                 let isDiagonal = dirs.length === 2;
                 let hint = <Hint>sudoku.task.hints[i];
@@ -233,15 +233,15 @@ export class SudokuUtils {
         return margins;
     }
 
-    public static getRenderMarginsForRules(sudoku: Sudoku, rules: VariantName[]): [number, number, number, number] {
+    public static getRenderMarginsForVariants(sudoku: Sudoku, variants: VariantName[]): [number, number, number, number] {
         let margins: [number, number, number, number] = [0, 0, 0, 0];
-        let hasIncreaseMarginRule = false;
-        for (let i = 0; i < rules.length; i++) {
-            if (Variants.increasesMargin(rules[i])) {
-                hasIncreaseMarginRule = true;
+        let hasIncreaseMarginVariant = false;
+        for (let i = 0; i < variants.length; i++) {
+            if (Variants.increasesMargin(variants[i])) {
+                hasIncreaseMarginVariant = true;
             }
         }
-        if (hasIncreaseMarginRule) {
+        if (hasIncreaseMarginVariant) {
             return SudokuUtils.getRenderMargins(sudoku);
         }
         return margins;
@@ -366,9 +366,9 @@ export class SudokuUtils {
         return [];
     }
 
-    // Adds anti rules only if both cells of the pair are not in the same normal region, otherwise it makes no sense.
+    // Adds anti pairs only if both cells of the pair are not in the same normal region, otherwise it makes no sense.
     // Also, if digits can repeat in normal regions, it will add the pairs everywhere.
-    public static addAntiRulePairs(
+    public static addAntiPairs(
         sudoku: Sudoku,
         normalRegions: number[][] | null,
         digitsRepeatInNormalRegions: boolean,
@@ -383,7 +383,7 @@ export class SudokuUtils {
                 isForced: true,
             });
         } else if (normalRegions === null) {
-            throw new SudokuError("InvalidArgument", "SudokuUtils.addAntiRulePairs", "Can't add anti rule pairs where digits don't repeat if we don't know normal regions");
+            throw new SudokuError("InvalidArgument", "SudokuUtils.addAntiPairs", "Can't add anti pairs where digits don't repeat if we don't know normal regions");
         } else {
             for (let i = 0; i < pairs.length; i++) {
                 let pair = pairs[i];
@@ -410,13 +410,13 @@ export class SudokuUtils {
         return sudoku;
     }
 
-    // RULE WITH SOLVE AND SOLVE_DIGITS_REPEAT
+    // CONSTRAINT WITH SOLVE AND SOLVE_DIGITS_REPEAT
 
-    // if we want to add clues with a rule that has two variants where in one the digits do repeat and in the other one
+    // if we want to add clues with a constraint that has two variants where in one the digits do repeat and in the other one
     // they do not, but we want to add clues that can be in two different normal regions.
-    // So if we want a rule that solves for repeating digits, we want to add solve where digits do not repeat in
-    // cases where the region is a subregion of a normal region. And the other way around - if we want to add a rule
-    // where the digits can't repeat(and it is not default), we must also add custom clues with a normal rule with
+    // So if we want a constraint that solves for repeating digits, we want to add solve where digits do not repeat in
+    // cases where the region is a subregion of a normal region. And the other way around - if we want to add a constraint
+    // where the digits can't repeat(and it is not default), we must also add custom clues with a normal constraint with
     // the same region set to isDefault = true;
     // This is mainly useful for: diagonal_orthogonal, killer
     // normal regions should be sorted
