@@ -58,7 +58,7 @@ export function lowerUpperEstimate(size: number, regionType: NormalRegionType, s
         for (let i = 0; i < size**2; i++) {
             let startId = lastAreaStartId - size**2 + i;
             let region = ArrayUtils.createArray1dIncremented(size + 1, startId, -1 * size**2);
-            sudoku.addCustomDisplay(Display.custom.variations.lowerUpperEstimate.displayLimitHints, region, [isUpper]);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.lowerUpperEstimate.displayLimitHints, region, [isUpper]);
         }
     }
 

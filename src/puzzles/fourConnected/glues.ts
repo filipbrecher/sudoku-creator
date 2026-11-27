@@ -171,8 +171,8 @@ export const Glues = {
             isDefault: true,
             isForced: true,
         })
-        sudoku.addCustomDisplays(Display.custom.variations.stretched.displayOctagonSquareOutline, [onlyRegions[0], onlyRegions[3], onlyRegions[4]]);
-        sudoku.addCustomDisplays(Display.custom.variations.stretched.displaySquareOutline, [onlyRegions[1], onlyRegions[2], onlyRegions[5]]);
+        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displayOctagonSquareOutline, [onlyRegions[0], onlyRegions[3], onlyRegions[4]]);
+        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displaySquareOutline, [onlyRegions[1], onlyRegions[2], onlyRegions[5]]);
     },
 
     stretchedDiagonal({sudoku, sudokus}: GlueContext): void {
@@ -202,8 +202,8 @@ export const Glues = {
             isForced: true,
         })
         sudoku.updateBoardPreset("fullBinary", area, 63);
-        sudoku.addCustomDisplays(Display.custom.variations.stretched.displayOctagonSquareOutline, [diagonalRegs[0], diagonalRegs[3], diagonalRegs[4]]);
-        sudoku.addCustomDisplays(Display.custom.variations.stretched.displaySquareOutline, [diagonalRegs[1], diagonalRegs[2], diagonalRegs[5]]);
+        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displayOctagonSquareOutline, [diagonalRegs[0], diagonalRegs[3], diagonalRegs[4]]);
+        sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displaySquareOutline, [diagonalRegs[1], diagonalRegs[2], diagonalRegs[5]]);
     },
 
     skyscraper: onOutsideLines("skyscraper"),

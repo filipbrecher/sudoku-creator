@@ -210,7 +210,7 @@ export class Display {
     }
 
     public static custom = {
-        variations: {
+        fourConnected: {
             stretched: {
                 displayOctagonSquareOutline(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     for (let i = 0; i < region.length; i++) {
@@ -227,6 +227,8 @@ export class Display {
                     }
                 },
             },
+        },
+        nonstandard: {
             inAndOut: {
                 displayHintsWithArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                     Outside.display(frame, region, hintValues, hintPos);

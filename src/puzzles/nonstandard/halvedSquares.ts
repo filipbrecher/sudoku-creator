@@ -59,7 +59,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             diagonals = [0, 2, 5, 7, 8, 10, 13, 15];
-            sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.halvedSquares.displayDiagonals, diagonals);
 
             sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
             sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, diagonals, [Style.TOP_LEFT, 0]);
@@ -117,7 +117,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addCustomDisplay(Display.border.displayArea, visibleArea);
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             diagonals = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19, 21, 23, 24, 26, 28, 31, 33, 35];
-            sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.halvedSquares.displayDiagonals, diagonals);
 
             sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
             sudoku.addBinaryDisplay(Display.binary.halvedSquares.displayByDirAndAbovePos, diagonals, [Style.TOP_LEFT, 0]);
@@ -184,7 +184,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             diagonals = [0, 2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 25, 27, 29, 31,
                 32, 34, 36, 38, 41, 43, 45, 47, 48, 50, 52, 54, 57, 59, 61, 63];
-            sudoku.addCustomDisplay(Display.custom.variations.halvedSquares.displayDiagonals, diagonals);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.halvedSquares.displayDiagonals, diagonals);
 
             let normalDisplay = [1, 3, 5, 7, 8, 10, 12, 14, 17, 19, 21, 23, 24, 26, 28, 30,
                 33, 35, 37, 39, 40, 42, 44, 46, 49, 51, 53, 55, 56, 58, 60, 62];

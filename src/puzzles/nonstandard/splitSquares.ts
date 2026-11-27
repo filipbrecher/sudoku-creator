@@ -53,8 +53,8 @@ export function splitSquares(size: 4 | 6): Sudoku {
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             horizontalLines = [0, 2, 8, 10];
             verticalLines = [5, 7, 13, 15];
-            sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
-            sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayHorizontalLine, horizontalLines);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayVerticalLine, verticalLines);
 
             sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 4, 6, 9, 11, 12, 14]);
             sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, horizontalLines, [Style.TOP, 0]);
@@ -108,8 +108,8 @@ export function splitSquares(size: 4 | 6): Sudoku {
             sudoku.addCustomDisplays(Normal.display, visibleRegs);
             horizontalLines = [0, 2, 4, 12, 14, 16, 24, 26, 28];
             verticalLines = [7, 9, 11, 19, 21, 23, 31, 33, 35];
-            sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
-            sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayHorizontalLine, horizontalLines);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayVerticalLine, verticalLines);
 
             sudoku.addBinaryDisplay(Display.binary.default.display, [1, 3, 5, 6, 8, 10, 13, 15, 17, 18, 20, 22, 25, 27, 29, 30, 32, 34]);
             sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, horizontalLines, [Style.TOP, 0]);
@@ -219,8 +219,8 @@ export function splitSquaresEverywhere(size: 4 | 6): Sudoku {
             rightAbove.push(i + size**2);
         }
     }
-    sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayHorizontalLine, horizontalLines);
-    sudoku.addCustomDisplay(Display.custom.variations.splitSquares.displayVerticalLine, verticalLines);
+    sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayHorizontalLine, horizontalLines);
+    sudoku.addCustomDisplay(Display.custom.nonstandard.splitSquares.displayVerticalLine, verticalLines);
 
     sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, horizontalLines, [Style.TOP, 0]);
     sudoku.addBinaryDisplay(Display.binary.splitSquares.displayByDirAndAbovePos, verticalLines, [Style.LEFT, 0]);

@@ -49,7 +49,7 @@ export function inAndOut(): Sudoku {
         let outsideRegs = RegionUtils.getGridlinesForArea(region, sudoku.width, RegionUtils.RIGHT | RegionUtils.DOWN);
         sudoku.addClues(outsideRegs, {
             solve: Outside.solve,
-            display: Display.custom.variations.inAndOut.displayHintsWithArrow,
+            display: Display.custom.nonstandard.inAndOut.displayHintsWithArrow,
             isDefault: false,
             isForced: false,
             hasHint: true,

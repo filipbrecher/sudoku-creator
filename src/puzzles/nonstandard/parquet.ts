@@ -71,8 +71,8 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
 
             topLeftDiagonal = [10, 25];
             bottomLeftDiagonal = [7, 28];
-            sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-            sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
             // add binary displays
             big = [0, 4, 7, 9, 19, 21, 24, 28];
@@ -153,13 +153,13 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             normal = [3, 4, 16, 17, 22, 23, 24, 25, 30, 31, 43, 44, 51, 52, 64, 65, 70, 71];
             let rightBorder = [0, 8, 6, 14, 32, 40, 38, 46, 48, 56, 54, 62];
             sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
-            sudoku.addCustomDisplay(Display.custom.variations.parquet.displayRightBorderNormal, rightBorder);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayRightBorderNormal, rightBorder);
 
 
             topLeftDiagonal = [13, 34, 61];
             bottomLeftDiagonal = [10, 37, 58];
-            sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-            sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
             // add binary displays
             let bottom = [0, 7, 32, 39, 48, 55];
@@ -270,8 +270,8 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
 
             topLeftDiagonal = [18, 29, 62, 73, 70, 81, 114, 125];
             bottomLeftDiagonal = [13, 26, 21, 34, 65, 78, 109, 122, 117, 130];
-            sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-            sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+            sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
             // add binary displays
             big = [
@@ -387,12 +387,12 @@ export function parquetOther66(hintsInBig: boolean = false): Sudoku {
         [104, 116, 129, 141],
     ];
     sudoku.addCustomDisplay(Display.border.displayNormalBorders, normal);
-    sudoku.addCustomDisplays(Display.custom.variations.parquet.displayLightningStrike, normalS);
+    sudoku.addCustomDisplays(Display.custom.nonstandard.parquet.displayLightningStrike, normalS);
 
     let topLeftDiagonal = [13, 28, 67, 82, 109, 124];
     let bottomLeftDiagonal = [22, 31, 64, 73, 118, 127];
-    sudoku.addCustomDisplay(Display.custom.variations.parquet.displayTopLeftDiagonal, topLeftDiagonal);
-    sudoku.addCustomDisplay(Display.custom.variations.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
+    sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayTopLeftDiagonal, topLeftDiagonal);
+    sudoku.addCustomDisplay(Display.custom.nonstandard.parquet.displayBottomLeftDiagonal, bottomLeftDiagonal);
 
     // add binary displays
     let bigDown = [2, 9, 27, 32, 51, 56, 74, 81, 98, 105, 123, 128];
