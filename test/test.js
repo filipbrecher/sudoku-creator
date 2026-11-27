@@ -112,14 +112,23 @@ function snapshotSudoku(sudoku) {
     };
 }
 
+// JSON with the fields of every object sorted, to compare values whatever the order of their fields
+function canonical(value) {
+    return JSON.stringify(value, (key, v) => v !== null && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+}
+
 // every built sudoku must survive saving and loading: the loaded sudoku saves to the same file and has the same
 // solution, task and render margin; returns what differs, or null
 function roundTrip(scope, sudoku) {
     try {
         const file = scope.PuzzleFiles.save(sudoku);
-        const text = JSON.stringify(file);
-        const loaded = scope.PuzzleFiles.load(JSON.parse(text));
-        if (JSON.stringify(scope.PuzzleFiles.save(loaded)) !== text) {
+        const text = scope.PuzzleFiles.write(file);
+        if (canonical(scope.PuzzleFiles.read(text)) !== canonical(file)) {
+            return "reading the written file doesn't give the same file";
+        }
+        const loaded = scope.PuzzleFiles.load(scope.PuzzleFiles.read(text));
+        if (scope.PuzzleFiles.write(scope.PuzzleFiles.save(loaded)) !== text) {
             return "the loaded sudoku saves to a different file";
         }
         if (JSON.stringify(snapshotSudoku(loaded)) !== JSON.stringify(snapshotSudoku(sudoku))) {

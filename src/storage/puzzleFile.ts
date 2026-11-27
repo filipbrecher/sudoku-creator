@@ -1,4 +1,3 @@
-import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
 import { SudokuError } from "../errors.js";
 import { Hint } from "../model/hint.js";
@@ -8,11 +7,14 @@ import { SudokuUtils } from "../model/sudokuUtils.js";
 import { BinaryDisplay, ClueDisplay, ClueSolve, HintValues } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
+import { puzzleDefaults } from "./puzzleDefaults.js";
 import { DisplayNames, NumberDisplayNames, SolveNames } from "./registry.js";
 
 // The puzzle file: a puzzle's definition (the grid, its clues and what the builder should aim for), and optionally
-// its solution and its task. Everything is listed in full: one entry per cell or per clue, numbers as plain lists
-// (never ranges), and functions by their names in the registry.
+// its solution and its task. Numbers are plain lists (never ranges), and functions are named by the registry.
+// PuzzleFile is the full form used in the code (one entry per cell or per clue, every field); the text of a file
+// (PuzzleFiles.write and read) leaves out the fields with their default value (see puzzleDefaults.ts) and writes a
+// list whose entries are all the same as that single value.
 //   definition only: can be built (a solution, then a task)
 //   definition and solution: a new task can be built from the solution
 //   definition, solution and task: a finished puzzle
@@ -64,7 +66,7 @@ export type PuzzleDefinition = {
             numbers: {min: number | null, max: number | null},
             clues: {min: number | null, max: number | null},
         },
-        tries?: {solution: number, taskPerSolution: number, task: number}, // the builder's defaults if left out
+        tries: {solution: number, taskPerSolution: number, task: number},
     },
 };
 
@@ -165,13 +167,9 @@ export class PuzzleFiles {
                     numbers: {...sudoku.givens.binaries},
                     clues: {...sudoku.givens.clues},
                 },
+                tries: {...sudoku.builderTries},
             },
         };
-        const tries = sudoku.builderTries;
-        const defaults = Builder.defaultTries;
-        if (tries.solution !== defaults.SOLUTION || tries.taskPerSolution !== defaults.TASK_PER_SOLUTION || tries.task !== defaults.TASK) {
-            definition.build.tries = {...tries};
-        }
 
         const file: PuzzleFile = {
             format: PUZZLE_FORMAT,
@@ -240,9 +238,7 @@ export class PuzzleFiles {
         sudoku.updateRequire(build.require);
         sudoku.updateGivens("binaries", build.givens.numbers.min, build.givens.numbers.max);
         sudoku.updateGivens("clues", build.givens.clues.min, build.givens.clues.max);
-        if (build.tries !== undefined) {
-            sudoku.updateBuilderTries(build.tries.solution, build.tries.taskPerSolution, build.tries.task);
-        }
+        sudoku.updateBuilderTries(build.tries.solution, build.tries.taskPerSolution, build.tries.task);
 
         if (file.solution !== undefined) {
             sudoku.solution = PuzzleFiles.loadState(sudoku, file.solution);
@@ -259,6 +255,64 @@ export class PuzzleFiles {
             sudoku.setRenderMargin(SudokuUtils.getRenderMargins(sudoku));
         }
         return sudoku;
+    }
+
+    // the text of a puzzle file: fields with their default value are left out, a per-cell or per-clue list whose
+    // entries are all the same is written as that value, a clue or display takes one line, and a per-cell list one
+    // line per row of the grid
+    public static write(file: PuzzleFile): string {
+        const defaults = puzzleDefaults(file.version);
+        const cellCount = file.definition.height * file.definition.width;
+        const compact: any = JSON.parse(JSON.stringify(file));
+        const definition = compact.definition;
+        for (const key of PER_CELL_DEFINITION_LISTS) {
+            definition[key] = compactList(definition[key]);
+        }
+        definition.clues = definition.clues.map((clue: any) => withoutDefaults(clue, defaults.clue));
+        definition.displays = definition.displays.map((display: any) => withoutDefaults(display, defaults.display));
+        definition.numberDisplays = definition.numberDisplays.map((display: any) => withoutDefaults(display, defaults.display));
+        compact.definition = withoutDefaults(definition, defaults.definition);
+        for (const part of ["solution", "task"]) {
+            if (compact[part] !== undefined) {
+                for (const key of Object.keys(compact[part])) {
+                    compact[part][key] = compactList(compact[part][key]);
+                }
+            }
+        }
+        const top = withoutDefaults(compact, defaults.file);
+        return format(top, "", [], file.definition.width, cellCount) + "\n";
+    }
+
+    // the full form of the text of a puzzle file (see write)
+    public static read(text: string): PuzzleFile {
+        const file: any = JSON.parse(text);
+        if (file === null || typeof file !== "object" || file.format !== PUZZLE_FORMAT) {
+            throw new SudokuError("InvalidArgument", "PuzzleFiles.read", "Not a puzzle file.");
+        }
+        if (typeof file.version !== "number" || file.version > PUZZLE_VERSION) {
+            throw new SudokuError("InvalidArgument", "PuzzleFiles.read", `Unsupported puzzle file version: ${file.version}`);
+        }
+        const defaults = puzzleDefaults(file.version);
+        const full: any = withDefaults(file, defaults.file);
+        const definition = full.definition = withDefaults(full.definition, defaults.definition);
+        const cellCount = definition.height * definition.width;
+        definition.cells = expandList(definition.cells, cellCount, true, "definition.cells");
+        definition.fixed = expandList(definition.fixed, cellCount, true, "definition.fixed");
+        definition.taskCells = expandList(definition.taskCells, cellCount, false, "definition.taskCells");
+        definition.removePriority = expandList(definition.removePriority, cellCount, false, "definition.removePriority");
+        definition.clues = definition.clues.map((clue: any) => withDefaults(clue, defaults.clue));
+        definition.displays = definition.displays.map((display: any) => withDefaults(display, defaults.display));
+        definition.numberDisplays = definition.numberDisplays.map((display: any) => withDefaults(display, defaults.display));
+        const clueCount = definition.clues.length;
+        for (const part of ["solution", "task"]) {
+            const state = full[part];
+            if (state !== undefined) {
+                state.numbers = expandList(state.numbers, cellCount, false, part + ".numbers");
+                state.clues = expandList(state.clues, clueCount, false, part + ".clues");
+                state.hints = expandList(state.hints, clueCount, true, part + ".hints");
+            }
+        }
+        return full;
     }
 
     // isTask: an empty cell (all its numbers possible) is saved as null
@@ -306,4 +360,101 @@ export class PuzzleFiles {
         const hints = sudoku.clues.map((clue, i) => saved.clues[i] && clue.hasHint ? new Hint(clue.hintIsSavedInBoard, saved.hints[i]) : null);
         return new State(sudoku, board, [...saved.clues], hints);
     }
+}
+
+const PER_CELL_DEFINITION_LISTS = ["cells", "fixed", "taskCells", "removePriority"];
+
+function same(a: unknown, b: unknown): boolean {
+    return JSON.stringify(a) === JSON.stringify(b);
+}
+
+// a list whose entries are all the same becomes that entry
+function compactList(list: unknown[]): unknown {
+    return list.length > 0 && list.every(entry => same(entry, list[0])) ? list[0] : list;
+}
+
+// the list of count entries that value stands for: the list itself, or one value for every entry. When an entry can
+// itself be a list (entryIsList), the value is the whole list only if its entries are lists or null.
+function expandList(value: unknown, count: number, entryIsList: boolean, what: string): unknown[] {
+    const isWholeList = Array.isArray(value) && ( !entryIsList || value.every(entry => entry === null || Array.isArray(entry)));
+    if ( !isWholeList) {
+        return Array.from({length: count}, () => JSON.parse(JSON.stringify(value)));
+    }
+    if ((<unknown[]>value).length !== count) {
+        throw new SudokuError("InvalidArgument", "PuzzleFiles.read", `${what} must have ${count} entries or be a single value.`);
+    }
+    return <unknown[]>value;
+}
+
+function isPlainObject(value: unknown): value is {[key: string]: unknown} {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// the fields that differ from their defaults; an object default with fields (e.g. build.givens) is compared field by field
+function withoutDefaults(value: {[key: string]: any}, defaults: {[key: string]: any}): {[key: string]: any} {
+    const result: {[key: string]: any} = {};
+    for (const key of Object.keys(value)) {
+        if ( !(key in defaults)) {
+            result[key] = value[key];
+        } else if (isPlainObject(defaults[key]) && Object.keys(defaults[key]).length > 0 && isPlainObject(value[key])) {
+            const rest = withoutDefaults(value[key], defaults[key]);
+            if (Object.keys(rest).length > 0) {
+                result[key] = rest;
+            }
+        } else if ( !same(value[key], defaults[key])) {
+            result[key] = value[key];
+        }
+    }
+    return result;
+}
+
+// the value with its missing fields taken from the defaults
+function withDefaults(value: {[key: string]: any}, defaults: {[key: string]: any}): {[key: string]: any} {
+    const result: {[key: string]: any} = {...value};
+    for (const key of Object.keys(defaults)) {
+        if ( !(key in result)) {
+            result[key] = JSON.parse(JSON.stringify(defaults[key]));
+        } else if (isPlainObject(defaults[key]) && Object.keys(defaults[key]).length > 0 && isPlainObject(result[key])) {
+            result[key] = withDefaults(result[key], defaults[key]);
+        }
+    }
+    return result;
+}
+
+// JSON on one line, with spaces after commas and colons
+function inline(value: unknown): string {
+    if (Array.isArray(value)) {
+        return "[" + value.map(inline).join(", ") + "]";
+    }
+    if (isPlainObject(value)) {
+        return "{" + Object.keys(value).map(key => JSON.stringify(key) + ": " + inline(value[key])).join(", ") + "}";
+    }
+    return JSON.stringify(value);
+}
+
+const ONE_PER_LINE = ["clues", "displays", "numberDisplays"];
+const PER_CELL = ["cells", "fixed", "taskCells", "removePriority", "numbers"];
+
+// an indented object, with the lists written as described in PuzzleFiles.write
+function format(value: unknown, indent: string, path: string[], width: number, cellCount: number): string {
+    const key = path[path.length - 1];
+    const inner = indent + "  ";
+    if (Array.isArray(value)) {
+        if (ONE_PER_LINE.includes(key) && path[path.length - 2] === "definition" && value.length > 0) {
+            return "[\n" + value.map(entry => inner + inline(entry)).join(",\n") + "\n" + indent + "]";
+        }
+        if (PER_CELL.includes(key) && value.length === cellCount && cellCount > width) {
+            const rows: string[] = [];
+            for (let i = 0; i < value.length; i += width) {
+                rows.push(inner + value.slice(i, i + width).map(inline).join(", "));
+            }
+            return "[\n" + rows.join(",\n") + "\n" + indent + "]";
+        }
+        return inline(value);
+    }
+    if (isPlainObject(value) && Object.keys(value).length > 0 && key !== "levels" && key !== "scope") {
+        const fields = Object.keys(value).map(field => inner + JSON.stringify(field) + ": " + format(value[field], inner, path.concat(field), width, cellCount));
+        return "{\n" + fields.join(",\n") + "\n" + indent + "}";
+    }
+    return inline(value);
 }
