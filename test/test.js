@@ -7,6 +7,8 @@
 //   npm run test:update         compile, then write the current results of all cases into test/golden.json
 //   node test/test.js <text>    only run the cases whose code contains <text>
 //
+// Every built sudoku is also saved to a puzzle file and loaded back, which must give the same sudoku (see roundTrip).
+//
 // Options: --slow (include the slow cases), --update, --verbose (list every case), --jobs N (cases run in
 // parallel, default: one per CPU core). Every case resets the seed, so the results don't depend on --jobs;
 // a case can start from another seed with seed(n), e.g. "(seed(3), Puzzles.fourConnected.random6666(\"kropki\"))".
@@ -110,10 +112,33 @@ function snapshotSudoku(sudoku) {
     };
 }
 
+// every built sudoku must survive saving and loading: the loaded sudoku saves to the same file and has the same
+// solution, task and render margin; returns what differs, or null
+function roundTrip(scope, sudoku) {
+    try {
+        const file = scope.PuzzleFiles.save(sudoku);
+        const text = JSON.stringify(file);
+        const loaded = scope.PuzzleFiles.load(JSON.parse(text));
+        if (JSON.stringify(scope.PuzzleFiles.save(loaded)) !== text) {
+            return "the loaded sudoku saves to a different file";
+        }
+        if (JSON.stringify(snapshotSudoku(loaded)) !== JSON.stringify(snapshotSudoku(sudoku))) {
+            return "the loaded sudoku has a different solution or task";
+        }
+        if (sudoku.hasTask && JSON.stringify(loaded.renderMargin) !== JSON.stringify(sudoku.renderMargin ?? [0, 0, 0, 0])) {
+            return `the render margin differs: ${JSON.stringify(sudoku.renderMargin)} -> ${JSON.stringify(loaded.renderMargin)}`;
+        }
+        return null;
+    } catch (error) {
+        return String(error);
+    }
+}
+
 function runCase(scope, code) {
     reset(1);
     const start = performance.now();
     let snapshot;
+    let roundTripError = null;
     try {
         // a case can call seed(n) to start from another random seed, e.g. "(seed(3), Puzzles.x())"
         const caseScope = {...scope, seed: seedRandom};
@@ -123,6 +148,9 @@ function runCase(scope, code) {
             sudokus.push(result);
         }
         snapshot = {sudokus: sudokus.map(snapshotSudoku)};
+        for (const sudoku of sudokus) {
+            roundTripError ??= roundTrip(scope, sudoku);
+        }
     } catch (error) {
         snapshot = {error: String(error)};
     }
@@ -131,6 +159,7 @@ function runCase(scope, code) {
         puzzles: snapshot.sudokus ? snapshot.sudokus.length : 0,
         built: snapshot.sudokus ? snapshot.sudokus.filter(sudoku => sudoku.hasTask).length : 0,
         error: snapshot.error,
+        roundTripError,
         ms: Math.round(performance.now() - start),
     };
 }
@@ -166,7 +195,7 @@ async function main() {
 
     const results = new Array(selected.length);
     const running = new Map(); // worker -> {code, start}
-    let next = 0, done = 0, changed = 0, added = 0;
+    let next = 0, done = 0, changed = 0, added = 0, notSaved = 0;
     const totalStart = Date.now();
     const interactive = process.stdout.isTTY;
 
@@ -208,6 +237,10 @@ async function main() {
             status = "CHANGED";
             changed++;
         }
+        if (result.roundTripError) {
+            notSaved++;
+            print(`SAVE     ${code}  (${result.roundTripError.slice(0, 200)})`);
+        }
         if (status !== "ok" || verbose) {
             const details = result.error ? `error: ${result.error.slice(0, 100)}` : `${result.built}/${result.puzzles} built`;
             print(`${status.padEnd(8)} ${String(result.ms).padStart(6)} ms  ${code}  (${details})`);
@@ -236,7 +269,10 @@ async function main() {
         }
         const unchanged = selected.length - changed - added;
         console.log(`${unchanged} unchanged, ${changed} changed, ${added} without a golden result, in ${seconds} s (${jobs} jobs).`);
-        if (changed > 0 || added > 0) {
+        if (notSaved > 0) {
+            console.log(`${notSaved} cases don't load back the same from a puzzle file (SAVE above).`);
+        }
+        if (changed > 0 || added > 0 || notSaved > 0) {
             process.exitCode = 1;
         }
     }

@@ -4,9 +4,9 @@ import { Frame } from "./frame.js";
 
 // A display that draws something over a region of the sudoku (e.g. a grey background), not tied to a clue.
 export class CustomDisplay {
-    private displayFunction: ClueDisplay;
-    private region: number[]; // cellIds
-    private parameters: any[] | null; // any must not be null
+    public readonly displayFunction: ClueDisplay;
+    public readonly region: number[]; // cellIds
+    public readonly parameters: any[] | null; // any must not be null
 
     constructor(
         display: ClueDisplay,

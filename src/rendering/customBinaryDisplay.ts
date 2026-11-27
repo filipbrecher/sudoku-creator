@@ -4,9 +4,9 @@ import { Square } from "./square.js";
 
 // A display that replaces how the numbers of some cells are drawn (e.g. symbols instead of numbers).
 export class CustomBinaryDisplay {
-    private displayFunction: BinaryDisplay;
-    private region: number[]; // cellIds
-    private parameters: any[] | null; // any must not be null
+    public readonly displayFunction: BinaryDisplay;
+    public readonly region: number[]; // cellIds
+    public readonly parameters: any[] | null; // any must not be null
 
     constructor(
         display: BinaryDisplay,
