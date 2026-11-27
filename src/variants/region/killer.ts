@@ -4,23 +4,18 @@ import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
-import { InsideVariant, OutsideContext, Variant, VariantContext, emptyClueRegions } from "../variant.js";
+import { InsideVariant, OutsideContext, Variant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 function killerVariant(rule: "killer" | "killerRepeat"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
-        let copy: Sudoku;
         let regions: number[][] = [];
-        let triesLeft;
         sudoku.updateBuilderTries(5, 2, 10);
         if (noGivens) {
             sudoku.updateBuilderTries(5, 1, 5);
         }
-        sudoku.hasTask = false;
-        copy = sudoku.deepcopy();
-        triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
-        while ( !sudoku.hasTask && triesLeft > 0) {
-            sudoku = copy.deepcopy();
+        let succeeded: boolean;
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "task", "killer region creation", sudoku => {
             if (noGivens) {
                 sudoku.updateBoardPreset("task", area, 0);
             }
@@ -45,11 +40,9 @@ function killerVariant(rule: "killer" | "killerRepeat"): InsideVariant["add"] {
                 );
                 Builder.build(sudoku);
             }
-            triesLeft--;
-        }
-        if ( !sudoku.hasTask) {
-            console.log("  killer region creation was unsuccessful");
-            return copy;
+        });
+        if ( !succeeded) {
+            return sudoku;
         }
         return emptyClueRegions(sudoku, noGivens, regions);
     };

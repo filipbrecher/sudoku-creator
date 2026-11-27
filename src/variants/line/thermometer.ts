@@ -4,29 +4,24 @@ import { UpAndDown } from "../../constraints/line/upAndDown.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
-import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
+import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 function thermometerVariant(rule: "thermometer" | "thermometerUnoriented" | "upAndDown", constraint: typeof Thermometer | typeof ThermometerUnoriented | typeof UpAndDown): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, noGivens, levels} = ctx;
-        let copy: Sudoku;
         let regions: number[][] = [];
         let turnability: number;
         let min: number;
         let max: number;
         let count: number;
-        let triesLeft;
         turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
         min = Math.min(3, area.length);
         max = Math.ceil(area.length**0.25 * 2);
         count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
 
         sudoku.updateBuilderTries(5, 2, 10);
-        triesLeft = Math.floor((1.6)**(area.length**0.5)) + 10 * area.length;
-        sudoku.hasSolution = false;
-        copy = sudoku.deepcopy();
-        while ( !sudoku.hasSolution && triesLeft > 0) {
-            sudoku = copy.deepcopy();
+        let succeeded: boolean;
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5)) + 10 * area.length, "solution", `${rule} line creation`, sudoku => {
             if (Math.random() < 0.1) {
                 count = Math.floor(Math.random() * 3) + Math.floor(area.length**0.5 / 2);
             }
@@ -41,11 +36,9 @@ function thermometerVariant(rule: "thermometer" | "thermometerUnoriented" | "upA
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
             }
-            triesLeft--;
-        }
-        if ( !sudoku.hasSolution) {
-            console.log(`  ${rule} line creation was unsuccessful`);
-            return copy;
+        });
+        if ( !succeeded) {
+            return sudoku;
         }
         return emptyClueRegions(sudoku, noGivens, regions);
     };

@@ -3,7 +3,7 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
-import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
+import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 export const ExtraRegionVariants = {
     extraRegion: {
@@ -12,12 +12,10 @@ export const ExtraRegionVariants = {
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, height, width, normalRegions, noGivens, levels} = ctx;
-            let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
             let max: number;
             let fillInPercent: number;
-            let triesLeft;
             min = Math.min(height, width);
             max = Math.max(height, width);
             let minFill = 0.1;
@@ -25,15 +23,11 @@ export const ExtraRegionVariants = {
             fillInPercent = Math.random() * (maxFill - minFill) + minFill;
 
             sudoku.updateBuilderTries(5, 2, 10);
-            sudoku.hasSolution = false;
-            copy = sudoku.deepcopy();
-            triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
-            while ( !sudoku.hasSolution && triesLeft > 0) {
+            let succeeded: boolean;
+            [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "solution", "extraRegion region creation", sudoku => {
                 if (Math.random() < 0.02) {
                     fillInPercent = Math.random() * (maxFill - minFill) + minFill;
                 }
-                sudoku = copy.deepcopy();
-                triesLeft--;
 
                 regions = RegionUtils.getExtraRegionsForArea(area, sudoku.width, normalRegions, min, max, fillInPercent, false);
 
@@ -45,10 +39,9 @@ export const ExtraRegionVariants = {
                     isForced: true,
                 })
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
-            }
-            if ( !sudoku.hasSolution) {
-                console.log("  extraRegion region creation was unsuccessful");
-                return copy;
+            });
+            if ( !succeeded) {
+                return sudoku;
             }
             return emptyClueRegions(sudoku, noGivens, regions);
         },

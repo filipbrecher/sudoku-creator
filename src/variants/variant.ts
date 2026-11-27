@@ -59,3 +59,26 @@ export function emptyClueRegions(sudoku: Sudoku, noGivens: boolean, ...regionLis
     }
     return sudoku;
 }
+
+// tries the attempt at most `tries` times, each time on a fresh copy of the sudoku, until the sudoku has a solution
+// (or a task); returns the successful sudoku and true, or the unchanged sudoku and false (logging what failed)
+export function retry(sudoku: Sudoku, tries: number, goal: "solution" | "task", what: string,
+                      attempt: (sudoku: Sudoku) => void): [Sudoku, boolean] {
+    const reached = (sudoku: Sudoku) => goal === "task" ? sudoku.hasTask : sudoku.hasSolution;
+    if (goal === "task") {
+        sudoku.hasTask = false;
+    } else {
+        sudoku.hasSolution = false;
+    }
+    const copy = sudoku.deepcopy();
+    while ( !reached(sudoku) && tries > 0) {
+        sudoku = copy.deepcopy();
+        attempt(sudoku);
+        tries--;
+    }
+    if ( !reached(sudoku)) {
+        console.log(`  ${what} was unsuccessful`);
+        return [copy, false];
+    }
+    return [sudoku, true];
+}

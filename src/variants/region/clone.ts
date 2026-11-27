@@ -2,7 +2,7 @@ import { Clone } from "../../constraints/region/clone.js";
 import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
-import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
+import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 export const CloneVariants = {
     clone: {
@@ -12,13 +12,11 @@ export const CloneVariants = {
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, height, width, normalRegions, noGivens, levels} = ctx;
-            let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
             let max: number;
             let count: number;
             let fillInPercent: number;
-            let triesLeft;
             let cloneMaxHeight = Math.floor(height**0.5 + 1);
             let cloneMaxWidth = Math.floor(width**0.5 + 1);
             min = Math.min(2, cloneMaxHeight * cloneMaxWidth);
@@ -33,13 +31,8 @@ export const CloneVariants = {
             }
 
             sudoku.updateBuilderTries(10, 2, 20);
-            sudoku.hasSolution = false;
-            copy = sudoku.deepcopy();
-            triesLeft = Math.floor((1.6)**(area.length**0.5) * 10) + 10 * area.length;
-            while ( !sudoku.hasSolution && triesLeft > 0) {
-                sudoku = copy.deepcopy();
-                triesLeft--;
-
+            let succeeded: boolean;
+            [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10) + 10 * area.length, "solution", "clone region creation", sudoku => {
                 let clonePairs = RegionUtils.getClonePairsForArea(area, sudoku.width, normalRegions, cloneMaxHeight, cloneMaxWidth, min, max, count);
                 regions = [];
                 for (let i = 0; i < clonePairs.length; i++) {
@@ -54,10 +47,9 @@ export const CloneVariants = {
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
-            }
-            if ( !sudoku.hasSolution) {
-                console.log("  clone region creation was unsuccessful");
-                return copy;
+            });
+            if ( !succeeded) {
+                return sudoku;
             }
             return emptyClueRegions(sudoku, noGivens, regions);
         },

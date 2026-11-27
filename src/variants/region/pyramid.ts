@@ -8,7 +8,7 @@ import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { ClueSolve } from "../../model/types.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Frame } from "../../rendering/frame.js";
-import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
+import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 // the grey cells of one pyramid clue: the pair and the cell with the hint (was Display.orthogonal.pyramidPair)
 function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
@@ -21,14 +21,12 @@ function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues
 function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels} = ctx;
-        let copy: Sudoku;
         let regions: number[][] = [];
         let solve: ClueSolve;
         let solveDigitsRepeat: ClueSolve;
         let min: number;
         let max: number;
         let count: number;
-        let triesLeft;
         if (rule === "differencePyramid") {
             solve = Difference.solve;
             solveDigitsRepeat = Difference.solveDigitsRepeat;
@@ -46,12 +44,8 @@ function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "
         let pyramidTriples: number[][];
         let pyramidHints: number[] = [];
         sudoku.updateBuilderTries(50, 2, 100);
-        sudoku.hasSolution = false;
-        copy = sudoku.deepcopy();
-        triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
-        while ( !sudoku.hasSolution && triesLeft > 0) {
-            sudoku = copy.deepcopy();
-            triesLeft--;
+        let succeeded: boolean;
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "solution", "pyramid creation", sudoku => {
             pyramidTriples = RegionUtils.getPyramidsForArea(area, sudoku.width, min, max, count, RegionUtils.ALL_DIRS_8);
             pyramidHints = [];
             for (let i = 0; i < pyramidTriples.length; i++) {
@@ -76,10 +70,9 @@ function pyramidVariant(rule: "differencePyramid" | "sumOrDifferencePyramid" | "
                 {hintPos: pyramidHints}
             )
             Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
-        }
-        if ( !sudoku.hasSolution) {
-            console.log("  pyramid creation was unsuccessful");
-            return copy;
+        });
+        if ( !succeeded) {
+            return sudoku;
         }
         if (noGivens) {
             sudoku.updateBoardPreset("task", pyramidHints, 0);

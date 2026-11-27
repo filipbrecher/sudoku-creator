@@ -3,7 +3,7 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
-import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
+import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 export const ProductInASquareVariants = {
     productInASquare: {
@@ -12,11 +12,9 @@ export const ProductInASquareVariants = {
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels} = ctx;
-            let copy: Sudoku;
             let regions: number[][] = [];
             let min: number;
             let max: number;
-            let triesLeft;
             min = Math.min((height - 1) * (width - 1), Math.ceil(area.length * 0.05));
             max = Math.min((height - 1) * (width - 1), Math.ceil(area.length * 0.13));
             let minBlackDotsCount = Math.floor(Math.random() * (max - min + 1)) + min;
@@ -24,12 +22,8 @@ export const ProductInASquareVariants = {
             regions = RegionUtils.getQuadsForArea(area, sudoku.width);
 
             sudoku.updateBuilderTries(10, 1, 10);
-            sudoku.hasSolution = false;
-            copy = sudoku.deepcopy();
-            triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
-            while ( !sudoku.hasSolution && triesLeft > 0) {
-                sudoku = copy.deepcopy();
-                triesLeft--;
+            let succeeded: boolean;
+            [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "solution", "productInASquare blackDot creation", sudoku => {
                 if (Math.random() < 0.1) {
                     minBlackDotsCount = Math.floor(Math.random() * (max - min + 1)) + min;
                 }
@@ -81,10 +75,9 @@ export const ProductInASquareVariants = {
                     }
                 );
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
-            }
-            if ( !sudoku.hasSolution) {
-                console.log("  productInASquare blackDot creation was unsuccessful");
-                return copy;
+            });
+            if ( !succeeded) {
+                return sudoku;
             }
             return emptyClueRegions(sudoku, noGivens, regions);
         },

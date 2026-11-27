@@ -3,7 +3,7 @@ import { Builder } from "../../engine/builder.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
-import { OutsideContext, OutsideVariant, emptyClueRegions } from "../variant.js";
+import { OutsideContext, OutsideVariant, emptyClueRegions, retry } from "../variant.js";
 
 export const StarProductVariants = {
     starProduct: {
@@ -14,8 +14,6 @@ export const StarProductVariants = {
         keepsGivens: true,
         add(ctx: OutsideContext): Sudoku {
             let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, orthogonals} = ctx;
-            let triesLeft: number;
-            let copy: Sudoku;
             let flattenedDirs: number;
             let rowMin = Math.min(height, Math.floor(height / 2));
             let rowMax = Math.min(height, Math.floor(height * 3 / 4));
@@ -28,14 +26,10 @@ export const StarProductVariants = {
             flattenedDirs = RegionUtils.flattenDirs(orthogonals, RegionUtils.RIGHT | RegionUtils.DOWN, false);
 
             sudoku.updateBuilderTries(5, 2, 10);
-            triesLeft = Math.floor(area.length);
-            sudoku.hasTask = false;
-            copy = sudoku.deepcopy();
             let starRegions: number[][];
             let haveStarIds: number[];
-            while ( !sudoku.hasTask && triesLeft > 0) {
-                sudoku = copy.deepcopy();
-
+            let succeeded: boolean;
+            [sudoku, succeeded] = retry(sudoku, Math.floor(area.length), "task", "starProduct region creation", sudoku => {
                 [starRegions, haveStarIds] = RegionUtils.getStarProductRegionsForRectangle(area, sudoku.width, rowCount, columnCount, minStarCount, flattenedDirs);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
@@ -75,11 +69,9 @@ export const StarProductVariants = {
                     }
                     Builder.build(sudoku);
                 }
-                triesLeft--;
-            }
-            if ( !sudoku.hasTask) {
-                console.log("  starProduct region creation was unsuccessful");
-                return copy;
+            });
+            if ( !succeeded) {
+                return sudoku;
             }
             // DOESN'T WORK WITH DIAGONAL REGIONS
             diagonalRegions = [];

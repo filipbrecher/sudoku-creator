@@ -6,18 +6,16 @@ import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
-import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
+import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
 
 function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", constraint: typeof ArithmeticSequence | typeof GeometricSequence): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
         let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
-        let copy: Sudoku;
         let regions: number[][] = [];
         let turnability: number;
         let min: number;
         let max: number;
         let count: number;
-        let triesLeft;
         turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
         min = Math.min(3, area.length);
         if (rule === "arithmeticSequence") {
@@ -35,11 +33,8 @@ function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", const
         }
 
         sudoku.updateBuilderTries(5, 2, 10);
-        triesLeft = Math.floor((1.6)**(area.length**0.5) * 20);
-        sudoku.hasTask = false;
-        copy = sudoku.deepcopy();
-        while ( !sudoku.hasTask && triesLeft > 0) {
-            sudoku = copy.deepcopy();
+        let succeeded: boolean;
+        [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 20), "task", `${rule} line creation`, sudoku => {
             regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
             if (regions.length > 0) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
@@ -59,11 +54,9 @@ function sequenceVariant(rule: "arithmeticSequence" | "geometricSequence", const
                 );
                 Builder.build(sudoku);
             }
-            triesLeft--;
-        }
-        if ( !sudoku.hasTask) {
-            console.log(`  ${rule} line creation was unsuccessful`);
-            return copy;
+        });
+        if ( !succeeded) {
+            return sudoku;
         }
         return emptyClueRegions(sudoku, noGivens, regions);
     };
@@ -93,24 +86,19 @@ export const SequenceVariants = {
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
             let {sudoku, area, normalRegions, noGivens, levels} = ctx;
-            let copy: Sudoku;
             let regions: number[][] = [];
             let turnability: number;
             let min: number;
             let max: number;
             let count: number;
-            let triesLeft;
             turnability = RegionUtils.TURNABILITY.all & ~RegionUtils.TURNABILITY._135;
             min = Math.min(4, area.length);
             max = Math.min(Math.floor(3 * Math.sqrt(area.length)), Math.floor(area.length / 4));
             count = Math.floor(Math.random()*Math.ceil(area.length / 25)) + 1;
 
             sudoku.updateBuilderTries(5, 1, 5);
-            sudoku.hasSolution = false;
-            copy = sudoku.deepcopy();
-            triesLeft = Math.floor((1.6)**(area.length**0.5) * 10);
-            while ( !sudoku.hasSolution && triesLeft > 0) {
-                sudoku = copy.deepcopy();
+            let succeeded: boolean;
+            [sudoku, succeeded] = retry(sudoku, Math.floor((1.6)**(area.length**0.5) * 10), "solution", "consecutiveLine line creation", sudoku => {
                 regions = RegionUtils.getLinesForArea(area, sudoku.width, turnability, min, max, count);
                 let pairs = [];
                 for (let i = 0; i < regions.length; i++) {
@@ -135,11 +123,9 @@ export const SequenceVariants = {
                     }
                 );
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
-                triesLeft--;
-            }
-            if ( !sudoku.hasSolution) {
-                console.log("  consecutiveLine line creation was unsuccessful");
-                return copy;
+            });
+            if ( !succeeded) {
+                return sudoku;
             }
             for (let i = 0; i < regions.length; i++) {
                 sudoku.addCustomDisplay(Display.line.sequence.display, regions[i]);
