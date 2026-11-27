@@ -2,6 +2,7 @@ import { Skyscraper } from "../constraints/line/skyscraper.js";
 import { Nonconsecutive } from "../constraints/pair/nonconsecutive.js";
 import { Renban } from "../constraints/region/renban.js";
 import { Builder } from "../engine/builder.js";
+import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
 import { RegionUtils } from "../regions/regionUtils.js";
@@ -219,7 +220,7 @@ export const SkyscraperPuzzles = {
             triesLeft--;
         }
         if ( !sudoku.hasTask) {
-            console.log("  renban region creation was unsuccessful");
+            Log.warning("SkyscraperPuzzles.renbanRegionsInHintsRecursion66region23", "renban region creation was unsuccessful");
         }
         return sudoku;
     },

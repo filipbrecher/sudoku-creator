@@ -1,6 +1,8 @@
 import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
+import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
 import { RegionUtils } from "../regions/regionUtils.js";
@@ -10,7 +12,6 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Variants } from "../variants/index.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { basic } from "./basic.js";
-import { SudokuError } from "../errors.js";
 
 export const NormalPuzzles = {
     _99region33removePrioritiesTest(): Sudoku {
@@ -117,7 +118,7 @@ export const NormalPuzzles = {
                 return sudoku;
             }
             if (tries % 100 === 0) {
-                console.log("size: ", size, "i: ", tries);
+                Log.debug("NormalPuzzles.irregularBySolutionCount", `size: ${size}, tries: ${tries}`);
             }
             regCreator.createNewBoard();
             if ( !regCreator.hasBoard) {

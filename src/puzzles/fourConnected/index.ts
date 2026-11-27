@@ -1,4 +1,6 @@
 import { Builder } from "../../engine/builder.js";
+import { SudokuError } from "../../errors.js";
+import { Log } from "../../log.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { FourConnectDataType, FourConnectSudokuType, NormalRegionType } from "../../model/types.js";
@@ -6,7 +8,6 @@ import { RegionUtils } from "../../regions/regionUtils.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { VariantName, Variants } from "../../variants/index.js";
 import { Glue, Glues } from "./glues.js";
-import { SudokuError } from "../../errors.js";
 
 export const FourConnectedPuzzles = {
     functions : {
@@ -260,7 +261,7 @@ export const FourConnectedPuzzles = {
             }
             sudokuName += `spojené ${data.glueTranslations[data.glues.indexOf(data.glue)]}`;
             sudoku.name = sudokuName;
-            console.log("4 - sudoku.name:", sudoku.name, "dimensions:", sudoku.height, sudoku.width);
+            Log.debug("FourConnectedPuzzles.functions.setSudokuName", `name: ${sudoku.name}, dimensions: ${sudoku.height}x${sudoku.width}`);
         },
 
         getGlueOrthogonals(sudoku: Sudoku, sizeIncrease: number[]): [number, number][] {
@@ -366,7 +367,7 @@ export const FourConnectedPuzzles = {
                 }
                 sudoku.updateRemovePriority(glueArea, data.removePriorities.glueBinary);
 
-                console.log("4 - TRY BUILD");
+                Log.debug("FourConnectedPuzzles.functions.tryBuildGlue", "build");
                 Builder.build(sudoku);
                 if (sudoku.hasTask) {
                     isConnected = FourConnectedPuzzles.functions.checkForGlueConnection(sudoku, data);
@@ -406,7 +407,7 @@ export const FourConnectedPuzzles = {
         data.glueOrthogonals = FourConnectedPuzzles.functions.getGlueOrthogonals(sudoku, data.sizeIncrease);
 
         let successful: boolean;
-        console.log("4 - FOR EACH");
+        Log.debug("FourConnectedPuzzles.random6666", "each sudoku");
         [sudoku, successful] = FourConnectedPuzzles.functions.tryBuildEachSudoku(sudoku, sudokus, data);
         if ( !successful) { return null; }
 
@@ -414,7 +415,7 @@ export const FourConnectedPuzzles = {
         sudoku.updateLevels({normal: "singles"});
         sudoku.updateBuilderTries(500, 10, 5000);
 
-        console.log("4 - GLUE");
+        Log.debug("FourConnectedPuzzles.random6666", "glue");
         sudoku = FourConnectedPuzzles.functions.tryBuildGlue(sudoku, sudokus, data);
 
         if (sudoku.hasTask) {

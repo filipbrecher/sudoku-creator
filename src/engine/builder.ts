@@ -1,3 +1,5 @@
+import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
 import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
 import { State } from "../model/state.js";
@@ -7,7 +9,6 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { LevelAxes, LevelAxis, Levels } from "./levels.js";
 import { Solver } from "./solver.js";
-import { SudokuError } from "../errors.js";
 
 export class Builder {
 
@@ -27,8 +28,6 @@ export class Builder {
         TASK: 500,
     }
 
-    public static doPrintEach: boolean = true;
-    public static doPrint: boolean = true;
 
     public static solution = {
         getEmptyState(sudoku: Sudoku): State {
@@ -362,22 +361,22 @@ export class Builder {
         },
 
         logZeroSolutionsOccasion(sudoku: Sudoku, isInitial: boolean): void {
-            console.log(isInitial ? "IS INITIAL" : "DURING");
+            Log.debug("Builder.task", `0 solutions ${isInitial ? "in the initial sudoku" : "while removing givens"}`);
             let cluesCount = 0;
             for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
                 if (sudoku.task.cluesArePresent[i]) {
                     cluesCount++;
                 }
             }
-            console.log('CLUE count', cluesCount);
+            Log.debug("Builder.task", `clue count: ${cluesCount}`);
             let clues: [Clue, Hint | null][] = [];
             for (let i = 0; i < sudoku.task.cluesArePresent.length; i++) {
                 if (sudoku.task.cluesArePresent[i]) {
                     clues.push([sudoku.clues[i], sudoku.task.hints[i]]);
                 }
             }
-            console.log('CLUES:', clues);
-            console.log("full binaries:", sudoku.board.fullBinaries, sudoku.board.defaults.task);
+            Log.debug("Builder.task", "clues:", clues);
+            Log.debug("Builder.task", "full binaries:", sudoku.board.fullBinaries, sudoku.board.defaults.task);
             Renderer.render(sudoku.solution, null, null, null,true);
             // Renderer.render(sudoku.solutionWithTaskClues, null, null, null, true);
             // Renderer.render(sudoku.task, null, null, null, true);
@@ -508,15 +507,11 @@ export class Builder {
         let solutionTries = 0;
 
         while (solutionTries < sudoku.builderTries.solution && !sudoku.hasSolution) {
-            if (this.doPrintEach) {
-                console.log("new 'only' Solution try");
-            }
+            Log.debug("Builder.build", "new 'only' Solution try");
             sudoku.hasSolution = Builder.solution.tryToCreate(sudoku);
             solutionTries++;
         }
-        if (this.doPrint) {
-            console.log(`tries S ${solutionTries} 'only'`);
-        }
+        Log.debug("Builder.build", `tries S ${solutionTries} 'only'`);
     }
 
     private static buildOnlyTask(sudoku: Sudoku): void {
@@ -531,15 +526,11 @@ export class Builder {
         let taskTriesPerSolution = 0;
 
         while (taskTriesPerSolution < sudoku.builderTries.taskPerSolution && !sudoku.hasTask) {
-            if (this.doPrintEach) {
-                console.log("new 'only' Task try");
-            }
+            Log.debug("Builder.build", "new 'only' Task try");
             sudoku.hasTask = Builder.task.tryToCreate(sudoku);
             taskTriesPerSolution++;
         }
-        if (this.doPrint) {
-            console.log(`tries T ${taskTriesPerSolution} 'only'`);
-        }
+        Log.debug("Builder.build", `tries T ${taskTriesPerSolution} 'only'`);
     }
 
     private static buildAll(sudoku: Sudoku): void {
@@ -556,9 +547,7 @@ export class Builder {
                 sudoku.hasSolution = false;
             }
             if (sudoku.hasSolution) {
-                if (this.doPrintEach) {
-                    console.log("new TASK try");
-                }
+                Log.debug("Builder.build", "new TASK try");
                 sudoku.hasTask = Builder.task.tryToCreate(sudoku);
                 taskTriesPerSolution++;
                 taskTries++;
@@ -567,20 +556,16 @@ export class Builder {
                 if (solutionTries === sudoku.builderTries.solution) {
                     break;
                 }
-                if (this.doPrintEach) {
-                    console.log("new SOLUTION try");
-                }
+                Log.debug("Builder.build", "new SOLUTION try");
                 if (solutionTries % 1000 === 0 && solutionTries !== 0) {
-                    console.log(`SOLUTION PERCENT: ${solutionTries / sudoku.builderTries.solution * 100}%`);
+                    Log.debug("Builder.build", `solution tries: ${solutionTries / sudoku.builderTries.solution * 100}%`);
                 }
                 sudoku.hasSolution = Builder.solution.tryToCreate(sudoku);
                 solutionTries++;
             }
         }
 
-        if (this.doPrint) {
-            console.log(`tries S ${solutionTries}  T ${taskTries}`);
-        }
+        Log.debug("Builder.build", `tries S ${solutionTries}  T ${taskTries}`);
     }
 
     public static build(sudoku: Sudoku, builderFlags: number = Builder.flags.NO_FLAG): void {

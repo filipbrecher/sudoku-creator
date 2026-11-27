@@ -1,10 +1,11 @@
 import { CountDifferentOnes } from "../../constraints/line/countDifferentOnes.js";
 import { JapaneseArrow } from "../../constraints/line/japaneseArrow.js";
 import { Builder } from "../../engine/builder.js";
+import { SudokuError } from "../../errors.js";
+import { Log } from "../../log.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { Display } from "../../rendering/display.js";
-import { SudokuError } from "../../errors.js";
 
 export function japaneseArrows(height: number, width: number, tries: number, maxBinaries: number = 1, minNumber: number = 2): Sudoku {
     if (height > 32 || width > 32) {
@@ -18,7 +19,6 @@ export function japaneseArrows(height: number, width: number, tries: number, max
     sudoku.updateBuilderTries(10, 2, 20);
 
     let chance = 5 / area.length;
-    Builder.doPrint = false;
     let triesLeft = tries;
     let copy = sudoku.deepcopy();
     copy.hasTask = false;
@@ -62,10 +62,9 @@ export function japaneseArrows(height: number, width: number, tries: number, max
             Builder.build(sudoku, Builder.flags.BUILD_ONLY_TASK);
         }
     }
-    console.log(triesLeft, " jap. arrow tries left");
-    Builder.doPrint = true;
+    Log.debug("japaneseArrows", `${triesLeft} tries left`);
     if ( !sudoku.hasTask) {
-        console.log("    japanese arrow sudoku creation was unsuccessful");
+        Log.warning("japaneseArrows", "japanese arrow sudoku creation was unsuccessful");
     }
     sudoku.addCustomDisplay(Display.border.displayArea, area);
     return sudoku;

@@ -2,11 +2,12 @@ import { XLoopLengths } from "../constraints/line/xLoopLengths.js";
 import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
 import { Solver } from "../engine/solver.js";
+import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { SudokuError } from "../errors.js";
 
 export const XLoopLengthsPuzzles = {
     functions: {
@@ -47,7 +48,7 @@ export const XLoopLengthsPuzzles = {
 
         addDouble(size: number, hints: string[], sudokus: Sudoku[], fullBinary: number, firstToTry: number[], printAll: boolean): void {
             for (let i = 0; i < hints.length; i++) {
-                console.log("next hint", hints[i]);
+                Log.debug("XLoopLengthsPuzzles.functions.addDouble", "next hint", hints[i]);
                 for (let j = i; j < hints.length; j++) {
                     let firstHint: string = hints[i];
                     let secondHint: string = hints[j];

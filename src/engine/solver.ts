@@ -1,4 +1,6 @@
 import { Normal } from "../constraints/region/normal.js";
+import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { Renderer } from "../rendering/renderer.js";
@@ -6,7 +8,6 @@ import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Builder } from "./builder.js";
 import { Levels, levelOf } from "./levels.js";
-import { SudokuError } from "../errors.js";
 
 export class Solver {
 
@@ -137,7 +138,7 @@ export class Solver {
         let state = Builder.solution.getEmptyState(sudoku);
 
         const solutionCount = Solver.countSolutionsBruteforce(state, true, printSolutions);
-        console.log("ALL solutions count", solutionCount);
+        Log.debug("Solver.countAllSolutions", `all solutions count: ${solutionCount}`);
         return solutionCount
     }
 

@@ -1,6 +1,8 @@
 import { Normal } from "../constraints/region/normal.js";
 import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
+import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
 import { RegionUtils } from "../regions/regionUtils.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
@@ -11,7 +13,6 @@ import { Clue } from "./clue.js";
 import { Hint } from "./hint.js";
 import { Sudoku } from "./sudoku.js";
 import { ClueDisplay, ClueOptions, ClueSolve, NormalRegionType, NullFreeHintValues, PerClueOptions } from "./types.js";
-import { SudokuError } from "../errors.js";
 
 export class SudokuUtils {
 
@@ -122,7 +123,7 @@ export class SudokuUtils {
                     isForced: true,
                 });
                 if ( !sudoku.hasSolution) {
-                    console.log("  irregular region creation was unsuccessful");
+                    Log.warning("SudokuUtils.addNormalRegions", "irregular region creation was unsuccessful");
                     return normalRegions;
                 }
                 normalRegions = normalRegions.concat(irregularRegions);
@@ -139,7 +140,7 @@ export class SudokuUtils {
 
                 let scatteredRegions = SudokuUtils.buildSudokuWithScatteredRegion(sudoku, area, irregularRegionSize, irregularRegionSize, irregularRegionSize, levels);
                 if ( !sudoku.hasSolution) {
-                    console.log("  scattered region creation was unsuccessful");
+                    Log.warning("SudokuUtils.addNormalRegions", "scattered region creation was unsuccessful");
                     return normalRegions;
                 }
                 normalRegions = normalRegions.concat(scatteredRegions);

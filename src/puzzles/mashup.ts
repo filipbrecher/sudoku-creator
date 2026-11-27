@@ -747,9 +747,7 @@ export const MashupPuzzles = {
         sudoku.addCustomDisplay(Normal.displayGreyBackground, forcedGivens);
 
         sudoku.updateBuilderTries(10, 1, 10);
-        Builder.doPrintEach = true;
         Builder.build(sudoku);
-        Builder.doPrintEach = false;
         return sudoku;
     },
 

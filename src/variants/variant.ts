@@ -1,4 +1,5 @@
 import { Levels } from "../engine/levels.js";
+import { Log } from "../log.js";
 import { Sudoku } from "../model/sudoku.js";
 
 // What a variant's add() gets: where to put the variant and how.
@@ -77,7 +78,7 @@ export function retry(sudoku: Sudoku, tries: number, goal: "solution" | "task", 
         tries--;
     }
     if ( !reached(sudoku)) {
-        console.log(`  ${what} was unsuccessful`);
+        Log.warning("Variants.add", `${what} was unsuccessful`);
         return [copy, false];
     }
     return [sudoku, true];

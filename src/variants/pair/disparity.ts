@@ -1,6 +1,7 @@
 import { Disparity } from "../../constraints/pair/disparity.js";
 import { Normal } from "../../constraints/region/normal.js";
 import { Builder } from "../../engine/builder.js";
+import { Log } from "../../log.js";
 import { Sudoku } from "../../model/sudoku.js";
 import { RegionUtils } from "../../regions/regionUtils.js";
 import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
@@ -63,7 +64,7 @@ export const DisparityVariants = {
             sudoku.updateBuilderTries(200, 1, 200);
             Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
             if ( !sudoku.hasSolution) {
-                console.log("  disparity pair addition was unsuccessful");
+                Log.warning("Variants.add", "disparity pair addition was unsuccessful");
                 return copy;
             }
             return emptyClueRegions(sudoku, noGivens, regions);
