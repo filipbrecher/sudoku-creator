@@ -2,8 +2,9 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // hint is the count of the particular parity
 export const CountTheParityOnes = {
@@ -69,21 +70,21 @@ export const CountTheParityOnes = {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, countEven: boolean): HintValues {
             let _this = CountTheParityOnes.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries, countEven)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     let newHintValue = _this.getHint(binaries, countEven);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [countEven]);
                     return null;
-                case (Rule.SOLVE_ALL):
-                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [countEven]);
+                case (SolveType.SOLVE_ALL):
+                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [countEven]);
                 default:
                     return null;
             }

@@ -2,8 +2,9 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // hint - 1 means the first number must appear in at least one more cell of the region, 0 means it must not
 export const Detection = {
@@ -66,15 +67,15 @@ export const Detection = {
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = Detection.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], digitsRepeat);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     return null;
                 default:
                     return null;

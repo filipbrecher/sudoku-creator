@@ -3,8 +3,9 @@ import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // hint - 0 means none of the numbers are the sum of the other numbers, 1 means one of the numbers is a sum of the other numbers
 export const QuadSum = {
@@ -29,15 +30,15 @@ export const QuadSum = {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = QuadSum.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
-                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
+                    ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     return null;
                 default:
                     return null;

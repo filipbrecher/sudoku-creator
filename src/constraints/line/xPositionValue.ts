@@ -1,10 +1,11 @@
 import { ResolvedLevels } from "../../engine/levels.js";
+import { SudokuError } from "../../errors.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { SudokuError } from "../../errors.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // the hint is the value that is at the xth position, where x is the first value
 export const XPositionValue = {
@@ -49,16 +50,16 @@ export const XPositionValue = {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = XPositionValue.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat]);
                     return null;
-                case (Rule.SOLVE_ALL):
-                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
+                case (SolveType.SOLVE_ALL):
+                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat]);
                 default:
                     return null;
             }

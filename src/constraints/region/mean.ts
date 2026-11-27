@@ -1,5 +1,6 @@
 import { HintValues } from "../../model/types.js";
-import { Rule } from "../../rules/rule.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 import { Killer } from "./killer.js";
 
 // hint is the average of all the binaries
@@ -18,22 +19,22 @@ export const Mean = {
             }
             let newHintValues: number[] | null = null;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     newHintValues = [killer.getHint(binaries)];
                     if (newHintValues[0] % binaries.length !== 0) {
                         binaries[0] = 0;
                         return [];
                     }
                     break;
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     newHintValues = killer.solveHint(binaries, killerHintValues!);
                     break;
-                case (Rule.SOLVE_BINARIES):
-                    Rule.common.solveBinariesWithBruteforce(killer, binaries, fullBinary, killerHintValues![0], digitsRepeat, null);
+                case (SolveType.SOLVE_BINARIES):
+                    ConstraintCommon.solveBinariesWithBruteforce(killer, binaries, fullBinary, killerHintValues![0], digitsRepeat, null);
                     break;
-                case (Rule.SOLVE_ALL):
-                    newHintValues = <number[]>Rule.common.solveAllWithBruteforce(killer, binaries, fullBinary, killerHintValues!, digitsRepeat);
+                case (SolveType.SOLVE_ALL):
+                    newHintValues = <number[]>ConstraintCommon.solveAllWithBruteforce(killer, binaries, fullBinary, killerHintValues!, digitsRepeat);
                     break;
                 default:
                     break;

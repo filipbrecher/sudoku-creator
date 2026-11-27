@@ -1,12 +1,12 @@
+import { SolveType } from "../constraints/solveType.js";
 import { Levels, ResolvedLevels, resolveLevels } from "../engine/levels.js";
+import { SudokuError } from "../errors.js";
 import { Display } from "../rendering/display.js";
 import { Frame } from "../rendering/frame.js";
-import { Rule } from "../rules/rule.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Hint } from "./hint.js";
 import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
-import { SudokuError } from "../errors.js";
 
 export class Clue {
     // the solve of a clue that doesn't restrict anything (was Solve.doNothing)
@@ -122,8 +122,8 @@ export class Clue {
                 throw new SudokuError("Internal", "Clue.solve", "Clue's this.hasHint is true but given hint is null.");
             }
             let oldHintValues = hint.getHintValues(board, this.hintPos);
-            let solveType = Rule.getSolveType(binaries, oldHintValues);
-            if (solveType === Rule.IMPOSSIBLE) {
+            let solveType = SolveType.get(binaries, oldHintValues);
+            if (solveType === SolveType.IMPOSSIBLE) {
                 binaries[0] = 0;
                 newHintValues = [];
             } else {

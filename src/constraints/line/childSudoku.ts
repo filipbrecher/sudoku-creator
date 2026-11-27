@@ -1,8 +1,9 @@
 import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // the threshold is the largest binary from fullBinary
 // hint - we add up the numbers from the last to the first number in the region. if we were to exceed the threshold,
@@ -32,7 +33,7 @@ export const ChildSudoku = {
         bruteforceCycle(binaries: number[], fullBinary: number, hintValue: string, digitsRepeat: boolean): number[] {
             let copy = ArrayUtils.deepcopy(binaries);
 
-            let extraBitCount = Rule.common.getExtraBitCount(copy, fullBinary, digitsRepeat);
+            let extraBitCount = ConstraintCommon.getExtraBitCount(copy, fullBinary, digitsRepeat);
 
             if (extraBitCount === -1) {
                 return [0]
@@ -128,20 +129,20 @@ export const ChildSudoku = {
         solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = ChildSudoku.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries, fullBinary)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     let newHintValue = _this.getHint(binaries, fullBinary);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     return _this.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;

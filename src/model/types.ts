@@ -45,7 +45,6 @@ export type HintValues = number[] | string[] | null;
 export type HintValue = number | string;
 
 
-// Rule
 // options of a Clue (Sudoku.addClue, Sudoku.addClues); a missing or null option gets its default
 export type ClueOptions = {
     solve: ClueSolve;
@@ -82,11 +81,11 @@ export type BasicOptions = {
 
 export type NormalRegionType = "none" | "region" | "irregular" | "scattered";
 
-// Rule.common
-export type CommonBruteforceRule = { getHint(binaries: number[]): HintValue, assessHintLimit(binaries: number[], hintValue: HintValue): boolean };
-export type CommonSolveHintRule = { getHint(binaries: number[]): HintValue };
-export type CommonSolveAllRule = { solveBinaries(binaries: number[], fullBinary: number, hintValue: HintValue, parameters: any[]): void };
+// the constraints that ConstraintCommon, PairCommon and QuadCommon solve
+export type BruteforceConstraint = { getHint(binaries: number[]): HintValue, assessHintLimit(binaries: number[], hintValue: HintValue): boolean };
+export type SolveHintConstraint = { getHint(binaries: number[]): HintValue };
+export type SolveAllConstraint = { solveBinaries(binaries: number[], fullBinary: number, hintValue: HintValue, parameters: any[]): void };
 
-export type CommonSolveAllQuadRule = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
-export type CommonSolveAllPairRule = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
+export type SolveAllQuadConstraint = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
+export type SolveAllPairConstraint = { solveBinaries(binaries: number[], hintValue: HintValue, parameters: any[]): void };
 

@@ -2,9 +2,10 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 import { Thermometer } from "./thermometer.js";
 
 // the hint tells you the first hidden skyscraper - 0 means all skyscrapers are visible
@@ -68,7 +69,7 @@ export const SkyscraperFirstHidden = {
                         }
                     }
                 } else {
-                    Rule.common.solveBinariesWithBruteforce(SkyscraperFirstHidden.logic, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
+                    ConstraintCommon.solveBinariesWithBruteforce(SkyscraperFirstHidden.logic, copy, fullBinary, hintValues[i], digitsRepeat, commonPossibleBinaries);
                 }
 
                 if (copy[0] !== 0) {
@@ -87,12 +88,12 @@ export const SkyscraperFirstHidden = {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = SkyscraperFirstHidden.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
                     if (hintValues![0] === 0) {
                         Thermometer.logic.solve(binaries);
                         for (let i = 0; i < binaries.length; i++) {
@@ -102,10 +103,10 @@ export const SkyscraperFirstHidden = {
                             }
                         }
                     } else {
-                        Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                        ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     }
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     return _this.solveAll(binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;

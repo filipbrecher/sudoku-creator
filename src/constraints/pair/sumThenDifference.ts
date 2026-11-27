@@ -2,8 +2,8 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // if the sum of the numbers is not larger than the largest number in fullBinary, then the hint is the sum, otherwise the hint is their difference
@@ -59,20 +59,20 @@ export const SumThenDifference = {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = SumThenDifference.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries, fullBinary)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     let newHintValue = _this.getHint(binaries, fullBinary);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, fullBinary]);
                 default:
                     return null;

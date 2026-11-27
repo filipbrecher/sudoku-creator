@@ -3,8 +3,9 @@ import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 import { QuadCommon } from "./quadCommon.js";
 
 // with hint - 0 means all four numbers are either odd or even, 1 means there is exactly one even or one odd number,
@@ -120,15 +121,15 @@ export const FullOrHalf = {
         solve(binaries: number[], hintValues: number[] | null, solveType: number): HintValues {
             let _this = FullOrHalf.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], []);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return null;
                     }

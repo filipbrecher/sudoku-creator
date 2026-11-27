@@ -1,11 +1,11 @@
 import { ResolvedLevels } from "../../engine/levels.js";
+import { SudokuError } from "../../errors.js";
 import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { SudokuError } from "../../errors.js";
+import { SolveType } from "../solveType.js";
 
 // hint tells you, that the binary is smaller or equal/bigger or equal
 // first binary tells you whether to use this clue - 1 means do use it, second binary is the correct binary, third you solve
@@ -55,19 +55,19 @@ export const EstimateVariation = {
                 return null;
             }
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     throw new SudokuError("Unsupported", "EstimateVariation.logic.solve", "Can't use lowerUpperEstimateVariation with non-default clues");
-                case (Rule.VERIFY):
+                case (SolveType.VERIFY):
                     if (hintValues!.length > 1) {
                         throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation rule");
                     }
                     return _this.verify(binaries, fullBinary, hintValue, isBiggest);
-                case (Rule.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT):
                     throw new SudokuError("Internal", "EstimateVariation.logic.solve", "Solve hint solve type should not be able to be called on lowerUpperEstimateVariation rule.");
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValue, [isBiggest]);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "LowerUpperEstimateVariation cannot have more than one hintValue.");
                 default:
                     return null;

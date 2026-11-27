@@ -1,11 +1,12 @@
 import { ResolvedLevels } from "../../engine/levels.js";
+import { SudokuError } from "../../errors.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
-import { SudokuError } from "../../errors.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // the hint tells you two(or one if at the edge) numbers that are next to the middle number
 // the middle number is either the smallest or the biggest number from fullBinary
@@ -226,16 +227,16 @@ export const NextToSmallestBiggest = {
             let _this = NextToSmallestBiggest.logic;
             let middleBit = isSmallest ? BinaryUtils.getFirstBit(fullBinary) : BinaryUtils.getLastBit(fullBinary);
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries, middleBit)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     return _this.solveHint(binaries, middleBit, hintValues!);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, middleBit]);
                     return null;
-                case (Rule.SOLVE_ALL):
-                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, middleBit]);
+                case (SolveType.SOLVE_ALL):
+                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, middleBit]);
                 default:
                     return null;
             }

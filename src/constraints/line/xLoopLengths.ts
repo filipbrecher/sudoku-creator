@@ -1,12 +1,13 @@
 import { ResolvedLevels } from "../../engine/levels.js";
+import { SudokuError } from "../../errors.js";
 import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
-import { SudokuError } from "../../errors.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // the hint tells you the lengths of all the cycles in the region - it is saved as a string
 // each cycle is defined as follows: the number X on given position points to the next number in the cycle, which
@@ -142,16 +143,16 @@ export const XLoopLengths = {
         solve(binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             let _this = XLoopLengths.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
-                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], false, null);
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
+                    ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], false, null);
                     return null;
-                case (Rule.SOLVE_ALL):
-                    return Rule.common.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, false);
+                case (SolveType.SOLVE_ALL):
+                    return ConstraintCommon.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, false);
                 default:
                     return null;
             }

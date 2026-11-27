@@ -3,9 +3,9 @@ import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // XV, XVIXV, ...
@@ -73,20 +73,20 @@ export const RomanSum = {
         solve(binaries: number[], hintValues: number[] | null, solveType: number, digitsRepeat: boolean, sums: number[]): HintValues {
             let _this = RomanSum.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries, sums)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     let newHintValue = _this.getHint(binaries, sums);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, sums]);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     return PairCommon.solveAllCommon(_this, binaries, hintValues!, [digitsRepeat, sums]);
                 default:
                     return null;

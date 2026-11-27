@@ -1,8 +1,8 @@
-import { CommonSolveAllPairRule, NullFreeHintValues } from "../../model/types.js";
+import { NullFreeHintValues, SolveAllPairConstraint } from "../../model/types.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 
 export const PairCommon = {
-    solveAllCommon(rule: CommonSolveAllPairRule, binaries: number[], hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
+    solveAllCommon(rule: SolveAllPairConstraint, binaries: number[], hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
         let newBinaries = [0, 0];
         let newHintValues = [];
         for (let i = 0; i < hintValues.length; i++) {

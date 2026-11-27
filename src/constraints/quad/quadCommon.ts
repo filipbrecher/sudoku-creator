@@ -1,8 +1,8 @@
-import { CommonSolveAllQuadRule, NullFreeHintValues } from "../../model/types.js";
+import { NullFreeHintValues, SolveAllQuadConstraint } from "../../model/types.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 
 export const QuadCommon = {
-    solveAllCommon(rule: CommonSolveAllQuadRule, binaries: number[], hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
+    solveAllCommon(rule: SolveAllQuadConstraint, binaries: number[], hintValues: NullFreeHintValues, parameters: any[]): NullFreeHintValues {
         let newBinaries = [0, 0, 0, 0];
         let newHintValues = [];
         for (let i = 0; i < hintValues.length; i++) {

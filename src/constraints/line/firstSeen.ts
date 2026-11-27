@@ -2,9 +2,10 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // positions - 1, 2 - first or second of that parity
 // types - 0 even or odd(gets chosen randomly), 1 odd, 2 even, 3 same parity, 4 other parity
@@ -205,16 +206,16 @@ export const FirstSeen = {
         ): HintValues {
             let _this = FirstSeen.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return _this.getHint(binaries, positions, types, true);
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     return _this.solveHint(binaries, hintValues!, positions, types);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, positions, types]);
                     return null;
-                case (Rule.SOLVE_ALL):
-                    return Rule.common.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, positions, types]);
+                case (SolveType.SOLVE_ALL):
+                    return ConstraintCommon.solveAll(_this, binaries, fullBinary, hintValues!, [digitsRepeat, positions, types]);
                 default:
                     return null;
             }

@@ -1,8 +1,9 @@
 import { ResolvedLevels } from "../../engine/levels.js";
-import { HintValues } from "../../model/types.js";
-import { Rule } from "../../rules/rule.js";
-import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { SudokuError } from "../../errors.js";
+import { HintValues } from "../../model/types.js";
+import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // the hint is the sum of the first x numbers, where x is the first number
 export const XSum = {
@@ -48,16 +49,16 @@ export const XSum = {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = XSum.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
-                    Rule.common.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
+                    ConstraintCommon.solveBinariesWithBruteforce(_this, binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;
-                case (Rule.SOLVE_ALL):
-                    return Rule.common.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
+                case (SolveType.SOLVE_ALL):
+                    return ConstraintCommon.solveAllWithBruteforce(_this, binaries, fullBinary, hintValues!, digitsRepeat);
                 default:
                     return null;
             }

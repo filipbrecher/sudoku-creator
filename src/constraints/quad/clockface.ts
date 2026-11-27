@@ -3,9 +3,10 @@ import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 import { QuadCommon } from "./quadCommon.js";
 
 // 1 means numbers increase in the clockwise direction(white), 2 means they increase in the anti-clockwise direction(black), 0 means neither 1 nor 2
@@ -41,7 +42,7 @@ export const Clockface = {
             let digitsRepeat: boolean = parameters[0];
             let fullBinary: number = parameters[1];
             if (hintValue === 0) {
-                Rule.common.solveBinariesWithBruteforce(Clockface.logic, binaries, fullBinary, hintValue, digitsRepeat, null);
+                ConstraintCommon.solveBinariesWithBruteforce(Clockface.logic, binaries, fullBinary, hintValue, digitsRepeat, null);
             } else {
                 let newBinaries = [0, 0, 0, 0];
                 for (let i = 0; i < 4; i++) {
@@ -85,15 +86,15 @@ export const Clockface = {
         solve(binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number, digitsRepeat: boolean): HintValues {
             let _this = Clockface.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
-                    return Rule.common.solveHint(_this, binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
+                    return ConstraintCommon.solveHint(_this, binaries, hintValues!);
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     if (hintValues!.length === 3) {
                         return null;
                     }

@@ -3,10 +3,10 @@ import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { Normal } from "../region/normal.js";
+import { SolveType } from "../solveType.js";
 import { QuadCommon } from "./quadCommon.js";
 
 // hint - four numbers that appear in the 2x2 region
@@ -210,15 +210,15 @@ export const Quadruple = {
         solve(binaries: number[], hintValues: number[] | null, solveType: number): HintValues {
             let _this = Quadruple.logic;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     return [_this.getHint(binaries)];
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     return _this.solveHint(binaries, hintValues!);
-                case (Rule.SOLVE_BINARIES):
+                case (SolveType.SOLVE_BINARIES):
                     _this.solveBinaries(binaries, hintValues![0], []);
                     return null;
-                case (Rule.SOLVE_ALL):
+                case (SolveType.SOLVE_ALL):
                     return QuadCommon.solveAllCommon(_this, binaries, hintValues!, []);
                 default:
                     return null;

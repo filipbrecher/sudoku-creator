@@ -112,7 +112,7 @@ export class Variants {
     private static allNames = <VariantName[]>Object.keys(Variants.all);
     public static insideNames = <InsideVariantName[]>Variants.allNames.filter(name => Variants.all[name].placement === "inside");
     public static outsideNames = <OutsideVariantName[]>Variants.allNames.filter(name => Variants.all[name].placement === "outside");
-    public static names: VariantName[] = (<VariantName[]>Variants.insideNames).concat(Variants.outsideNames); // was Rule.BASIC_RULES
+    public static names: VariantName[] = (<VariantName[]>Variants.insideNames).concat(Variants.outsideNames);
 
     private static get(name: string): Variant | undefined {
         return (<{[name: string]: Variant}>Variants.all)[name];
@@ -147,7 +147,7 @@ export class Variants {
         return Variants.all[name].names[language];
     }
 
-    // adds the variant to the sudoku in the area (was SudokuUtils.addBasicInsideRule and addBasicOutsideRule)
+    // adds the variant to the sudoku in the area
     public static add(sudoku: Sudoku, name: VariantName, options: AddVariantOptions): Sudoku {
         const variant = Variants.get(name);
         if (variant === undefined) {

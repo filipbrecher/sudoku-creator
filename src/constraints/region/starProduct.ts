@@ -3,8 +3,9 @@ import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
-import { Rule } from "../../rules/rule.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { ConstraintCommon } from "../constraintCommon.js";
+import { SolveType } from "../solveType.js";
 
 // first value is not used for solving
 export const StarProduct = {
@@ -43,11 +44,11 @@ export const StarProduct = {
             }
             let updatedHintValues: number[] | null;
             switch (solveType) {
-                case (Rule.GET_HINT):
+                case (SolveType.GET_HINT):
                     updatedHintValues = [_this.getHint(actualBins)];
                     break;
-                case (Rule.VERIFY):
-                case (Rule.SOLVE_HINT):
+                case (SolveType.VERIFY):
+                case (SolveType.SOLVE_HINT):
                     let newHintValues = _this.getHint(actualBins);
                     if (hintValues!.indexOf(newHintValues) === -1) {
                         binaries[0] = 0;
@@ -55,15 +56,15 @@ export const StarProduct = {
                     }
                     updatedHintValues = [newHintValues];
                     break;
-                case (Rule.SOLVE_BINARIES):
-                    Rule.common.solveBinariesWithBruteforce(_this, actualBins, fullBinary, hintValues![0], digitsRepeat, null);
+                case (SolveType.SOLVE_BINARIES):
+                    ConstraintCommon.solveBinariesWithBruteforce(_this, actualBins, fullBinary, hintValues![0], digitsRepeat, null);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
                     updatedHintValues = null;
                     break;
-                case (Rule.SOLVE_ALL):
-                    updatedHintValues = <number[]>Rule.common.solveAllWithBruteforce(_this, actualBins, fullBinary, hintValues!, digitsRepeat);
+                case (SolveType.SOLVE_ALL):
+                    updatedHintValues = <number[]>ConstraintCommon.solveAllWithBruteforce(_this, actualBins, fullBinary, hintValues!, digitsRepeat);
                     for (let i = 0; i < actualBins.length; i++) {
                         binaries[i + 1] = actualBins[i];
                     }
