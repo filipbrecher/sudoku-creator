@@ -75,13 +75,14 @@ export const RomanSum = {
                 case (SolveType.GET_HINT):
                     return [RomanSum.logic.getHint(binaries, sums)];
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValue = RomanSum.logic.getHint(binaries, sums);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
+                }
                 case (SolveType.SOLVE_BINARIES):
                     RomanSum.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, sums]);
                     return null;

@@ -131,13 +131,14 @@ export const ChildSudoku = {
                 case (SolveType.GET_HINT):
                     return [ChildSudoku.logic.getHint(binaries, fullBinary)];
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValue = ChildSudoku.logic.getHint(binaries, fullBinary);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
+                }
                 case (SolveType.SOLVE_BINARIES):
                     ChildSudoku.logic.solveBinaries(binaries, fullBinary, hintValues![0], digitsRepeat, null);
                     return null;

@@ -102,7 +102,7 @@ export class SudokuUtils {
                 }
                 normalRegions = SudokuUtils.addRegionSudoku(sudoku, fullBinary, from, height, width, subHeight, subWidth, levels, binRemovePties);
                 break;
-            case "irregular":
+            case "irregular": {
                 if (height === width) {
                     irregularRegionSize = height;
                 }
@@ -127,7 +127,8 @@ export class SudokuUtils {
                 }
                 normalRegions = normalRegions.concat(irregularRegions);
                 break;
-            case "scattered":
+            }
+            case "scattered": {
                 if (height === width) {
                     irregularRegionSize = height;
                 }
@@ -143,6 +144,7 @@ export class SudokuUtils {
                 }
                 normalRegions = normalRegions.concat(scatteredRegions);
                 break;
+            }
             default:
                 throw new SudokuError("InvalidArgument", "SudokuUtils.addNormalRegions", "Invalid regionType: " + regionType);
         }

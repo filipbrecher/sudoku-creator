@@ -115,13 +115,14 @@ export const SquarePrime = {
                 case (SolveType.GET_HINT):
                     return [SquarePrime.logic.getHint(binaries, doSquare, doPrime)];
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValue = SquarePrime.logic.getHint(binaries, doSquare, doPrime);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
+                }
                 case (SolveType.SOLVE_BINARIES):
                     SquarePrime.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, doSquare, doPrime]);
                     return null;

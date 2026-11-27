@@ -127,7 +127,7 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
                 solve = FirstSeen[glue].solve;
                 break;
             case "outsideSumOfTwo":
-            case "outsideSumOfThree":
+            case "outsideSumOfThree": {
                 sudoku.updateBoardPreset("fullBinary", allHints, (1 << 15) - 1 - 0b11);
                 let regionLength = glue === "outsideSumOfTwo" ? 2 : 3;
                 let outsideSumRegs: number[][] = [];
@@ -137,7 +137,8 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
                 allRegs = outsideSumRegs;
                 solve = OutsideSum.solve;
                 break;
-            case "outside":
+            }
+            case "outside": {
                 sudoku.updateBoardPreset("fullBinary", allHints, 0b111111);
                 let outsideRegs: number[][] = [];
                 for (let i = 0; i < allRegs.length; i++) {
@@ -146,6 +147,7 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
                 allRegs = outsideRegs;
                 solve = Outside.solve;
                 break;
+            }
             default: throw new SudokuError("Internal", "onOutsideLines", "Impossible to reach");
         }
         sudoku.addClues(allRegs, {

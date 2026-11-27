@@ -132,7 +132,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 sudoku.updateBuilderTries(1000, 1, 1000);
             }
             break;
-        case 8:
+        case 8: {
             area = RegionUtils.getRectangle(0, sudoku.width, 12, 8);
 
             rows = [
@@ -200,6 +200,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
                 throw new SudokuError("Unsupported", "halvedSquares", "8x8 size is not possible without any hints in halved cells.");
             }
             break;
+        }
         default:
             throw new SudokuError("InvalidArgument", "halvedSquares", "Invalid halvedSquares size: " + size);
     }

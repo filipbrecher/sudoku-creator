@@ -87,13 +87,14 @@ export const Makodoku = {
                 case (SolveType.GET_HINT):
                     return [Makodoku.logic.getHint(binaries, maxSize)];
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValue = Makodoku.logic.getHint(binaries, maxSize);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
+                }
                 case (SolveType.SOLVE_BINARIES):
                     Makodoku.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, maxSize]);
                     return null;

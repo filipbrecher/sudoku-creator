@@ -15,7 +15,7 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
     let topLeftCorners: number[]; let normal: number[]; let big: number[];
     let topLeftDiagonal: number[]; let bottomLeftDiagonal: number[];
     switch (size) {
-        case 4:
+        case 4: {
             sudoku = new Sudoku(6, 6);
 
             area = [
@@ -89,7 +89,8 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             sudoku.updateLevels({normal: "doubles"});
             sudoku.updateLevels({solver: "bruteforce"});
             break;
-        case 6:
+        }
+        case 6: {
             sudoku = new Sudoku(9, 8);
 
             area = [
@@ -178,7 +179,8 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             sudoku.updateLevels({normal: "triples"});
             sudoku.updateLevels({solver: "bruteforce"});
             break;
-        case 9:
+        }
+        case 9: {
             sudoku = new Sudoku(12, 12);
 
             area = [
@@ -297,6 +299,7 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             sudoku.updateBuilderTries(1000, 20, 20000);
             sudoku.updateLevels({normal: "triples"});
             break;
+        }
         default:
             throw new SudokuError("InvalidArgument", "parquet", "Invalid parquet size: " + size);
     }

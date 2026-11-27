@@ -117,13 +117,14 @@ export const Mines = {
                 case (SolveType.GET_HINT):
                     return [Mines.logic.getHint(binaries, mines)];
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValue = Mines.logic.getHint(binaries, mines);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
+                }
                 case (SolveType.SOLVE_BINARIES):
                     Mines.logic.solveBinaries(binaries, fullBinary, hintValues![0], [digitsRepeat, mines]);
                     return null;

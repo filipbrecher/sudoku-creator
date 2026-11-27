@@ -61,13 +61,14 @@ export const SumThenDifference = {
                 case (SolveType.GET_HINT):
                     return [SumThenDifference.logic.getHint(binaries, fullBinary)];
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValue = SumThenDifference.logic.getHint(binaries, fullBinary);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
+                }
                 case (SolveType.SOLVE_BINARIES):
                     SumThenDifference.logic.solveBinaries(binaries, hintValues![0], [digitsRepeat, fullBinary]);
                     return null;

@@ -47,7 +47,7 @@ export const StarProduct = {
                     updatedHintValues = [StarProduct.logic.getHint(actualBins)];
                     break;
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValues = StarProduct.logic.getHint(actualBins);
                     if (hintValues!.indexOf(newHintValues) === -1) {
                         binaries[0] = 0;
@@ -55,6 +55,7 @@ export const StarProduct = {
                     }
                     updatedHintValues = [newHintValues];
                     break;
+                }
                 case (SolveType.SOLVE_BINARIES):
                     ConstraintCommon.solveBinariesWithBruteforce(StarProduct.logic, actualBins, fullBinary, hintValues![0], digitsRepeat, null);
                     for (let i = 0; i < actualBins.length; i++) {

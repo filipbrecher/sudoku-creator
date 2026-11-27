@@ -94,13 +94,14 @@ export const PlusMinusLine = {
                 case (SolveType.GET_HINT):
                     return [PlusMinusLine.logic.getHint(binaries, isPlus)];
                 case (SolveType.VERIFY):
-                case (SolveType.SOLVE_HINT):
+                case (SolveType.SOLVE_HINT): {
                     let newHintValue = PlusMinusLine.logic.getHint(binaries, isPlus);
                     if (hintValues!.indexOf(newHintValue) === -1) {
                         binaries[0] = 0;
                         return [];
                     }
                     return [newHintValue];
+                }
                 case (SolveType.SOLVE_BINARIES):
                     PlusMinusLine.logic.solveAll(binaries, hintValues![0], digitsRepeat, isPlus);
                     return null;
