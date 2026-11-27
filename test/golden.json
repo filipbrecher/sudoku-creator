@@ -1095,6 +1095,42 @@
     "puzzles": 1,
     "built": 1
   },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"killer-4x4-definition.json\")))": {
+    "hash": "b32ebe33d55ed79c",
+    "puzzles": 1,
+    "built": 1
+  },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-definition.json\")))": {
+    "hash": "08a1b3d1a912356b",
+    "puzzles": 1,
+    "built": 1
+  },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-solution.json\")))": {
+    "hash": "2f877e31536c3a7d",
+    "puzzles": 1,
+    "built": 1
+  },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task.json\")))": {
+    "hash": "b7fcc6cf2ddb6320",
+    "puzzles": 1,
+    "built": 1
+  },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task-not-unique.json\")))": {
+    "hash": "4ff637ee321ec693",
+    "puzzles": 0,
+    "built": 0,
+    "error": "InvalidArgumentError: PuzzleFiles.build: The task has more than one solution."
+  },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")))": {
+    "hash": "b7fcc6cf2ddb6320",
+    "puzzles": 1,
+    "built": 1
+  },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), true)": {
+    "hash": "2f877e31536c3a7d",
+    "puzzles": 1,
+    "built": 1
+  },
   "PuzzleBatches.create.fourConnected(1, 2, true)": {
     "hash": "e72da780f6dee205",
     "puzzles": 2,

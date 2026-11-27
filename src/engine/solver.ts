@@ -136,6 +136,35 @@ export class Solver {
     }
 
     // preferably set the first row (by board preset) to desired numbers to count only a portion of all solutions
+    // the solved states of the state, at most limit of them (searched like countSolutionsBruteforce)
+    public static findSolutions(state: State, limit: number): State[] {
+        let solutions: State[] = [];
+        Solver.collectSolutions(state, limit, solutions);
+        return solutions;
+    }
+
+    private static collectSolutions(state: State, limit: number, solutions: State[]): void {
+        let copy = state.deepcopy();
+        Solver.solve(copy, {normal: "doubles"});
+
+        let thisSolutionCount = Solver.countSolutionsSolved(copy);
+        if (thisSolutionCount === 0) {
+            return;
+        } else if (thisSolutionCount === 1) {
+            solutions.push(copy);
+            return;
+        }
+        let chosenCell = BinaryUtils.getBinaryIdWithLeastValues(copy.board);
+        let chosenBinary: number = copy.board[chosenCell]!;
+        while (chosenBinary !== 0 && solutions.length < limit) {
+            let nextBit = BinaryUtils.getFirstBit(chosenBinary);
+            chosenBinary &= ~nextBit;
+            let branch = copy.deepcopy();
+            branch.board[chosenCell] = nextBit;
+            Solver.collectSolutions(branch, limit, solutions);
+        }
+    }
+
     public static countAllSolutions(sudoku: Sudoku, printSolutions: boolean): number {
         let state = Builder.solution.getEmptyState(sudoku);
 

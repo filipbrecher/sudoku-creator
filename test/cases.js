@@ -224,6 +224,15 @@ export const cases = {
         "(seed(3), Puzzles.fourConnected.random6666(\"makodoku\"))",
         "(seed(4), Puzzles.fourConnected.random6666(\"nonconsecutive\"))",
         "(seed(4), Puzzles.fourConnected.random6666(\"disparity\"))",
+        // building from puzzle files (test/files): a definition only, a solution, a hand-made task (unique and not),
+        // a finished puzzle (nothing to build) and a new task for it
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"killer-4x4-definition.json\")))",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-definition.json\")))",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-solution.json\")))",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task.json\")))",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task-not-unique.json\")))",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")))",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), true)",
     ],
 
     // 5-60 s each; run by `npm run test:slow`

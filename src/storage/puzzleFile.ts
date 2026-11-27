@@ -1,4 +1,6 @@
+import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
+import { Solver } from "../engine/solver.js";
 import { SudokuError } from "../errors.js";
 import { Hint } from "../model/hint.js";
 import { State } from "../model/state.js";
@@ -12,6 +14,7 @@ import { DisplayNames, NumberDisplayNames, SolveNames } from "./registry.js";
 
 // The puzzle file: a puzzle's definition (the grid, its clues and what the builder should aim for), and optionally
 // its solution and its task. Numbers are plain lists (never ranges), and functions are named by the registry.
+// PuzzleFiles.build builds what a file doesn't have yet.
 // PuzzleFile is the full form used in the code (one entry per cell or per clue, every field); the text of a file
 // (PuzzleFiles.write and read) leaves out the fields with their default value (see puzzleDefaults.ts) and writes a
 // list whose entries are all the same as that single value.
@@ -255,6 +258,44 @@ export class PuzzleFiles {
             sudoku.setRenderMargin(SudokuUtils.getRenderMargins(sudoku));
         }
         return sudoku;
+    }
+
+    // the sudoku of a puzzle file with what the file doesn't have yet:
+    //   only a definition: a solution and a task are built
+    //   a definition and a solution: a task is built from the solution (also when newTask is set and there is a task)
+    //   a definition and a task without a solution (a hand-made task): the solution is found, and the task must have
+    //     exactly one solution
+    //   a definition, a solution and a task: nothing is built
+    // If building doesn't succeed (within the builder tries), the sudoku has no task.
+    public static build(file: PuzzleFile, newTask: boolean = false): Sudoku {
+        const sudoku = PuzzleFiles.load(file);
+        if ( !sudoku.hasSolution && !sudoku.hasTask) {
+            Builder.build(sudoku);
+        } else if (sudoku.hasSolution && ( !sudoku.hasTask || newTask)) {
+            Builder.build(sudoku, Builder.flags.BUILD_ONLY_TASK);
+        } else if ( !sudoku.hasSolution) {
+            PuzzleFiles.solveTask(sudoku);
+        }
+        if (sudoku.hasTask) {
+            sudoku.setRenderMargin(SudokuUtils.getRenderMargins(sudoku));
+        }
+        return sudoku;
+    }
+
+    // finds the solution of a hand-made task
+    private static solveTask(sudoku: Sudoku): void {
+        const solutions = Solver.findSolutions(sudoku.task, 2);
+        if (solutions.length !== 1) {
+            throw new SudokuError("InvalidArgument", "PuzzleFiles.build", solutions.length === 0
+                ? "The task has no solution." : "The task has more than one solution.");
+        }
+        const solution = Builder.solution.getEmptyState(sudoku);
+        solution.board = ArrayUtils.deepcopy(solutions[0].board);
+        Solver.solve(solution, {normal: "doubles"}); // the hints of the default clues
+        sudoku.solution = solution;
+        sudoku.hasSolution = true;
+        sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
+        sudoku.solutionWithTaskClues.board = ArrayUtils.deepcopy(solution.board);
     }
 
     // the text of a puzzle file: fields with their default value are left out, a per-cell or per-clue list whose

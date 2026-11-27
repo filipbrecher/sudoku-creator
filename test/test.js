@@ -149,8 +149,9 @@ function runCase(scope, code) {
     let snapshot;
     let roundTripError = null;
     try {
-        // a case can call seed(n) to start from another random seed, e.g. "(seed(3), Puzzles.x())"
-        const caseScope = {...scope, seed: seedRandom};
+        // a case can call seed(n) to start from another random seed, e.g. "(seed(3), Puzzles.x())",
+        // and file(name) gives the text of test/files/<name>
+        const caseScope = {...scope, seed: seedRandom, file: name => fs.readFileSync(path.join(TEST_DIR, "files", name), "utf8")};
         const result = new Function(...Object.keys(caseScope), `return (${code});`)(...Object.values(caseScope));
         const sudokus = captured.slice();
         if (result && result.clues && !sudokus.includes(result)) {
