@@ -28,9 +28,9 @@ export type OutsideContext = VariantContext & {
 
 type VariantCommon = {
     names: {en: string, cz: string};
-    canHaveNoGivens?: boolean; // the variant can be used with no givens (Creator.get.basic noGivens)
-    requiresSolution?: boolean; // if adding the variant didn't find a solution, Creator.get.basic stops
-    requiresTask?: boolean; // if adding the variant didn't find a task, Creator.get.basic stops
+    canHaveNoGivens?: boolean; // the variant can be used with no givens (Puzzles.basic noGivens)
+    requiresSolution?: boolean; // if adding the variant didn't find a solution, Puzzles.basic stops
+    requiresTask?: boolean; // if adding the variant didn't find a task, Puzzles.basic stops
 };
 
 export type InsideVariant = VariantCommon & {
@@ -41,8 +41,8 @@ export type InsideVariant = VariantCommon & {
 export type OutsideVariant = VariantCommon & {
     placement: "outside";
     increasesMargin?: boolean; // its clues are drawn further from the grid (Display.line.displayIncreaseMarginRule)
-    directions?: number; // Creator.get.basic only uses these directions (RegionUtils directions)
-    keepsGivens?: boolean; // with noGivens, Creator.get.basic doesn't empty the grid
+    directions?: number; // Puzzles.basic only uses these directions (RegionUtils directions)
+    keepsGivens?: boolean; // with noGivens, Puzzles.basic doesn't empty the grid
     add(ctx: OutsideContext): Sudoku;
 };
 

@@ -63,7 +63,7 @@ export type ClueOptions = {
 // (null means the option is not given per clue)
 export type PerClueOptions = { [K in keyof ClueOptions]?: Required<ClueOptions>[K][] | null };
 
-// options of Creator.get.basic; a missing or null option gets its default
+// options of Puzzles.basic; a missing or null option gets its default
 export type BasicOptions = {
     size: number;
     binarySize?: number | number[] | null; // a number n means the digits 1-n, an array lists the digits; default: size

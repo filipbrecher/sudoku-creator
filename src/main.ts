@@ -199,7 +199,7 @@ export class Main {
     public static main() {
         let then = new Date().getTime();
 
-        // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Creator.get.basic and Puzzles.nonstandard and SudokuUtils.addOutside/InsideRule
+        // todo - write basicRule and sudokuVariation descriptions/rules to README - based on Puzzles.basic, Puzzles.nonstandard and the variants
 
         // return;
         // this.create.testRule("evenPlusOddSum", false, 1000);
