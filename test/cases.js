@@ -188,7 +188,7 @@ export const cases = {
         "Puzzles.samurai._66444Circle()",
         "Puzzles.samurai.stretched6666()",
         "Puzzles.samurai.stretched9999()",
-        "Creator.get.mashup.differentBinary6_4()",
+        "Puzzles.mashup.differentBinary6_4()",
         "Creator.get.skyscraper.nonconsecutiveHints66region23()",
         "Creator.get.skyscraper.recursionTopLeft66region23()",
         "Creator.get.skyscraper.recursion66region23()",
@@ -242,9 +242,9 @@ export const cases = {
         "Creator.get.figural.knight16x16()",
         "Puzzles.samurai.custom(4, 3)",
         "Puzzles.samurai._99699()",
-        "Creator.get.mashup.ultimate16_9_6_4()",
-        "Creator.get.mashup.killer6_s()",
-        "Creator.get.mashup.sizes99to11n2()",
+        "Puzzles.mashup.ultimate16_9_6_4()",
+        "Puzzles.mashup.killer6_s()",
+        "Puzzles.mashup.sizes99to11n2()",
         "Creator.get.xSkyscraperVisible.noClues66region23Diagonal()",
         "Creator.get.killer.noClues99IrregularRegion()",
         "Creator.get.palindrome.long66region23()",
@@ -267,9 +267,9 @@ export const cases = {
         "Puzzles.basic({size: 9, rules: \"lowerEstimate\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: false, solutionTries: 10000, givens: 5})", // 82 s
         "Puzzles.samurai.surplusDeficit()", // over 150 s
         "Puzzles.samurai.skyscraperMiddleRecursion9999region33()", // over 150 s
-        "Creator.get.mashup.clones6_s()", // over 150 s
-        "Creator.get.mashup.sizes99to11()", // 149 s
-        "Creator.get.mashup.fiveConnectedSimon()", // over 150 s
+        "Puzzles.mashup.clones6_s()", // over 150 s
+        "Puzzles.mashup.sizes99to11()", // 149 s
+        "Puzzles.mashup.fiveConnectedSimon()", // over 150 s
         "Creator.get.skyscraper.recursion99region33()", // over 150 s
         "Creator.get.skyscraper.renbanRegionsInHintsRecursion66region23()", // over 150 s
         "Creator.get.palindrome.longestTry66region23()", // over 150 s

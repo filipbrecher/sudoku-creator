@@ -919,7 +919,7 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.mashup.differentBinary6_4()": {
+  "Puzzles.mashup.differentBinary6_4()": {
     "hash": "b393bf101e6d24f5",
     "puzzles": 1,
     "built": 1
@@ -1170,17 +1170,17 @@
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.mashup.ultimate16_9_6_4()": {
+  "Puzzles.mashup.ultimate16_9_6_4()": {
     "hash": "bafb3a17e1070f67",
     "puzzles": 1,
     "built": 1
   },
-  "Creator.get.mashup.killer6_s()": {
+  "Puzzles.mashup.killer6_s()": {
     "hash": "028a482144b7d1a0",
     "puzzles": 1,
     "built": 0
   },
-  "Creator.get.mashup.sizes99to11n2()": {
+  "Puzzles.mashup.sizes99to11n2()": {
     "hash": "666dd48b9c1ad152",
     "puzzles": 1,
     "built": 1

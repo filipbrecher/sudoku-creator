@@ -257,7 +257,7 @@ export class Tournaments {
         roundFour(copyCount: number): void {
             let printer = new Printer();
 
-            let sudoku = Creator.get.mashup.clump19x19();
+            let sudoku = Puzzles.mashup.clump19x19();
             sudoku.name = Tournaments.getNameWithPoints(1, sudoku.name, "45+15");
             printer.nextSudoku = sudoku;
 
@@ -474,7 +474,7 @@ export class Tournaments {
         roundThree(copyCount: number): void {
             let printer = new Printer();
 
-            // let sudoku = Creator.get.mashup.clump25x19();
+            // let sudoku = Puzzles.mashup.clump25x19();
             // sudoku.name = Tournaments.getNameWithPoints(1, sudoku.name, "70+10");
             // printer.nextSudoku = sudoku;
             // printer.setLastDimensions(1, 950, 690);
@@ -798,7 +798,7 @@ export class Tournaments {
             sudokus.push(sudoku);
             points.push(8);
 
-            sudoku = Creator.get.mashup.threeSideBySide6x6("killerRepeat", "japaneseArrowDiagonal", "extraRegion", Sum.solveDigitsRepeat, Sum.displayInOneCellGap, "sum");
+            sudoku = Puzzles.mashup.threeSideBySide6x6("killerRepeat", "japaneseArrowDiagonal", "extraRegion", Sum.solveDigitsRepeat, Sum.displayInOneCellGap, "sum");
             sudokus.push(sudoku);
             points.push("5 + 5 + 5");
 
