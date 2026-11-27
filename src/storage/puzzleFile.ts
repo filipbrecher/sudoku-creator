@@ -173,10 +173,13 @@ export class PuzzleFiles {
             definition.build.tries = {...tries};
         }
 
-        const file: PuzzleFile = {format: PUZZLE_FORMAT, version: PUZZLE_VERSION, name: sudoku.name, definition};
-        if (recipe !== null) {
-            file.recipe = recipe;
-        }
+        const file: PuzzleFile = {
+            format: PUZZLE_FORMAT,
+            version: PUZZLE_VERSION,
+            name: sudoku.name,
+            ...(recipe === null ? {} : {recipe}),
+            definition,
+        };
         if (sudoku.hasSolution) {
             file.solution = PuzzleFiles.saveState(sudoku, sudoku.solution, false);
         }
