@@ -141,35 +141,4 @@ export class GraphicUtils {
             return dir - 5;
         }
     }
-
-    // there are still some characters that it will incorrectly recognize as not rendering, but it is only a minimal amount of them
-    public static unicodeCharacterRenders(char: string): boolean {
-        if (char.length !== 1) {
-            throw new SudokuError("InvalidArgument", "GraphicUtils.unicodeCharacterRenders", "Input must be a single character.");
-        }
-
-        const span = document.createElement('span');
-        document.body.appendChild(span);
-
-        span.style.visibility = 'hidden';
-        span.style.fontFamily = 'Arial, sans-serif';
-
-        span.innerText = '঱';
-        const defaultWidth = span.offsetWidth;
-        const defaultHeight = span.offsetHeight;
-
-        span.innerText = char;
-        const charWidth = span.offsetWidth;
-        const charHeight = span.offsetHeight;
-
-        document.body.removeChild(span);
-        const placeholder = document.createElement('span');
-        const testChar = document.createElement('span');
-        document.body.appendChild(placeholder);
-        document.body.appendChild(testChar);
-
-        document.body.removeChild(placeholder);
-        document.body.removeChild(testChar);
-        return charWidth !== defaultWidth || charHeight !== defaultHeight;
-    }
 }
