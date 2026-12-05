@@ -3,7 +3,6 @@ import { SudokuError } from "../errors.js";
 import { Log } from "../log.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
-import { Renderer } from "../rendering/renderer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Builder } from "./builder.js";
@@ -114,7 +113,7 @@ export class Solver {
             return 0;
         } else if (thisSolutionCount === 1) {
             if (printSolutions) {
-                Renderer.renderStandardized(copy.deepcopy(), null, null, null, false);
+                Log.debug("Solver.countSolutionsBruteforce", "solution:\n" + copy.boardText());
             }
             return 1;
         } else {

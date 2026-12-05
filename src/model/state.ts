@@ -1,4 +1,5 @@
 import { ArrayUtils } from "../utils/arrayUtils.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Hint } from "./hint.js";
 import { Sudoku } from "./sudoku.js";
 
@@ -55,5 +56,18 @@ export class State {
             ArrayUtils.deepcopy(this.cluesArePresent),
             newHints
         );
+    }
+
+    // the board as text, a row per line: a cell's number if it has one, "." if it has more, "x" if none, " " if
+    // it isn't a cell (for logs)
+    public boardText(): string {
+        const cells = this.board.map(binary => binary === null ? "" : binary === 0 ? "x"
+            : BinaryUtils.countBits32(binary) === 1 ? String(BinaryUtils.getFirstBitShift(binary) + 1) : ".");
+        const width = Math.max(1, ...cells.map(cell => cell.length));
+        let rows: string[] = [];
+        for (let y = 0; y < this.sudoku.height; y++) {
+            rows.push(cells.slice(y * this.sudoku.width, (y + 1) * this.sudoku.width).map(cell => " ".repeat(width - cell.length) + cell).join(" "));
+        }
+        return rows.join("\n");
     }
 }

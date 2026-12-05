@@ -4,7 +4,6 @@ import { Clue } from "../model/clue.js";
 import { Hint } from "../model/hint.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
-import { Renderer } from "../rendering/renderer.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { LevelAxes, LevelAxis, Levels } from "./levels.js";
@@ -375,7 +374,7 @@ export class Builder {
             }
             Log.debug("Builder.task", "clues:", clues);
             Log.debug("Builder.task", "full binaries:", sudoku.board.fullBinaries, sudoku.board.defaults.task);
-            Renderer.render(sudoku.solution, null, null, null,true);
+            Log.debug("Builder.task", "solution:\n" + sudoku.solution.boardText());
         },
 
         logState(sudoku: Sudoku, isBefore: boolean): void {
