@@ -8,6 +8,8 @@
 //   node test/test.js <text>    only run the cases whose code contains <text>
 //
 // Every built sudoku is also saved to a puzzle file and loaded back, which must give the same sudoku (see roundTrip).
+// Besides what was built (hash), the golden result has a hash of how the built sudokus are drawn (drawing: the
+// scenes of their task and solution at a cell size of 50 px), so a change of only the drawing shows up as DRAWN.
 //
 // Options: --slow (include the slow cases), --update, --verbose (list every case), --jobs N (cases run in
 // parallel, default: one per CPU core). Every case resets the seed, so the results don't depend on --jobs;
@@ -143,10 +145,19 @@ function roundTrip(scope, sudoku) {
     }
 }
 
+// the scenes of a sudoku's task and solution (with the task's clues), as the page draws them
+function drawSudoku(scope, sudoku) {
+    if ( !sudoku.hasTask) {
+        return null;
+    }
+    return [scope.Renderer.draw(sudoku.task, 50), scope.Renderer.draw(sudoku.solutionWithTaskClues, 50)];
+}
+
 function runCase(scope, code) {
     reset(1);
     const start = performance.now();
     let snapshot;
+    let drawing = null;
     let roundTripError = null;
     try {
         // a case can call seed(n) to start from another random seed, e.g. "(seed(3), Puzzles.x())",
@@ -163,11 +174,13 @@ function runCase(scope, code) {
         for (const sudoku of sudokus) {
             roundTripError ??= roundTrip(scope, sudoku);
         }
+        drawing = crypto.createHash("sha1").update(JSON.stringify(sudokus.map(sudoku => drawSudoku(scope, sudoku)))).digest("hex").slice(0, 16);
     } catch (error) {
         snapshot = {error: String(error)};
     }
     return {
         hash: crypto.createHash("sha1").update(JSON.stringify(snapshot)).digest("hex").slice(0, 16),
+        drawing,
         puzzles: snapshot.sudokus ? snapshot.sudokus.length : 0,
         built: snapshot.sudokus ? snapshot.sudokus.filter(sudoku => sudoku.hasTask).length : 0,
         error: snapshot.error,
@@ -207,7 +220,7 @@ async function main() {
 
     const results = new Array(selected.length);
     const running = new Map(); // worker -> {code, start}
-    let next = 0, done = 0, changed = 0, added = 0, notSaved = 0;
+    let next = 0, done = 0, changed = 0, drawn = 0, added = 0, notSaved = 0;
     const totalStart = Date.now();
     const interactive = process.stdout.isTTY;
 
@@ -248,6 +261,9 @@ async function main() {
         } else if (expected.hash !== result.hash) {
             status = "CHANGED";
             changed++;
+        } else if ((expected.drawing ?? null) !== result.drawing) {
+            status = "DRAWN";
+            drawn++;
         }
         if (result.roundTripError) {
             notSaved++;
@@ -272,19 +288,20 @@ async function main() {
                 const index = selected.indexOf(code);
                 const result = index >= 0 ? results[index] : golden[code];
                 if (result) {
-                    merged[code] = {hash: result.hash, puzzles: result.puzzles, built: result.built, ...(result.error ? {error: result.error} : {})};
+                    merged[code] = {hash: result.hash, ...(result.drawing ? {drawing: result.drawing} : {}), puzzles: result.puzzles, built: result.built,
+                        ...(result.error ? {error: result.error} : {})};
                 }
             }
             fs.writeFileSync(GOLDEN_FILE, JSON.stringify(merged, null, 2) + "\n");
             console.log(`Wrote ${Object.keys(merged).length} cases to test/golden.json (${seconds} s, ${jobs} jobs).`);
             return;
         }
-        const unchanged = selected.length - changed - added;
-        console.log(`${unchanged} unchanged, ${changed} changed, ${added} without a golden result, in ${seconds} s (${jobs} jobs).`);
+        const unchanged = selected.length - changed - drawn - added;
+        console.log(`${unchanged} unchanged, ${changed} changed, ${drawn} drawn differently, ${added} without a golden result, in ${seconds} s (${jobs} jobs).`);
         if (notSaved > 0) {
             console.log(`${notSaved} cases don't load back the same from a puzzle file (SAVE above).`);
         }
-        if (changed > 0 || added > 0 || notSaved > 0) {
+        if (changed > 0 || drawn > 0 || added > 0 || notSaved > 0) {
             process.exitCode = 1;
         }
     }
