@@ -24,17 +24,6 @@ export class Style {
         {y: 1, x: 1},
         {y: 1, x: -1},
     ];
-    public static DIRS_8_NAMES = [
-        "top",
-        "right",
-        "bottom",
-        "left",
-        "top-left",
-        "top-right",
-        "bottom-right",
-        "bottom-left",
-        "center",
-    ];
 
     public static SIDE = {
         TOP: 1,
@@ -97,7 +86,6 @@ export class Style {
             solid: "solid",
             dashed: "dashed",
             dotted: "dotted",
-            double: "double"
         },
     }
 
@@ -209,8 +197,9 @@ export class Style {
 
     public static cellContent = {
         outskirt: {
-            alignItems: ["flex-start", "center", "flex-end", "center", "flex-start", "flex-start", "flex-end", "flex-end", "center"],
-            justifyContent: ["center", "flex-end", "center", "flex-start", "flex-start", "flex-end", "flex-end", "flex-start", "center"],
+            // where a box at a side or corner (by dir) sits in the cell
+            vertical: ["start", "center", "end", "center", "start", "start", "end", "end", "center"],
+            horizontal: ["center", "end", "center", "start", "start", "end", "end", "start", "center"],
             rightSignMultiplier: [0, 1, 0, -1, -1, 1, 1, -1, 0],
             downSignMultiplier: [-1, 0, 1, 0, -1, -1, 1, 1, 0],
         },

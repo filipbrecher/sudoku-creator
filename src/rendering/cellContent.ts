@@ -1,6 +1,7 @@
-import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
-import { Square } from "./square.js";
+import { Layer, Point, Primitive, Rotation } from "./scene.js";
+import { ShapeOutlines } from "./shapeOutlines.js";
+import { CellDrawing, Square } from "./square.js";
 import { Style } from "./style.js";
 
 // Options of the CellContent methods; a missing or null option gets its default (see Style.default).
@@ -26,10 +27,10 @@ export type CellShapeOptions = ShapeOptions & {opacity?: number | null};
 export type OutskirtShapeOptions = ShapeOptions & {sizeMultiplier?: number | null};
 
 export type LineGeometry = {
-    lengthDown: number; // in wrapperHeight units
-    lengthRight: number; // in wrapperWidth units
-    moveDown: number; // in wrapperHeight units; by default the line starts at the center of the div
-    moveRight: number; // in wrapperWidth units
+    lengthDown: number; // in cell heights
+    lengthRight: number; // in cell widths
+    moveDown: number; // in cell heights; by default the line starts at the center of the cell
+    moveRight: number; // in cell widths
 };
 export type LineOptions = {
     type?: string | null;
@@ -45,462 +46,252 @@ export type OutskirtRegionOptions = {
     borderColor?: string | null;
 };
 
-export class CellContent {
-    // these methods make a div to be inserted into masterDiv
+// A box in px, from the top-left corner of the cell.
+type Box = {left: number, top: number, height: number, width: number};
 
-    // b is border, bg is background
+// What the displays draw into a Square: text, shapes, lines and cage lines, in the cell or at its edges and corners.
+// The square only gives the size: what is drawn is placed relative to the square it is added to (Square.addContent).
+// "Outskirt" things sit inside the cell at a side or corner (dir: Style.TOP ... Style.BOTTOM_LEFT or Style.CENTER),
+// "border" things are centered on that side or corner.
+export class CellContent {
 
     // TEXT
 
-    private static getSingleTextDiv(wrapperHeight: number, wrapperWidth: number, text: number | string, options: TextOptions = {}): HTMLDivElement {
+    // the width of a line that the page drew as a CSS border: whole px, at least 1 (as the browser draws borders)
+    private static borderWidth(width: number): number {
+        return width <= 0 ? 0 : width < 1 ? 1 : Math.floor(width);
+    }
+
+    private static rotation(degrees: number, box: Box): Rotation | undefined {
+        return degrees === 0 ? undefined : {degrees, center: [box.left + box.width / 2, box.top + box.height / 2]};
+    }
+
+    // one text centered in the box; the box is first scaled by textMultiplier around its center
+    private static singleText(box: Box, text: number | string, options: TextOptions = {}): Primitive[] {
         let {color = null, fontWeight = null, rotation = null, textShadow = null, shadowColor = null, textMultiplier = null, scaleText = null} = options;
-        if (typeof text === "number") {
-            text = text.toString();
-        }
-        if (color === null) {
-            color = Style.default.text.color;
-        }
-        if (fontWeight === null) {
-            fontWeight = Style.default.text.fontWeight;
-        }
-        if (rotation === null) {
-            rotation = 0;
-        }
-        if (textShadow === null) {
-            textShadow = false;
-        }
-        if (textMultiplier === null) {
-            textMultiplier = 1;
-        }
-        if (scaleText === null) {
-            scaleText = true;
-        }
-        wrapperHeight *= textMultiplier;
-        wrapperWidth *= textMultiplier;
-
-        let div = document.createElement("div");
-        div.textContent = text;
-        div.style.setProperty("color", color);
-        div.style.setProperty("font-weight", fontWeight)
-        if (textShadow) {
-            if (shadowColor === null) {
-                shadowColor = Style.default.text.shadowColor;
-            }
-            let actualWidth = Style.default.text.shadowWidth * Math.min(wrapperHeight, wrapperWidth);
-            let sizes = [`-${actualWidth}px -${actualWidth}px`, `-${actualWidth}px ${actualWidth}px`, `${actualWidth}px -${actualWidth}px`, `${actualWidth}px ${actualWidth}px`,
-            `${actualWidth}px 0`, `-${actualWidth}px 0`, `0 ${actualWidth}px`, `0 -${actualWidth}px`];
-            div.style.setProperty("text-shadow", `${sizes[0]} ${shadowColor}, ${sizes[1]} ${shadowColor}, ${sizes[2]} ${shadowColor}, ${sizes[3]} ${shadowColor},
-            ${sizes[4]} ${shadowColor}, ${sizes[5]} ${shadowColor}, ${sizes[6]} ${shadowColor}, ${sizes[7]} ${shadowColor}`);
-        }
-
-        let textSize = GraphicUtils.getTextInWrapperSize(wrapperHeight, wrapperWidth, text, scaleText);
-        div.style.setProperty("font-size", `${textSize}px`);
-        if (rotation !== 0) {
-            div.style.setProperty("transform", `rotate(${rotation}deg)`);
-        }
-
-        return div;
+        text = text.toString();
+        color ??= Style.default.text.color;
+        fontWeight ??= Style.default.text.fontWeight;
+        textMultiplier ??= 1;
+        scaleText ??= true;
+        let height = box.height * textMultiplier;
+        let width = box.width * textMultiplier;
+        let size = GraphicUtils.getTextInWrapperSize(height, width, text, scaleText);
+        let halo = textShadow ? {color: shadowColor ?? Style.default.text.shadowColor, width: Style.default.text.shadowWidth * Math.min(height, width)} : undefined;
+        return [{kind: "text", center: [box.left + box.width / 2, box.top + box.height / 2], text, size, color,
+            bold: fontWeight === Style.text.fontWeight.bold, halo, rotation: CellContent.rotation(rotation ?? 0, box)}];
     }
 
-    private static getMultiTextDiv(wrapperHeight: number, wrapperWidth: number, texts: (number | string)[], options: CellTextOptions = {}): HTMLDivElement {
+    // more texts in a grid, in 85% of the box: the grid is as many columns wide as high (2x2 for 3 or 4 texts),
+    // with centerMultiText the rows that aren't needed are left out
+    private static multiText(box: Box, texts: (number | string)[], options: CellTextOptions = {}): Primitive[] {
         const {color = null, fontWeight = null, textShadow = null, shadowColor = null} = options;
-        let {rotation = null, textMultiplier = null, scaleText = null, centerMultiText: doCenterMultiText = null} = options;
-        if (rotation === null) {
-            rotation = 0;
-        }
-        if (textMultiplier === null) {
-            textMultiplier = 1.2;
-        }
-        if (scaleText === null) {
-            scaleText = true;
-        }
-        if (doCenterMultiText === null) {
-            doCenterMultiText = false;
-        }
-        let sizeMultiplier = 0.85;
+        let {rotation = null, textMultiplier = null, scaleText = null, centerMultiText = null} = options;
+        textMultiplier ??= 1.2;
+        scaleText ??= true;
+        const sizeMultiplier = 0.85;
         let gridSize = Math.ceil(Math.sqrt(texts.length));
-        let gridHeight = Math.ceil(texts.length / gridSize);
-        let gridWidth = gridSize;
-        let gridCellHeight = wrapperHeight / gridSize * sizeMultiplier;
-        let gridCellWidth = wrapperWidth / gridSize * sizeMultiplier;
-
-        let div = document.createElement("div");
-        div.classList.add("multi-text-wrapper");
-        div.style.setProperty("height", `${100 * sizeMultiplier}%`);
-        div.style.setProperty("width", `${100 * sizeMultiplier}%`);
-
-        let gridTemplateRow: string; let gridTemplateColumn: string;
-        if (doCenterMultiText) {
-            gridTemplateRow = `auto `.repeat(gridHeight);
-            gridTemplateColumn = `auto `.repeat(gridWidth);
-        } else {
-            gridTemplateRow = `${gridCellHeight}px `.repeat(gridSize);
-            gridTemplateColumn = `${gridCellWidth}px `.repeat(gridSize);
-        }
-        div.style.setProperty("--grid-template-rows", gridTemplateRow);
-        div.style.setProperty("--grid-template-columns", gridTemplateColumn);
-
+        let gridRows = centerMultiText ? Math.ceil(texts.length / gridSize) : gridSize;
+        let gridCellHeight = box.height / gridSize * sizeMultiplier;
+        let gridCellWidth = box.width / gridSize * sizeMultiplier;
+        let rowHeight = box.height * sizeMultiplier / gridRows;
+        let top = box.top + box.height * (1 - sizeMultiplier) / 2;
+        let left = box.left + box.width * (1 - sizeMultiplier) / 2;
+        let halo = textShadow ? {color: shadowColor ?? Style.default.text.shadowColor, width: Style.default.text.shadowWidth * Math.min(box.height, box.width)} : undefined;
+        let primitives: Primitive[] = [];
         for (let i = 0; i < texts.length; i++) {
-            let text = texts[i];
-            if (typeof text === "number") {
-                text = text.toString();
-            }
-
-            let textDiv = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text,
-                {color, fontWeight, rotation: null, textShadow, shadowColor, textMultiplier: 1, scaleText});
-            textDiv.classList.add("multi-text");
-
-            let colMin = i % gridSize + 1;
-            let rowMin = Math.floor(i / gridSize) + 1;
-            textDiv.style.setProperty("--grid-column-min", colMin.toString());
-            textDiv.style.setProperty("--grid-column-max", (colMin + 1).toString());
-            textDiv.style.setProperty("--grid-row-min", rowMin.toString());
-            textDiv.style.setProperty("--grid-row-max", (rowMin + 1).toString());
+            let text = texts[i].toString();
+            let column = i % gridSize;
+            let row = Math.floor(i / gridSize);
             let size = GraphicUtils.getTextInWrapperSize(gridCellHeight, gridCellWidth, text, scaleText) * textMultiplier;
-            textDiv.style.setProperty("font-size", `${size}px`);
-
-            div.appendChild(textDiv);
+            primitives.push({kind: "text", center: [left + (column + 0.5) * gridCellWidth, top + (row + 0.5) * rowHeight], text, size,
+                color: color ?? Style.default.text.color, bold: (fontWeight ?? Style.default.text.fontWeight) === Style.text.fontWeight.bold,
+                halo, rotation: CellContent.rotation(rotation ?? 0, box)});
         }
-        if (rotation !== 0) {
-            div.style.setProperty("transform", `rotate(${rotation}deg)`);
-        }
-
-        return div;
+        return primitives;
     }
 
-    private static getTextDiv(wrapperHeight: number, wrapperWidth: number, text: (number | string)[] | (number | string), options: CellTextOptions = {}): HTMLDivElement {
-        let div: HTMLDivElement;
-        if (Array.isArray(text)) {
-            div = CellContent.getMultiTextDiv(wrapperHeight, wrapperWidth, text, options);
-        } else {
-            div = CellContent.getSingleTextDiv(wrapperHeight, wrapperWidth, text, options);
-        }
-        return div;
+    private static text(box: Box, text: (number | string)[] | (number | string), options: CellTextOptions = {}): Primitive[] {
+        return Array.isArray(text) ? CellContent.multiText(box, text, options) : CellContent.singleText(box, text, options);
     }
 
-
-    private static getOutskirtTextWrapper(height: number, width: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions): HTMLDivElement {
+    // a text with a rounded background (bgColor) in a small box
+    private static boxedText(box: Box, text: (number | string)[] | (number | string), options: OutskirtTextOptions): Primitive[] {
         const {color = null, fontWeight = null, rotation = null, textShadow = null, shadowColor = null, textMultiplier = null, scaleText = null} = options;
-        let {bgColor = null} = options;
-        if (bgColor === null) {
-            bgColor = Style.default.text.bgColor;
+        let bgColor = options.bgColor ?? Style.default.text.bgColor;
+        let primitives: Primitive[] = [];
+        if (bgColor !== Style.color.transparent) {
+            primitives.push({kind: "rect", x: box.left, y: box.top, width: box.width, height: box.height,
+                rx: box.width * 0.3, ry: box.height * 0.3, paint: {fill: bgColor}});
         }
-        let textWrapper = document.createElement("div");
-        textWrapper.classList.add("text-wrapper");
-
-        textWrapper.style.setProperty("height", `${height}px`);
-        textWrapper.style.setProperty("width", `${width}px`);
-        textWrapper.style.setProperty("background-color", bgColor);
-
-        let div = CellContent.getTextDiv(height, width, text, {color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText});
-
-        textWrapper.appendChild(div);
-
-        return textWrapper;
+        primitives.push(...CellContent.text(box, text, {color, fontWeight, rotation, textShadow, shadowColor, textMultiplier, scaleText}));
+        return primitives;
     }
 
-    private static getBorderTextWrapper(dir: number, height: number, width: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions): HTMLDivElement {
-        let textWrapper = CellContent.getOutskirtTextWrapper(height, width, text, options);
-
-        let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
-        let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = (width + 2) / 2 * rSign;
-        let down = (height + 2) / 2 * dSign;
-        textWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
-
-        return textWrapper;
+    public static getText(square: Square, text: (number | string)[] | (number | string), options: CellTextOptions = {}): CellDrawing {
+        return {layer: Array.isArray(text) ? Layer.multiText : Layer.text, primitives: CellContent.text(CellContent.cellBox(square), text, options)};
     }
 
-
-    public static getText(square: Square, text: (number | string)[] | (number | string), options: CellTextOptions = {}): HTMLDivElement {
-        let textWrapper = document.createElement("div");
-        textWrapper.classList.add("text-wrapper");
-        if (Array.isArray(text)) { // multi-text
-            textWrapper.style.setProperty("z-index", "25");
-        }
-
-        let div = CellContent.getTextDiv(square.height, square.width, text, options);
-
-        textWrapper.appendChild(div);
-        return textWrapper;
+    public static getOutskirtText(square: Square, dir: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions = {}): CellDrawing {
+        let box = CellContent.outskirtBox(square, dir, options.sizeMultiplier ?? 0.3);
+        return {layer: Layer.text, primitives: CellContent.boxedText(box, text, {...options, textMultiplier: options.textMultiplier ?? 1.4})};
     }
 
-
-    public static getOutskirtText(square: Square, dir: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions = {}): HTMLDivElement {
-        let {sizeMultiplier = null, textMultiplier = null} = options;
-        if (sizeMultiplier === null) {
-            sizeMultiplier = 0.3;
-        }
-        if (textMultiplier === null) {
-            textMultiplier = 1.4
-        }
-        let wrapper = document.createElement("div");
-        wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
-        wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
-        wrapper.classList.add("outskirt-wrapper");
-
-        let textWrapper = CellContent.getOutskirtTextWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier,
-            text, {...options, textMultiplier});
-
-        wrapper.appendChild(textWrapper);
-
-        return wrapper;
-    }
-
-    public static getBorderText(square: Square, dir: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions = {}): HTMLDivElement {
-        let {sizeMultiplier = null, textMultiplier = null} = options;
-        if (sizeMultiplier === null) {
-            sizeMultiplier = 0.4;
-        }
-        if (textMultiplier === null) {
-            textMultiplier = 1.4
-        }
-        let wrapper = document.createElement("div");
-        wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
-        wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
-        wrapper.classList.add("outskirt-wrapper");
-
-        let textWrapper = CellContent.getBorderTextWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier,
-            text, {...options, textMultiplier});
-
-        wrapper.appendChild(textWrapper);
-
-        return wrapper;
+    public static getBorderText(square: Square, dir: number, text: (number | string)[] | (number | string), options: OutskirtTextOptions = {}): CellDrawing {
+        let box = CellContent.borderBox(square, dir, options.sizeMultiplier ?? 0.4);
+        return {layer: Layer.text, primitives: CellContent.boxedText(box, text, {...options, textMultiplier: options.textMultiplier ?? 1.4})};
     }
 
     // REGION
 
-    public static getOutskirtRegion(square: Square, dir: number, fullSides: number, options: OutskirtRegionOptions = {}): HTMLDivElement {
-        let {borderWidth: bWidth = null, borderStyle: bStyle = null, borderColor: bColor = null} = options;
-        if (bWidth === null) {
-            bWidth = Style.default.outskirtRegion.bWidth;
-        }
-        if (bStyle === null) {
-            bStyle = Style.default.outskirtRegion.bStyle;
-        }
-        if (bColor === null) {
-            bColor = Style.default.outskirtRegion.bColor;
-        }
+    // a piece of a cage line: the part of a cage's outline in one cell, at its center or along a side or corner
+    // (dir), with lines on the box's sides that are in fullSides (Style.SIDE bits); a fixed distance and width
+    public static getOutskirtRegion(square: Square, dir: number, fullSides: number, options: OutskirtRegionOptions = {}): CellDrawing {
+        let bWidth = options.borderWidth ?? Style.default.outskirtRegion.bWidth;
+        let bStyle = options.borderStyle ?? Style.default.outskirtRegion.bStyle;
+        let bColor = options.borderColor ?? Style.default.outskirtRegion.bColor;
 
-        let wrapper = document.createElement("div");
-        wrapper.classList.add("outskirt-region-wrapper");
-        wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
-        wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
-
-        let regDiv = document.createElement("div");
-        regDiv.classList.add("outskirt-region");
-        let borderDistance = 2;
-        if (square.height < 15 || square.width < 15) {
-            borderDistance = 0;
-        }
-        let height = (borderDistance + bWidth) * 2 + 2;
-        let width = (borderDistance + bWidth) * 2 + 2;
+        let borderDistance = square.height < 15 || square.width < 15 ? 0 : 2;
+        let inset = borderDistance + bWidth;
+        let height = inset * 2 + 2;
+        let width = inset * 2 + 2;
         if (dir === Style.TOP || dir === Style.CENTER || dir === Style.BOTTOM) {
-            width = square.width - (borderDistance + bWidth) * 2;
+            width = square.width - inset * 2;
         }
         if (dir === Style.RIGHT || dir === Style.CENTER || dir === Style.LEFT) {
-            height = square.height - (borderDistance + bWidth) * 2;
+            height = square.height - inset * 2;
         }
+        let box = CellContent.alignedBox(square, dir, height, width);
+        box.left += (inset + 1) * Style.cellContent.outskirt.rightSignMultiplier[dir];
+        box.top += (inset + 1) * Style.cellContent.outskirt.downSignMultiplier[dir];
 
-        regDiv.style.setProperty("height", `${height}px`);
-        regDiv.style.setProperty("width", `${width}px`);
-        let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
-        let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = (borderDistance + bWidth + 1) * rSign;
-        let down = (borderDistance + bWidth + 1) * dSign;
-        regDiv.style.setProperty("transform", `translate(${right}px, ${down}px)`);
-
-        regDiv.style.setProperty("border-style", bStyle);
-        regDiv.style.setProperty("border-color", bColor);
-        while (fullSides !== 0) {
-            let nextSide = BinaryUtils.getFirstBitShift(fullSides);
-            fullSides &= ~(1 << (nextSide));
-            regDiv.style.setProperty(`border-${Style.DIRS_8_NAMES[nextSide]}-width`, `${bWidth}px`);
+        let right = box.left + box.width;
+        let bottom = box.top + box.height;
+        let half = bWidth / 2;
+        let sides: [number, Point, Point][] = [
+            [Style.SIDE.TOP, [box.left, box.top + half], [right, box.top + half]],
+            [Style.SIDE.RIGHT, [right - half, box.top], [right - half, bottom]],
+            [Style.SIDE.BOTTOM, [box.left, bottom - half], [right, bottom - half]],
+            [Style.SIDE.LEFT, [box.left + half, box.top], [box.left + half, bottom]],
+        ];
+        let primitives: Primitive[] = [];
+        for (const [side, from, to] of sides) {
+            if ((fullSides & side) !== 0 && bWidth > 0) {
+                primitives.push({kind: "path", points: [from, to], closed: false,
+                    paint: {stroke: bColor, width: bWidth, dash: bStyle === Style.border.style.dashed ? "dashed" : bStyle === Style.border.style.dotted ? "dotted" : "solid"}});
+            }
         }
-
-        wrapper.appendChild(regDiv);
-
-        return wrapper;
+        return {layer: Layer.line, primitives};
     }
 
     // LINE
 
-    private static getLineDiv(wrapperHeight: number, wrapperWidth: number, geometry: LineGeometry, options: LineOptions = {}): HTMLDivElement {
+    // a line from the cell's center (moved by moveDown, moveRight) along (lengthDown, lengthRight); "rounded" lines
+    // are twice as wide as "angular" ones and end in a half circle within their length
+    public static getLine(square: Square, geometry: LineGeometry, options: LineOptions = {}): CellDrawing {
         const {lengthDown, lengthRight, moveDown, moveRight} = geometry;
-        let {type = null, width = null, color = null, style = null, opacity = null} = options;
-        if (type === null) {
-            type = Style.default.line.type;
+        let type = options.type ?? Style.default.line.type;
+        let width = options.width ?? Style.default.line.width;
+        let color = options.color ?? Style.default.line.color;
+        let style = options.style ?? Style.default.line.style;
+        let opacity = options.opacity ?? Style.default.line.opacity;
+
+        let actualWidth = width * Math.min(square.height, square.width);
+        if (type === Style.line.type.rounded) {
+            actualWidth = CellContent.borderWidth(actualWidth); // a rounded line was drawn as a border around an empty box
         }
-        if (width === null) {
-            width = Style.default.line.width;
+        let vectorX = lengthRight * square.width;
+        let vectorY = lengthDown * square.height;
+        let startX = square.width / 2 + moveRight * square.width + moveRight % 1;
+        let startY = square.height / 2 + moveDown * square.height + moveDown % 1;
+        let length = Math.sqrt(vectorX ** 2 + vectorY ** 2);
+        let dash = style === Style.line.style.dashed ? "dashed" as const : style === Style.line.style.dotted ? "dotted" as const : "solid" as const;
+        let points: Point[];
+        let paint;
+        if (type === Style.line.type.rounded) {
+            // the half circles at the ends are within the length
+            let shorten = length === 0 ? 0 : Math.min(actualWidth, length / 2) / length;
+            points = [[startX + vectorX * shorten, startY + vectorY * shorten], [startX + vectorX * (1 - shorten), startY + vectorY * (1 - shorten)]];
+            paint = {stroke: color, width: 2 * actualWidth, cap: "round" as const, dash, opacity};
+        } else {
+            points = [[startX, startY], [startX + vectorX, startY + vectorY]];
+            paint = {stroke: color, width: actualWidth, cap: "butt" as const, opacity};
         }
-        if (color === null) {
-            color = Style.default.line.color;
-        }
-        if (style === null) {
-            style = Style.default.line.style;
-        }
-        if (opacity === null) {
-            opacity = Style.default.line.opacity;
-        }
-
-        let div = document.createElement("div");
-        div.classList.add("shape");
-        div.classList.add("line");
-        div.classList.add(type);
-
-        let actualWidth = width * Math.min(wrapperHeight, wrapperWidth);
-        if (type === "rounded") {
-            div.style.setProperty("border", `${actualWidth}px ${style} ${color}`);
-            div.style.setProperty("border-radius", `${actualWidth}px`);
-            if (style === Style.line.style.solid) {
-                div.style.setProperty("background-color", color);
-            }
-        } else { // type === "angular" - has no style
-            div.style.setProperty("width", `${actualWidth}px`);
-            div.style.setProperty("background-color", color);
-        }
-
-        div.style.setProperty("--opacity", `${opacity}`);
-
-        let length = Math.sqrt((lengthDown * wrapperHeight)**2 + (lengthRight * wrapperWidth)**2);
-        div.style.setProperty("--length", `${length}px`);
-
-        let downOffset = (lengthDown * wrapperHeight) / 2;
-        let rightOffset = (lengthRight * wrapperWidth) / 2;
-        let down = moveDown * wrapperHeight + moveDown % 1 + downOffset;
-        let right = moveRight * wrapperWidth + moveRight % 1 + rightOffset;
-        let rad = Math.atan(- (lengthRight * wrapperWidth) / (lengthDown * wrapperHeight));
-        div.style.setProperty("transform", `translate(${right}px, ${down}px) rotate(${rad}rad)`);
-
-        return div;
-    }
-
-    public static getLine(square: Square, geometry: LineGeometry, options: LineOptions = {}): HTMLDivElement {
-        let shapeWrapper = document.createElement("div");
-        shapeWrapper.classList.add("shape-wrapper");
-        shapeWrapper.style.setProperty("z-index", "10");
-
-        let div = CellContent.getLineDiv(square.height, square.width, geometry, options);
-
-        shapeWrapper.appendChild(div);
-        return shapeWrapper
+        return {layer: Layer.line, primitives: [{kind: "path", points, closed: false, paint}]};
     }
 
     // SHAPE
 
-    private static getShapeDiv(wrapperHeight: number, wrapperWidth: number, shape: string, color: string, options: CellShapeOptions = {}): HTMLDivElement {
-        let {borderColor = null, borderWidth: bWidth = null, opacity = null, rotation = null, shapeMultiplier = null} = options;
-        if (borderColor === null) {
-            borderColor = color;
-        }
-        if (bWidth === null) {
-            bWidth = Style.default.shape.bWidth;
-        }
-        if (opacity === null) {
-            opacity = Style.default.shape.opacity;
-        }
-        if (rotation === null) {
-            rotation = Style.default.shape.rotation;
-        }
-        if (shapeMultiplier === null) {
-            shapeMultiplier = Style.default.shape.multiplier;
-        }
+    // a shape (Style.shape) filling the box scaled by shapeMultiplier around its center; a square and a circle
+    // have a border (borderWidth: a part of the box's smaller side), the other shapes don't
+    private static shape(box: Box, shape: string, color: string, options: CellShapeOptions = {}): Primitive[] {
+        let borderColor = options.borderColor ?? color;
+        let bWidth = options.borderWidth ?? Style.default.shape.bWidth;
+        let opacity = options.opacity ?? Style.default.shape.opacity;
+        let rotation = options.rotation ?? Style.default.shape.rotation;
+        let multiplier = options.shapeMultiplier ?? Style.default.shape.multiplier;
 
-        let div = document.createElement("div");
-        div.classList.add("shape");
-        div.classList.add(shape);
-
-        div.style.setProperty("--height", `${wrapperHeight * shapeMultiplier}px`);
-        div.style.setProperty("--width", `${wrapperWidth * shapeMultiplier}px`);
-
-        let actualBorderWidth = bWidth * (wrapperHeight < wrapperWidth ? wrapperHeight : wrapperWidth);
-        div.style.setProperty("--color", color);
-        div.style.setProperty("--border-color", borderColor);
-        div.style.setProperty("border-width", `${actualBorderWidth}px`);
-        div.style.setProperty("--opacity", `${opacity}`);
-
-        if (rotation !== 0) {
-            div.style.setProperty("transform", `rotate(${rotation}deg)`);
+        let height = box.height * multiplier;
+        let width = box.width * multiplier;
+        let top = box.top + (box.height - height) / 2;
+        let left = box.left + (box.width - width) / 2;
+        let borderWidth = CellContent.borderWidth(bWidth * Math.min(box.height, box.width));
+        let turn = CellContent.rotation(rotation, box);
+        if (shape === Style.shape.square || shape === Style.shape.circle) {
+            // the border is inside the shape's box
+            let inner = {left: left + borderWidth / 2, top: top + borderWidth / 2, height: Math.max(0, height - borderWidth), width: Math.max(0, width - borderWidth)};
+            let paint = {fill: color, stroke: borderWidth > 0 ? borderColor : null, width: borderWidth, opacity};
+            if (shape === Style.shape.square) {
+                return [{kind: "rect", x: inner.left, y: inner.top, width: inner.width, height: inner.height, paint, rotation: turn}];
+            }
+            return [{kind: "ellipse", center: [left + width / 2, top + height / 2], rx: inner.width / 2, ry: inner.height / 2, paint, rotation: turn}];
         }
-
-        return div;
+        let outline = ShapeOutlines[shape];
+        let points: Point[] = outline.map(([x, y]) => [left + x * width, top + y * height]);
+        return [{kind: "path", points, closed: true, paint: {fill: color, opacity}, rotation: turn}];
     }
 
-    private static getOutskirtShapeWrapper(height: number, width: number, shape: string, color: string, options: ShapeOptions): HTMLDivElement {
-        let shapeWrapper = document.createElement("div");
-        shapeWrapper.classList.add("shape-wrapper");
-
-        shapeWrapper.style.setProperty("height", `${height}px`);
-        shapeWrapper.style.setProperty("width", `${width}px`);
-
-        let div = CellContent.getShapeDiv(height, width, shape, color, {...options, opacity: 1});
-
-        shapeWrapper.appendChild(div);
-        shapeWrapper.style.setProperty("z-index", "15");
-
-        return shapeWrapper;
+    public static getShape(square: Square, shape: string, color: string, options: CellShapeOptions = {}): CellDrawing {
+        return {layer: Layer.shape, primitives: CellContent.shape(CellContent.cellBox(square), shape, color, options)};
     }
 
-    private static getBorderShapeWrapper(dir: number, height: number, width: number, shape: string, color: string, options: ShapeOptions): HTMLDivElement {
-        let shapeWrapper = CellContent.getOutskirtShapeWrapper(height, width, shape, color, options);
-
-        let rSign = Style.cellContent.outskirt.rightSignMultiplier[dir];
-        let dSign = Style.cellContent.outskirt.downSignMultiplier[dir];
-        let right = (width + 2) / 2 * rSign;
-        let down = (height + 2) / 2 * dSign;
-        shapeWrapper.style.setProperty("transform", `translate(${right}px, ${down}px)`);
-
-        return shapeWrapper;
+    public static getOutskirtShape(square: Square, dir: number, shape: string, color: string, options: OutskirtShapeOptions = {}): CellDrawing {
+        let box = CellContent.outskirtBox(square, dir, options.sizeMultiplier ?? 0.3);
+        return {layer: Layer.outskirtShape, primitives: CellContent.shape(box, shape, color, {...options, opacity: 1})};
     }
 
-    public static getShape(square: Square, shape: string, color: string, options: CellShapeOptions = {}): HTMLDivElement {
-        let shapeWrapper = document.createElement("div");
-        shapeWrapper.classList.add("shape-wrapper");
-
-        let div = CellContent.getShapeDiv(square.height, square.width, shape, color, options);
-
-        shapeWrapper.appendChild(div);
-
-        return shapeWrapper
+    public static getBorderShape(square: Square, dir: number, shape: string, color: string, options: OutskirtShapeOptions = {}): CellDrawing {
+        let box = CellContent.borderBox(square, dir, options.sizeMultiplier ?? 0.3);
+        return {layer: Layer.outskirtShape, primitives: CellContent.shape(box, shape, color, {...options, opacity: 1})};
     }
 
-    public static getOutskirtShape(square: Square, dir: number, shape: string, color: string, options: OutskirtShapeOptions = {}): HTMLDivElement {
-        let {sizeMultiplier = null} = options;
-        if (sizeMultiplier === null) {
-            sizeMultiplier = 0.3;
-        }
+    // BOXES
 
-        let wrapper = document.createElement("div");
-        wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
-        wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
-        wrapper.classList.add("outskirt-wrapper");
-
-        let shapeWrapper = CellContent.getOutskirtShapeWrapper(square.height * sizeMultiplier, square.width * sizeMultiplier,
-            shape, color, options);
-
-        wrapper.appendChild(shapeWrapper);
-
-        return wrapper;
+    private static cellBox(square: Square): Box {
+        return {left: 0, top: 0, height: square.height, width: square.width};
     }
 
-    public static getBorderShape(square: Square, dir: number, shape: string, color: string, options: OutskirtShapeOptions = {}): HTMLDivElement {
-        let {sizeMultiplier = null} = options;
-        if (sizeMultiplier === null) {
-            sizeMultiplier = 0.3;
-        }
+    // a box of the given size at a side or corner of the cell (dir), inside it
+    private static alignedBox(square: Square, dir: number, height: number, width: number): Box {
+        const align = (place: string, outer: number, inner: number) => place === "start" ? 0 : place === "end" ? outer - inner : (outer - inner) / 2;
+        return {
+            left: align(Style.cellContent.outskirt.horizontal[dir], square.width, width),
+            top: align(Style.cellContent.outskirt.vertical[dir], square.height, height),
+            height,
+            width,
+        };
+    }
 
-        let wrapper = document.createElement("div");
-        wrapper.style.setProperty("align-items", Style.cellContent.outskirt.alignItems[dir]);
-        wrapper.style.setProperty("justify-content", Style.cellContent.outskirt.justifyContent[dir]);
-        wrapper.classList.add("outskirt-wrapper");
+    // a box of a part of the cell's size at a side or corner of the cell, inside it
+    private static outskirtBox(square: Square, dir: number, sizeMultiplier: number): Box {
+        return CellContent.alignedBox(square, dir, square.height * sizeMultiplier, square.width * sizeMultiplier);
+    }
 
-        let shapeWrapper = CellContent.getBorderShapeWrapper(dir, square.height * sizeMultiplier, square.width * sizeMultiplier,
-            shape, color, options);
-
-        wrapper.appendChild(shapeWrapper);
-
-        return wrapper;
+    // a box of a part of the cell's size centered on a side or corner of the cell (1 px further out)
+    private static borderBox(square: Square, dir: number, sizeMultiplier: number): Box {
+        let box = CellContent.outskirtBox(square, dir, sizeMultiplier);
+        box.left += (box.width + 2) / 2 * Style.cellContent.outskirt.rightSignMultiplier[dir];
+        box.top += (box.height + 2) / 2 * Style.cellContent.outskirt.downSignMultiplier[dir];
+        return box;
     }
 }
-

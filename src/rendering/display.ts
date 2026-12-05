@@ -4,7 +4,7 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { GraphicUtils } from "../utils/graphicUtils.js";
 import { CellContent } from "./cellContent.js";
 import { Frame } from "./frame.js";
-import { Square } from "./square.js";
+import { CellDrawing, Square } from "./square.js";
 import { Style } from "./style.js";
 import { SudokuError } from "../errors.js";
 
@@ -189,7 +189,7 @@ export class Display {
                     return;
                 }
                 let commonColor = isNotSameInTask ? Style.color.darkgray : Style.color.black;
-                let div: HTMLDivElement;
+                let div: CellDrawing;
                 if (bitCount === 0) {
                     div = CellContent.getText(square, "☒");
                 } else if (bitCount === 1) {
@@ -575,7 +575,7 @@ export class Display {
             let square = frame.squares[y][x];
             let dir = GraphicUtils.getDirForTwoPositions(region[0], region[1]);
             let rotation = rotate ? GraphicUtils.getRotationByDirForText(dir) : null;
-            let div: HTMLDivElement;
+            let div: CellDrawing;
             if (hintValues.length > 1) {
                 div = CellContent.getText(square, "?", {rotation});
             } else {

@@ -70,14 +70,6 @@ export class GraphicUtils {
         }
     }
 
-    public static getShapeInWrapperSize(wrapperHeight: number, wrapperWidth: number): number {
-        if (wrapperHeight > wrapperWidth) {
-            return wrapperWidth;
-        } else {
-            return wrapperHeight;
-        }
-    }
-
     public static getHintPosForDirectionalRegion(region: [number, number][]): [number, number] {
         if (region.length < 2) {
             throw new SudokuError("InvalidArgument", "GraphicUtils.getHintPosForDirectionalRegion", "Cannot find out a hintPos for a region of size smaller than 2.");

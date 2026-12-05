@@ -128,6 +128,11 @@ number of tries for a solution (default 1000).
 
   The `definition` is the grid (`cells`: the numbers each cell can hold, here 1 to 4 in every cell), its clues and
   the build settings. `recipe`, `solution` and `task` are optional.
+- **Drawing.** The display functions (of the constraints, `Display`) draw into the `Square`s of a `Frame` with
+  `CellContent` (text, shapes, lines, cage lines) and `setBorder`. `Renderer.draw` collects that into a `Scene`:
+  plain data in px for one cell size, where every item knows its owner (a cell, a clue, a custom display or the
+  grid). `Svg.toSvg` turns a scene into SVG. Grid and cage lines keep their width in px whatever the cell size, so a
+  puzzle is drawn again for another size rather than scaled.
 - **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
 - **Errors and the log.** Errors are `SudokuError`s with a kind (`InvalidArgument`, `Unsupported`, `Require`,
   `Internal`). What happens while building goes to `Log`: only warnings are printed to the console; in the browser

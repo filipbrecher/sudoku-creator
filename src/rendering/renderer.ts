@@ -4,9 +4,12 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { CustomBinaryDisplay } from "./customBinaryDisplay.js";
 import { Display } from "./display.js";
 import { Frame } from "./frame.js";
+import { Scene } from "./scene.js";
 import { Style } from "./style.js";
+import { Svg } from "./svg.js";
 
-// Draws a State of a sudoku as an HTML table (a Frame of Squares): the numbers, the custom displays and the clues.
+// Draws a State of a sudoku (a Frame of Squares: the numbers, the custom displays and the clues) into a Scene, and
+// puts its SVG onto the page.
 export class Renderer {
 
     public static MAX_PX_HEIGHT: number = 950;
@@ -42,6 +45,7 @@ export class Renderer {
                         }
                     }
                 }
+                frame.owner = {kind: "cell", id: y * frame.sudokuWidth + x};
                 binaryDisplay.display(square, isNotSameInTask, doNotRender);
             }
         }
@@ -50,6 +54,7 @@ export class Renderer {
     private static renderCustom(frame: Frame): void {
         let customDisplays = frame.state.sudoku.customDisplays;
         for (let i = 0; i < customDisplays.length; i++) {
+            frame.owner = {kind: "display", index: i};
             customDisplays[i].display(frame);
         }
     }
@@ -60,22 +65,32 @@ export class Renderer {
             if (cluesArePresent[i]) {
                 let clue = frame.state.sudoku.clues[i];
                 let hint = frame.state.hints[i];
+                frame.owner = {kind: "clue", index: i};
                 clue.display(frame, hint);
             }
         }
     }
 
+    // The scene of a state with the given cell size in px (cellWidth: the same as cellHeight if null).
+    public static draw(state: State, cellHeight: number, cellWidth: number | null = null): Scene {
+        let renderMargin = state.sudoku.renderMargin ?? [0, 0, 0, 0];
+        let frame = new Frame(state, cellHeight, cellWidth ?? cellHeight, renderMargin);
+        Renderer.renderBinaries(frame);
+        Renderer.renderCustom(frame);
+        Renderer.renderClues(frame);
+        return frame.toScene();
+    }
+
+    // Draws a state onto the page (into the element "body") as an SVG, as large as fits into maxHeight x maxWidth
+    // (px; one of them may be null: the same as the other; both null: the default cell size), with the name above it.
+    // relativeSize stretches the cells (e.g. {height: 1, width: 2}: twice as wide as high).
     public static render
     (state: State, maxHeight: number | null = null, maxWidth: number | null = null, relativeSize: {height: number, width: number} | null = null,
      renderName: boolean | null = null, nameSize: number | null = null
     ): void {
-        if (renderName === null) {
-            renderName = false;
-        }
-        let sudokuName = state.sudoku.name
-        if (nameSize === null) {
-            nameSize = Style.DEFAULT_NAME_FONT_SIZE;
-        }
+        renderName ??= false;
+        nameSize ??= Style.DEFAULT_NAME_FONT_SIZE;
+        let sudokuName = state.sudoku.name;
 
         let sudokuHeight = state.sudoku.height;
         let sudokuWidth = state.sudoku.width;
@@ -84,46 +99,24 @@ export class Renderer {
             sudokuHeight = renderScope.to.y - renderScope.from.y + 1;
             sudokuWidth = renderScope.to.x - renderScope.from.x + 1;
         }
-
-        if (maxHeight !== null) {
-            maxHeight -= 6;
-        }
-        if (maxWidth !== null) {
-            maxWidth -= 6;
-        }
         if (maxHeight === null && maxWidth === null) {
             maxHeight = sudokuHeight * Style.DEFAULT_CELL_SIZE;
             maxWidth = sudokuWidth * Style.DEFAULT_CELL_SIZE;
-        } else if (maxHeight === null) {
-            maxHeight = <number>maxWidth;
-        } else if (maxWidth === null) {
-            maxWidth = <number>maxHeight;
         }
-        if (relativeSize === null) {
-            relativeSize = {height: 1, width: 1};
-        }
+        maxHeight ??= maxWidth!;
+        maxWidth ??= maxHeight;
+        relativeSize ??= {height: 1, width: 1};
 
-        let renderMargin = state.sudoku.renderMargin === null ? [0, 0, 0, 0] : ArrayUtils.deepcopyArray1d(state.sudoku.renderMargin);
+        let renderMargin = state.sudoku.renderMargin ?? [0, 0, 0, 0];
+        let cellsHigh = (sudokuHeight + renderMargin[0] + renderMargin[2]) * relativeSize.height;
+        let cellsWide = (sudokuWidth + renderMargin[1] + renderMargin[3]) * relativeSize.width;
+        let sizeMultiplier = Math.min(maxHeight / cellsHigh, maxWidth / cellsWide);
+        let cellHeight = sizeMultiplier * relativeSize.height;
+        let cellWidth = sizeMultiplier * relativeSize.width;
+        let width = cellsWide * sizeMultiplier;
 
-        let realHeight = sudokuHeight + renderMargin[0] + renderMargin[2];
-        let realWidth = sudokuWidth + renderMargin[1] + renderMargin[3];
-        realHeight *= relativeSize.height;
-        realWidth *= relativeSize.width;
-        let sizeVertical = maxHeight / realHeight;
-        let sizeHorizontal = maxWidth! / realWidth;
-        let sizeMultiplier = Math.min(sizeVertical, sizeHorizontal);
-        let height = realHeight * sizeMultiplier;
-        let width = realWidth * sizeMultiplier;
-
-        let cellHeight = sudokuHeight / (sudokuHeight + renderMargin[0] + renderMargin[2]);
-        let cellWidth = sudokuWidth / (sudokuWidth + renderMargin[1] + renderMargin[3]);
-        cellHeight *= height / sudokuHeight;
-        cellWidth *= width / sudokuWidth;
-
-        let body = document.getElementById("body");
         let sudokuContainer = document.createElement("div");
         sudokuContainer.classList.add("sudoku-container");
-
         if (renderName && sudokuName !== null && sudokuName !== "") {
             let nameContainer = document.createElement("div");
             nameContainer.classList.add("sudoku-with-name-container");
@@ -135,25 +128,11 @@ export class Renderer {
             nameContainer.appendChild(name);
             sudokuContainer.appendChild(nameContainer);
         }
-        let tableContainer = document.createElement("div");
-        tableContainer.classList.add("sudoku-table-container");
-
-        let table = document.createElement("table");
-        for (let i = 0; i < renderMargin.length; i++) {
-            renderMargin[i] *= (i % 2 === 0) ? cellHeight : cellWidth;
-        }
-        table.style.setProperty("margin", `${renderMargin[0]}px ${renderMargin[1]}px ${renderMargin[2]}px ${renderMargin[3]}px`);
-
-        tableContainer.appendChild(table);
-        sudokuContainer.appendChild(tableContainer);
-
-        body?.appendChild(sudokuContainer);
-
-        let frame = new Frame(state, table, cellHeight, cellWidth);
-
-        Renderer.renderBinaries(frame);
-        Renderer.renderCustom(frame);
-        Renderer.renderClues(frame);
+        let svgContainer = document.createElement("div");
+        svgContainer.classList.add("sudoku-svg-container");
+        svgContainer.innerHTML = Svg.toSvg(Renderer.draw(state, cellHeight, cellWidth));
+        sudokuContainer.appendChild(svgContainer);
+        document.getElementById("body")?.appendChild(sudokuContainer);
     }
 
     public static renderStandardized(
