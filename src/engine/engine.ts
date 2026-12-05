@@ -1,0 +1,97 @@
+import { SudokuError } from "../errors.js";
+import { Log } from "../log.js";
+import { State } from "../model/state.js";
+import { Renderer } from "../rendering/renderer.js";
+import { Scene } from "../rendering/scene.js";
+import { PuzzleFile, PuzzleFiles } from "../storage/puzzleFile.js";
+import { BinaryUtils } from "../utils/binaryUtils.js";
+import { Levels } from "./levels.js";
+import { Solver } from "./solver.js";
+
+// What the engine is asked (by a page, through engineWorker.ts): puzzles go in and out as puzzle files.
+//   build: builds what the file doesn't have yet (see PuzzleFiles.build); newTask: a new task for its solution
+//   validate: how many solutions the file's task has (0, 1, or 2 for more than one), and the solution if it is one
+//   candidates: the numbers each cell of the file's task can still be after solving it at the given levels (the
+//     puzzle's own levels if null), null where there is no cell
+//   draw: the scene of the file's task, solution, or solution with the task's clues, at a cell size in px
+export type EngineRequest =
+    | {id: number, type: "build", file: PuzzleFile, newTask?: boolean}
+    | {id: number, type: "validate", file: PuzzleFile}
+    | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null}
+    | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number};
+
+export type EngineResult =
+    | {type: "build", file: PuzzleFile, built: boolean}
+    | {type: "validate", solutionCount: 0 | 1 | 2, solution: (number | null)[] | null}
+    | {type: "candidates", numbers: (number[] | null)[]}
+    | {type: "draw", scene: Scene};
+
+// the log entries of a request (info and warnings), without their data, so they can be sent to the page
+export type EngineLogEntry = {level: string, where: string, message: string, error: {kind: string, message: string} | null};
+
+export type EngineAnswer = {id: number, log: EngineLogEntry[]}
+    & ({result: EngineResult, error?: undefined} | {result?: undefined, error: {kind: string, message: string}});
+
+export class Engine {
+
+    public static handle(request: EngineRequest): EngineAnswer {
+        let result: EngineResult | null = null;
+        let error: {kind: string, message: string} | null = null;
+        const [, entries] = Log.collect(() => {
+            try {
+                result = Engine.run(request);
+            } catch (thrown) {
+                error = thrown instanceof SudokuError ? {kind: thrown.kind, message: thrown.message}
+                    : {kind: "Internal", message: String(thrown)};
+            }
+        });
+        const log = entries.filter(entry => entry.level !== "debug").map(entry => ({
+            level: entry.level,
+            where: entry.where,
+            message: entry.message,
+            error: entry.error === null ? null : {kind: entry.error.kind, message: entry.error.message},
+        }));
+        return error !== null ? {id: request.id, log, error} : {id: request.id, log, result: result!};
+    }
+
+    private static run(request: EngineRequest): EngineResult {
+        switch (request.type) {
+            case "build": {
+                const sudoku = PuzzleFiles.build(request.file, request.newTask ?? false);
+                return {type: "build", file: PuzzleFiles.save(sudoku, request.file.recipe ?? null), built: sudoku.hasTask};
+            }
+            case "validate": {
+                const sudoku = PuzzleFiles.load(request.file);
+                Engine.requireTask(sudoku.hasTask, "Engine.validate");
+                const solutions = Solver.findSolutions(sudoku.task, 2);
+                return {type: "validate", solutionCount: <0 | 1 | 2>solutions.length,
+                    solution: solutions.length === 1 ? Engine.numbers(solutions[0]).map(numbers => numbers === null ? null : numbers[0]) : null};
+            }
+            case "candidates": {
+                const sudoku = PuzzleFiles.load(request.file);
+                Engine.requireTask(sudoku.hasTask, "Engine.candidates");
+                const state = sudoku.task.deepcopy();
+                Solver.solve(state, request.levels ?? sudoku.levels);
+                return {type: "candidates", numbers: Engine.numbers(state)};
+            }
+            case "draw": {
+                const sudoku = PuzzleFiles.load(request.file);
+                const has = request.state === "task" ? sudoku.hasTask : request.state === "solution" ? sudoku.hasSolution : sudoku.hasTask && sudoku.hasSolution;
+                if ( !has) {
+                    throw new SudokuError("InvalidArgument", "Engine.draw", `The puzzle file has no ${request.state === "task" ? "task" : "solution"}.`);
+                }
+                return {type: "draw", scene: Renderer.draw(sudoku[request.state], request.cellSize)};
+            }
+        }
+    }
+
+    private static requireTask(hasTask: boolean, where: string): void {
+        if ( !hasTask) {
+            throw new SudokuError("InvalidArgument", where, "The puzzle file has no task.");
+        }
+    }
+
+    private static numbers(state: State): (number[] | null)[] {
+        return state.board.map(binary => binary === null ? null : BinaryUtils.binary32ToNumbers(binary));
+    }
+}

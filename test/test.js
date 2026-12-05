@@ -27,7 +27,10 @@ const GOLDEN_FILE = path.join(TEST_DIR, "golden.json");
 
 // ---- worker: loads the project once, then runs the cases it is sent ----
 
-// the compiled build/ file of every .ts file under src/ except the page's entry point;
+// the page's and the worker's entry points, which start things when they are imported
+const ENTRY_POINTS = [path.join(ROOT, "src", "index.ts"), path.join(ROOT, "src", "engine", "engineWorker.ts")];
+
+// the compiled build/ file of every .ts file under src/ except the entry points;
 // stale files in build/ without a .ts file are ignored
 function moduleFiles(dir) {
     const files = [];
@@ -35,7 +38,7 @@ function moduleFiles(dir) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
             files.push(...moduleFiles(full));
-        } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts") && full !== path.join(ROOT, "src", "index.ts")) {
+        } else if (entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts") && !ENTRY_POINTS.includes(full)) {
             files.push(path.join(ROOT, "build", path.relative(path.join(ROOT, "src"), full)).slice(0, -3) + ".js");
         }
     }

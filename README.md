@@ -50,9 +50,11 @@ Other commands:
 | `npm run test:slow`              | also run the slow tests                                                 |
 | `npm run test:update`            | record the current results as the expected ones (`test/golden.json`)    |
 | `npm run test:variant -- killer` | build one variant in many sizes and sets of numbers and list what fails |
+| `npm run test:engine`            | check the engine API (what the engine worker answers)                   |
 
 The tests build every case in `test/cases.js` with a fixed random seed and compare the result with
-`test/golden.json`, so a change that shouldn't change any generated puzzle can be checked. See `test/test.js`.
+`test/golden.json`, so a change that shouldn't change any generated puzzle can be checked. A hash of how the puzzles
+are drawn is compared too (a case drawn differently shows as `DRAWN`). See `test/test.js`.
 
 The variant check (`test/variant.js`) builds `Puzzles.basic` with one variant for sizes 1 to 9, irregular and
 scattered regions, and numbers that don't start at 1, skip some or go up to 31. It prints `success`, `FAIL` (no
@@ -133,6 +135,9 @@ number of tries for a solution (default 1000).
   plain data in px for one cell size, where every item knows its owner (a cell, a clue, a custom display or the
   grid). `Svg.toSvg` turns a scene into SVG. Grid and cage lines keep their width in px whatever the cell size, so a
   puzzle is drawn again for another size rather than scaled.
+- **The engine API.** `Engine.handle` (`src/engine/engine.ts`) answers requests about puzzle files: build, validate
+  (how many solutions a task has), candidates (what solving at some levels leaves) and draw (a scene). In the
+  browser it runs as a worker (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or solves.
 - **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
 - **Errors and the log.** Errors are `SudokuError`s with a kind (`InvalidArgument`, `Unsupported`, `Require`,
   `Internal`). What happens while building goes to `Log`: only warnings are printed to the console; in the browser
@@ -144,7 +149,7 @@ number of tries for a solution (default 1000).
 src/
   main.ts          what gets printed (Main.main)
   constraints/     the solving building blocks, by clue shape (cell, pair, quad, line, region)
-  engine/          the Builder, the Solver and the strategy levels
+  engine/          the Builder, the Solver, the strategy levels and the engine API (with its worker)
   model/           Sudoku, Clue, Hint, State and helpers for adding sudoku grids
   puzzles/         the puzzle factories (Puzzles)
   regions/         generating cell regions: directions, shapes, lines, cages, ...
