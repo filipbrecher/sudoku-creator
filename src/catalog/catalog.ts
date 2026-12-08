@@ -1,4 +1,5 @@
 import { DisplayNames, NumberDisplayNames, SolveNames } from "../storage/registry.js";
+import { LevelAxes } from "../engine/levels.js";
 import { Variants } from "../variants/index.js";
 import { ClueType, clueTypes } from "./clueTypes.js";
 import { DisplayShape, DisplayShapes } from "./displays.js";
@@ -7,7 +8,7 @@ import { PatternName, Patterns, PatternShape } from "./patterns.js";
 
 // Everything an editor needs to know about what it can put into a puzzle, as plain data (the engine's catalog
 // request): the clue types, the displays and their shapes, the placement patterns of groups, the generators and
-// their arguments, and the variants (which the generators take by name).
+// their arguments, the variants (which the generators take by name), and the strategy levels (see engine/levels.ts).
 export type Catalog = {
     clueTypes: ClueType[];
     displays: {name: string, shape: DisplayShape}[];
@@ -16,6 +17,7 @@ export type Catalog = {
     generators: {name: string, label: string, params: Param[]}[];
     variants: {name: string, label: string, placement: "inside" | "outside"}[];
     solves: string[]; // every solve's name (a clue type's name, or that + ".digitsRepeat")
+    levels: {axis: string, order: string[], default: string}[]; // each axis: its levels, easiest first
 };
 
 export function catalog(): Catalog {
@@ -30,6 +32,10 @@ export function catalog(): Catalog {
             return {name, label: variant.names.en, placement: variant.placement};
         }),
         solves: Object.keys(SolveNames),
+        levels: Object.keys(LevelAxes).map(axis => {
+            const levels = LevelAxes[<keyof typeof LevelAxes>axis];
+            return {axis, order: [...levels.order], default: levels.default};
+        }),
     };
 }
 

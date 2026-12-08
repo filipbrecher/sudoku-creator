@@ -14,7 +14,9 @@ import { Solver } from "./solver.js";
 // Before building or solving, the clues whose numbers can't repeat get their stronger solve (see Repeats), so a page
 // can always send the general solve (".digitsRepeat").
 //   build: builds what the file doesn't have yet (see PuzzleFiles.build); newTask: a new task for its solution
-//   validate: how many solutions the file's task has (0, 1, or 2 for more than one), and the solution if it is one
+//   validate: how many solutions the file's task has, and the solution if it is one. It looks for one more solution
+//     than it returns, at least two: solutionCount is how many it found (atLeast: it stopped looking, there may be
+//     more). solutions: how many of them to return when there is more than one (default none).
 //   candidates: the numbers each cell of the file's task can still be after solving it at the given levels (the
 //     puzzle's own levels if null), null where there is no cell
 //   draw: the scene of the file's task, solution, or solution with the task's clues, at a cell size in px
@@ -22,7 +24,7 @@ import { Solver } from "./solver.js";
 //   read: the puzzle file of a text (checked by loading it); write: the text of a puzzle file
 export type EngineRequest =
     | {id: number, type: "build", file: PuzzleFile, newTask?: boolean}
-    | {id: number, type: "validate", file: PuzzleFile}
+    | {id: number, type: "validate", file: PuzzleFile, solutions?: number}
     | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null}
     | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number}
     | {id: number, type: "catalog"}
@@ -31,7 +33,7 @@ export type EngineRequest =
 
 export type EngineResult =
     | {type: "build", file: PuzzleFile, built: boolean}
-    | {type: "validate", solutionCount: 0 | 1 | 2, solution: (number | null)[] | null}
+    | {type: "validate", solutionCount: number, atLeast: boolean, solution: (number | null)[] | null, solutions: (number | null)[][]}
     | {type: "candidates", numbers: (number[] | null)[]}
     | {type: "draw", scene: Scene, grid: DrawnGrid}
     | {type: "catalog", catalog: Catalog}
@@ -80,9 +82,13 @@ export class Engine {
                 const sudoku = PuzzleFiles.load(request.file);
                 Repeats.resolve(sudoku);
                 Engine.requireTask(sudoku.hasTask, "Engine.validate");
-                const solutions = Solver.findSolutions(sudoku.task, 2);
-                return {type: "validate", solutionCount: <0 | 1 | 2>solutions.length,
-                    solution: solutions.length === 1 ? Engine.numbers(solutions[0]).map(numbers => numbers === null ? null : numbers[0]) : null};
+                const wanted = Math.max(0, Math.floor(request.solutions ?? 0));
+                const limit = Math.max(2, wanted + 1);
+                const found = Solver.findSolutions(sudoku.task, limit);
+                const numbers = (state: State) => Engine.numbers(state).map(numbers => numbers === null ? null : numbers[0]);
+                return {type: "validate", solutionCount: found.length, atLeast: found.length === limit,
+                    solution: found.length === 1 ? numbers(found[0]) : null,
+                    solutions: found.length > 1 ? found.slice(0, wanted).map(numbers) : []};
             }
             case "candidates": {
                 const sudoku = PuzzleFiles.load(request.file);

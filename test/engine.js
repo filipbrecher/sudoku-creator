@@ -42,7 +42,15 @@ check("build a task from a solution", {type: "build", file: file("thermometer-6x
 check("validate a unique task", {type: "validate", file: file("thermometer-6x6.json")},
     result => result.solutionCount === 1 && result.solution.length === 36 ? true : `${result.solutionCount} solutions`);
 check("validate a task that isn't unique", {type: "validate", file: file("thermometer-6x6-task-not-unique.json")},
-    result => result.solutionCount === 2 && result.solution === null ? true : `${result.solutionCount} solutions`);
+    result => result.solutionCount === 2 && result.atLeast && result.solution === null && result.solutions.length === 0 ? true : `${result.solutionCount} solutions`);
+check("validate and return some of the solutions", {type: "validate", file: file("thermometer-6x6-task-not-unique.json"), solutions: 3},
+    result => {
+        if (result.solutionCount < 2 || result.solutions.length !== Math.min(3, result.solutionCount) || result.solutions.some(numbers => numbers.length !== 36)) {
+            return `${result.solutionCount} found, ${result.solutions.length} returned`;
+        }
+        const texts = new Set(result.solutions.map(numbers => numbers.join(",")));
+        return texts.size === result.solutions.length ? true : "the same solution twice";
+    });
 check("candidates of a task", {type: "candidates", file: file("thermometer-6x6-task.json")},
     result => result.numbers.length === 36 && result.numbers.every(numbers => numbers === null || numbers.length >= 1) ? true : "wrong numbers");
 check("candidates with no techniques", {type: "candidates", file: file("thermometer-6x6-task.json"), levels: {normal: "singles"}},
