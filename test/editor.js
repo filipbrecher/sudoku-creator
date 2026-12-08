@@ -1,0 +1,248 @@
+// Editor test: changes puzzle files the way the editor's clue functions do (src/editor/clues.ts) and checks that the
+// engine still reads, draws, validates and builds them.
+//
+//   npm run test:editor
+import fs from "fs";
+import path from "path";
+import {fileURLToPath, pathToFileURL} from "url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const load = async file => import(pathToFileURL(path.join(ROOT, "build", file)).href);
+const {Engine} = await load("engine/engine.js");
+const {Log} = await load("log.js");
+const {Patterns} = await load("catalog/patterns.js");
+const Clues = await load("editor/clues.js");
+const {removeCells} = await load("editor/puzzle.js");
+Log.echo = null;
+
+let failed = 0;
+let id = 0;
+function ask(request) {
+    const answer = Engine.handle({id: ++id, ...request});
+    if (answer.error) {
+        throw new Error(`${answer.error.kind}: ${answer.error.message}`);
+    }
+    return answer.result;
+}
+function check(name, test) {
+    let problem;
+    try {
+        problem = test();
+    } catch (error) {
+        problem = `error: ${error.message}`;
+    }
+    if (typeof problem === "string") {
+        failed++;
+        console.log(`FAIL  ${name}: ${problem}`);
+    } else {
+        console.log(`ok    ${name}`);
+    }
+}
+const copy = value => JSON.parse(JSON.stringify(value));
+// the same data, whatever the order of the keys
+const canonical = value => JSON.stringify(value, (_, v) => v !== null && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(key => [key, v[key]])) : v);
+const template = name => ask({type: "read", text: fs.readFileSync(path.join(ROOT, "data", "templates", name), "utf8")}).file;
+const catalog = ask({type: "catalog"}).catalog;
+const type = name => catalog.clueTypes.find(type => type.name === name);
+// the file survives what the editor does with it: written, read back the same, and drawn
+function roundTrip(file) {
+    const back = ask({type: "read", text: ask({type: "write", file}).text}).file;
+    if (canonical(back) !== canonical(file)) {
+        return "not read back the same";
+    }
+    const task = file.task ?? {numbers: file.definition.cells.map(() => null), clues: file.definition.clues.map(() => true), hints: file.definition.clues.map(() => null)};
+    const scene = ask({type: "draw", file: {...file, task}, state: "task", cellSize: 30}).scene;
+    return scene.items.length > 0 ? true : "nothing drawn";
+}
+
+const base = template("4x4.json");
+const templateClues = base.definition.clues.length;
+
+check("a placed clue: general solve, first display, forced; with a hint not part of the rules", () => {
+    const killer = Clues.newClue(type("killer"), [0, 1]);
+    const thermometer = Clues.newClue(type("thermometer"), [0, 1]);
+    const normal = Clues.newClue(type("normal"), [0, 5]);
+    if (killer.solve !== "killer.digitsRepeat" || killer.display !== "killer" || killer.default || !killer.forced || !killer.hasHint) {
+        return `killer: ${JSON.stringify(killer)}`;
+    }
+    if (thermometer.solve !== "thermometer" || thermometer.display !== "thermometer" || !thermometer.default) {
+        return `thermometer: ${JSON.stringify(thermometer)}`;
+    }
+    return normal.default && !normal.hasHint ? true : `normal: ${JSON.stringify(normal)}`;
+});
+
+check("a killer with a hand-made hint: task entries, validate, round trip", () => {
+    const file = copy(base);
+    const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    Clues.setClueHint(file, index, [3]);
+    if (file.task.clues.length !== file.definition.clues.length || JSON.stringify(file.task.hints[index]) !== "[3]") {
+        return "task entries wrong";
+    }
+    // givens 1 2 / 3 4 in the first row make the 4x4 unique enough to check that the killer is applied
+    const result = ask({type: "validate", file});
+    if (result.solutionCount !== 2) {
+        return `${result.solutionCount} solutions (expected more than one)`;
+    }
+    Clues.setClueHint(file, index, [99]);
+    if (ask({type: "validate", file}).solutionCount !== 0) {
+        return "a sum of 99 should have no solution";
+    }
+    return roundTrip(file);
+});
+
+check("hint text both ways", () => {
+    const killer = type("killer").hint;
+    const parsed = Clues.parseHint(killer, "12 | 15");
+    if (JSON.stringify(parsed.values) !== "[12,15]" || Clues.hintText(killer, parsed.values) !== "12 | 15") {
+        return JSON.stringify(parsed);
+    }
+    if ( !("error" in Clues.parseHint(killer, "x")) || Clues.parseHint(killer, " ").values !== null) {
+        return "bad text accepted";
+    }
+    const numbers = catalog.clueTypes.find(type => type.hint.kind === "numbers");
+    if (numbers) {
+        const values = Clues.parseHint(numbers.hint, Array(numbers.hint.count.min).fill(3).join(" ")).values;
+        if (values === null || Clues.hintText(numbers.hint, values) !== Array(numbers.hint.count.min).fill(3).join(" ")) {
+            return `${numbers.name}: ${JSON.stringify(values)}`;
+        }
+    }
+    return true;
+});
+
+check("part of the rules: the hint moves to the definition", () => {
+    const file = copy(base);
+    const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    if (Clues.setDefault(file, index, true) === null) {
+        return "made default without a hint";
+    }
+    Clues.setClueHint(file, index, [7]);
+    if (Clues.setDefault(file, index, true) !== null || JSON.stringify(file.definition.clues[index].defaultHints) !== "[7]") {
+        return "not default";
+    }
+    if (Clues.setClueHint(file, index, null) === null) {
+        return "a default clue lost its hint";
+    }
+    const built = ask({type: "build", file: {...copy(file), task: undefined}});
+    if ( !built.built) {
+        return "not built";
+    }
+    const sum = built.file.solution.numbers[0] + built.file.solution.numbers[1];
+    return sum === 7 ? roundTrip(file) : `the solution's sum is ${sum}`;
+});
+
+check("a hint cell", () => {
+    const file = copy(base);
+    const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    Clues.setClueHint(file, index, [3]);
+    if (Clues.setHintPos(file, index, 4) !== null || file.task.numbers[4] !== 3 || file.task.hints[index] !== null) {
+        return `hint not moved: ${JSON.stringify(file.task)}`;
+    }
+    if (JSON.stringify(Clues.clueHint(file, index)) !== "[3]") {
+        return "hint not read from the cell";
+    }
+    Clues.setHintPos(file, index, null);
+    return file.task.numbers[4] === null && JSON.stringify(file.task.hints[index]) === "[3]" ? true : "hint not moved back";
+});
+
+check("numbers can't repeat: the companion clue", () => {
+    const file = copy(base);
+    const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);
+    if (Clues.noRepeatClue(file, index) !== -1) {
+        return "found one before adding";
+    }
+    Clues.addClues(file, [Clues.noRepeatCompanion([5, 0])]);
+    const companion = Clues.noRepeatClue(file, index);
+    if (companion === -1) {
+        return "not found";
+    }
+    Clues.removeClues(file, [companion]);
+    return file.definition.clues.length === templateClues + 1 ? roundTrip(file) : "not removed";
+});
+
+check("a kropki group: made, regenerated keeping clues, built, removed", () => {
+    const file = copy(base);
+    const all = file.definition.cells.map((_, i) => i);
+    const regions = Clues.groupRegions(file, Patterns.neighbors.regions, all);
+    if (regions.length !== 24) {
+        return `${regions.length} pairs`;
+    }
+    const group = Clues.addGroup(file, type("kropki"), "neighbors", all, regions);
+    const first = file.definition.clues.findIndex(clue => clue.group === group);
+    file.definition.clues[first].display = "kropki.inOneCellGap"; // a change of one clue survives regenerating
+    const kept = file.definition.clues[first].region.join(",");
+    const top = [0, 1, 2, 3, 4, 5, 6, 7];
+    Clues.regenerateGroup(file, group, type("kropki"), "neighbors", top, Clues.groupRegions(file, Patterns.neighbors.regions, top));
+    const clues = file.definition.clues.filter(clue => clue.group === group);
+    if (clues.length !== 10) {
+        return `${clues.length} clues after regenerating`;
+    }
+    const same = clues.find(clue => clue.region.join(",") === kept);
+    if ( !same || same.display !== "kropki.inOneCellGap") {
+        return "the changed clue wasn't kept";
+    }
+    const trip = roundTrip(file);
+    if (trip !== true) {
+        return trip;
+    }
+    if ( !ask({type: "build", file: copy(file)}).built) {
+        return "not built";
+    }
+    Clues.removeGroup(file, group);
+    return file.definition.clues.length === templateClues && file.definition.groups.length === 0 ? true : "not removed";
+});
+
+check("a group's clue keeps its cells; a group left without clues goes", () => {
+    const file = copy(base);
+    const area = [0, 1, 4, 5];
+    const group = Clues.addGroup(file, type("kropki"), "neighbors", area, Clues.groupRegions(file, Patterns.neighbors.regions, area));
+    const own = file.definition.clues.map((clue, i) => clue.group === group ? i : -1).filter(i => i !== -1);
+    const before = file.definition.clues[own[0]].region.join(",");
+    if (Clues.setRegion(file, own[0], [8, 9]) === null || file.definition.clues[own[0]].region.join(",") !== before) {
+        return "the cells were changed";
+    }
+    Clues.removeClues(file, own);
+    return file.definition.groups.length === 0 && file.definition.clues.every(clue => clue.group === null) ? roundTrip(file) : "the empty group stayed";
+});
+
+check("a second group's index follows when the first goes", () => {
+    const file = copy(base);
+    const all = file.definition.cells.map((_, i) => i);
+    Clues.addGroup(file, type("kropki"), "neighbors", all, Clues.groupRegions(file, Patterns.neighbors.regions, all));
+    Clues.addGroup(file, type("anti"), "moves.knight", all, Clues.groupRegions(file, Patterns["moves.knight"].regions, all));
+    Clues.removeGroup(file, 0);
+    return file.definition.groups.length === 1 && file.definition.groups[0].constraint === "anti"
+        && file.definition.clues.every(clue => clue.group === null || clue.group === 0) ? roundTrip(file) : JSON.stringify(file.definition.groups);
+});
+
+check("another solve: the hint goes when the new one has none", () => {
+    const file = copy(base);
+    const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    Clues.setClueHint(file, index, [3]);
+    Clues.setSolve(file, index, "normal", type("normal"));
+    const clue = file.definition.clues[index];
+    return clue.default && !clue.hasHint && file.task.hints[index] === null ? roundTrip(file) : JSON.stringify(clue);
+});
+
+check("a custom display and removing cells under clues", () => {
+    const file = copy(base);
+    Clues.addDisplay(file, "renban.greyBackground", [0, 1, 2]);
+    const index = Clues.addClues(file, [Clues.newClue(type("thermometer"), [0, 4, 8])]);
+    removeCells(file, [4]);
+    if (JSON.stringify(file.definition.clues[index].region) !== "[0,8]") {
+        return "the clue kept the removed cell";
+    }
+    return roundTrip(file);
+});
+
+check("a built solution goes with a change of the rules", () => {
+    const file = ask({type: "build", file: copy(base)}).file;
+    const rules = copy(file);
+    Clues.dropBuilt(rules);
+    const task = copy(file);
+    Clues.dropBuilt(task, true);
+    return !rules.solution && !rules.task && !task.solution && task.task ? true : "not dropped";
+});
+
+console.log(failed === 0 ? "All passed." : `${failed} failed.`);
+process.exit(failed === 0 ? 0 : 1);

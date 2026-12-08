@@ -1,0 +1,812 @@
+import type { Catalog } from "../catalog/catalog.js";
+import type { ClueShape, ClueType } from "../catalog/clueTypes.js";
+import { shapeProblem } from "../catalog/displays.js";
+import { Patterns, PatternName } from "../catalog/patterns.js";
+import type { PuzzleFile } from "../storage/puzzleFile.js";
+import type { OverlayMark } from "./board.js";
+import { addClues, addDisplay, addGroup, clueHint, describeFormat, groupRegions, hintText, newClue, noRepeatClue,
+    noRepeatCompanion, parseHint, regenerateGroup, removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay,
+    setHintPos, setRegion, setSolve, typeName, typeOf } from "./clues.js";
+import { isCell } from "./puzzle.js";
+
+// Clues mode of the editor: the palette (clue types, or displays alone), placing clues and groups, the list of the
+// clues, groups and custom displays, and the properties of the one selected.
+//
+// Placing: select cells (in order) and pick a type, in either order; Enter places the clue. "Add as group" puts a
+// clue of the type on every place of a pattern in the selected cells (or the whole grid). Changing a clue's cells
+// works like selecting: the selection starts as the clue's cells, Enter applies, Escape cancels.
+
+// what the editor lets Clues mode do
+export interface ClueHost {
+    readonly file: PuzzleFile;
+    readonly selection: number[];
+    select(cells: number[]): void;
+    // changes the file; scope says what a built solution thinks of it (rules: the solution and its task go, task:
+    // the solution goes, null: they stay); apply returns what is wrong, if it can't change it. Returns whether the
+    // file changed.
+    edit(apply: (file: PuzzleFile) => string | null | void, scope: "rules" | "task" | null, key?: string): boolean;
+    setStatus(text: string, error?: boolean): void;
+    refresh(): void; // the overlay and the info panels
+}
+
+type Item = {kind: "clue" | "group" | "display", index: number};
+
+const SHAPE_LABELS: Record<ClueShape, string> = {cell: "One cell", pair: "Two cells", quad: "2x2 squares", line: "Lines", outside: "From outside", region: "Regions"};
+
+const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
+
+export class ClueMode {
+    private catalog: Catalog | null = null;
+    private paletteKind: "clues" | "displays" = "clues";
+    private current: string | null = null; // the type (or display) to place
+    private item: Item | null = null; // the selected clue, group or display
+    private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
+    private open = new Set<string>(); // the open parts of the list
+    private cycle: {key: string, at: number} | null = null; // double clicks on one place go through what is there
+
+    constructor(private readonly host: ClueHost) {
+        $<HTMLInputElement>("clueSearch").oninput = () => this.renderPalette();
+        $<HTMLSelectElement>("paletteKind").onchange = event => {
+            this.paletteKind = <"clues" | "displays">(<HTMLSelectElement>event.target).value;
+            this.current = null;
+            this.renderPalette();
+        };
+        $("placeClue").onclick = () => this.place();
+        $("addGroup").onclick = () => this.placeGroup();
+    }
+
+    private get file(): PuzzleFile {
+        return this.host.file;
+    }
+
+    public setCatalog(catalog: Catalog): void {
+        this.catalog = catalog;
+        this.renderPalette();
+        this.render();
+    }
+
+    public get isEditingCells(): boolean {
+        return this.editing !== null;
+    }
+
+    // after every change of the file (an undo can take away what was selected)
+    public sync(): void {
+        const definition = this.file.definition;
+        const count = (kind: Item["kind"]) => kind === "clue" ? definition.clues.length : kind === "group" ? definition.groups.length : definition.displays.length;
+        if (this.item !== null && this.item.index >= count(this.item.kind)) {
+            this.item = null;
+        }
+        if (this.editing !== null && this.editing.index >= count(this.editing.kind)) {
+            this.editing = null;
+        }
+        this.render();
+    }
+
+    // KEYS (returns whether it used the key)
+
+    public key(event: KeyboardEvent): boolean {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            if (this.editing !== null) {
+                this.applyCells();
+            } else {
+                this.place();
+            }
+            return true;
+        }
+        if (event.key === "Escape") {
+            if (this.editing !== null) {
+                this.cancelCells();
+                return true;
+            }
+            if (this.item !== null && this.host.selection.length === 0) {
+                this.selectItem(null);
+                return true;
+            }
+            return false;
+        }
+        if ((event.key === "Delete" || event.key === "Backspace") && this.editing === null && this.item !== null) {
+            event.preventDefault();
+            this.deleteItem();
+            return true;
+        }
+        return false;
+    }
+
+    // THE BOARD
+
+    public marks(): OverlayMark[] {
+        const marks: OverlayMark[] = [];
+        if (this.item === null || this.editing !== null) {
+            return marks;
+        }
+        const definition = this.file.definition;
+        if (this.item.kind === "clue") {
+            const clue = definition.clues[this.item.index];
+            const type = this.catalog === null ? null : typeOf(this.catalog, clue.solve);
+            marks.push({kind: "clue", cells: clue.region, ordered: type?.ordered ?? false});
+            if (clue.hintPos !== null) {
+                marks.push({kind: "text", cell: clue.hintPos, text: "hint", corner: "topLeft", color: "#e8890c"});
+            }
+        } else if (this.item.kind === "group") {
+            for (const cell of definition.groups[this.item.index].area) {
+                marks.push({kind: "area", cell});
+            }
+        } else {
+            marks.push({kind: "clue", cells: definition.displays[this.item.index].region, ordered: false});
+        }
+        return marks;
+    }
+
+    // a double click on the board: selects what is drawn there (again: the next thing there), or a clue on the cell
+    public doubleClick(owners: string[], cell: number | null): void {
+        const items: Item[] = [];
+        const seen = new Set<string>();
+        const push = (item: Item) => {
+            const key = `${item.kind}:${item.index}`;
+            if ( !seen.has(key)) {
+                seen.add(key);
+                items.push(item);
+            }
+        };
+        for (const owner of owners) {
+            const match = /^(clue|display):(\d+)$/.exec(owner);
+            if (match) {
+                push({kind: <"clue" | "display">match[1], index: Number(match[2])});
+            }
+        }
+        if (cell !== null) {
+            this.cluesOn([cell]).forEach(index => push({kind: "clue", index}));
+        }
+        if (items.length === 0) {
+            return;
+        }
+        const place = `${owners.join(" ")}|${cell}`;
+        const at = this.cycle !== null && this.cycle.key === place ? (this.cycle.at + 1) % items.length : 0;
+        this.cycle = {key: place, at};
+        this.host.select([]);
+        this.selectItem(items[at]);
+    }
+
+    // the clues on any of the cells, the smallest first
+    private cluesOn(cells: number[]): number[] {
+        const set = new Set(cells);
+        return this.file.definition.clues
+            .map((clue, index) => ({index, size: clue.region.length, on: clue.region.some(id => set.has(id)) || (clue.hintPos !== null && set.has(clue.hintPos))}))
+            .filter(entry => entry.on)
+            .sort((a, b) => a.size - b.size)
+            .map(entry => entry.index);
+    }
+
+    // PLACING
+
+    private renderPalette(): void {
+        const palette = $("palette");
+        palette.textContent = "";
+        if (this.catalog === null) {
+            palette.textContent = "Loading…";
+            return;
+        }
+        const search = $<HTMLInputElement>("clueSearch").value.trim().toLowerCase();
+        const fits = (text: string) => search === "" || text.toLowerCase().indexOf(search) !== -1;
+        const entry = (name: string, label: string, title: string) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "pal" + (name === this.current ? " on" : "");
+            button.textContent = label;
+            button.title = title;
+            button.onclick = () => {
+                // the buttons stay (so that a double click places)
+                this.current = name;
+                palette.querySelectorAll("button.pal.on").forEach(other => other.classList.remove("on"));
+                button.classList.add("on");
+                this.updatePlace();
+            };
+            button.ondblclick = () => this.place();
+            return button;
+        };
+        if (this.paletteKind === "clues") {
+            for (const shape of <ClueShape[]>Object.keys(SHAPE_LABELS)) {
+                const types = this.catalog.clueTypes.filter(type => type.shape === shape && (fits(type.label) || fits(type.name)));
+                if (types.length === 0) {
+                    continue;
+                }
+                const heading = document.createElement("h3");
+                heading.textContent = SHAPE_LABELS[shape];
+                palette.append(heading);
+                for (const type of types) {
+                    palette.append(entry(type.name, type.label, `${type.name}\nHint: ${describeFormat(type.hint)}`));
+                }
+            }
+        } else {
+            for (const display of this.catalog.displays.filter(display => fits(display.name))) {
+                palette.append(entry(display.name, display.name, `Draws only (no rule). Cells: ${display.shape}`));
+            }
+        }
+        if (palette.childElementCount === 0) {
+            palette.textContent = "Nothing matches.";
+        }
+        this.updatePlace();
+    }
+
+    private currentType(): ClueType | null {
+        return this.catalog === null || this.paletteKind !== "clues" || this.current === null ? null
+            : this.catalog.clueTypes.find(type => type.name === this.current) ?? null;
+    }
+
+    // the place buttons and the patterns of the current type
+    private updatePlace(): void {
+        const type = this.currentType();
+        $("currentType").textContent = this.current === null ? "Pick a clue type." : this.paletteKind === "clues" ? type?.label ?? this.current : `Display ${this.current}`;
+        $<HTMLButtonElement>("placeClue").disabled = this.current === null;
+        const patterns = type?.patterns ?? [];
+        $("groupControls").hidden = patterns.length === 0;
+        const select = $<HTMLSelectElement>("groupPattern");
+        const before = select.value;
+        select.textContent = "";
+        for (const pattern of patterns) {
+            select.append(option(pattern, Patterns[<PatternName>pattern].label));
+        }
+        if (patterns.indexOf(before) !== -1) {
+            select.value = before;
+        }
+    }
+
+    // places the current type on the selected cells
+    private place(): void {
+        const cells = this.host.selection.filter(id => isCell(this.file, id));
+        if (this.current === null) {
+            this.host.setStatus("Pick a clue type first.", true);
+            return;
+        }
+        if (cells.length === 0) {
+            this.host.setStatus("Select the cells of the clue first (in order), then press Enter.", true);
+            return;
+        }
+        if (this.paletteKind === "displays") {
+            const name = this.current;
+            let index = -1;
+            if (this.host.edit(file => void (index = addDisplay(file, name, cells)), null)) {
+                this.afterPlacing({kind: "display", index}, null);
+            }
+            return;
+        }
+        const type = this.currentType();
+        if (type === null) {
+            return;
+        }
+        let index = -1;
+        if (this.host.edit(file => void (index = addClues(file, [newClue(type, cells)])), "rules")) {
+            const problem = shapeProblem(type.displays[0].shape, cells, this.file.definition.width, id => isCell(this.file, id));
+            this.afterPlacing({kind: "clue", index}, problem === null ? null : `Placed, but it can't be drawn well: ${problem}.`);
+            if (type.hint.kind !== "none") {
+                const input = document.querySelector<HTMLInputElement | HTMLSelectElement>("#properties .hint-input");
+                input?.focus();
+            }
+        }
+    }
+
+    private afterPlacing(item: Item, warning: string | null): void {
+        this.host.select([]);
+        this.selectItem(item);
+        this.host.setStatus(warning ?? "Placed. Select the next cells, or pick another type.", warning !== null);
+    }
+
+    // a group of the current type on the selected cells (none: the whole grid)
+    private placeGroup(): void {
+        const type = this.currentType();
+        const pattern = $<HTMLSelectElement>("groupPattern").value;
+        if (type === null || pattern === "") {
+            return;
+        }
+        const area = this.areaOfSelection();
+        const regions = groupRegions(this.file, Patterns[<PatternName>pattern].regions, area);
+        if (regions.length === 0) {
+            this.host.setStatus("The pattern has no place in these cells.", true);
+            return;
+        }
+        let index = -1;
+        if (this.host.edit(file => void (index = addGroup(file, type, pattern, area, regions)), "rules")) {
+            this.host.select([]);
+            this.selectItem({kind: "group", index});
+            this.host.setStatus(`Added ${regions.length} ${type.label} clues.`);
+        }
+    }
+
+    private areaOfSelection(): number[] {
+        const selected = this.host.selection.filter(id => isCell(this.file, id));
+        return selected.length > 0 ? selected : this.file.definition.cells.map((cell, id) => cell === null ? -1 : id).filter(id => id !== -1);
+    }
+
+    // THE LIST AND THE PROPERTIES
+
+    private selectItem(item: Item | null): void {
+        if (this.editing !== null) {
+            this.editing = null;
+        }
+        this.item = item;
+        if (item !== null && item.kind === "clue") {
+            const clue = this.file.definition.clues[item.index];
+            if (clue.group !== null) {
+                this.open.add(`group:${clue.group}`);
+            } else {
+                this.open.add(`type:${typeName(clue.solve)}`);
+            }
+        }
+        this.render();
+        this.host.refresh();
+        document.querySelector("#clueList .on")?.scrollIntoView({block: "nearest"});
+    }
+
+    public render(): void {
+        if (this.catalog === null) {
+            return;
+        }
+        this.renderList();
+        this.renderProperties();
+    }
+
+    private renderList(): void {
+        const list = $("clueList");
+        const scroll = list.scrollTop;
+        list.textContent = "";
+        const definition = this.file.definition;
+        const catalog = this.catalog!;
+        const row = (item: Item, label: string, detail: string) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "row" + (this.item?.kind === item.kind && this.item.index === item.index ? " on" : "");
+            const name = document.createElement("span");
+            name.textContent = label;
+            const more = document.createElement("span");
+            more.className = "mute";
+            more.textContent = detail;
+            button.append(name, more);
+            button.onclick = () => {
+                this.host.select([]);
+                this.selectItem(item);
+            };
+            return button;
+        };
+        const part = (key: string, summary: HTMLElement | string, count: number) => {
+            const details = document.createElement("details");
+            details.open = this.open.has(key);
+            details.ontoggle = () => details.open ? this.open.add(key) : this.open.delete(key);
+            const head = document.createElement("summary");
+            if (typeof summary === "string") {
+                head.textContent = `${summary} (${count})`;
+            } else {
+                head.append(summary);
+            }
+            details.append(head);
+            list.append(details);
+            return details;
+        };
+        const clueRow = (index: number) => {
+            const clue = definition.clues[index];
+            const type = typeOf(catalog, clue.solve);
+            const hint = type === null ? "" : hintText(type.hint, clueHint(this.file, index));
+            return row({kind: "clue", index}, this.cellsText(clue.region), hint === "" ? "" : `hint ${hint}`);
+        };
+
+        // groups
+        definition.groups.forEach((group, g) => {
+            const clues = definition.clues.map((clue, i) => clue.group === g ? i : -1).filter(i => i !== -1);
+            const type = catalog.clueTypes.find(type => type.name === group.constraint);
+            const head = row({kind: "group", index: g}, `${type?.label ?? group.constraint} group`, `${Patterns[<PatternName>group.pattern]?.label ?? group.pattern}, ${clues.length}`);
+            head.onclick = event => {
+                event.preventDefault();
+                this.host.select([]);
+                this.selectItem({kind: "group", index: g});
+            };
+            const details = part(`group:${g}`, head, clues.length);
+            clues.forEach(index => details.append(clueRow(index)));
+        });
+        // single clues, by type
+        const byType = new Map<string, number[]>();
+        definition.clues.forEach((clue, i) => {
+            if (clue.group === null) {
+                const name = typeName(clue.solve);
+                byType.set(name, [...(byType.get(name) ?? []), i]);
+            }
+        });
+        const names = [...byType.keys()].sort((a, b) => label(catalog, a).localeCompare(label(catalog, b)));
+        for (const name of names) {
+            const details = part(`type:${name}`, label(catalog, name), byType.get(name)!.length);
+            byType.get(name)!.forEach(index => details.append(clueRow(index)));
+        }
+        // custom displays
+        if (definition.displays.length > 0) {
+            const details = part("displays", "Drawings only", definition.displays.length);
+            definition.displays.forEach((display, index) => details.append(row({kind: "display", index}, display.display, this.cellsText(display.region))));
+        }
+        if (list.childElementCount === 0) {
+            list.textContent = "No clues yet.";
+        }
+        list.scrollTop = scroll;
+    }
+
+    private renderProperties(): void {
+        const panel = $("properties");
+        panel.textContent = "";
+        if (this.item === null) {
+            panel.append(help("Select a clue in the list, or double-click it on the board."));
+            return;
+        }
+        if (this.item.kind === "clue") {
+            this.clueProperties(panel, this.item.index);
+        } else if (this.item.kind === "group") {
+            this.groupProperties(panel, this.item.index);
+        } else {
+            this.displayProperties(panel, this.item.index);
+        }
+    }
+
+    private clueProperties(panel: HTMLElement, index: number): void {
+        const file = this.file;
+        const catalog = this.catalog!;
+        const clue = file.definition.clues[index];
+        const type = typeOf(catalog, clue.solve);
+        heading(panel, type?.label ?? clue.solve);
+        if (clue.group !== null) {
+            panel.append(help(`Made by a group (${Patterns[<PatternName>file.definition.groups[clue.group].pattern]?.label}): its cells come from the group.`));
+            const row = document.createElement("div");
+            row.className = "f";
+            row.append(`Cells: ${this.cellsText(clue.region)}`);
+            panel.append(row);
+        } else {
+            this.cellsField(panel, {kind: "clue", index}, clue.region);
+        }
+
+        // display
+        const display = select("Display", [
+            ...(type?.displays ?? []).map(d => option(d.name, d.name)),
+            group("Other displays", catalog.displays.filter(d => !(type?.displays ?? []).some(t => t.name === d.name)).map(d => option(d.name, d.name))),
+        ], clue.display, value => this.host.edit(file => void (file.definition.clues[index].display = value), null));
+        panel.append(display);
+        const shape = catalog.displays.find(d => d.name === clue.display)?.shape;
+        const problem = shape === undefined ? null : shapeProblem(shape, clue.region, file.definition.width, id => isCell(file, id), clue.hintPos !== null);
+        if (problem !== null) {
+            panel.append(warning(`It can't be drawn well: ${problem}.`));
+        }
+
+        // hint
+        if (clue.hasHint && type !== null) {
+            panel.append(this.hintField(index, type));
+        }
+
+        // advanced
+        const advanced = document.createElement("details");
+        advanced.className = "adv";
+        advanced.open = this.open.has("advanced");
+        advanced.ontoggle = () => advanced.open ? this.open.add("advanced") : this.open.delete("advanced");
+        const summary = document.createElement("summary");
+        summary.textContent = "Advanced";
+        advanced.append(summary);
+        advanced.append(select("Rule (solve)", catalog.solves.map(solve => option(solve, solve)), clue.solve,
+            value => this.host.edit(file => setSolve(file, index, value, typeOf(catalog, value)), "rules")));
+        if (type?.hasGeneralSolve) {
+            const companion = noRepeatClue(file, index);
+            advanced.append(check("Numbers can't repeat in its cells", companion !== -1, on => this.host.edit(file => {
+                if (on) {
+                    addClues(file, [noRepeatCompanion(file.definition.clues[index].region)]);
+                } else {
+                    removeClues(file, [noRepeatClue(file, index)]);
+                }
+            }, "rules"), "Adds a normal clue on the same cells. Without it, numbers can repeat unless other clues forbid it."));
+        }
+        if (clue.hasHint) {
+            advanced.append(check("Part of the rules (default)", clue.default, on => this.edit(file => setDefault(file, index, on), "rules"),
+                "The hint is fixed: building must make a solution that fits it."));
+        }
+        advanced.append(check("Must be in the task (forced)", clue.forced, on => this.host.edit(file => void (file.definition.clues[index].forced = on), null),
+            "Otherwise building may leave the clue out."));
+        advanced.append(numberField("Remove priority", clue.removePriority, -1, value => this.host.edit(file => void (file.definition.clues[index].removePriority = value), null)));
+        if (clue.hasHint) {
+            const row = document.createElement("div");
+            row.className = "f";
+            row.append(`Hint cell: ${clue.hintPos === null ? "none (drawn by the display)" : this.cellsText([clue.hintPos])}`);
+            const buttons = document.createElement("div");
+            buttons.className = "btns";
+            buttons.append(button("Use selected cell", () => {
+                const cell = this.host.selection[this.host.selection.length - 1];
+                if (cell === undefined) {
+                    this.host.setStatus("Select the cell for the hint first.", true);
+                    return;
+                }
+                this.edit(file => setHintPos(file, index, cell), clue.default ? "rules" : "task");
+            }), button("None", () => this.edit(file => setHintPos(file, index, null), clue.default ? "rules" : "task")));
+            row.append(buttons);
+            advanced.append(row);
+        }
+        panel.append(advanced);
+        panel.append(buttonRow(button("Delete clue", () => this.deleteItem(), "danger")));
+    }
+
+    private hintField(index: number, type: ClueType): HTMLElement {
+        const clue = this.file.definition.clues[index];
+        const values = clueHint(this.file, index);
+        const scope = clue.default ? "rules" : "task";
+        const wrap = document.createElement("label");
+        wrap.className = "f";
+        wrap.append(clue.default ? "Hint (part of the rules)" : "Hint");
+        if (type.hint.kind === "choice" && (values === null || values.length <= 1)) {
+            const choices = type.hint.values;
+            const input = document.createElement("select");
+            input.className = "hint-input";
+            input.append(option("", "not known"), ...choices.map(choice => option(String(choice.value), choice.label)));
+            input.value = values === null ? "" : String(values[0]);
+            input.onchange = () => this.edit(file => setClueHint(file, index, input.value === "" ? null : [Number(input.value)]), scope);
+            wrap.append(input);
+        } else {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "hint-input";
+            input.value = hintText(type.hint, values);
+            input.placeholder = "not known";
+            const commit = () => {
+                const parsed = parseHint(type.hint, input.value);
+                if ("error" in parsed) {
+                    this.host.setStatus(parsed.error, true);
+                    return;
+                }
+                this.edit(file => setClueHint(file, index, parsed.values), scope);
+            };
+            input.onchange = commit;
+            input.onkeydown = event => {
+                if (event.key === "Enter") {
+                    commit();
+                    input.blur();
+                } else if (event.key === "Escape") {
+                    input.blur();
+                }
+            };
+            wrap.append(input);
+        }
+        const more = document.createElement("span");
+        more.className = "help";
+        more.textContent = describeFormat(type.hint) + (type.hint.kind === "choice" ? "" : ". Several possible values: separate them by |.") + " Empty: building finds it.";
+        wrap.append(more);
+        return wrap;
+    }
+
+    private groupProperties(panel: HTMLElement, index: number): void {
+        const file = this.file;
+        const catalog = this.catalog!;
+        const group = file.definition.groups[index];
+        const type = catalog.clueTypes.find(type => type.name === group.constraint) ?? null;
+        const clues = file.definition.clues.filter(clue => clue.group === index);
+        heading(panel, `${type?.label ?? group.constraint} group`);
+        panel.append(help(`${clues.length} clues. Select one in the list to change it alone.`));
+        if (type !== null) {
+            panel.append(select("Pattern", type.patterns.map(pattern => option(pattern, Patterns[<PatternName>pattern].label)), group.pattern, value => {
+                const regions = groupRegions(file, Patterns[<PatternName>value].regions, group.area);
+                this.host.edit(file => regenerateGroup(file, index, type, value, group.area, regions), "rules");
+            }));
+        }
+        this.cellsField(panel, {kind: "group", index}, group.area, "Area");
+        const displays = type?.displays ?? catalog.displays;
+        const current = clues[0]?.display ?? "";
+        panel.append(select("Display of every clue", displays.map(d => option(d.name, d.name)), current,
+            value => this.host.edit(file => setGroupDisplay(file, index, value), null)));
+        panel.append(buttonRow(button("Delete group", () => this.deleteItem(), "danger")));
+    }
+
+    private displayProperties(panel: HTMLElement, index: number): void {
+        const file = this.file;
+        const display = file.definition.displays[index];
+        heading(panel, "Drawing");
+        panel.append(help("Draws only: no rule goes with it."));
+        panel.append(select("Display", this.catalog!.displays.map(d => option(d.name, d.name)), display.display,
+            value => this.host.edit(file => void (file.definition.displays[index].display = value), null)));
+        this.cellsField(panel, {kind: "display", index}, display.region);
+        panel.append(buttonRow(button("Delete drawing", () => this.deleteItem(), "danger")));
+    }
+
+    // the cells of an item, and changing them
+    private cellsField(panel: HTMLElement, item: Item, cells: number[], name: string = "Cells"): void {
+        const row = document.createElement("div");
+        row.className = "f";
+        row.append(`${name}: ${this.cellsText(cells)}`);
+        const editing = this.editing !== null && this.editing.kind === item.kind && this.editing.index === item.index;
+        row.append(editing
+            ? buttonRow(button("Apply (Enter)", () => this.applyCells()), button("Cancel (Esc)", () => this.cancelCells()))
+            : buttonRow(button(`Change ${name.toLowerCase()}`, () => this.startCells(item, cells))));
+        panel.append(row);
+    }
+
+    private startCells(item: Item, cells: number[]): void {
+        this.editing = {...item, before: cells};
+        this.host.select([...cells]);
+        this.host.setStatus("Change the selection (Shift adds or removes), then Enter applies, Escape cancels.");
+        this.render();
+    }
+
+    private applyCells(): void {
+        const editing = this.editing!;
+        const cells = this.host.selection.filter(id => isCell(this.file, id));
+        if (cells.length === 0) {
+            this.host.setStatus("Select at least one cell (Delete removes the whole thing).", true);
+            return;
+        }
+        this.editing = null;
+        if (editing.kind === "clue") {
+            this.edit(file => setRegion(file, editing.index, cells), "rules");
+        } else if (editing.kind === "display") {
+            this.host.edit(file => void (file.definition.displays[editing.index].region = cells), null);
+        } else {
+            const group = this.file.definition.groups[editing.index];
+            const type = this.catalog!.clueTypes.find(type => type.name === group.constraint);
+            if (type !== undefined) {
+                const regions = groupRegions(this.file, Patterns[<PatternName>group.pattern].regions, cells);
+                this.host.edit(file => regenerateGroup(file, editing.index, type, group.pattern, cells, regions), "rules");
+            }
+        }
+        this.host.select([]);
+        this.host.setStatus("");
+        this.render();
+        this.host.refresh();
+    }
+
+    private cancelCells(): void {
+        this.editing = null;
+        this.host.select([]);
+        this.host.setStatus("");
+        this.render();
+        this.host.refresh();
+    }
+
+    private deleteItem(): void {
+        const item = this.item;
+        if (item === null) {
+            return;
+        }
+        this.item = null;
+        if (item.kind === "clue") {
+            this.host.edit(file => removeClues(file, [item.index]), "rules");
+        } else if (item.kind === "group") {
+            this.host.edit(file => removeGroup(file, item.index), "rules");
+        } else {
+            this.host.edit(file => void file.definition.displays.splice(item.index, 1), null);
+        }
+        this.render();
+        this.host.refresh();
+    }
+
+    // an edit whose problem is shown
+    private edit(apply: (file: PuzzleFile) => string | null, scope: "rules" | "task" | null): void {
+        let problem: string | null = null;
+        this.host.edit(file => {
+            problem = apply(file);
+            return problem;
+        }, scope);
+        this.host.setStatus(problem ?? "", problem !== null);
+    }
+
+    // the clues on the selected cells, for the info panel
+    public selectionInfo(container: HTMLElement): void {
+        if (this.catalog === null || this.host.selection.length === 0) {
+            return;
+        }
+        const clues = this.cluesOn(this.host.selection);
+        const title = document.createElement("p");
+        title.className = "help";
+        title.textContent = clues.length === 0 ? "No clues on these cells." : "Clues on these cells:";
+        container.append(title);
+        for (const index of clues.slice(0, 30)) {
+            const clue = this.file.definition.clues[index];
+            const entry = document.createElement("button");
+            entry.type = "button";
+            entry.className = "row";
+            entry.textContent = `${label(this.catalog, typeName(clue.solve))}: ${this.cellsText(clue.region)}`;
+            entry.onclick = () => {
+                this.host.select([]);
+                this.selectItem({kind: "clue", index});
+            };
+            container.append(entry);
+        }
+    }
+
+    private cellsText(cells: number[]): string {
+        const width = this.file.definition.width;
+        const position = (id: number) => `r${Math.floor(id / width) + 1}c${id % width + 1}`;
+        return cells.length <= 4 ? cells.map(position).join(" ") : `${position(cells[0])} … ${position(cells[cells.length - 1])} (${cells.length})`;
+    }
+}
+
+function label(catalog: Catalog, name: string): string {
+    return catalog.clueTypes.find(type => type.name === name)?.label ?? name;
+}
+
+// small DOM helpers
+
+function option(value: string, text: string): HTMLOptionElement {
+    const element = document.createElement("option");
+    element.value = value;
+    element.textContent = text;
+    return element;
+}
+
+function group(text: string, options: HTMLOptionElement[]): HTMLOptGroupElement {
+    const element = document.createElement("optgroup");
+    element.label = text;
+    element.append(...options);
+    return element;
+}
+
+function select(text: string, options: (HTMLOptionElement | HTMLOptGroupElement)[], value: string, onChange: (value: string) => void): HTMLElement {
+    const wrap = document.createElement("label");
+    wrap.className = "f";
+    const element = document.createElement("select");
+    element.append(...options);
+    element.value = value;
+    element.onchange = () => onChange(element.value);
+    wrap.append(text, element);
+    return wrap;
+}
+
+function check(text: string, value: boolean, onChange: (value: boolean) => void, title: string = ""): HTMLElement {
+    const wrap = document.createElement("label");
+    wrap.className = "chk";
+    wrap.title = title;
+    const element = document.createElement("input");
+    element.type = "checkbox";
+    element.checked = value;
+    element.onchange = () => onChange(element.checked);
+    wrap.append(element, text);
+    return wrap;
+}
+
+function numberField(text: string, value: number, min: number, onChange: (value: number) => void): HTMLElement {
+    const wrap = document.createElement("label");
+    wrap.className = "f";
+    const element = document.createElement("input");
+    element.type = "number";
+    element.step = "1";
+    element.min = String(min);
+    element.value = String(value);
+    element.onchange = () => {
+        const number = Math.round(Number(element.value));
+        if (Number.isFinite(number) && number >= min) {
+            onChange(number);
+        }
+    };
+    wrap.append(text, element);
+    return wrap;
+}
+
+function button(text: string, onClick: () => void, className: string = "ghost"): HTMLButtonElement {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = className;
+    element.textContent = text;
+    element.onclick = onClick;
+    return element;
+}
+
+function buttonRow(...buttons: HTMLButtonElement[]): HTMLElement {
+    const row = document.createElement("div");
+    row.className = "btns";
+    row.append(...buttons);
+    return row;
+}
+
+function heading(panel: HTMLElement, text: string): void {
+    const element = document.createElement("h3");
+    element.textContent = text;
+    panel.append(element);
+}
+
+function help(text: string): HTMLElement {
+    const element = document.createElement("p");
+    element.className = "help";
+    element.textContent = text;
+    return element;
+}
+
+function warning(text: string): HTMLElement {
+    const element = document.createElement("p");
+    element.className = "warn";
+    element.textContent = text;
+    return element;
+}

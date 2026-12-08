@@ -1,0 +1,342 @@
+import type { Catalog } from "../catalog/catalog.js";
+import type { ClueType } from "../catalog/clueTypes.js";
+import { HintFormat, hintNumbers, hintValue } from "../constraints/hintFormat.js";
+import type { PuzzleClue, PuzzleFile } from "../storage/puzzleFile.js";
+import { emptyTask } from "./puzzle.js";
+
+// Changing the clues, groups and custom displays of a puzzle file in the editor (plain data, no engine).
+//
+// A placed clue gets its type's general solve (numbers may repeat, see engine/repeats.ts: building and checking switch
+// it to the stronger solve when the other clues forbid repeats) and its first display. A clue without a hint is part
+// of the rules (default, forced); a clue with a hint is forced, and its hint comes from the task (a hand-made task) or
+// from building. The task and the solution keep one entry per clue.
+
+const REPEAT = ".digitsRepeat";
+
+// the clue type of a solve (the constraint's name)
+export function typeName(solve: string): string {
+    return solve.endsWith(REPEAT) ? solve.slice(0, -REPEAT.length) : solve;
+}
+
+export function typeOf(catalog: Catalog, solve: string): ClueType | null {
+    const name = typeName(solve);
+    return catalog.clueTypes.find(type => type.name === name) ?? null;
+}
+
+// a new clue of this type on these cells (in order)
+export function newClue(type: ClueType, region: number[], group: number | null = null): PuzzleClue {
+    const hasHint = type.hint.kind !== "none";
+    return {
+        solve: type.hasGeneralSolve ? type.name + REPEAT : type.name,
+        display: type.displays[0].name,
+        region: [...region],
+        levels: {},
+        default: !hasHint,
+        forced: true,
+        hasHint,
+        hintPos: null,
+        defaultHints: null,
+        removePriority: 2,
+        group,
+    };
+}
+
+// adds clues at the end (the task and the solution get an entry each: the clue is there, its hint not known); returns
+// the index of the first one
+export function addClues(file: PuzzleFile, clues: PuzzleClue[]): number {
+    const first = file.definition.clues.length;
+    for (const clue of clues) {
+        file.definition.clues.push(clue);
+        for (const state of [file.task, file.solution]) {
+            if (state) {
+                state.clues.push(true);
+                state.hints.push(null);
+            }
+        }
+    }
+    return first;
+}
+
+// removes clues by index; a group left without clues is removed too
+export function removeClues(file: PuzzleFile, indices: number[]): void {
+    const gone = new Set(indices);
+    const keep = (_: unknown, i: number) => !gone.has(i);
+    file.definition.clues = file.definition.clues.filter(keep);
+    for (const state of [file.task, file.solution]) {
+        if (state) {
+            state.clues = state.clues.filter(keep);
+            state.hints = state.hints.filter(keep);
+        }
+    }
+    removeEmptyGroups(file);
+}
+
+function removeEmptyGroups(file: PuzzleFile): void {
+    const used = new Set(file.definition.clues.map(clue => clue.group));
+    const newIndex: (number | null)[] = [];
+    const groups = file.definition.groups;
+    file.definition.groups = [];
+    groups.forEach((group, i) => {
+        if (used.has(i)) {
+            newIndex[i] = file.definition.groups.length;
+            file.definition.groups.push(group);
+        } else {
+            newIndex[i] = null;
+        }
+    });
+    for (const clue of file.definition.clues) {
+        if (clue.group !== null) {
+            clue.group = newIndex[clue.group];
+        }
+    }
+}
+
+// new cells of a clue (in order); a group's clue keeps the cells the pattern gave it (change the group instead)
+export function setRegion(file: PuzzleFile, index: number, region: number[]): string | null {
+    const clue = file.definition.clues[index];
+    if (clue.group !== null) {
+        return "The cells of a group's clue come from the group: change the group's pattern or area instead.";
+    }
+    clue.region = [...region];
+    return null;
+}
+
+// another solve: the hint is kept if both have one
+export function setSolve(file: PuzzleFile, index: number, solve: string, type: ClueType | null): void {
+    const clue = file.definition.clues[index];
+    const hasHint = type !== null && type.hint.kind !== "none";
+    clue.solve = solve;
+    if (hasHint !== clue.hasHint) {
+        clue.hasHint = hasHint;
+        clue.default = !hasHint;
+        clue.hintPos = null;
+        clue.defaultHints = null;
+        for (const state of [file.task, file.solution]) {
+            if (state) {
+                state.hints[index] = null;
+            }
+        }
+    }
+}
+
+// THE HINT
+
+// the hint of a clue as entered: its possible values (null: not known). A clue that is part of the rules (default)
+// has its hint in the definition; otherwise it's in the task (in the board if the clue has a hint cell).
+export function clueHint(file: PuzzleFile, index: number): (number | string)[] | null {
+    const clue = file.definition.clues[index];
+    if ( !clue.hasHint) {
+        return null;
+    }
+    if (clue.hintPos !== null) {
+        const number = clue.default ? file.definition.cells[clue.hintPos] : file.task?.numbers[clue.hintPos] ?? null;
+        return number === null ? null : Array.isArray(number) ? number : [number];
+    }
+    if (clue.default) {
+        return clue.defaultHints;
+    }
+    return file.task?.hints[index] ?? null;
+}
+
+// sets the hint of a clue (null: not known); returns what is wrong, if it can't
+export function setClueHint(file: PuzzleFile, index: number, values: (number | string)[] | null): string | null {
+    const clue = file.definition.clues[index];
+    if (clue.default && values === null) {
+        return "A clue that is part of the rules needs its hint.";
+    }
+    if (clue.hintPos !== null) {
+        const numbers = values === null ? null : values.map(Number);
+        if (clue.default) {
+            file.definition.cells[clue.hintPos] = numbers;
+        } else {
+            file.task ??= emptyTask(file);
+            file.task.numbers[clue.hintPos] = numbers === null ? null : numbers.length === 1 ? numbers[0] : numbers;
+        }
+        return null;
+    }
+    if (clue.default) {
+        clue.defaultHints = values === null ? null : <number[] | string[]>values;
+    }
+    file.task ??= emptyTask(file);
+    file.task.hints[index] = values === null ? null : <number[] | string[]>[...values];
+    return null;
+}
+
+// a hint as the user writes it: the numbers of one value separated by spaces, several possible values by "|"
+export function hintText(format: HintFormat, values: (number | string)[] | null): string {
+    if (values === null) {
+        return "";
+    }
+    return values.map(value => format.kind === "numbers" || format.kind === "numbersText" ? hintNumbers(format, value).join(" ") : String(value)).join(" | ");
+}
+
+// the hint values of a text (null: not known), or an error
+export function parseHint(format: HintFormat, text: string): {values: (number | string)[] | null} | {error: string} {
+    if (text.trim() === "") {
+        return {values: null};
+    }
+    const values: (number | string)[] = [];
+    for (const part of text.split("|")) {
+        const numbers = part.trim().split(/[\s,]+/).filter(word => word !== "").map(Number);
+        if (numbers.length === 0 || numbers.some(number => !Number.isFinite(number))) {
+            return {error: `"${part.trim()}" isn't a hint (numbers only).`};
+        }
+        const value = hintValue(format, numbers);
+        if (value === null) {
+            return {error: `"${part.trim()}" doesn't fit: ${describeFormat(format)}.`};
+        }
+        values.push(value);
+    }
+    return {values};
+}
+
+// what a hint of this format looks like, for the user
+export function describeFormat(format: HintFormat): string {
+    switch (format.kind) {
+        case "none":
+            return "no hint";
+        case "number":
+            return format.min === undefined ? "a whole number" : `a whole number, ${format.min} or more`;
+        case "choice":
+            return format.values.map(choice => `${choice.value}: ${choice.label}`).join(", ");
+        case "numbers": {
+            const count = format.count.min === format.count.max ? `${format.count.min}` : `${format.count.min} to ${format.count.max}`;
+            return `${count} numbers from 1 to 99` + (format.labels ? ` (${format.labels.join(", ")})` : "") + (format.sorted ? ", any order" : "");
+        }
+        case "numbersText": {
+            const count = format.count.max === null ? `${format.count.min} or more` : format.count.min === format.count.max ? `${format.count.min}` : `${format.count.min} to ${format.count.max}`;
+            return `${count} numbers`;
+        }
+    }
+}
+
+// part of the rules: the hint must be known (it becomes the definition's hint)
+export function setDefault(file: PuzzleFile, index: number, isDefault: boolean): string | null {
+    const clue = file.definition.clues[index];
+    if ( !clue.hasHint) {
+        return isDefault ? null : "A clue without a hint is always part of the rules.";
+    }
+    if (clue.hintPos !== null) {
+        return "A clue with a hint cell can't change this here.";
+    }
+    if (isDefault) {
+        const values = file.task?.hints[index] ?? null;
+        if (values === null) {
+            return "Enter the hint first: a clue that is part of the rules needs its hint.";
+        }
+        clue.defaultHints = <number[] | string[]>[...values];
+    } else {
+        clue.defaultHints = null;
+    }
+    clue.default = isDefault;
+    return null;
+}
+
+// the cell that holds the hint (null: the hint is drawn by the display); the hint is moved there
+export function setHintPos(file: PuzzleFile, index: number, cell: number | null): string | null {
+    const clue = file.definition.clues[index];
+    if ( !clue.hasHint) {
+        return "The clue has no hint.";
+    }
+    if (clue.default) {
+        return "A clue that is part of the rules can't change its hint cell here.";
+    }
+    const values = clueHint(file, index);
+    if (cell !== null && values !== null && values.some(value => typeof value === "string")) {
+        return "This hint isn't a number, so it can't be in a cell.";
+    }
+    if (clue.hintPos !== null && file.task) {
+        file.task.numbers[clue.hintPos] = null;
+    }
+    clue.hintPos = cell;
+    if (file.task) {
+        file.task.hints[index] = null;
+    }
+    setClueHint(file, index, values);
+    return null;
+}
+
+// NUMBERS DON'T REPEAT
+
+// the index of the normal clue on the same cells that forbids repeats in them (added with "no repeats"), or -1
+export function noRepeatClue(file: PuzzleFile, index: number): number {
+    const cells = file.definition.clues[index].region.slice().sort((a, b) => a - b).join(",");
+    return file.definition.clues.findIndex((clue, i) => i !== index && clue.solve === "normal" && clue.display === "none"
+        && clue.region.slice().sort((a, b) => a - b).join(",") === cells);
+}
+
+export function noRepeatCompanion(region: number[]): PuzzleClue {
+    return {solve: "normal", display: "none", region: [...region], levels: {}, default: true, forced: true, hasHint: false,
+        hintPos: null, defaultHints: null, removePriority: 2, group: null};
+}
+
+// GROUPS
+
+// the cells the pattern places clues on, in an area (only cells of the grid)
+export function groupRegions(file: PuzzleFile, regions: (area: number[], width: number) => number[][], area: number[]): number[][] {
+    const cells = area.filter(id => file.definition.cells[id] !== null);
+    return regions(cells, file.definition.width).filter(region => region.every(id => file.definition.cells[id] !== null));
+}
+
+// adds a group: a clue of the type on every place of the pattern in the area; returns the group's index
+export function addGroup(file: PuzzleFile, type: ClueType, pattern: string, area: number[], regions: number[][]): number {
+    const index = file.definition.groups.length;
+    file.definition.groups.push({constraint: type.name, pattern, area: [...area]});
+    addClues(file, regions.map(region => newClue(type, region, index)));
+    return index;
+}
+
+// makes a group's clues again for a new pattern or area: a clue still on the same cells is kept as it is (its
+// display, hint, ...), the others are removed, and new places get a new clue
+export function regenerateGroup(file: PuzzleFile, index: number, type: ClueType, pattern: string, area: number[], regions: number[][]): void {
+    const group = file.definition.groups[index];
+    group.pattern = pattern;
+    group.area = [...area];
+    const wanted = new Map(regions.map(region => [region.join(","), region]));
+    const remove: number[] = [];
+    const display = file.definition.clues.find(clue => clue.group === index)?.display ?? null;
+    file.definition.clues.forEach((clue, i) => {
+        if (clue.group !== index) {
+            return;
+        }
+        if (wanted.has(clue.region.join(","))) {
+            wanted.delete(clue.region.join(","));
+        } else {
+            remove.push(i);
+        }
+    });
+    // the new clues come before the old ones go, so that the group isn't removed as empty on the way
+    const fresh = [...wanted.values()].map(region => ({...newClue(type, region, index), ...(display === null ? {} : {display})}));
+    addClues(file, fresh);
+    removeClues(file, remove);
+}
+
+export function removeGroup(file: PuzzleFile, index: number): void {
+    removeClues(file, file.definition.clues.map((clue, i) => clue.group === index ? i : -1).filter(i => i !== -1));
+}
+
+export function setGroupDisplay(file: PuzzleFile, index: number, display: string): void {
+    for (const clue of file.definition.clues) {
+        if (clue.group === index) {
+            clue.display = display;
+        }
+    }
+}
+
+// CUSTOM DISPLAYS
+
+export function addDisplay(file: PuzzleFile, display: string, region: number[]): number {
+    file.definition.displays.push({display, region: [...region], parameters: null});
+    return file.definition.displays.length - 1;
+}
+
+// SOLUTION
+
+// a change of the rules makes a built solution (and the task built from it) wrong: they are removed. A change of the
+// task alone keeps the task (it becomes a hand-made one).
+export function dropBuilt(file: PuzzleFile, keepTask: boolean = false): void {
+    delete file.solution;
+    if ( !keepTask) {
+        delete file.task;
+    }
+}

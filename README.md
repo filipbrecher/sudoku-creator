@@ -52,6 +52,7 @@ Other commands:
 | `npm run test:variant -- killer` | build one variant in many sizes and sets of numbers and list what fails |
 | `npm run test:engine`            | check the engine API (what the engine worker answers)                   |
 | `npm run test:catalog`           | check the catalog: repeat rules, resolving repeats, recipe arguments    |
+| `npm run test:editor`            | check the editor's clue changes with the engine (read, draw, build)     |
 
 The tests build every case in `test/cases.js` with a fixed random seed and compare the result with
 `test/golden.json`, so a change that shouldn't change any generated puzzle can be checked. A hash of how the puzzles
@@ -66,15 +67,28 @@ number of tries for a solution (default 1000).
 
 The editor (`editor.html`, served by `npm start` at http://localhost:8080/editor.html) is being built in steps. So
 far it edits the grid (Board mode): which cells there are, the numbers each cell can hold, the givens of a
-hand-made task, numbers the solution must have, and the builder's settings per cell. New starts from a template
-(`data/templates`) or an empty grid; Open and Save read and download puzzle files; the last puzzle is kept in the
-browser until it is saved. Placing clues, checking and building come next.
+hand-made task, numbers the solution must have, and the builder's settings per cell; and the clues (Clues mode). New
+starts from a template (`data/templates`) or an empty grid; Open and Save read and download puzzle files; the last
+puzzle is kept in the browser until it is saved. Checking and building come next.
 
 - Select cells with a click or drag; Shift adds or removes cells (the first cell decides which). The order the cells
   are selected in is kept. Arrows move to the next cell, Shift + arrow adds it, Escape clears the selection.
 - A digit sets the number of the selected cells, Shift + digit adds or removes it (a given with several numbers means
   the cell is one of them). When numbers go above 9, a second digit typed soon after makes a two-digit number, if it
   isn't above the highest one. Delete clears. The number pad does the same with a click (Shift + click toggles).
+- Clues mode: select cells in order and pick a clue type (either first), then Enter places the clue. "Drawings only"
+  places a custom display instead (no rule). "Add as group" puts a clue of the type on every place of a pattern
+  (neighbors, a knight's move, ...) in the selected cells, or the whole grid.
+- A clue is selected in the list or by a double click on the board (again: the next one there). Its properties: the
+  display (with a warning if its cells don't fit it), the hint (several possible values separated by `|`, empty for
+  building to find it), changing its cells (the selection starts as its cells, Enter applies, Escape cancels), and in
+  Advanced the solve, "numbers can't repeat" (a normal clue on the same cells), default, forced, remove priority and a
+  hint cell. Delete removes it. A group's pattern, area and display change all its clues; a clue keeps its own
+  changes while it stays on the same cells; its cells come from the group and can't be changed alone.
+- A placed clue may repeat numbers when its rule allows it; building and checking switch it to the stronger rule when
+  other clues forbid repeats in its cells (`src/engine/repeats.ts`).
+- A built solution fits the rules it was built for: changing the rules removes it and its task, changing the task by
+  hand removes the solution (both after asking).
 - Tab switches between Board and Clues, Ctrl+Z and Ctrl+Y undo and redo.
 
 The page only talks to the engine through workers (`src/editor/engineClient.ts`): a quick one draws the board and

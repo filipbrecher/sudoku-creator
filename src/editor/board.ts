@@ -9,7 +9,9 @@ import type { Scene } from "../rendering/scene.js";
 
 export type OverlayMark =
     | {kind: "text", cell: number, text: string, corner: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" | "center", color: string}
-    | {kind: "hatch", cell: number};
+    | {kind: "hatch", cell: number}
+    | {kind: "clue", cells: number[], ordered: boolean} // the cells of a clue, the first one marked (and their order)
+    | {kind: "area", cell: number}; // a cell of a group's area
 
 export class Board {
     private readonly drawing: HTMLDivElement;
@@ -20,11 +22,13 @@ export class Board {
     private selection: number[] = [];
     private drag: {adding: boolean, seen: Set<number>} | null = null;
 
-    // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection
+    // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection; onDoubleClick: a
+    // double click at this point of the page, on this cell (or null)
     constructor(
         container: HTMLElement,
         private readonly isSelectable: (id: number) => boolean,
         private readonly onSelect: (selection: number[]) => void,
+        private readonly onDoubleClick: (x: number, y: number, cell: number | null) => void = () => {},
     ) {
         container.classList.add("board");
         this.drawing = document.createElement("div");
@@ -36,6 +40,19 @@ export class Board {
         this.overlay.addEventListener("pointermove", event => this.pointerMove(event));
         this.overlay.addEventListener("pointerup", () => this.drag = null);
         this.overlay.addEventListener("pointercancel", () => this.drag = null);
+        this.overlay.addEventListener("dblclick", event => this.onDoubleClick(event.clientX, event.clientY, this.cellAt(event)));
+    }
+
+    // the owners (see Svg.owner) of the engine's drawing at a point of the page, topmost first
+    public ownersAt(x: number, y: number): string[] {
+        const owners: string[] = [];
+        for (const element of document.elementsFromPoint(x, y)) {
+            const owner = element.getAttribute("data-owner");
+            if (owner !== null && this.drawing.contains(element)) {
+                owners.push(owner);
+            }
+        }
+        return owners;
     }
 
     // shows a drawing of the engine (svg: its text, with owners)
@@ -78,7 +95,15 @@ export class Board {
         const size = this.grid.cellSize;
         let svg = "";
         for (const mark of marks) {
+            if (mark.kind === "clue") {
+                svg += this.clueMark(mark.cells, mark.ordered);
+                continue;
+            }
             const [left, top] = this.corner(mark.cell);
+            if (mark.kind === "area") {
+                svg += `<rect x="${left}" y="${top}" width="${size}" height="${size}" class="mark-area"/>`;
+                continue;
+            }
             if (mark.kind === "hatch") {
                 svg += `<rect x="${left + 2}" y="${top + 2}" width="${size - 4}" height="${size - 4}" class="mark-hatch"/>`;
                 continue;
@@ -101,6 +126,26 @@ export class Board {
         this.overlay.innerHTML = svg;
     }
 
+    // a clue's cells: outlined, the first one stronger, with a line through them in order (ordered clues)
+    private clueMark(cells: number[], ordered: boolean): string {
+        const size = this.grid!.cellSize;
+        let svg = "";
+        cells.forEach((cell, i) => {
+            const [left, top] = this.corner(cell);
+            svg += `<rect x="${left + 3}" y="${top + 3}" width="${size - 6}" height="${size - 6}" class="mark-clue${i === 0 ? " first" : ""}"/>`;
+        });
+        if (ordered && cells.length > 1) {
+            const points = cells.map(cell => {
+                const [left, top] = this.corner(cell);
+                return `${left + size / 2},${top + size / 2}`;
+            });
+            svg += `<polyline points="${points.join(" ")}" class="mark-clue-line"/>`;
+            const [left, top] = this.corner(cells[0]);
+            svg += `<circle cx="${left + size / 2}" cy="${top + size / 2}" r="${size * 0.09}" class="mark-clue-start"/>`;
+        }
+        return svg;
+    }
+
     // the top-left corner of a cell in the scene
     private corner(cell: number): [number, number] {
         const grid = this.grid!;
@@ -110,7 +155,7 @@ export class Board {
     }
 
     // the cell under the pointer, or null
-    private cellAt(event: PointerEvent): number | null {
+    private cellAt(event: MouseEvent): number | null {
         if (this.grid === null || this.scene === null) {
             return null;
         }

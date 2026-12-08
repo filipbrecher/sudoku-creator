@@ -1,13 +1,18 @@
 import { Svg } from "../rendering/svg.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import { Board, OverlayMark } from "./board.js";
+import { ClueMode } from "./clueMode.js";
+import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { History } from "./history.js";
 import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
-// settings); Clues mode comes next. The puzzle is a puzzle file, changed through History; the engine runs in workers
-// (EngineClient) and draws the board.
+// settings), Clues mode the clues (see clueMode.ts). The puzzle is a puzzle file, changed through History; the engine
+// runs in workers (EngineClient) and draws the board.
+//
+// A built solution (and the task built from it) fits the rules it was built for: changing the rules removes both,
+// changing the task by hand removes the solution (after asking, see edit).
 
 type Mode = "board" | "clues";
 type Tool = "cells" | NumberTool | "builder";
@@ -35,6 +40,7 @@ const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 class Editor {
     private history: History;
     private readonly board: Board;
+    private readonly clues: ClueMode;
     private mode: Mode = "board";
     private tool: Tool = "givens";
     private selection: number[] = [];
@@ -48,7 +54,27 @@ class Editor {
         if ( !saved) {
             this.history.reset(file, false);
         }
-        this.board = new Board($("board"), id => this.tool === "cells" || isCell(this.file, id), selection => this.select(selection));
+        this.board = new Board($("board"), id => this.cellsTool || isCell(this.file, id), selection => this.select(selection),
+            (x, y, cell) => this.mode === "clues" && this.clues.doubleClick(this.board.ownersAt(x, y), cell));
+        const editor = this;
+        this.clues = new ClueMode({
+            get file() {
+                return editor.file;
+            },
+            get selection() {
+                return editor.selection;
+            },
+            select: cells => this.select(cells),
+            edit: (apply, scope, key) => this.edit(apply, scope, key),
+            setStatus: (text, error) => this.setStatus(text, error),
+            refresh: () => {
+                this.updateOverlay();
+                this.updateInfo();
+            },
+        });
+        this.engine.ask({type: "catalog"})
+            .then(result => this.clues.setCatalog(result.catalog))
+            .catch(error => this.setStatus(`The clue types can't be loaded: ${message(error)}`, true));
         this.history.onChange(() => this.changed());
         this.wire();
         this.changed();
@@ -56,6 +82,29 @@ class Editor {
 
     private get file(): PuzzleFile {
         return this.history.file;
+    }
+
+    // Board mode with the Cells tool: places without a cell can be selected too
+    private get cellsTool(): boolean {
+        return this.mode === "board" && this.tool === "cells";
+    }
+
+    // changes the file (see ClueHost.edit); returns whether it changed
+    private edit(apply: (file: PuzzleFile) => string | null | void, scope: "rules" | "task" | null, key: string | null = null): boolean {
+        if (scope !== null && this.file.solution !== undefined) {
+            const text = scope === "rules"
+                ? "The puzzle has a built solution. Changing the rules removes the solution and the task built from it."
+                : "The puzzle has a built solution. Changing the task by hand removes the solution (the task stays).";
+            if ( !confirm(`${text} Go on?`)) {
+                return false;
+            }
+        }
+        return this.history.change(file => {
+            const problem = apply(file);
+            if ((problem === undefined || problem === null) && scope !== null && file.solution !== undefined) {
+                dropBuilt(file, scope === "task");
+            }
+        }, key);
     }
 
     // UI
@@ -136,7 +185,8 @@ class Editor {
         }
         $("boardTools").hidden = mode !== "board";
         $("clueTools").hidden = mode !== "clues";
-        this.updateOverlay();
+        $("clueSide").hidden = mode !== "clues";
+        this.select(this.selection.filter(id => this.cellsTool || isCell(this.file, id)));
     }
 
     private setTool(tool: Tool): void {
@@ -151,7 +201,7 @@ class Editor {
         $("pad").hidden = tool === "cells" || tool === "builder";
         $("cellButtons").hidden = tool !== "cells";
         $("builderControls").hidden = tool !== "builder";
-        if (tool !== "cells") {
+        if ( !this.cellsTool) {
             this.select(this.selection.filter(id => isCell(this.file, id)));
         }
         this.updatePad();
@@ -190,7 +240,8 @@ class Editor {
         } catch (error) {
             // no storage (e.g. a private window): the draft just isn't kept
         }
-        this.selection = this.selection.filter(id => id < file.definition.cells.length && (this.tool === "cells" || isCell(file, id)));
+        this.selection = this.selection.filter(id => id < file.definition.cells.length && (this.cellsTool || isCell(file, id)));
+        this.clues.sync();
         this.scheduleDraw();
         this.updatePad();
         this.updateInfo();
@@ -265,6 +316,8 @@ class Editor {
                     }
                 }
             }
+        } else {
+            marks.push(...this.clues.marks());
         }
         this.board.drawOverlay(this.selection, marks);
     }
@@ -314,6 +367,12 @@ class Editor {
             info.textContent = "No cells selected.";
             return;
         }
+        if (this.mode === "clues") {
+            const position = (id: number) => `r${Math.floor(id / definition.width) + 1}c${id % definition.width + 1}`;
+            info.append(list([["Cells", this.selection.length <= 6 ? this.selection.map(position).join(", ") : `${this.selection.length} cells`]]));
+            this.clues.selectionInfo(info);
+            return;
+        }
         const position = (id: number) => `r${Math.floor(id / definition.width) + 1}c${id % definition.width + 1}`;
         const rows: [string, string][] = [["Cells", this.selection.length <= 6 ? this.selection.map(position).join(", ") : `${this.selection.length} cells`]];
         if (this.selection.length === 1) {
@@ -360,6 +419,9 @@ class Editor {
         if (event.key === "Tab") {
             event.preventDefault();
             this.setMode(this.mode === "board" ? "clues" : "board");
+            return;
+        }
+        if (this.mode === "clues" && this.clues.key(event)) {
             return;
         }
         if (event.key === "Escape") {
@@ -428,7 +490,7 @@ class Editor {
             return;
         }
         let skipped = 0;
-        this.history.change(file => {
+        this.edit(file => {
             for (const cell of this.selection) {
                 if ( !isCell(file, cell)) {
                     continue;
@@ -441,7 +503,7 @@ class Editor {
                 const at = numbers.indexOf(value);
                 setCellNumbers(file, tool, cell, shift ? (at === -1 ? [...numbers, value] : numbers.filter(number => number !== value)) : [value]);
             }
-        }, key);
+        }, scopeOf(tool), key);
         this.setStatus(skipped > 0 ? `${value} isn't one of the numbers of ${skipped} of the cells, so they were left as they were.` : "");
     }
 
@@ -455,13 +517,13 @@ class Editor {
             return;
         }
         const tool = this.tool;
-        this.history.change(file => {
+        this.edit(file => {
             for (const cell of this.selection) {
                 if (isCell(file, cell)) {
                     setCellNumbers(file, tool, cell, []);
                 }
             }
-        });
+        }, scopeOf(tool));
     }
 
     private removeSelectedCells(): void {
@@ -470,14 +532,18 @@ class Editor {
             return;
         }
         let removedClues = 0;
-        this.history.change(file => removedClues = removeCells(file, cells));
+        if ( !this.edit(file => void (removedClues = removeCells(file, cells)), "rules")) {
+            return;
+        }
         this.setStatus(`Removed ${cells.length} ${cells.length === 1 ? "cell" : "cells"}` + (removedClues > 0 ? `, and ${removedClues} clues that were only on them.` : "."));
     }
 
     private addSelectedCells(): void {
         const cells = this.selection.filter(id => !isCell(this.file, id));
         if (cells.length > 0) {
-            this.history.change(file => addCells(file, cells));
+            if ( !this.edit(file => addCells(file, cells), "rules")) {
+                return;
+            }
             this.setStatus(`Added ${cells.length} ${cells.length === 1 ? "cell" : "cells"}. They belong to no clue yet.`);
         }
     }
@@ -512,7 +578,7 @@ class Editor {
         const {height, width} = this.file.definition;
         const last = this.selection[this.selection.length - 1];
         if (last === undefined) {
-            const first = this.board.cellsInView().find(id => this.tool === "cells" || isCell(this.file, id));
+            const first = this.board.cellsInView().find(id => this.cellsTool || isCell(this.file, id));
             if (first !== undefined) {
                 this.select([first]);
             }
@@ -522,7 +588,7 @@ class Editor {
         let y = Math.floor(last / width) + dy;
         let x = last % width + dx;
         // skip over the places without a cell
-        while (y >= 0 && y < height && x >= 0 && x < width && this.tool !== "cells" && !isCell(this.file, y * width + x)) {
+        while (y >= 0 && y < height && x >= 0 && x < width && !this.cellsTool && !isCell(this.file, y * width + x)) {
             y += dy;
             x += dx;
         }
@@ -590,6 +656,11 @@ class Editor {
             this.setStatus(`Couldn't save: ${message(error)}`, true);
         }
     }
+}
+
+// what a built solution thinks of a change by a number tool
+function scopeOf(tool: NumberTool): "rules" | "task" {
+    return tool === "givens" ? "task" : "rules";
 }
 
 function message(error: unknown): string {
