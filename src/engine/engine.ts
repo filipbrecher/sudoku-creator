@@ -6,9 +6,12 @@ import { Scene } from "../rendering/scene.js";
 import { PuzzleFile, PuzzleFiles } from "../storage/puzzleFile.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Levels } from "./levels.js";
+import { Repeats } from "./repeats.js";
 import { Solver } from "./solver.js";
 
 // What the engine is asked (by a page, through engineWorker.ts): puzzles go in and out as puzzle files.
+// Before building or solving, the clues whose numbers can't repeat get their stronger solve (see Repeats), so a page
+// can always send the general solve (".digitsRepeat").
 //   build: builds what the file doesn't have yet (see PuzzleFiles.build); newTask: a new task for its solution
 //   validate: how many solutions the file's task has (0, 1, or 2 for more than one), and the solution if it is one
 //   candidates: the numbers each cell of the file's task can still be after solving it at the given levels (the
@@ -57,11 +60,12 @@ export class Engine {
     private static run(request: EngineRequest): EngineResult {
         switch (request.type) {
             case "build": {
-                const sudoku = PuzzleFiles.build(request.file, request.newTask ?? false);
+                const sudoku = PuzzleFiles.build(request.file, request.newTask ?? false, true);
                 return {type: "build", file: PuzzleFiles.save(sudoku, request.file.recipe ?? null), built: sudoku.hasTask};
             }
             case "validate": {
                 const sudoku = PuzzleFiles.load(request.file);
+                Repeats.resolve(sudoku);
                 Engine.requireTask(sudoku.hasTask, "Engine.validate");
                 const solutions = Solver.findSolutions(sudoku.task, 2);
                 return {type: "validate", solutionCount: <0 | 1 | 2>solutions.length,
@@ -69,6 +73,7 @@ export class Engine {
             }
             case "candidates": {
                 const sudoku = PuzzleFiles.load(request.file);
+                Repeats.resolve(sudoku);
                 Engine.requireTask(sudoku.hasTask, "Engine.candidates");
                 const state = sudoku.task.deepcopy();
                 Solver.solve(state, request.levels ?? sudoku.levels);

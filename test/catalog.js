@@ -1,6 +1,7 @@
 // Catalog checks: what the constraints say about themselves must match what they do.
 //   - forbidsRepeats: where a constraint says its cells can't repeat a number, its general solve (solveDigitsRepeat,
 //     or solve if it has none) must find a contradiction when all its cells hold the same number
+//   - Repeats.resolve: switches a clue to its stronger solve exactly when its numbers can't repeat
 //
 //   npm run test:catalog
 import path from "path";
@@ -12,6 +13,9 @@ await load("puzzles/index.js"); // the registry is loaded after the puzzles, as 
 const {ConstraintNames} = await load("storage/registry.js");
 const {SolveType} = await load("constraints/solveType.js");
 const {resolveLevels} = await load("engine/levels.js");
+const {Repeats} = await load("engine/repeats.js");
+const {Sudoku} = await load("model/sudoku.js");
+const {Shapes} = await load("regions/shapes.js");
 
 let failed = 0;
 function report(ok, message) {
@@ -52,6 +56,47 @@ function report(ok, message) {
         }
     }
     console.log(`forbidsRepeats: ${checked} checked`);
+}
+
+// Repeats.resolve on a 4x4 sudoku (rows, columns and 2x2 boxes as normal clues) with killer cages
+{
+    // cells: 0 1 | 2 3
+    //        4 5 | 6 7
+    function resolved(numbers, cages, normalClues = true, cageOptions = {}) {
+        const sudoku = new Sudoku(4, 4);
+        const all = Array.from({length: 16}, (_, i) => i);
+        sudoku.updateBoardPreset("fullBinary", all, (1 << numbers) - 1);
+        if (normalClues) {
+            const regions = [...Shapes.getRowsForAreaByDirection(all, 4), ...Shapes.getColumnsForAreaByDirection(all, 4), ...Shapes.getRegionsForRectangle(all, 2, 2)];
+            sudoku.addClues(regions, {solve: ConstraintNames.normal.solve, isDefault: true, isForced: true});
+        }
+        sudoku.addClues(cages, {solve: ConstraintNames.killer.solveDigitsRepeat, isDefault: false, isForced: true, hasHint: true, ...cageOptions});
+        const changed = Repeats.resolve(sudoku);
+        return {changed, plain: sudoku.clues.slice(-cages.length).map(clue => clue.solveFunction === ConstraintNames.killer.solve)};
+    }
+    const check = (name, result, expected) => report(JSON.stringify(result.plain) === JSON.stringify(expected), `resolve: ${name}: ${JSON.stringify(result.plain)}, expected ${JSON.stringify(expected)}`);
+    check("a cage in a box", resolved(4, [[0, 1, 4]]), [true]);
+    check("a cage in a row across two boxes", resolved(4, [[0, 1, 2]]), [true]);
+    check("a cage across two boxes, rows and columns", resolved(4, [[1, 2, 6]]), [false]);
+    check("two cells only diagonally apart in different boxes", resolved(4, [[1, 6]]), [false]);
+    check("fewer numbers than cells in the rows", resolved(3, [[0, 1]]), [false]);
+    check("no normal clues", resolved(4, [[0, 1]], false), [false]);
+    // a kropki dot with a known hint forbids repeats in its own two cells, so a cage over them can't repeat either
+    {
+        const sudoku = new Sudoku(1, 2);
+        sudoku.updateBoardPreset("fullBinary", [0, 1], 0b1111);
+        sudoku.addClue([0, 1], {solve: ConstraintNames.kropki.solveDigitsRepeat, isDefault: true, isForced: true, hasHint: true, defaultHintValues: [1]});
+        sudoku.addClue([0, 1], {solve: ConstraintNames.killer.solveDigitsRepeat, isDefault: false, isForced: true, hasHint: true});
+        Repeats.resolve(sudoku);
+        report(sudoku.clues[0].solveFunction === ConstraintNames.kropki.solve && sudoku.clues[1].solveFunction === ConstraintNames.killer.solve,
+            "resolve: a white kropki dot with a given hint makes its cells (and a cage over them) unable to repeat");
+        const unknown = new Sudoku(1, 2);
+        unknown.updateBoardPreset("fullBinary", [0, 1], 0b1111);
+        unknown.addClue([0, 1], {solve: ConstraintNames.kropki.solveDigitsRepeat, isDefault: false, isForced: true, hasHint: true});
+        Repeats.resolve(unknown);
+        report(unknown.clues[0].solveFunction === ConstraintNames.kropki.solveDigitsRepeat, "resolve: a kropki dot whose hint isn't known yet forbids nothing");
+    }
+    console.log("resolve: checked");
 }
 
 console.log(failed === 0 ? "all ok" : `${failed} failed`);

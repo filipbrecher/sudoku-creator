@@ -76,7 +76,6 @@ import { StarProduct } from "../constraints/region/starProduct.js";
 import { HintFormat } from "../constraints/hintFormat.js";
 import { BinaryDisplay, ClueDisplay, ClueSolve } from "../model/types.js";
 import { Display } from "../rendering/display.js";
-import { pyramidPairDisplay } from "../variants/region/pyramid.js";
 
 // The stable names of the functions that a puzzle file refers to. The names are only written here: a function can
 // be renamed or moved in the code without changing its name, so saved puzzles still load. Add a name for a new
@@ -351,7 +350,7 @@ export const DisplayNames = {
     "orthogonal.number": Display.orthogonal.displayNumber,
     "orthogonal.numberInOneCellGap": Display.orthogonal.displayNumberInOneCellGap,
     "pair.withHintPos": Display.pair.displayWithHintPos,
-    "pyramid.pair": pyramidPairDisplay,
+    "pyramid.pair": Normal.displayPyramidPair,
 } satisfies Record<string, ClueDisplay>;
 
 // the displays of the numbers in the cells (custom binary displays)

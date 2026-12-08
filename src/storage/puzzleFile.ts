@@ -1,4 +1,5 @@
 import { Builder } from "../engine/builder.js";
+import { Repeats } from "../engine/repeats.js";
 import { Levels } from "../engine/levels.js";
 import { Solver } from "../engine/solver.js";
 import { SudokuError } from "../errors.js";
@@ -261,8 +262,12 @@ export class PuzzleFiles {
     //     exactly one solution
     //   a definition, a solution and a task: nothing is built
     // If building doesn't succeed (within the builder tries), the sudoku has no task.
-    public static build(file: PuzzleFile, newTask: boolean = false): Sudoku {
+    // resolveRepeats: first switch the clues whose numbers can't repeat to their stronger solve (see Repeats)
+    public static build(file: PuzzleFile, newTask: boolean = false, resolveRepeats: boolean = false): Sudoku {
         const sudoku = PuzzleFiles.load(file);
+        if (resolveRepeats) {
+            Repeats.resolve(sudoku);
+        }
         if ( !sudoku.hasSolution && !sudoku.hasTask) {
             Builder.build(sudoku);
         } else if (sudoku.hasSolution && ( !sudoku.hasTask || newTask)) {

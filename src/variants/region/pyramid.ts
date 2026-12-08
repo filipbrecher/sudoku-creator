@@ -8,16 +8,7 @@ import { SudokuUtils } from "../../model/sudokuUtils.js";
 import { ClueSolve } from "../../model/types.js";
 import { Directions } from "../../regions/directions.js";
 import { PyramidRegions } from "../../regions/pyramids.js";
-import { Frame } from "../../rendering/frame.js";
 import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../variant.js";
-
-// the grey cells of one pyramid clue: the pair and the cell with the hint
-export function pyramidPairDisplay(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-    if (region.length < 2 || hintPos === null) {
-        return;
-    }
-    Normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
-}
 
 function pyramidVariant(name: "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
@@ -63,7 +54,7 @@ function pyramidVariant(name: "differencePyramid" | "sumOrDifferencePyramid" | "
                 regions,
                 {
                     levels,
-                    display: pyramidPairDisplay,
+                    display: Normal.displayPyramidPair,
                     isDefault: true,
                     isForced: true,
                     hasHint: true,

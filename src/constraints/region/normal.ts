@@ -259,6 +259,14 @@ export const Normal = {
         }
     },
 
+    // the grey cells of one pyramid clue (variants/region/pyramid.ts): the pair and the cell with the hint
+    displayPyramidPair(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
+        if (region.length < 2 || hintPos === null) {
+            return;
+        }
+        Normal.displayGreyBackground(frame, [region[0], region[1], hintPos], null, null);
+    },
+
     displayGreyBackground(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
         for (let i = 0; i < region.length; i++) {
             let y = region[i][0];
