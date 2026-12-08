@@ -26,8 +26,13 @@ section{margin-bottom:18px}
 .pad button{padding:6px 0;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .pad button.all{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .pad button.some{background:#e3efe9}
-main{flex:1;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px}
-.board{position:relative;line-height:0}
+main{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
+main.panning{cursor:grabbing}
+main.zooming{cursor:ns-resize}
+.fit{position:absolute;right:10px;bottom:10px;font-size:.82rem;padding:4px 10px}
+.resizer{flex:none;width:5px;margin:0 -2px;z-index:2;cursor:col-resize;background:transparent}
+.resizer:hover,.resizer.active{background:var(--line)}
+.board{position:relative;line-height:0;transform-origin:center}
 .board-drawing svg{display:block;overflow:visible}
 .board-overlay{position:absolute;left:0;top:0;overflow:visible;touch-action:none;cursor:cell}
 .board-overlay *{pointer-events:none}

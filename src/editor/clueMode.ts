@@ -338,6 +338,13 @@ export class ClueMode {
         document.querySelector("#clueList .on")?.scrollIntoView({block: "nearest"});
     }
 
+    // a click in the list: selects the item, or unselects it if it was selected
+    private toggleItem(item: Item): void {
+        this.host.select([]);
+        const selected = this.item !== null && this.item.kind === item.kind && this.item.index === item.index;
+        this.selectItem(selected ? null : item);
+    }
+
     public render(): void {
         if (this.catalog === null) {
             return;
@@ -362,10 +369,7 @@ export class ClueMode {
             more.className = "mute";
             more.textContent = detail;
             button.append(name, more);
-            button.onclick = () => {
-                this.host.select([]);
-                this.selectItem(item);
-            };
+            button.onclick = () => this.toggleItem(item);
             return button;
         };
         const part = (key: string, summary: HTMLElement | string, count: number) => {
@@ -396,8 +400,7 @@ export class ClueMode {
             const head = row({kind: "group", index: g}, `${type?.label ?? group.constraint} group`, `${Patterns[<PatternName>group.pattern]?.label ?? group.pattern}, ${clues.length}`);
             head.onclick = event => {
                 event.preventDefault();
-                this.host.select([]);
-                this.selectItem({kind: "group", index: g});
+                this.toggleItem({kind: "group", index: g});
             };
             const details = part(`group:${g}`, head, clues.length);
             clues.forEach(index => details.append(clueRow(index)));

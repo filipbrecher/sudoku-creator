@@ -89,6 +89,10 @@ puzzle is kept in the browser until it is saved. Checking and building come next
   other clues forbid repeats in its cells (`src/engine/repeats.ts`).
 - A built solution fits the rules it was built for: changing the rules removes it and its task, changing the task by
   hand removes the solution (both after asking).
+- A click on the selected clue (or group) in the list unselects it.
+- The wheel zooms around the pointer, so does Ctrl + middle button and dragging up or down; the middle button and
+  dragging moves the board. Fit shows the whole board again. The side panels get wider or narrower by dragging their
+  inner edge (a double click there gives the usual width); their widths are kept.
 - Tab switches between Board and Clues, Ctrl+Z and Ctrl+Y undo and redo.
 
 The page only talks to the engine through workers (`src/editor/engineClient.ts`): a quick one draws the board and

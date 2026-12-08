@@ -5,6 +5,7 @@ import { ClueMode } from "./clueMode.js";
 import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { History } from "./history.js";
+import { BoardView, resizablePanels } from "./view.js";
 import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
@@ -41,6 +42,7 @@ class Editor {
     private history: History;
     private readonly board: Board;
     private readonly clues: ClueMode;
+    private readonly view: BoardView;
     private mode: Mode = "board";
     private tool: Tool = "givens";
     private selection: number[] = [];
@@ -56,6 +58,11 @@ class Editor {
         }
         this.board = new Board($("board"), id => this.cellsTool || isCell(this.file, id), selection => this.select(selection),
             (x, y, cell) => this.mode === "clues" && this.clues.doubleClick(this.board.ownersAt(x, y), cell));
+        this.view = new BoardView($("main"), $("board"), () => this.scheduleDraw());
+        resizablePanels([
+            {panel: $("left"), handle: $("resizeLeft"), side: "left"},
+            {panel: $("right"), handle: $("resizeRight"), side: "right"},
+        ], () => this.scheduleDraw());
         const editor = this;
         this.clues = new ClueMode({
             get file() {
@@ -121,6 +128,7 @@ class Editor {
             }
         };
         $("save").onclick = () => this.save();
+        $("fit").onclick = () => this.view.fit();
         $("undo").onclick = () => this.history.undo();
         $("redo").onclick = () => this.history.redo();
         $<HTMLInputElement>("name").oninput = event => {
@@ -258,7 +266,8 @@ class Editor {
         const file = this.file;
         const main = $("main");
         const {height, width} = file.definition;
-        const cellSize = Math.max(20, Math.min(72, Math.floor(Math.min((main.clientWidth - 40) / (width + 2), (main.clientHeight - 40) / (height + 2)))));
+        const fitCell = Math.max(20, Math.min(72, Math.floor(Math.min((main.clientWidth - 40) / (width + 2), (main.clientHeight - 40) / (height + 2)))));
+        const cellSize = this.view.cellSize(fitCell);
         const count = ++this.drawCount;
         try {
             const result = await this.engine.ask({type: "draw", file: fileToDraw(file), state: "task", cellSize});
@@ -266,6 +275,7 @@ class Editor {
                 return; // a newer drawing is coming
             }
             this.board.show(Svg.toSvg(result.scene, true), result.scene, result.grid, width);
+            this.view.drawn(cellSize);
             this.updateOverlay();
         } catch (error) {
             if (count === this.drawCount) {
