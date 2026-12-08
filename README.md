@@ -62,6 +62,24 @@ scattered regions, and numbers that don't start at 1, skip some or go up to 31. 
 task was found) or `ERROR` for each. `--noGivens` builds the tasks without given numbers, and `--tries N` sets the
 number of tries for a solution (default 1000).
 
+## The editor
+
+The editor (`editor.html`, served by `npm start` at http://localhost:8080/editor.html) is being built in steps. So
+far it edits the grid (Board mode): which cells there are, the numbers each cell can hold, the givens of a
+hand-made task, numbers the solution must have, and the builder's settings per cell. New starts from a template
+(`data/templates`) or an empty grid; Open and Save read and download puzzle files; the last puzzle is kept in the
+browser until it is saved. Placing clues, checking and building come next.
+
+- Select cells with a click or drag; Shift adds or removes cells (the first cell decides which). The order the cells
+  are selected in is kept. Arrows move to the next cell, Shift + arrow adds it, Escape clears the selection.
+- A digit sets the number of the selected cells, Shift + digit adds or removes it (a given with several numbers means
+  the cell is one of them). When numbers go above 9, a second digit typed soon after makes a two-digit number, if it
+  isn't above the highest one. Delete clears. The number pad does the same with a click (Shift + click toggles).
+- Tab switches between Board and Clues, Ctrl+Z and Ctrl+Y undo and redo.
+
+The page only talks to the engine through workers (`src/editor/engineClient.ts`): a quick one draws the board and
+reads and writes files, a slow one will build and solve.
+
 ## Printing puzzles while developing
 
 (This will move to the developer documentation.)
@@ -160,6 +178,7 @@ number of tries for a solution (default 1000).
 ```
 src/
   main.ts          what gets printed (Main.main)
+  editor/          the editor page (editor.html)
   constraints/     the solving building blocks, by clue shape (cell, pair, quad, line, region)
   engine/          the Builder, the Solver, the strategy levels and the engine API (with its worker)
   model/           Sudoku, Clue, Hint, State and helpers for adding sudoku grids
@@ -173,9 +192,10 @@ src/
   vendor/          region-creator (irregular regions), from github.com/filipbrecher/region-creator
 data/puzzles/      puzzle files (the hand-made puzzles)
 data/collections/  collections: the former batches and tournament rounds, and examples of every generator
+data/templates/    the editor's templates for new puzzles
 test/              the regression tests (test/files: puzzle files for them) and the variant check
 tools/start.js     the npm start script
-css/, images/      the page's styles and icon
+css/, images/      the pages' styles and icon
 ```
 
 ## License

@@ -33,10 +33,14 @@ export type EngineResult =
     | {type: "build", file: PuzzleFile, built: boolean}
     | {type: "validate", solutionCount: 0 | 1 | 2, solution: (number | null)[] | null}
     | {type: "candidates", numbers: (number[] | null)[]}
-    | {type: "draw", scene: Scene}
+    | {type: "draw", scene: Scene, grid: DrawnGrid}
     | {type: "catalog", catalog: Catalog}
     | {type: "read", file: PuzzleFile}
     | {type: "write", text: string};
+
+// where the cells are in a drawn scene: cell (y, x) of the render scope (from-to, in cells of the grid) has its
+// top-left corner at (left + (x - from.x) * cellSize, top + (y - from.y) * cellSize)
+export type DrawnGrid = {left: number, top: number, cellSize: number, from: {y: number, x: number}, to: {y: number, x: number}};
 
 // the log entries of a request (info and warnings), without their data, so they can be sent to the page
 export type EngineLogEntry = {level: string, where: string, message: string, error: {kind: string, message: string} | null};
@@ -103,7 +107,10 @@ export class Engine {
                 if ( !has) {
                     throw new SudokuError("InvalidArgument", "Engine.draw", `The puzzle file has no ${request.state === "task" ? "task" : "solution"}.`);
                 }
-                return {type: "draw", scene: Renderer.draw(sudoku[request.state], request.cellSize)};
+                const margin = sudoku.renderMargin ?? [0, 0, 0, 0];
+                const scope = sudoku.renderScope ?? {from: {y: 0, x: 0}, to: {y: sudoku.height - 1, x: sudoku.width - 1}};
+                return {type: "draw", scene: Renderer.draw(sudoku[request.state], request.cellSize),
+                    grid: {left: margin[3] * request.cellSize, top: margin[0] * request.cellSize, cellSize: request.cellSize, from: scope.from, to: scope.to}};
             }
         }
     }

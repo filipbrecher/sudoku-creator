@@ -28,8 +28,8 @@ const GOLDEN_FILE = path.join(TEST_DIR, "golden.json");
 
 // ---- worker: loads the project once, then runs the cases it is sent ----
 
-// the page's and the worker's entry points, which start things when they are imported
-const ENTRY_POINTS = [path.join(ROOT, "src", "index.ts"), path.join(ROOT, "src", "engine", "engineWorker.ts")];
+// the pages' and the worker's entry points, which start things when they are imported
+const ENTRY_POINTS = [path.join(ROOT, "src", "index.ts"), path.join(ROOT, "src", "engine", "engineWorker.ts"), path.join(ROOT, "src", "editor", "main.ts")];
 
 // the compiled build/ file of every .ts file under src/ except the entry points;
 // stale files in build/ without a .ts file are ignored

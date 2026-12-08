@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku editor</title>
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+<link rel="stylesheet" href="css/editor.css">
+<script type="module" src="build/editor/main.js"></script>
+</head>
+<body>
+<header>
+  <input id="name" type="text" placeholder="Untitled puzzle" aria-label="Puzzle name" autocomplete="off">
+  <span id="saved" class="mute"></span>
+  <span class="sp"></span>
+  <button id="new" class="ghost">New</button>
+  <button id="open" class="ghost">Open</button>
+  <button id="save" class="ghost">Save</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="undo" class="ghost" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="redo" class="ghost" title="Redo (Ctrl+Y)">Redo</button>
+</header>
+
+<nav id="modes" role="tablist" aria-label="Mode">
+  <button role="tab" data-mode="board" aria-selected="true">Board</button>
+  <button role="tab" data-mode="clues" aria-selected="false">Clues</button>
+  <span class="hint">Tab switches</span>
+</nav>
+
+<div id="layout">
+  <aside id="left">
+    <section id="boardTools">
+      <h2>Tool</h2>
+      <div id="tools" role="radiogroup" aria-label="Tool">
+        <label><input type="radio" name="tool" value="cells"> Cells</label>
+        <label><input type="radio" name="tool" value="numbers"> Numbers</label>
+        <label><input type="radio" name="tool" value="givens" checked> Givens</label>
+        <label><input type="radio" name="tool" value="solution"> Solution</label>
+        <label><input type="radio" name="tool" value="builder"> Builder</label>
+      </div>
+      <p id="toolHelp" class="help"></p>
+      <div id="pad" class="pad"></div>
+      <div id="cellButtons" class="btns" hidden>
+        <button id="removeCells" class="ghost">Remove cells</button>
+        <button id="addCells" class="ghost">Add cells</button>
+      </div>
+      <div id="builderControls" hidden>
+        <div class="btns">
+          <button id="mustGiven" class="ghost">Must be given</button>
+          <button id="mustHidden" class="ghost">Must be hidden</button>
+          <button id="either" class="ghost">Either</button>
+        </div>
+        <label class="f">Remove priority
+          <span class="inl"><input id="priority" type="number" step="1" min="-1" value="1"><button id="setPriority" class="ghost">Set</button></span>
+        </label>
+      </div>
+    </section>
+    <section id="clueTools" hidden>
+      <h2>Clues</h2>
+      <p class="help">Placing and editing clues comes in the next step of the editor.</p>
+    </section>
+  </aside>
+
+  <main id="main">
+    <div id="board"></div>
+  </main>
+
+  <aside id="right">
+    <section>
+      <h2>Selected</h2>
+      <div id="selectionInfo" class="info"></div>
+    </section>
+    <section>
+      <h2>Puzzle</h2>
+      <div id="puzzleInfo" class="info"></div>
+    </section>
+  </aside>
+</div>
+
+<footer id="status" role="status" aria-live="polite"></footer>
+
+<dialog id="newDialog">
+  <form method="dialog">
+    <h2>New puzzle</h2>
+    <p class="help">Start from a template (rows, columns and boxes placed) or an empty grid.</p>
+    <div id="templates" class="btns"></div>
+    <h3>Empty grid</h3>
+    <div class="g3">
+      <label class="f">Rows<input id="newHeight" type="number" min="1" max="40" value="6"></label>
+      <label class="f">Columns<input id="newWidth" type="number" min="1" max="40" value="6"></label>
+      <label class="f">Numbers<input id="newNumbers" type="number" min="1" max="31" value="6"></label>
+    </div>
+    <div class="btns">
+      <button id="newEmpty" value="empty">Create empty grid</button>
+      <button value="cancel" class="ghost">Cancel</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

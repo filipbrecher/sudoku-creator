@@ -1,0 +1,175 @@
+import type { DrawnGrid } from "../engine/engine.js";
+import type { Scene } from "../rendering/scene.js";
+
+// The board: the puzzle as the engine draws it (an SVG), and an overlay on top that the editor draws itself
+// (selection, marks of the current tool). Pointer input becomes cell selections.
+//
+// Selecting: a click or drag selects cells (a plain click starts a new selection). With Shift, a click or drag adds
+// cells, or removes them if the first cell was already selected. The order the cells were selected in is kept.
+
+export type OverlayMark =
+    | {kind: "text", cell: number, text: string, corner: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" | "center", color: string}
+    | {kind: "hatch", cell: number};
+
+export class Board {
+    private readonly drawing: HTMLDivElement;
+    private readonly overlay: SVGSVGElement;
+    private scene: Scene | null = null;
+    private grid: DrawnGrid | null = null;
+    private width = 0; // of the grid, in cells
+    private selection: number[] = [];
+    private drag: {adding: boolean, seen: Set<number>} | null = null;
+
+    // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection
+    constructor(
+        container: HTMLElement,
+        private readonly isSelectable: (id: number) => boolean,
+        private readonly onSelect: (selection: number[]) => void,
+    ) {
+        container.classList.add("board");
+        this.drawing = document.createElement("div");
+        this.drawing.className = "board-drawing";
+        this.overlay = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        this.overlay.classList.add("board-overlay");
+        container.append(this.drawing, this.overlay);
+        this.overlay.addEventListener("pointerdown", event => this.pointerDown(event));
+        this.overlay.addEventListener("pointermove", event => this.pointerMove(event));
+        this.overlay.addEventListener("pointerup", () => this.drag = null);
+        this.overlay.addEventListener("pointercancel", () => this.drag = null);
+    }
+
+    // shows a drawing of the engine (svg: its text, with owners)
+    public show(svg: string, scene: Scene, grid: DrawnGrid, gridWidth: number): void {
+        this.scene = scene;
+        this.grid = grid;
+        this.width = gridWidth;
+        this.drawing.innerHTML = svg;
+        const viewBox = `${scene.left} ${scene.top} ${scene.width} ${scene.height}`;
+        this.overlay.setAttribute("viewBox", viewBox);
+        this.overlay.setAttribute("width", String(scene.width));
+        this.overlay.setAttribute("height", String(scene.height));
+    }
+
+    public get cellSize(): number | null {
+        return this.grid?.cellSize ?? null;
+    }
+
+    // the cells of the drawn area (the render scope), whether they exist or not
+    public cellsInView(): number[] {
+        if (this.grid === null) {
+            return [];
+        }
+        const {from, to} = this.grid;
+        const cells: number[] = [];
+        for (let y = from.y; y <= to.y; y++) {
+            for (let x = from.x; x <= to.x; x++) {
+                cells.push(y * this.width + x);
+            }
+        }
+        return cells;
+    }
+
+    // draws the selection and the marks
+    public drawOverlay(selection: number[], marks: OverlayMark[]): void {
+        this.selection = selection;
+        if (this.grid === null) {
+            return;
+        }
+        const size = this.grid.cellSize;
+        let svg = "";
+        for (const mark of marks) {
+            const [left, top] = this.corner(mark.cell);
+            if (mark.kind === "hatch") {
+                svg += `<rect x="${left + 2}" y="${top + 2}" width="${size - 4}" height="${size - 4}" class="mark-hatch"/>`;
+                continue;
+            }
+            const pad = size * 0.08;
+            const fontSize = mark.corner === "center" ? size * 0.3 : size * 0.22;
+            const x = mark.corner === "topLeft" || mark.corner === "bottomLeft" ? left + pad : mark.corner === "center" ? left + size / 2 : left + size - pad;
+            const y = mark.corner === "topLeft" || mark.corner === "topRight" ? top + pad + fontSize * 0.8 : mark.corner === "center" ? top + size / 2 + fontSize * 0.35 : top + size - pad;
+            const anchor = mark.corner === "topLeft" || mark.corner === "bottomLeft" ? "start" : mark.corner === "center" ? "middle" : "end";
+            svg += `<text x="${x}" y="${y}" font-size="${fontSize}" text-anchor="${anchor}" fill="${mark.color}" class="mark-text">${escapeText(mark.text)}</text>`;
+        }
+        selection.forEach((cell, i) => {
+            const [left, top] = this.corner(cell);
+            const last = i === selection.length - 1;
+            svg += `<rect x="${left + 1}" y="${top + 1}" width="${size - 2}" height="${size - 2}" class="selected${last ? " cursor" : ""}${i === 0 ? " first" : ""}"/>`;
+            if (selection.length > 1) {
+                svg += `<text x="${left + size - 3}" y="${top + size - 4}" font-size="${size * 0.2}" text-anchor="end" class="order">${i + 1}</text>`;
+            }
+        });
+        this.overlay.innerHTML = svg;
+    }
+
+    // the top-left corner of a cell in the scene
+    private corner(cell: number): [number, number] {
+        const grid = this.grid!;
+        const y = Math.floor(cell / this.width);
+        const x = cell % this.width;
+        return [grid.left + (x - grid.from.x) * grid.cellSize, grid.top + (y - grid.from.y) * grid.cellSize];
+    }
+
+    // the cell under the pointer, or null
+    private cellAt(event: PointerEvent): number | null {
+        if (this.grid === null || this.scene === null) {
+            return null;
+        }
+        const box = this.overlay.getBoundingClientRect();
+        const sx = this.scene.left + (event.clientX - box.left) * this.scene.width / box.width;
+        const sy = this.scene.top + (event.clientY - box.top) * this.scene.height / box.height;
+        const x = Math.floor((sx - this.grid.left) / this.grid.cellSize) + this.grid.from.x;
+        const y = Math.floor((sy - this.grid.top) / this.grid.cellSize) + this.grid.from.y;
+        if (x < this.grid.from.x || x > this.grid.to.x || y < this.grid.from.y || y > this.grid.to.y) {
+            return null;
+        }
+        const id = y * this.width + x;
+        return this.isSelectable(id) ? id : null;
+    }
+
+    private pointerDown(event: PointerEvent): void {
+        if (event.button !== 0) {
+            return;
+        }
+        const cell = this.cellAt(event);
+        if (cell === null) {
+            if ( !event.shiftKey) {
+                this.onSelect([]);
+            }
+            return;
+        }
+        event.preventDefault();
+        this.overlay.setPointerCapture(event.pointerId);
+        let selection: number[];
+        let adding: boolean;
+        if (event.shiftKey) {
+            adding = this.selection.indexOf(cell) === -1;
+            selection = adding ? [...this.selection, cell] : this.selection.filter(id => id !== cell);
+        } else {
+            adding = true;
+            selection = [cell];
+        }
+        this.drag = {adding, seen: new Set([cell])};
+        this.onSelect(selection);
+    }
+
+    private pointerMove(event: PointerEvent): void {
+        if (this.drag === null) {
+            return;
+        }
+        const cell = this.cellAt(event);
+        if (cell === null || this.drag.seen.has(cell)) {
+            return;
+        }
+        this.drag.seen.add(cell);
+        const has = this.selection.indexOf(cell) !== -1;
+        if (this.drag.adding && !has) {
+            this.onSelect([...this.selection, cell]);
+        } else if ( !this.drag.adding && has) {
+            this.onSelect(this.selection.filter(id => id !== cell));
+        }
+    }
+}
+
+function escapeText(text: string): string {
+    return text.replace(/[&<>]/g, char => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[char]!));
+}
