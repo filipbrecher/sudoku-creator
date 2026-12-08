@@ -1,18 +1,19 @@
+import { Patterns } from "../catalog/patterns.js";
 import { Builder } from "../engine/builder.js";
-import { Repeats } from "../engine/repeats.js";
 import { Levels } from "../engine/levels.js";
+import { Repeats } from "../engine/repeats.js";
 import { Solver } from "../engine/solver.js";
 import { SudokuError } from "../errors.js";
 import { Hint } from "../model/hint.js";
 import { State } from "../model/state.js";
 import { Sudoku } from "../model/sudoku.js";
 import { SudokuUtils } from "../model/sudokuUtils.js";
-import { BinaryDisplay, ClueDisplay, ClueSolve, HintValues } from "../model/types.js";
+import { BinaryDisplay, ClueDisplay, ClueGroup, ClueSolve, HintValues } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { puzzleDefaults } from "./puzzleDefaults.js";
 import { Recipe } from "./recipe.js";
-import { DisplayNames, NumberDisplayNames, SolveNames } from "./registry.js";
+import { ConstraintNames, DisplayNames, NumberDisplayNames, SolveNames } from "./registry.js";
 
 // The puzzle file: a puzzle's definition (the grid, its clues and what the builder should aim for), and optionally
 // its solution and its task. Numbers are plain lists (never ranges), and functions are named by the registry.
@@ -38,6 +39,7 @@ export type PuzzleClue = {
     hintPos: number | null, // the cell that holds the hint, if it's saved in the board
     defaultHints: HintValues,
     removePriority: number,
+    group: number | null, // the index of the group (definition.groups) that made the clue, if any
 };
 
 export type PuzzleDisplay = {
@@ -54,6 +56,7 @@ export type PuzzleDefinition = {
     taskCells: ("given" | "hidden" | null)[], // whether the task must or must not show the cell's number, null if either
     removePriority: number[], // the order in which numbers are removed from the task (see Sudoku.board.removePriority)
     clues: PuzzleClue[],
+    groups: ClueGroup[], // how groups of the clues were made (see ClueGroup)
     displays: PuzzleDisplay[],
     numberDisplays: PuzzleDisplay[],
     render: {scope: {from: {y: number, x: number}, to: {y: number, x: number}} | null},
@@ -146,7 +149,9 @@ export class PuzzleFiles {
                 hintPos: clue.hintPos,
                 defaultHints: clue.defaultHintValues === null ? null : <HintValues>[...clue.defaultHintValues],
                 removePriority: clue.removePriority,
+                group: clue.group,
             })),
+            groups: sudoku.groups.map(group => ({constraint: group.constraint, pattern: group.pattern, area: [...group.area]})),
             displays: sudoku.customDisplays.map(display => ({
                 display: nameOf(displayName!, display.displayFunction, "custom display"),
                 region: [...display.region],
@@ -222,7 +227,19 @@ export class PuzzleFiles {
                 hintPos: clue.hintPos,
                 defaultHintValues: clue.defaultHints,
                 removePriority: clue.removePriority,
+                group: clue.group,
             });
+        }
+        for (const group of definition.groups) {
+            if ( !(group.constraint in ConstraintNames) || !(group.pattern in Patterns)) {
+                throw new SudokuError("InvalidArgument", "PuzzleFiles.load", `Unknown group constraint or pattern: ${group.constraint}, ${group.pattern}.`);
+            }
+            sudoku.groups.push({constraint: group.constraint, pattern: group.pattern, area: [...group.area]});
+        }
+        for (const clue of definition.clues) {
+            if (clue.group !== null && (clue.group < 0 || clue.group >= definition.groups.length)) {
+                throw new SudokuError("InvalidArgument", "PuzzleFiles.load", `A clue's group (${clue.group}) isn't in definition.groups.`);
+            }
         }
         for (const display of definition.displays) {
             sudoku.addCustomDisplay(byName(DisplayNames, display.display, "custom display"), display.region, display.parameters);
@@ -472,7 +489,7 @@ function inline(value: unknown): string {
     return JSON.stringify(value);
 }
 
-const ONE_PER_LINE = ["clues", "displays", "numberDisplays"];
+const ONE_PER_LINE = ["clues", "groups", "displays", "numberDisplays"];
 const PER_CELL = ["cells", "fixed", "taskCells", "removePriority", "numbers"];
 
 // an indented object, with the lists written as described in PuzzleFiles.write

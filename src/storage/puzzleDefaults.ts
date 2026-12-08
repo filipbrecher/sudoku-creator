@@ -16,6 +16,7 @@ export const PuzzleDefaults: {[version: number]: {[field: string]: unknown}} = {
             fixed: null,
             taskCells: null,
             removePriority: 1,
+            groups: [],
             displays: [],
             numberDisplays: [],
             render: {scope: null},
@@ -38,6 +39,7 @@ export const PuzzleDefaults: {[version: number]: {[field: string]: unknown}} = {
             hintPos: null,
             defaultHints: null,
             removePriority: 2,
+            group: null,
         },
         display: {
             parameters: null,

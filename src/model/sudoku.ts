@@ -1,12 +1,12 @@
 import { Builder } from "../engine/builder.js";
 import { Levels } from "../engine/levels.js";
+import { SudokuError } from "../errors.js";
 import { CustomBinaryDisplay } from "../rendering/customBinaryDisplay.js";
 import { CustomDisplay } from "../rendering/customDisplay.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { Clue } from "./clue.js";
 import { State } from "./state.js";
-import { BinaryDisplay, ClueDisplay, ClueOptions, PerClueOptions } from "./types.js";
-import { SudokuError } from "../errors.js";
+import { BinaryDisplay, ClueDisplay, ClueGroup, ClueOptions, PerClueOptions } from "./types.js";
 
 // A puzzle being built: its grid (board.fullBinaries - the possible numbers of each cell as bits, null for no cell),
 // its clues, what the builder should aim for (levels, require, givens, builderTries), and the results: the solution
@@ -20,6 +20,7 @@ export class Sudoku {
     public readonly width: number;
 
     public clues: Clue[] = [];
+    public groups: ClueGroup[] = []; // how groups of the clues were made (see ClueGroup)
     public customBinaryDisplays: CustomBinaryDisplay[] = []; // if empty, use default display
     public customDisplays: CustomDisplay[] = [];
 
@@ -270,6 +271,7 @@ export class Sudoku {
             let clue = this.clues[i].deepcopy();
             sudoku.clues.push(clue);
         }
+        sudoku.groups = this.groups.map(group => ({constraint: group.constraint, pattern: group.pattern, area: [...group.area]}));
         for (let i = 0; i < this.customBinaryDisplays.length; i++) {
             let binaryDisplay = this.customBinaryDisplays[i].deepcopy();
             sudoku.customBinaryDisplays.push(binaryDisplay);

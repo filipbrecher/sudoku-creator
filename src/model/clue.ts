@@ -34,8 +34,10 @@ export class Clue {
     public readonly hintPos: number | null; // if this is set, hintValues in Hint is null and is saved as binary in the board at this position instead
     public readonly defaultHintValues: HintValues;
 
+    public readonly group: number | null; // the group (Sudoku.groups) that made this clue, if any
+
     constructor(region: number[], options: ClueOptions) { // region: positions of the binaries
-        const {solve, levels = null, display = null, isDefault, isForced, hasHint = false, hintPos = null, defaultHintValues = null} = options;
+        const {solve, levels = null, display = null, isDefault, isForced, hasHint = false, hintPos = null, defaultHintValues = null, group = null} = options;
         let removePriority = options.removePriority ?? null;
         this.solveFunction = solve;
         if (levels !== null) {
@@ -55,6 +57,7 @@ export class Clue {
         this.removePriority = removePriority;
 
         this.region = region;
+        this.group = group;
 
         this.hasHint = hasHint;
         this.hintIsSavedInBoard = hintPos !== null;
@@ -187,6 +190,7 @@ export class Clue {
             hintPos: this.hintPos,
             defaultHintValues: this.defaultHintValues,
             removePriority: this.removePriority,
+            group: this.group,
         });
     }
 }

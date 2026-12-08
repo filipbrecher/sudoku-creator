@@ -38,6 +38,16 @@ export type ClueOptions = {
     hintPos?: number | null; // whether we save hintValues in Hint or on the board
     defaultHintValues?: HintValues; // this MUST BE SET if isDefault === true && hasHint && hintPos === null
     removePriority?: number | null; // 2 by default, -1 means it will be removed last
+    group?: number | null; // the index of the group (Sudoku.groups) the clue was made by, if any
+};
+
+// A group of clues: a constraint applied to an area by a placement pattern (catalog/patterns.ts), which made one
+// clue on every place of the pattern. The clues are ordinary clues (Clue.group says which group made them); the
+// group only remembers how, so an editor can make them again when the area or the pattern changes.
+export type ClueGroup = {
+    constraint: string; // a constraint's name (storage/registry.ts)
+    pattern: string; // a pattern's name (catalog/patterns.ts)
+    area: number[]; // cell ids
 };
 
 // per-clue values for Sudoku.addClues: arrays parallel to the regions; a given array overrides the shared option

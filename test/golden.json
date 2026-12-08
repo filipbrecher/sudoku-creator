@@ -1349,6 +1349,12 @@
     "puzzles": 1,
     "built": 1
   },
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"kropki-4x4-group-definition.json\")), false, true)": {
+    "hash": "2d5f4675199d089d",
+    "drawing": "6c094242bfe36cc6",
+    "puzzles": 1,
+    "built": 1
+  },
   "Recipes.run({generator: \"basic\", args: [{size: 4, variants: \"kropki\", regionType: \"region\", subHeight: 2, subWidth: 2}]})": {
     "hash": "cea39e9f41bd2bb6",
     "drawing": "31894f35d57a4198",
