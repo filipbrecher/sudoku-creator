@@ -46,6 +46,8 @@ main.zooming{cursor:ns-resize}
 .board-overlay .mark-clue-line{fill:none;stroke:#e8890c;stroke-width:2;stroke-opacity:.8;stroke-linejoin:round}
 .board-overlay .mark-clue-start{fill:#e8890c}
 .board-overlay .mark-area{fill:#e8890c;fill-opacity:.1}
+.board-overlay .mark-engine{fill:#9459d4;font-family:system-ui,sans-serif;font-weight:500}
+.board-overlay .mark-tint{fill:#9459d4;fill-opacity:.12}
 .board-overlay .mark-hatch{fill:#cfd8d3;fill-opacity:.5;stroke:#9aa5a0;stroke-dasharray:3 3}
 .info{font-size:.86rem;color:var(--ink)}
 .info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
@@ -96,3 +98,17 @@ details.adv>summary{cursor:pointer;font-size:.86rem;color:var(--mute)}
 .warn{color:var(--warn);font-size:.84rem;margin:6px 0}
 button.danger{background:#fff;color:var(--bad);border:1px solid #e3b5b1;font-weight:500}
 button.danger:hover{border-color:var(--bad)}
+#solveBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:6px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:.88rem}
+#solveBar .grp{display:flex;align-items:center;gap:8px}
+#solveBar button{padding:4px 10px;font-size:.86rem}
+#solveBar label.chk{margin:0}
+#solveBar .mini{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:.82rem}
+#solveBar .mini input{width:3.6rem;padding:2px 4px}
+#solveBar .result.good{color:var(--accent);font-weight:600}
+#solveBar .result.bad{color:var(--bad);font-weight:600}
+#solveBar .tag{background:#efe5fb;color:#6a3aa8;border-radius:4px;padding:2px 8px;font-weight:600}
+#job{color:#6a3aa8;font-weight:600}
+#buildDialog{max-width:600px;width:92vw}
+#buildDialog .g2 input,#buildDialog .g2 select,#buildDialog .g3 input{width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.req{align-items:center;margin-top:6px}

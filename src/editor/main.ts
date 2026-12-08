@@ -5,6 +5,7 @@ import { ClueMode } from "./clueMode.js";
 import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { History } from "./history.js";
+import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
 
@@ -43,6 +44,8 @@ class Editor {
     private readonly board: Board;
     private readonly clues: ClueMode;
     private readonly view: BoardView;
+    private readonly solve: SolveBar;
+    private version = 0; // goes up with every change of the file
     private mode: Mode = "board";
     private tool: Tool = "givens";
     private selection: number[] = [];
@@ -57,6 +60,7 @@ class Editor {
             this.history.reset(file, false);
         }
         this.board = new Board($("board"), id => this.cellsTool || isCell(this.file, id), selection => this.select(selection),
+            (x, y, cell) => this.mode === "clues" && this.clues.click(this.board.ownersAt(x, y), cell),
             (x, y, cell) => this.mode === "clues" && this.clues.doubleClick(this.board.ownersAt(x, y), cell));
         this.view = new BoardView($("main"), $("board"), () => this.scheduleDraw());
         resizablePanels([
@@ -79,8 +83,23 @@ class Editor {
                 this.updateInfo();
             },
         });
+        this.solve = new SolveBar({
+            get file() {
+                return editor.file;
+            },
+            get version() {
+                return editor.version;
+            },
+            edit: (apply, scope) => this.edit(apply, scope),
+            setStatus: (text, error) => this.setStatus(text, error),
+            redraw: () => this.scheduleDraw(),
+            refresh: () => this.updateOverlay(),
+        }, engine);
         this.engine.ask({type: "catalog"})
-            .then(result => this.clues.setCatalog(result.catalog))
+            .then(result => {
+                this.clues.setCatalog(result.catalog);
+                this.solve.setCatalog(result.catalog);
+            })
             .catch(error => this.setStatus(`The clue types can't be loaded: ${message(error)}`, true));
         this.history.onChange(() => this.changed());
         this.wire();
@@ -236,6 +255,7 @@ class Editor {
     // after every change of the file
     private changed(): void {
         const file = this.file;
+        this.version++;
         const name = $<HTMLInputElement>("name");
         if (document.activeElement !== name) {
             name.value = file.name ?? "";
@@ -250,6 +270,7 @@ class Editor {
         }
         this.selection = this.selection.filter(id => id < file.definition.cells.length && (this.cellsTool || isCell(file, id)));
         this.clues.sync();
+        this.solve.changed();
         this.scheduleDraw();
         this.updatePad();
         this.updateInfo();
@@ -270,7 +291,8 @@ class Editor {
         const cellSize = this.view.cellSize(fitCell);
         const count = ++this.drawCount;
         try {
-            const result = await this.engine.ask({type: "draw", file: fileToDraw(file), state: "task", cellSize});
+            const shown = this.solve.shownFile(file);
+            const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state: this.solve.shownState(file), cellSize});
             if (count !== this.drawCount) {
                 return; // a newer drawing is coming
             }
@@ -329,6 +351,7 @@ class Editor {
         } else {
             marks.push(...this.clues.marks());
         }
+        marks.unshift(...this.solve.marks());
         this.board.drawOverlay(this.selection, marks);
     }
 

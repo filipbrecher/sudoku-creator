@@ -42,7 +42,8 @@ export class ClueMode {
     private item: Item | null = null; // the selected clue, group or display
     private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
     private open = new Set<string>(); // the open parts of the list
-    private cycle: {key: string, at: number} | null = null; // double clicks on one place go through what is there
+    // after a double click, clicks on the same place go through what is there
+    private cycle: {place: string, items: Item[], at: number} | null = null;
 
     constructor(private readonly host: ClueHost) {
         $<HTMLInputElement>("clueSearch").oninput = () => this.renderPalette();
@@ -138,8 +139,12 @@ export class ClueMode {
         return marks;
     }
 
-    // a double click on the board: selects what is drawn there (again: the next thing there), or a clue on the cell
+    // a double click on the board: selects what is drawn there, or a clue on the cell; later clicks on the same place
+    // select the next one there
     public doubleClick(owners: string[], cell: number | null): void {
+        if (this.cycle !== null && this.cycle.place === place(owners, cell)) {
+            return; // its clicks went on already
+        }
         const items: Item[] = [];
         const seen = new Set<string>();
         const push = (item: Item) => {
@@ -161,11 +166,22 @@ export class ClueMode {
         if (items.length === 0) {
             return;
         }
-        const place = `${owners.join(" ")}|${cell}`;
-        const at = this.cycle !== null && this.cycle.key === place ? (this.cycle.at + 1) % items.length : 0;
-        this.cycle = {key: place, at};
         this.host.select([]);
-        this.selectItem(items[at]);
+        this.selectItem(items[0]);
+        this.cycle = {place: place(owners, cell), items, at: 0};
+    }
+
+    // a click on the board: after a double click on the same place, the next thing there (returns whether it was)
+    public click(owners: string[], cell: number | null): boolean {
+        const cycle = this.cycle;
+        if (cycle === null || cycle.place !== place(owners, cell)) {
+            return false;
+        }
+        const at = (cycle.at + 1) % cycle.items.length;
+        this.host.select([]);
+        this.selectItem(cycle.items[at]);
+        this.cycle = {...cycle, at};
+        return true;
     }
 
     // the clues on any of the cells, the smallest first
@@ -195,11 +211,15 @@ export class ClueMode {
             button.className = "pal" + (name === this.current ? " on" : "");
             button.textContent = label;
             button.title = title;
-            button.onclick = () => {
-                // the buttons stay (so that a double click places)
-                this.current = name;
+            button.onclick = event => {
+                // the buttons stay (so that a double click places); a click on the picked one unpicks it (not the
+                // second click of a double click)
+                const unpick = this.current === name && event.detail < 2;
+                this.current = unpick ? null : name;
                 palette.querySelectorAll("button.pal.on").forEach(other => other.classList.remove("on"));
-                button.classList.add("on");
+                if ( !unpick) {
+                    button.classList.add("on");
+                }
                 this.updatePlace();
             };
             button.ondblclick = () => this.place();
@@ -324,6 +344,7 @@ export class ClueMode {
         if (this.editing !== null) {
             this.editing = null;
         }
+        this.cycle = null;
         this.item = item;
         if (item !== null && item.kind === "clue") {
             const clue = this.file.definition.clues[item.index];
@@ -715,6 +736,11 @@ export class ClueMode {
         const position = (id: number) => `r${Math.floor(id / width) + 1}c${id % width + 1}`;
         return cells.length <= 4 ? cells.map(position).join(" ") : `${position(cells[0])} … ${position(cells[cells.length - 1])} (${cells.length})`;
     }
+}
+
+// where a click is: its cell, or what is drawn there (outside the grid)
+function place(owners: string[], cell: number | null): string {
+    return cell !== null ? `cell:${cell}` : owners.join(" ");
 }
 
 function label(catalog: Catalog, name: string): string {

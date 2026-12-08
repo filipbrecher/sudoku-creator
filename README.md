@@ -67,19 +67,20 @@ number of tries for a solution (default 1000).
 
 The editor (`editor.html`, served by `npm start` at http://localhost:8080/editor.html) is being built in steps. So
 far it edits the grid (Board mode): which cells there are, the numbers each cell can hold, the givens of a
-hand-made task, numbers the solution must have, and the builder's settings per cell; and the clues (Clues mode). New
-starts from a template (`data/templates`) or an empty grid; Open and Save read and download puzzle files; the last
-puzzle is kept in the browser until it is saved. Checking and building come next.
+hand-made task, numbers the solution must have, and the builder's settings per cell; and the clues (Clues mode). It
+checks and builds puzzles (the bar under the modes). New starts from a template (`data/templates`) or an empty grid;
+Open and Save read and download puzzle files; the last puzzle is kept in the browser until it is saved.
 
-- Select cells with a click or drag; Shift adds or removes cells (the first cell decides which). The order the cells
-  are selected in is kept. Arrows move to the next cell, Shift + arrow adds it, Escape clears the selection.
+- Select cells with a click or drag; Shift adds or removes cells (the first cell decides which). A click on the only
+  selected cell unselects it. The order the cells are selected in is kept. Arrows move to the next cell, Shift + arrow adds it, Escape clears the selection.
 - A digit sets the number of the selected cells, Shift + digit adds or removes it (a given with several numbers means
   the cell is one of them). When numbers go above 9, a second digit typed soon after makes a two-digit number, if it
   isn't above the highest one. Delete clears. The number pad does the same with a click (Shift + click toggles).
 - Clues mode: select cells in order and pick a clue type (either first), then Enter places the clue. "Drawings only"
   places a custom display instead (no rule). "Add as group" puts a clue of the type on every place of a pattern
-  (neighbors, a knight's move, ...) in the selected cells, or the whole grid.
-- A clue is selected in the list or by a double click on the board (again: the next one there). Its properties: the
+  (neighbors, a knight's move, ...) in the selected cells, or the whole grid. A click on the picked type unpicks it.
+- A clue is selected in the list or by a double click on the board (then a click on the same place: the next one
+  there). Its properties: the
   display (with a warning if its cells don't fit it), the hint (several possible values separated by `|`, empty for
   building to find it), changing its cells (the selection starts as its cells, Enter applies, Escape cancels), and in
   Advanced the solve, "numbers can't repeat" (a normal clue on the same cells), default, forced, remove priority and a
@@ -90,13 +91,21 @@ puzzle is kept in the browser until it is saved. Checking and building come next
 - A built solution fits the rules it was built for: changing the rules removes it and its task, changing the task by
   hand removes the solution (both after asking).
 - A click on the selected clue (or group) in the list unselects it.
+- Check counts the solutions of the task (givens and hints entered by hand); with several, it can bring some of them
+  back to look at one by one or where they differ. Candidates shows what each cell can still be after solving, at the
+  puzzle's levels or another one. Both can run by themselves after every change (auto); a result is gone after a
+  change. Clues whose hint isn't known yet are left out. Numbers the engine found are drawn in purple.
+- Build makes a solution and a task from the definition (never from the givens or hints); New task makes another task
+  for the solution. The result is a preview: Keep puts its solution and task into the puzzle (replacing a hand-made
+  task, after asking), Build again tries again, Discard drops it. Build settings: the levels, the required levels, how
+  many givens, and the tries. A long job shows its time and can be cancelled.
 - The wheel zooms around the pointer, so does Ctrl + middle button and dragging up or down; the middle button and
   dragging moves the board. Fit shows the whole board again. The side panels get wider or narrower by dragging their
   inner edge (a double click there gives the usual width); their widths are kept.
 - Tab switches between Board and Clues, Ctrl+Z and Ctrl+Y undo and redo.
 
 The page only talks to the engine through workers (`src/editor/engineClient.ts`): a quick one draws the board and
-reads and writes files, a slow one will build and solve.
+reads and writes files, a slow one builds and solves (one job at a time, see `src/editor/solveBar.ts`).
 
 ## Printing puzzles while developing
 
@@ -184,7 +193,7 @@ reads and writes files, a slow one will build and solve.
   grid). `Svg.toSvg` turns a scene into SVG. Grid and cage lines keep their width in px whatever the cell size, so a
   puzzle is drawn again for another size rather than scaled.
 - **The engine API.** `Engine.handle` (`src/engine/engine.ts`) answers requests about puzzle files: build, validate
-  (how many solutions a task has), candidates (what solving at some levels leaves) and draw (a scene). In the
+  (how many solutions a task has, and some of them if there are several), candidates (what solving at some levels leaves) and draw (a scene). In the
   browser it runs as a worker (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or solves.
 - **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
 - **Errors and the log.** Errors are `SudokuError`s with a kind (`InvalidArgument`, `Unsupported`, `Require`,

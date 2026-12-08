@@ -4,14 +4,18 @@ import type { Scene } from "../rendering/scene.js";
 // The board: the puzzle as the engine draws it (an SVG), and an overlay on top that the editor draws itself
 // (selection, marks of the current tool). Pointer input becomes cell selections.
 //
-// Selecting: a click or drag selects cells (a plain click starts a new selection). With Shift, a click or drag adds
-// cells, or removes them if the first cell was already selected. The order the cells were selected in is kept.
+// Selecting: a click or drag selects cells (a plain click starts a new selection; a click on the only selected cell
+// unselects it). With Shift, a click or drag adds cells, or removes them if the first cell was already selected. The
+// order the cells were selected in is kept.
 
 export type OverlayMark =
     | {kind: "text", cell: number, text: string, corner: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" | "center", color: string}
     | {kind: "hatch", cell: number}
     | {kind: "clue", cells: number[], ordered: boolean} // the cells of a clue, the first one marked (and their order)
-    | {kind: "area", cell: number}; // a cell of a group's area
+    | {kind: "area", cell: number} // a cell of a group's area
+    | {kind: "value", cell: number, value: number} // a number the engine found (a solution's)
+    | {kind: "candidates", cell: number, numbers: number[], max: number} // numbers the cell can still be, as pencil marks
+    | {kind: "tint", cell: number}; // a cell the engine points out (e.g. where solutions differ)
 
 export class Board {
     private readonly drawing: HTMLDivElement;
@@ -20,14 +24,16 @@ export class Board {
     private grid: DrawnGrid | null = null;
     private width = 0; // of the grid, in cells
     private selection: number[] = [];
-    private drag: {adding: boolean, seen: Set<number>} | null = null;
+    private drag: {adding: boolean, seen: Set<number>, unselect: boolean, shift: boolean} | null = null;
 
-    // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection; onDoubleClick: a
-    // double click at this point of the page, on this cell (or null)
+    // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection; onClick and
+    // onDoubleClick: a click (without Shift or dragging, after selecting) or a double click at this point of the page,
+    // on this cell (or null)
     constructor(
         container: HTMLElement,
         private readonly isSelectable: (id: number) => boolean,
         private readonly onSelect: (selection: number[]) => void,
+        private readonly onClick: (x: number, y: number, cell: number | null) => void = () => {},
         private readonly onDoubleClick: (x: number, y: number, cell: number | null) => void = () => {},
     ) {
         container.classList.add("board");
@@ -38,7 +44,7 @@ export class Board {
         container.append(this.drawing, this.overlay);
         this.overlay.addEventListener("pointerdown", event => this.pointerDown(event));
         this.overlay.addEventListener("pointermove", event => this.pointerMove(event));
-        this.overlay.addEventListener("pointerup", () => this.drag = null);
+        this.overlay.addEventListener("pointerup", event => this.pointerUp(event));
         this.overlay.addEventListener("pointercancel", () => this.drag = null);
         this.overlay.addEventListener("dblclick", event => this.onDoubleClick(event.clientX, event.clientY, this.cellAt(event)));
     }
@@ -106,6 +112,29 @@ export class Board {
             }
             if (mark.kind === "hatch") {
                 svg += `<rect x="${left + 2}" y="${top + 2}" width="${size - 4}" height="${size - 4}" class="mark-hatch"/>`;
+                continue;
+            }
+            if (mark.kind === "tint") {
+                svg += `<rect x="${left}" y="${top}" width="${size}" height="${size}" class="mark-tint"/>`;
+                continue;
+            }
+            if (mark.kind === "value") {
+                const fontSize = size * (mark.value >= 10 ? 0.42 : 0.55);
+                svg += `<text x="${left + size / 2}" y="${top + size / 2 + fontSize * 0.36}" font-size="${fontSize}" text-anchor="middle" class="mark-engine">${mark.value}</text>`;
+                continue;
+            }
+            if (mark.kind === "candidates") {
+                // number n has its own place in a small grid (1 top left), as pencil marks are written
+                const columns = Math.max(3, Math.ceil(Math.sqrt(mark.max)));
+                const rows = Math.max(3, Math.ceil(mark.max / columns));
+                const step = (size - 6) / columns;
+                const rowStep = (size - 6) / rows;
+                const fontSize = Math.min(step, rowStep) * (mark.max >= 10 ? 0.62 : 0.78);
+                for (const number of mark.numbers) {
+                    const x = left + 3 + ((number - 1) % columns + 0.5) * step;
+                    const y = top + 3 + (Math.floor((number - 1) / columns) + 0.5) * rowStep + fontSize * 0.36;
+                    svg += `<text x="${x}" y="${y}" font-size="${fontSize}" text-anchor="middle" class="mark-engine">${number}</text>`;
+                }
                 continue;
             }
             const pad = size * 0.08;
@@ -179,6 +208,7 @@ export class Board {
         if (cell === null) {
             if ( !event.shiftKey) {
                 this.onSelect([]);
+                this.onClick(event.clientX, event.clientY, null);
             }
             return;
         }
@@ -193,8 +223,22 @@ export class Board {
             adding = true;
             selection = [cell];
         }
-        this.drag = {adding, seen: new Set([cell])};
+        // the only selected cell clicked again: unselected when the button goes up without dragging
+        const unselect = !event.shiftKey && this.selection.length === 1 && this.selection[0] === cell;
+        this.drag = {adding, seen: new Set([cell]), unselect, shift: event.shiftKey};
         this.onSelect(selection);
+    }
+
+    private pointerUp(event: PointerEvent): void {
+        const drag = this.drag;
+        this.drag = null;
+        if (drag === null || drag.seen.size !== 1 || drag.shift) {
+            return;
+        }
+        if (drag.unselect) {
+            this.onSelect([]);
+        }
+        this.onClick(event.clientX, event.clientY, [...drag.seen][0]);
     }
 
     private pointerMove(event: PointerEvent): void {

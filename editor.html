@@ -27,6 +27,45 @@
   <span class="hint">Tab switches</span>
 </nav>
 
+<div id="solveBar">
+  <div class="grp">
+    <button id="runCheck" class="ghost" title="Count the solutions of the task">Check</button>
+    <label class="chk" title="Check again after every change"><input id="autoCheck" type="checkbox"> auto</label>
+    <span id="checkText" class="result"></span>
+    <select id="checkView" aria-label="Show solutions" hidden></select>
+    <label class="mini" title="How many of the solutions to bring back when there are several">if several, show
+      <input id="solutionCount" type="number" min="0" max="50" step="1"></label>
+  </div>
+  <div class="grp">
+    <button id="runCandidates" class="ghost" title="The numbers each cell can still be after solving">Candidates</button>
+    <label class="chk" title="Find them again after every change"><input id="autoCandidates" type="checkbox"> auto</label>
+    <select id="candidateLevels" aria-label="Levels for the candidates"></select>
+    <span id="candidatesText" class="mute"></span>
+  </div>
+  <div class="grp">
+    <span id="buildIdle" class="inl">
+      <button id="build" title="Build a solution and a task from the definition">Build</button>
+      <button id="newTask" class="ghost" title="Build another task for the solution">New task</button>
+      <button id="buildSettings" class="ghost">Build settings</button>
+    </span>
+    <span id="buildPreview" class="inl" hidden>
+      <span class="tag">Preview</span>
+      <button id="keep">Keep</button>
+      <button id="buildAgain" class="ghost">Build again</button>
+      <button id="discard" class="ghost">Discard</button>
+    </span>
+    <select id="shown" aria-label="What the board shows">
+      <option value="task">show the task</option>
+      <option value="solution">show the solution</option>
+      <option value="solutionWithTaskClues">show the solution with the task's clues</option>
+    </select>
+  </div>
+  <div id="job" class="grp" hidden>
+    <span id="jobText"></span>
+    <button id="cancelJob" class="danger">Cancel</button>
+  </div>
+</div>
+
 <div id="layout">
   <aside id="left">
     <section id="boardTools">
@@ -57,7 +96,7 @@
     </section>
     <section id="clueTools" hidden>
       <h2>Place</h2>
-      <p class="help">Select cells in order and pick a type (either first), then Enter places the clue. Double-click a clue on the board to select it.</p>
+      <p class="help">Select cells in order and pick a type (either first), then Enter places the clue. Double-click a clue on the board to select it, click again for the next one there.</p>
       <div class="inl wide">
         <input id="clueSearch" type="text" placeholder="Search" aria-label="Search clue types" autocomplete="off">
         <select id="paletteKind" aria-label="What to place">
@@ -88,12 +127,12 @@
   <aside id="right">
     <div id="clueSide" hidden>
       <section>
-        <h2>Properties</h2>
-        <div id="properties"></div>
-      </section>
-      <section>
         <h2>Clues</h2>
         <div id="clueList" class="clue-list"></div>
+      </section>
+      <section>
+        <h2>Properties</h2>
+        <div id="properties"></div>
       </section>
     </div>
     <section>
@@ -122,6 +161,17 @@
     </div>
     <div class="btns">
       <button id="newEmpty" value="empty">Create empty grid</button>
+      <button value="cancel" class="ghost">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="buildDialog">
+  <form method="dialog">
+    <h2>Build settings</h2>
+    <div id="buildBody"></div>
+    <div class="btns">
+      <button id="buildSave" value="save">Save</button>
       <button value="cancel" class="ghost">Cancel</button>
     </div>
   </form>
