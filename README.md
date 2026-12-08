@@ -51,7 +51,7 @@ Other commands:
 | `npm run test:update`            | record the current results as the expected ones (`test/golden.json`)    |
 | `npm run test:variant -- killer` | build one variant in many sizes and sets of numbers and list what fails |
 | `npm run test:engine`            | check the engine API (what the engine worker answers)                   |
-| `npm run test:catalog`           | check what the constraints say about themselves (hints, repeats)        |
+| `npm run test:catalog`           | check the catalog: repeat rules, resolving repeats, recipe arguments    |
 
 The tests build every case in `test/cases.js` with a fixed random seed and compare the result with
 `test/golden.json`, so a change that shouldn't change any generated puzzle can be checked. A hash of how the puzzles
@@ -103,6 +103,14 @@ number of tries for a solution (default 1000).
 - **Constraints.** Each constraint (registered by name in `src/storage/registry.ts`) says how its hint is written
   (`hint`, see `src/constraints/hintFormat.ts`) and, if its rule forbids a number twice in its cells, when
   (`forbidsRepeats`).
+- **Repeats.** A constraint with a general solve (`.digitsRepeat`: numbers may repeat in a clue) also has a
+  stronger one that assumes they don't. `Repeats.resolve` gives a clue the stronger one when every two of its cells
+  share a clue that forbids repeats; the engine does it before building or solving a puzzle file.
+- **Catalog.** `src/catalog` describes what an editor can put into a puzzle, as plain data (the engine's `catalog`
+  request): a clue type per constraint (its displays, the shape of cells it takes, its hint format), the shape of
+  cells each display needs (`shapeProblem` says why a clue doesn't fit), the placement patterns of a group of clues
+  (e.g. every knight's move in an area) and the arguments of every generator (`checkArgs`). A group of clues
+  (`Sudoku.groups`, `definition.groups` in a file) remembers the constraint, pattern and area that made its clues.
 - **Files.** A puzzle file (`src/storage/puzzleFile.ts`) has a puzzle's definition (the grid, its clues and the
   build settings) and optionally its solution and task; `PuzzleFiles.build` builds whatever a file doesn't have yet.
   Files name functions by the stable names in `src/storage/registry.ts`. A recipe runs a generator (a `Puzzles`
@@ -158,6 +166,7 @@ src/
   puzzles/         the puzzle factories (Puzzles)
   regions/         generating cell regions: directions, shapes, lines, cages, ...
   rendering/       drawing the sudokus and printing pages
+  catalog/         what an editor can put into a puzzle (clue types, display shapes, patterns, generators)
   storage/         puzzle files, recipes, collections and the registry of names
   utils/           array, bit and drawing helpers
   variants/        placing constraints in an area, by clue shape (+ outside clues)

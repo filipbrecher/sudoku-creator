@@ -4,7 +4,8 @@ import { DisplayShape, DisplayShapes } from "./displays.js";
 import { PatternName, Patterns, PatternShape } from "./patterns.js";
 
 // The clue types an editor offers: one per constraint (by its name in storage/registry.ts), with the displays that
-// fit it (the first is the default) and the shape of cells it takes:
+// fit it (the first is the default; every type also offers "none", which draws nothing) and the shape of cells it
+// takes:
 //   cell: one cell, pair: two cells, quad: a 2x2 square, line: a chain of cells (in order), outside: a line from the
 //   edge of the grid (in order, from the edge), region: any cells
 export type ClueShape = "cell" | "pair" | "quad" | "line" | "outside" | "region";
@@ -25,9 +26,9 @@ const ClueTypeData = {
     "countTheParityOnes.countTheEvenOnes": {label: "Count the even ones", shape: "line", displays: ["countTheParityOnes"]},
     "countTheParityOnes.countTheOddOnes": {label: "Count the odd ones", shape: "line", displays: ["countTheParityOnes"]},
     "detection": {label: "Detection", shape: "line", displays: ["detection"]},
-    "evenOddSum": {label: "Even odd sum", shape: "outside", displays: ["none"]},
-    "evenPlusOddSum": {label: "Even plus odd sum", shape: "outside", displays: ["none"]},
-    "firstPairOfSameParitySum": {label: "First pair of same parity sum", shape: "outside", displays: ["none"]},
+    "evenOddSum": {label: "Even odd sum", shape: "outside", displays: ["outsideSum"]},
+    "evenPlusOddSum": {label: "Even plus odd sum", shape: "outside", displays: ["outsideSum"]},
+    "firstPairOfSameParitySum": {label: "First pair of same parity sum", shape: "outside", displays: ["outsideSum"]},
     "firstSeen.firstSeenEven": {label: "First seen even", shape: "outside", displays: ["firstSeen"]},
     "firstSeen.secondSeenEven": {label: "Second seen even", shape: "outside", displays: ["firstSeen"]},
     "firstSeen.firstSeenOdd": {label: "First seen odd", shape: "outside", displays: ["firstSeen"]},
@@ -73,7 +74,7 @@ const ClueTypeData = {
     "xLoopLengths": {label: "X loop lengths", shape: "outside", displays: ["xLoopLengths"]},
     "xPositionValue": {label: "X position value", shape: "outside", displays: ["xPositionValue"]},
     "xSkyscraperVisible": {label: "X skyscraper visible", shape: "outside", displays: ["xSkyscraperVisible"]},
-    "xSum": {label: "X sum", shape: "outside", displays: ["none"]},
+    "xSum": {label: "X sum", shape: "outside", displays: ["outsideSum"]},
     "anti": {label: "Anti (different numbers)", shape: "pair", displays: ["none"]},
     "antiAnti": {label: "Anti-anti", shape: "region", displays: ["none"]},
     "antikropki": {label: "Antikropki", shape: "pair", displays: ["antikropki", "antikropki.inOneCellGap"]},
@@ -95,9 +96,9 @@ const ClueTypeData = {
     "romanIntersection": {label: "Roman intersection", shape: "pair", displays: ["romanIntersection", "romanIntersection.inOneCellGap"]},
     "romanSum.XV": {label: "XV", shape: "pair", displays: ["romanSum.XV", "romanSum.XV.inOneCellGap"]},
     "romanSum.XVIXV": {label: "X, VI and XV", shape: "pair", displays: ["romanSum.XVIXV", "romanSum.XVIXV.inOneCellGap"]},
-    "squarePrime.square": {label: "Square", shape: "pair", displays: ["squarePrime"]},
-    "squarePrime.prime": {label: "Prime", shape: "pair", displays: ["squarePrime"]},
-    "squarePrime.squarePrime": {label: "Square or prime", shape: "pair", displays: ["squarePrime"]},
+    "squarePrime.square": {label: "Square", shape: "pair", displays: ["squarePrime", "squarePrime.inOneCellGap"]},
+    "squarePrime.prime": {label: "Prime", shape: "pair", displays: ["squarePrime", "squarePrime.inOneCellGap"]},
+    "squarePrime.squarePrime": {label: "Square or prime", shape: "pair", displays: ["squarePrime", "squarePrime.inOneCellGap"]},
     "sum": {label: "Sum", shape: "pair", displays: ["sum", "sum.inOneCellGap"]},
     "sumOrDifference": {label: "Sum or difference", shape: "pair", displays: ["sumOrDifference", "pyramid.pair", "sumOrDifference.inOneCellGap"]},
     "sumThenDifference": {label: "Sum then difference", shape: "pair", displays: ["sumThenDifference", "pyramid.pair", "sumThenDifference.inOneCellGap"]},
@@ -144,7 +145,8 @@ export function clueTypes(): ClueType[] {
             label: data.label,
             shape: data.shape,
             ordered: data.shape === "line" || data.shape === "outside" || data.shape === "quad",
-            displays: data.displays.map(display => ({name: display, shape: DisplayShapes[display]})),
+            displays: [...data.displays, ...(data.displays.indexOf("none") === -1 ? <"none"[]>["none"] : [])]
+                .map(display => ({name: display, shape: DisplayShapes[display]})),
             hint: constraint.hint,
             hasGeneralSolve: constraint.solveDigitsRepeat !== undefined,
             forbidsRepeats: constraint.forbidsRepeats !== undefined,

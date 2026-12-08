@@ -2,8 +2,11 @@
 //   - forbidsRepeats: where a constraint says its cells can't repeat a number, its general solve (solveDigitsRepeat,
 //     or solve if it has none) must find a contradiction when all its cells hold the same number
 //   - Repeats.resolve: switches a clue to its stronger solve exactly when its numbers can't repeat
+//   - every recipe (in data/collections and the test cases) fits its generator's arguments (catalog/generators.ts)
+// (The regression tests check every built puzzle against the clue types, display shapes and hint formats.)
 //
 //   npm run test:catalog
+import fs from "fs";
 import path from "path";
 import {fileURLToPath, pathToFileURL} from "url";
 
@@ -16,6 +19,9 @@ const {resolveLevels} = await load("engine/levels.js");
 const {Repeats} = await load("engine/repeats.js");
 const {Sudoku} = await load("model/sudoku.js");
 const {Shapes} = await load("regions/shapes.js");
+const {GeneratorDescriptions, checkArgs} = await load("catalog/generators.js");
+const {knownNames} = await load("catalog/catalog.js");
+const {cases} = await import(pathToFileURL(path.join(ROOT, "test", "cases.js")).href);
 
 let failed = 0;
 function report(ok, message) {
@@ -97,6 +103,46 @@ function report(ok, message) {
         report(unknown.clues[0].solveFunction === ConstraintNames.kropki.solveDigitsRepeat, "resolve: a kropki dot whose hint isn't known yet forbids nothing");
     }
     console.log("resolve: checked");
+}
+
+// recipes
+{
+    const known = knownNames();
+    const recipes = [];
+    const walk = dir => {
+        for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                walk(full);
+            } else if (entry.name.endsWith(".json")) {
+                for (const puzzle of JSON.parse(fs.readFileSync(full, "utf8")).puzzles) {
+                    if (puzzle.recipe) {
+                        recipes.push([path.relative(ROOT, full), puzzle.recipe]);
+                    }
+                }
+            }
+        }
+    };
+    walk(path.join(ROOT, "data", "collections"));
+    for (const code of [...cases.fast, ...cases.slow]) {
+        for (const match of code.matchAll(/Recipes\.run\((\{.*\})\)/g)) {
+            recipes.push(["test/cases.js", new Function(`return (${match[1]});`)()]);
+        }
+    }
+    for (const [where, recipe] of recipes) {
+        const description = GeneratorDescriptions[recipe.generator];
+        if (description === undefined) {
+            report(false, `${where}: no generator ${recipe.generator}`);
+            continue;
+        }
+        const problems = checkArgs(description, recipe.args, known);
+        report(problems.length === 0, `${where}: ${recipe.generator}(${JSON.stringify(recipe.args).slice(0, 120)}): ${problems.join("; ")}`);
+    }
+    // and checkArgs notices wrong arguments
+    report(checkArgs(GeneratorDescriptions["nonstandard.shifted"], [5], known).length === 1, "checkArgs: a size that isn't offered");
+    report(checkArgs(GeneratorDescriptions["basic"], [{size: 4, regionType: "region", variant: "killer"}], known).length === 1, "checkArgs: an unknown option");
+    report(checkArgs(GeneratorDescriptions["mashup.threeSideBySide6x6"], ["killer", "none", "nope", "sum", "sum", "x"], known).length === 1, "checkArgs: an unknown variant");
+    console.log(`recipes: ${recipes.length} checked`);
 }
 
 console.log(failed === 0 ? "all ok" : `${failed} failed`);
