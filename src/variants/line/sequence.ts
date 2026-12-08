@@ -16,7 +16,7 @@ const constraints = {
 function sequenceVariant(name: keyof typeof constraints): InsideVariant["add"] {
     const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let turnability: number;
         let min: number;
@@ -45,8 +45,6 @@ function sequenceVariant(name: keyof typeof constraints): InsideVariant["add"] {
             if (regions.length > 0) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    digitsRepeat,
                     true,
                     constraint.solve,
                     constraint.solveDigitsRepeat,
@@ -91,7 +89,7 @@ export const SequenceVariants = {
         canHaveNoGivens: true,
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, noGivens, levels} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let turnability: number;
             let min: number;
@@ -114,8 +112,6 @@ export const SequenceVariants = {
                 }
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    false,
                     true,
                     Consecutive.solve,
                     Consecutive.solveDigitsRepeat,

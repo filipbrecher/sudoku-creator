@@ -14,7 +14,7 @@ export const StarProductVariants = {
         requiresTask: true,
         keepsGivens: true,
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, orthogonals} = ctx;
+            let {sudoku, area, height, width, noGivens, levels, removePriority, regions, diagonalRegions, orthogonals} = ctx;
             let flattenedDirs: number;
             let rowMin = Math.min(height, Math.floor(height / 2));
             let rowMax = Math.min(height, Math.floor(height * 3 / 4));
@@ -34,8 +34,6 @@ export const StarProductVariants = {
                 [starRegions, haveStarIds] = StarProductRegions.getStarProductRegionsForRectangle(area, sudoku.width, rowCount, columnCount, minStarCount, flattenedDirs);
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    digitsRepeat,
                     true,
                     StarProduct.solve,
                     StarProduct.solveDigitsRepeat,

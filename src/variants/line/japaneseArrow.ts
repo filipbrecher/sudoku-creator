@@ -7,7 +7,7 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 function japaneseArrowVariant(name: "japaneseArrowDiagonal" | "japaneseArrowAllDirs"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
         if (name === "japaneseArrowDiagonal") {
             regions = RayRegions.getRaysForArea(area, sudoku.width, Directions.ALL_DIRS_DIAGONAL);
@@ -16,8 +16,6 @@ function japaneseArrowVariant(name: "japaneseArrowDiagonal" | "japaneseArrowAllD
         }
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
-            normalRegions,
-            digitsRepeat,
             true,
             JapaneseArrow.solve,
             JapaneseArrow.solveDigitsRepeat,

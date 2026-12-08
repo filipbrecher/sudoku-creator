@@ -9,7 +9,7 @@ import { InsideVariant, OutsideContext, Variant, VariantContext, emptyClueRegion
 
 function killerVariant(name: "killer" | "killerRepeat"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
         sudoku.updateBuilderTries(5, 2, 10);
         if (noGivens) {
@@ -25,8 +25,6 @@ function killerVariant(name: "killer" | "killerRepeat"): InsideVariant["add"] {
                 regions = killerRegions;
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    digitsRepeat,
                     name === "killerRepeat",
                     Killer.solve,
                     Killer.solveDigitsRepeat,
@@ -70,7 +68,7 @@ export const KillerVariants = {
         placement: "outside",
         names: {en: "little killer", cz: "zabijáček"},
         add(ctx: OutsideContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, directions, areForced} = ctx;
+            let {sudoku, area, height, width, noGivens, levels, removePriority, regions, diagonalRegions, directions, areForced} = ctx;
             regions = [];
             let littleKillerRegions = LittleKillerRegions.getLittleKillerLinesForRectangle(area[0], sudoku.width, height, width, directions, 2, null, true);
             let singleRegionIds = [];
@@ -84,8 +82,6 @@ export const KillerVariants = {
             }
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                normalRegions,
-                digitsRepeat,
                 true,
                 Killer.solve,
                 Killer.solveDigitsRepeat,

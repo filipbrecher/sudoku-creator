@@ -11,15 +11,13 @@ export const CountNeighborsVariants = {
         names: {en: "count neighbors", cz: "počet různých sousedů"},
         canHaveNoGivens: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let circleNeighbors = NeighborRegions.getNeighborsForIdsOfArea(area, sudoku.width, true, Directions.ALL_DIRS_8);
             let crossNeighbors = NeighborRegions.getNeighborsForIdsOfArea(area, sudoku.width, true, Directions.ALL_DIRS_DIAGONAL);
             regions = circleNeighbors.concat(crossNeighbors);
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                normalRegions,
-                digitsRepeat,
                 true,
                 CountNeighbors.solve,
                 CountNeighbors.solveDigitsRepeat,
@@ -34,8 +32,6 @@ export const CountNeighborsVariants = {
             );
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                normalRegions,
-                digitsRepeat,
                 true,
                 CountNeighbors.solve,
                 CountNeighbors.solveDigitsRepeat,

@@ -121,8 +121,6 @@ export const MashupPuzzles = {
                 regions = killerRegions;
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    false,
                     true,
                     Killer.solve,
                     Killer.solveDigitsRepeat,

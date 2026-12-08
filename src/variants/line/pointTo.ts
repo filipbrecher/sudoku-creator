@@ -13,13 +13,11 @@ const constraints = {
 function pointToVariant(name: keyof typeof constraints): InsideVariant["add"] {
     const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
         regions = RayRegions.getRaysForArea(area, sudoku.width, Directions.ALL_DIRS_4);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
-            normalRegions,
-            digitsRepeat,
             true,
             constraint.solve,
             constraint.solveDigitsRepeat,

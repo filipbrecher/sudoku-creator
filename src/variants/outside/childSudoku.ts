@@ -18,12 +18,10 @@ const constraints = {
 export function neighborsVariant(name: keyof typeof constraints): OutsideVariant["add"] {
     const constraint = constraints[name];
     return (ctx: OutsideContext): Sudoku => {
-        let {sudoku, normalRegions, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
+        let {sudoku, noGivens, levels, removePriority, regions, diagonalRegions, areForced} = ctx;
         checkRegions(name, constraint, sudoku, regions, diagonalRegions);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
-            normalRegions,
-            digitsRepeat,
             true,
             constraint.solve,
             constraint.solveDigitsRepeat,
@@ -39,8 +37,6 @@ export function neighborsVariant(name: keyof typeof constraints): OutsideVariant
         );
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
-            normalRegions,
-            digitsRepeat,
             true,
             constraint.solve,
             constraint.solveDigitsRepeat,

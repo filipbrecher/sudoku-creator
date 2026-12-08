@@ -11,7 +11,7 @@ export const ProductInASquareVariants = {
         names: {en: "product in a square", cz: "součiny ve čtverci"},
         requiresSolution: true,
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+            let {sudoku, area, height, width, noGivens, levels} = ctx;
             let regions: number[][] = [];
             let min: number;
             let max: number;
@@ -43,8 +43,6 @@ export const ProductInASquareVariants = {
                 }
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    digitsRepeat,
                     true,
                     ProductInASquare.solve,
                     ProductInASquare.solveDigitsRepeat,
@@ -59,8 +57,6 @@ export const ProductInASquareVariants = {
                 );
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    digitsRepeat,
                     true,
                     ProductInASquare.solve,
                     ProductInASquare.solveDigitsRepeat,

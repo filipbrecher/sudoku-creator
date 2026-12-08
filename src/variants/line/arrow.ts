@@ -17,7 +17,7 @@ const constraints = {
 function arrowVariant(name: keyof typeof constraints): InsideVariant["add"] {
     const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let turnability: number;
         let min: number;
@@ -44,8 +44,6 @@ function arrowVariant(name: keyof typeof constraints): InsideVariant["add"] {
                 let sumPos = sumRegion.shift();
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    digitsRepeat,
                     true,
                     constraint.solve,
                     constraint.solveDigitsRepeat,

@@ -12,7 +12,7 @@ export const ConsecutivePuzzles = {
         let sudoku = new Sudoku(6, 6);
         sudoku.name = "sousledné na čáře";
 
-        let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
+        SudokuUtils.addRegionSudoku(sudoku, 63, 0, 6, 6, 2, 3);
 
         let area = Shapes.getRectangle(0, sudoku.width, 6, 6);
 
@@ -35,8 +35,6 @@ export const ConsecutivePuzzles = {
             }
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                normalRegions,
-                false,
                 true,
                 Consecutive.solve,
                 Consecutive.solveDigitsRepeat,
@@ -63,7 +61,7 @@ export const ConsecutivePuzzles = {
         let sudoku = new Sudoku(9, 9);
         sudoku.name = "sousledné na čáře";
 
-        let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+        SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
         let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
 
@@ -86,8 +84,6 @@ export const ConsecutivePuzzles = {
             }
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                normalRegions,
-                false,
                 true,
                 Consecutive.solve,
                 Consecutive.solveDigitsRepeat,

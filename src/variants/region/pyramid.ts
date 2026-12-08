@@ -12,7 +12,7 @@ import { InsideVariant, VariantContext, emptyClueRegions, retry } from "../varia
 
 function pyramidVariant(name: "differencePyramid" | "sumOrDifferencePyramid" | "sumThenDifferencePyramid"): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, height, width, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, height, width, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let solve: ClueSolve;
         let solveDigitsRepeat: ClueSolve;
@@ -46,8 +46,6 @@ function pyramidVariant(name: "differencePyramid" | "sumOrDifferencePyramid" | "
             regions = pyramidTriples;
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                normalRegions,
-                digitsRepeat,
                 true,
                 solve,
                 solveDigitsRepeat,

@@ -5,6 +5,7 @@ import { SudokuError } from "../errors.js";
 import { Log } from "../log.js";
 import { Directions } from "../regions/directions.js";
 import { ScatteredRegions } from "../regions/scattered.js";
+import { Repeats } from "../engine/repeats.js";
 import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
@@ -419,59 +420,32 @@ export class SudokuUtils {
 
     // CONSTRAINT WITH SOLVE AND SOLVE_DIGITS_REPEAT
 
-    // if we want to add clues with a constraint that has two variants where in one the digits do repeat and in the other one
-    // they do not, but we want to add clues that can be in two different normal regions.
-    // So if we want a constraint that solves for repeating digits, we want to add solve where digits do not repeat in
-    // cases where the region is a subregion of a normal region. And the other way around - if we want to add a constraint
-    // where the digits can't repeat(and it is not default), we must also add custom clues with a normal constraint with
-    // the same region set to isDefault = true;
+    // Adds clues of a constraint that has a general solve (solveDigitsRepeat: numbers may repeat in the clue) and a
+    // stronger one (solve: they don't). A clue gets solve where its numbers can't repeat anyway (every two of its cells
+    // share a clue that forbids repeats, see Repeats), otherwise solveDigitsRepeat if digitsRepeat, or solve and a
+    // normal clue on the same cells that forbids the repeats (unless the clue is default).
     // This is mainly useful for: diagonal_orthogonal, killer
-    // normal regions should be sorted
     // options and perClue are as in Sudoku.addClues, without solve: each clue gets solve or solveDigitsRepeat
     public static addOptimisedCluesWithRepeatableDigits(
         sudoku: Sudoku,
-        normalRegions: number[][], // regions where there is Normal.solve
-        digitsRepeatInNormalRegions: boolean, // do digits repeat in normal regions?
-        digitsRepeat: boolean, // do digits repeat in regions?
+        digitsRepeat: boolean, // may the numbers repeat in the clues?
         solve: ClueSolve,
         solveDigitsRepeat: ClueSolve,
         regions: number[][],
         options: Omit<ClueOptions, "solve">,
         perClue: Omit<PerClueOptions, "solve"> = {},
     ): Sudoku {
-        if (digitsRepeatInNormalRegions) {
-            for (let i = 0; i < regions.length; i++) {
-                let isDefault = perClue.isDefault ? perClue.isDefault[i] : options.isDefault;
-                if ( !digitsRepeat && !isDefault) {
-                    sudoku.addClue(regions[i], {solve: Normal.solve, isDefault: true, isForced: true});
-                }
+        const forbidding = Repeats.forbiddingClues(sudoku);
+        let solves: ClueSolve[] = [];
+        for (let i = 0; i < regions.length; i++) {
+            let cannotRepeat = Repeats.cannotRepeat(regions[i], forbidding);
+            solves.push((digitsRepeat && !cannotRepeat) ? solveDigitsRepeat : solve);
+            let isDefault = perClue.isDefault ? perClue.isDefault[i] : options.isDefault;
+            if ( !digitsRepeat && !cannotRepeat && !isDefault) {
+                sudoku.addClue(regions[i], {solve: Normal.solve, isDefault: true, isForced: true});
             }
-            sudoku.addClues(regions, {...options, solve: digitsRepeat ? solveDigitsRepeat : solve}, perClue);
-        } else {
-            let sortedNormalRegions = [];
-            for (let j = 0; j < normalRegions.length; j++) {
-                if (ArrayUtils.isSortedNumerically(normalRegions[j])) {
-                    sortedNormalRegions.push(normalRegions[j]);
-                } else {
-                    sortedNormalRegions.push(ArrayUtils.sortNumbers(ArrayUtils.deepcopy(normalRegions[j])));
-                }
-            }
-            let solves: ClueSolve[] = [];
-            for (let i = 0; i < regions.length; i++) {
-                let sorted = regions[i];
-                if ( !ArrayUtils.isSortedNumerically(regions[i])) {
-                    sorted = ArrayUtils.sortNumbers(ArrayUtils.deepcopy(regions[i]));
-                }
-
-                let isSubregion = Shapes.isRegionSubregion(sortedNormalRegions, sorted);
-                solves.push((digitsRepeat && !isSubregion) ? solveDigitsRepeat : solve);
-                let isDefault = perClue.isDefault ? perClue.isDefault[i] : options.isDefault;
-                if ( !digitsRepeat && !isSubregion && !isDefault) {
-                    sudoku.addClue(regions[i], {solve: Normal.solve, isDefault: true, isForced: true});
-                }
-            }
-            sudoku.addClues(regions, options, {...perClue, solve: solves});
         }
+        sudoku.addClues(regions, options, {...perClue, solve: solves});
         return sudoku;
     }
 

@@ -12,7 +12,7 @@ export const KillerPuzzles = {
         sudoku.name = "killer";
 
         let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
-        let normalRegions = SudokuUtils.addNormalRegions(sudoku, 0, 511, 9, 9, "irregular");
+        SudokuUtils.addNormalRegions(sudoku, 0, 511, 9, 9, "irregular");
 
         sudoku.updateBoardPreset("task", area, 0);
 
@@ -24,8 +24,6 @@ export const KillerPuzzles = {
             if (killerRegions !== null) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    false,
                     false,
                     Killer.solve,
                     Killer.solveDigitsRepeat,
@@ -50,7 +48,7 @@ export const KillerPuzzles = {
         sudoku.name = "killer";
 
         let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
-        let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+        SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
         sudoku.updateBoardPreset("task", area, 0);
         sudoku.updateBuilderTries(50, 1, 50);
@@ -63,8 +61,6 @@ export const KillerPuzzles = {
             if (killerRegions !== null) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    false,
                     false,
                     Killer.solve,
                     Killer.solveDigitsRepeat,
@@ -89,7 +85,7 @@ export const KillerPuzzles = {
         sudoku.name = "killer";
 
         let killerArea = [12, 13, 14, 20, 21, 22, 23, 24, 28, 29, 33, 34, 37, 38, 42, 43, 46, 47, 51, 52, 56, 57, 58, 59, 60, 66, 67, 68, 30, 32, 48, 50];
-        let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+        SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
         sudoku.updateBoardPreset("task", killerArea.concat([31, 39, 40, 41, 49]), 0);
         sudoku.updateBuilderTries(50, 1, 50);
@@ -102,8 +98,6 @@ export const KillerPuzzles = {
             if (killerRegions !== null) {
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    false,
                     false,
                     Killer.solve,
                     Killer.solveDigitsRepeat,
@@ -129,7 +123,7 @@ export const KillerPuzzles = {
         sudoku.name = "killer";
 
         let area = Shapes.getRectangle(0, sudoku.width, 9, 9);
-        let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+        SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
         sudoku.updateBuilderTries(50, 10, 500);
         sudoku.updateGivens("binaries", null, 10)
@@ -148,8 +142,6 @@ export const KillerPuzzles = {
                 }
                 SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                     sudoku,
-                    normalRegions,
-                    false,
                     false,
                     Killer.solve,
                     Killer.solveDigitsRepeat,

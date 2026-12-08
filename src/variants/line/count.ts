@@ -16,7 +16,7 @@ const constraints = {
 function countVariant(name: keyof typeof constraints): InsideVariant["add"] {
     const constraint = constraints[name];
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
         let turnability: number;
         let min: number;
@@ -40,8 +40,6 @@ function countVariant(name: keyof typeof constraints): InsideVariant["add"] {
                 if (name === "countDifferentOnes") {
                     SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                         sudoku,
-                        normalRegions,
-                        digitsRepeat,
                         true,
                         CountDifferentOnes.solve,
                         CountDifferentOnes.solveDigitsRepeat,

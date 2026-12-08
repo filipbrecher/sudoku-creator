@@ -7,13 +7,11 @@ import { InsideVariant, VariantContext, emptyClueRegions } from "../variant.js";
 
 export function onEveryQuad(constraint: typeof QuadSum | typeof Clockface): InsideVariant["add"] {
     return (ctx: VariantContext): Sudoku => {
-        let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+        let {sudoku, area, noGivens, levels} = ctx;
         let regions: number[][] = [];
         regions = Shapes.getQuadsForArea(area, sudoku.width);
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
-            normalRegions,
-            digitsRepeat,
             true,
             constraint.solve,
             constraint.solveDigitsRepeat,

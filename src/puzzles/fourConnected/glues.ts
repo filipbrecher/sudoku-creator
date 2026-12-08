@@ -248,8 +248,6 @@ export const Glues = {
             }
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                data.normalRegions[i],
-                false,
                 true,
                 Killer.solve,
                 Killer.solveDigitsRepeat,

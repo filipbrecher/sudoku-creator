@@ -11,12 +11,10 @@ export const NonconsecutivePuzzles = {
         let sudoku = new Sudoku(9, 9);
         sudoku.name = "nesousledné na čáře";
 
-        let normalRegions = SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
+        SudokuUtils.addRegionSudoku(sudoku, 511, 0, 9, 9, 3, 3);
 
         SudokuUtils.addOptimisedCluesWithRepeatableDigits(
             sudoku,
-            normalRegions,
-            false,
             true,
             Nonconsecutive.solve,
             Nonconsecutive.solveDigitsRepeat,

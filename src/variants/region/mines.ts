@@ -10,13 +10,11 @@ export const MinesVariants = {
         placement: "inside",
         names: {en: "mines", cz: "miny"},
         add(ctx: VariantContext): Sudoku {
-            let {sudoku, area, normalRegions, digitsRepeat, noGivens, levels} = ctx;
+            let {sudoku, area, noGivens, levels} = ctx;
             let regions: number[][] = [];
             regions = NeighborRegions.getNeighborsForIdsOfArea(area, sudoku.width, true, Directions.ALL_DIRS_8);
             SudokuUtils.addOptimisedCluesWithRepeatableDigits(
                 sudoku,
-                normalRegions,
-                digitsRepeat,
                 true,
                 Mines.solve,
                 Mines.solveDigitsRepeat,
