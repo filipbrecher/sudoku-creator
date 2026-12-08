@@ -4,11 +4,13 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { Normal } from "../region/normal.js";
 import { SolveType } from "../solveType.js";
 
 // hint is the amount of distinct numbers
 export const CountDifferentOnes = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[]): number {
             let common = 0;

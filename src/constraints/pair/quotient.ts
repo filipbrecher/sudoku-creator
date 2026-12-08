@@ -6,12 +6,18 @@ import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormat, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - the simplest form of the fraction first/second but the first is 100x so 17/31 would be saved as 1731
 // the fraction is always smaller or equal to one (smaller/larger)
 export const Quotient = {
+    hint: <HintFormat>{kind: "numbers", order: "firstHighest", sorted: true, count: {min: 2, max: 2}, labels: ["numerator", "denominator"]},
+    // not 1/1
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value !== 101);
+    },
     logic: {
         getHint(binaries: number[]): number {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;

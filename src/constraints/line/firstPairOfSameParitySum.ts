@@ -2,10 +2,12 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint is the sum of the first two neighboring numbers that have the same parity
 export const FirstPairOfSameParitySum = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[]): number {
             let lastParity = 0;

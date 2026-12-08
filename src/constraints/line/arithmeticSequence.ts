@@ -1,9 +1,11 @@
 import { ResolvedLevels } from "../../engine/levels.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // numbers along the line must form an arithmetic sequence (the difference of each adjacent pair is the same across the whole line)
 export const ArithmeticSequence = {
+    hint: HintFormats.none,
     logic: {
         solve(binaries: number[], digitsRepeat: boolean): void {
             if (binaries.length < 3) {

@@ -5,11 +5,17 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - 0 means nothing, 1 means difference of one, 2 means one is two times bigger
 export const Kropki = {
+    hint: HintFormats.choice([0, "no dot"], [1, "white dot (consecutive)"], [2, "black dot (double)"]),
+    // a dot: consecutive or double
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value === 1 || value === 2);
+    },
     logic: {
         getHint(binaries: number[], determinate: boolean): number {
             let hintValue = 0;

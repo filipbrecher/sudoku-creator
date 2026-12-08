@@ -3,12 +3,17 @@ import { HintValues } from "../../model/types.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Kropki } from "./kropki.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - 0 means nothing, 1 means difference of two, 2 means one is four times bigger
 export const DoubleKropki = {
+    hint: HintFormats.choice([0, "no dot"], [1, "white dot (difference of two)"], [2, "black dot (four times)"]),
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value === 1 || value === 2);
+    },
     logic: {
         getHint(binaries: number[]): number {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;

@@ -2,12 +2,14 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint is the sum of the following sums: of the sum of the first even numbers and of the sum of the first odd numbers
 // individual sums must be composed of numbers that follow each other in the region
 // if there are no even or odd numbers, then the sum of that parity is 0
 export const EvenPlusOddSum = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[]): number {
             let evenSum = 0;

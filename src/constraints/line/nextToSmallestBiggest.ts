@@ -6,6 +6,7 @@ import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormat } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint tells you two(or one if at the edge) numbers that are next to the middle number
@@ -243,6 +244,8 @@ export const NextToSmallestBiggest = {
     },
 
     nextToSmallest: {
+
+        hint: <HintFormat>{kind: "numbers", order: "firstLowest", sorted: false, count: {min: 1, max: 2}},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return NextToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, false, true);
         },
@@ -255,6 +258,8 @@ export const NextToSmallestBiggest = {
     },
 
     nextToBiggest: {
+
+        hint: <HintFormat>{kind: "numbers", order: "firstLowest", sorted: false, count: {min: 1, max: 2}},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return NextToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, false, false);
         },

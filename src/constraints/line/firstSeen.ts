@@ -5,6 +5,7 @@ import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormat, HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // positions - 1, 2 - first or second of that parity
@@ -220,6 +221,8 @@ export const FirstSeen = {
     },
 
     firstSeenEven: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [2]);
         },
@@ -229,6 +232,8 @@ export const FirstSeen = {
     },
 
     secondSeenEven: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [2]);
         },
@@ -238,6 +243,8 @@ export const FirstSeen = {
     },
 
     firstSeenOdd: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [1]);
         },
@@ -247,6 +254,8 @@ export const FirstSeen = {
     },
 
     secondSeenOdd: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [1]);
         },
@@ -256,6 +265,8 @@ export const FirstSeen = {
     },
 
     firstSeenEvenOrFirstOdd: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [0]);
         },
@@ -265,6 +276,8 @@ export const FirstSeen = {
     },
 
     secondSeenEvenOrSecondOdd: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [0]);
         },
@@ -274,6 +287,8 @@ export const FirstSeen = {
     },
 
     firstSeenEvenFirstOdd: {
+
+        hint: <HintFormat>{kind: "numbers", order: "firstLowest", sorted: false, count: {min: 1, max: 2}, labels: ["first even", "first odd"]},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1, 1], [2, 1]);
         },
@@ -283,6 +298,8 @@ export const FirstSeen = {
     },
 
     firstSeenEvenSecondOdd: {
+
+        hint: <HintFormat>{kind: "numbers", order: "firstLowest", sorted: false, count: {min: 1, max: 2}, labels: ["first even", "second odd"]},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1, 2], [2, 1]);
         },
@@ -292,6 +309,8 @@ export const FirstSeen = {
     },
 
     secondSeenEvenFirstOdd: {
+
+        hint: <HintFormat>{kind: "numbers", order: "firstLowest", sorted: false, count: {min: 1, max: 2}, labels: ["second even", "first odd"]},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2, 1], [2, 1]);
         },
@@ -301,6 +320,8 @@ export const FirstSeen = {
     },
 
     secondSeenEvenSecondOdd: {
+
+        hint: <HintFormat>{kind: "numbers", order: "firstLowest", sorted: false, count: {min: 1, max: 2}, labels: ["second even", "second odd"]},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2, 2], [2, 1]);
         },
@@ -310,6 +331,8 @@ export const FirstSeen = {
     },
 
     secondSeenSameParity: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [3]);
         },
@@ -319,6 +342,8 @@ export const FirstSeen = {
     },
 
     firstSeenOtherParity: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [1], [4]);
         },
@@ -328,6 +353,8 @@ export const FirstSeen = {
     },
 
     secondSeenOtherParity: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return FirstSeen.logic.solve(binaries, fullBinary, hintValues, solveType, false, [2], [4]);
         },

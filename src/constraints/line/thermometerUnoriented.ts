@@ -4,9 +4,14 @@ import { Frame } from "../../rendering/frame.js";
 import { Square } from "../../rendering/square.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // thermometer but we don't know the direction
 export const ThermometerUnoriented = {
+    hint: HintFormats.none,
+    forbidsRepeats(): boolean {
+        return true;
+    },
     logic: {
         solve(binaries: number[]): void {
             let oppositeBins = [];

@@ -3,12 +3,18 @@ import { HintValues } from "../../model/types.js";
 import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Kropki } from "./kropki.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - 0 1 2 is the same as in kropki, 4 means one is a square of the other one
 export const KropkiSquared = {
+    hint: HintFormats.choice([0, "no dot"], [1, "white dot (consecutive)"], [2, "black dot (double)"], [4, "square"]),
+    // not the square: 1 is its own square
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value === 1 || value === 2);
+    },
     logic: {
         getHint(binaries: number[], determinate: boolean): number {
             let hintValues = 0;

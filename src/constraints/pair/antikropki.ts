@@ -4,12 +4,14 @@ import { HintValues } from "../../model/types.js";
 import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Kropki } from "./kropki.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - all hints are wrong compared to kropki
 export const Antikropki = {
+    hint: HintFormats.choice([0, "no dot"], [1, "white dot"], [2, "black dot"]),
     logic: {
         getHint(binaries: number[], determinate: boolean): number[] {
             let hintValues: number[] = [];

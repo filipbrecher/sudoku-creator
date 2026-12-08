@@ -6,11 +6,16 @@ import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint, -1 means first is smaller, 0 is equal and 1 means the first one is larger
 export const GreaterThanOrEqual = {
+    hint: HintFormats.choice([-1, "the first is smaller"], [0, "equal"], [1, "the first is larger"]),
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value !== 0);
+    },
     logic: {
         getHint(binaries: number[]): number {
             if (binaries[0] === binaries[1]) {

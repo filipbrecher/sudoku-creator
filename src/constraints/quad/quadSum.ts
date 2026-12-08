@@ -5,10 +5,12 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint - 0 means none of the numbers are the sum of the other numbers, 1 means one of the numbers is a sum of the other numbers
 export const QuadSum = {
+    hint: HintFormats.yesNo("no number is the sum of the others", "a number is the sum of the others"),
     logic: {
         getHint(binaries: number[]): number {
             let sum = 0;

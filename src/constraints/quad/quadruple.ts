@@ -5,12 +5,14 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormat } from "../hintFormat.js";
 import { Normal } from "../region/normal.js";
 import { SolveType } from "../solveType.js";
 import { QuadCommon } from "./quadCommon.js";
 
 // hint - four numbers that appear in the 2x2 region
 export const Quadruple = {
+    hint: <HintFormat>{kind: "numbers", order: "firstLowest", sorted: false, count: {min: 4, max: 4}},
     logic: {
         getHint(binaries: number[]): number {
             let hintValue = 0;

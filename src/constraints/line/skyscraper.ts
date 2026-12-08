@@ -5,10 +5,12 @@ import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint tells you how many skyscrapers are seen, where a skyscraper is visible only if all the preceding skyscrapers are smaller
 export const Skyscraper = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[]): number {
             let highest = -1;

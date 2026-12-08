@@ -1,8 +1,13 @@
 import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // no hint - the numbers have opposite parity
 export const Disparity = {
+    hint: HintFormats.none,
+    forbidsRepeats(): boolean {
+        return true;
+    },
     logic: {
         solve(binaries: number[]): void {
             if (BinaryUtils.getOddBits(binaries[0]) === 0) {

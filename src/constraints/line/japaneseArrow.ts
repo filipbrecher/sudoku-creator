@@ -8,11 +8,13 @@ import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { CountDifferentOnes } from "./countDifferentOnes.js";
 
 // hint - 1 means the first numbers tells you, how many distinct numbers are in the next cells, 0 means this is not true
 export const JapaneseArrow = {
+    hint: HintFormats.yesNo("not the count of different numbers after it", "the count of different numbers after it"),
     logic: {
         getHint(binaries: number[]): number {
             let allBits = 0;

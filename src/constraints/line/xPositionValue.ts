@@ -5,10 +5,12 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint is the value that is at the xth position, where x is the first value
 export const XPositionValue = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[]): number {
             let position = BinaryUtils.getFirstBitShift(binaries[0]);

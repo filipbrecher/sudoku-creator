@@ -3,11 +3,16 @@ import { HintValues } from "../../model/types.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Kropki } from "./kropki.js";
 
 // with hint - 0 means nothing, 1 means either difference of one or one is two times bigger
 export const FadedKropki = {
+    hint: HintFormats.yesNo("no dot", "dot (consecutive or double)"),
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value === 1);
+    },
     logic: {
         getHint(binaries: number[]): number {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;

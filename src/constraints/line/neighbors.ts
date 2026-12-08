@@ -4,6 +4,7 @@ import { HintValues } from "../../model/types.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormat } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint - numbers that appear in the region right next to each other in the opposite order (is displayed in the right order)
@@ -139,6 +140,8 @@ export const Neighbors = {
     },
 
     neighbors: {
+
+        hint: <HintFormat>{kind: "numbersText", count: {min: 2, max: null}},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, false, null);
         },
@@ -151,6 +154,8 @@ export const Neighbors = {
     },
 
     neighbors2: {
+
+        hint: <HintFormat>{kind: "numbersText", count: {min: 2, max: 2}},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, false, 2);
         },
@@ -163,6 +168,8 @@ export const Neighbors = {
     },
 
     neighbors3: {
+
+        hint: <HintFormat>{kind: "numbersText", count: {min: 3, max: 3}},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, false, 3);
         },
@@ -175,6 +182,8 @@ export const Neighbors = {
     },
 
     neighbors4: {
+
+        hint: <HintFormat>{kind: "numbersText", count: {min: 4, max: 4}},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, false, 4);
         },
@@ -187,6 +196,8 @@ export const Neighbors = {
     },
 
     neighbors5: {
+
+        hint: <HintFormat>{kind: "numbersText", count: {min: 5, max: 5}},
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: string[] | null, solveType: number): HintValues {
             return Neighbors.logic.solve(binaries, fullBinary, hintValues, solveType, false, 5);
         },

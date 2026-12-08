@@ -7,7 +7,8 @@
 //   npm run test:update         compile, then write the current results of all cases into test/golden.json
 //   node test/test.js <text>    only run the cases whose code contains <text>
 //
-// Every built sudoku is also saved to a puzzle file and loaded back, which must give the same sudoku (see roundTrip).
+// Every built sudoku is also saved to a puzzle file and loaded back, which must give the same sudoku (see roundTrip),
+// and its hints must fit their constraints' hint formats.
 // Besides what was built (hash), the golden result has a hash of how the built sudokus are drawn (drawing: the
 // scenes of their task and solution at a cell size of 50 px), so a change of only the drawing shows up as DRAWN.
 //
@@ -142,10 +143,32 @@ function roundTrip(scope, sudoku) {
         if (sudoku.hasTask && JSON.stringify(loaded.renderMargin) !== JSON.stringify(sudoku.renderMargin ?? [0, 0, 0, 0])) {
             return `the render margin differs: ${JSON.stringify(sudoku.renderMargin)} -> ${JSON.stringify(loaded.renderMargin)}`;
         }
-        return null;
+        return hintFormatError(scope, file);
     } catch (error) {
         return String(error);
     }
+}
+
+// every hint of the task must fit its constraint's hint format (constraints/hintFormat.ts): written as numbers and
+// back, it is the same value
+function hintFormatError(scope, file) {
+    if ( !file.task) {
+        return null;
+    }
+    for (let i = 0; i < file.definition.clues.length; i++) {
+        const clue = file.definition.clues[i];
+        const format = scope.ConstraintNames[clue.solve.replace(/\.digitsRepeat$/, "")].hint;
+        if (clue.hasHint && format.kind === "none") {
+            return `clue ${i} (${clue.solve}) has a hint, but its constraint's hint format is none`;
+        }
+        for (const value of file.task.hints[i] ?? []) {
+            const back = scope.hintValue(format, scope.hintNumbers(format, value));
+            if (back !== value) {
+                return `the hint ${JSON.stringify(value)} of clue ${i} (${clue.solve}) doesn't fit its format (back: ${JSON.stringify(back)})`;
+            }
+        }
+    }
+    return null;
 }
 
 // the scenes of a sudoku's task and solution (with the task's clues), as the page draws them

@@ -2,10 +2,12 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { ThermometerUnoriented } from "./thermometerUnoriented.js";
 
 // numbers along the line must go up and down repeatedly
 export const UpAndDown = {
+    hint: HintFormats.none,
     logic: {
         solve(binaries: number[]): void {
             let newBinaries: number[][] = [binaries, ArrayUtils.deepcopy(binaries)];

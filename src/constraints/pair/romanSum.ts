@@ -5,6 +5,7 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
@@ -95,6 +96,8 @@ export const RomanSum = {
     },
 
     XV: {
+
+        hint: HintFormats.choice([0, "none"], [5, "V"], [10, "X"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return RomanSum.logic.solve(binaries, hintValues, solveType, false, [5, 10]);
         },
@@ -127,6 +130,8 @@ export const RomanSum = {
     },
 
     XVIXV: {
+
+        hint: HintFormats.choice([0, "none"], [6, "VI"], [10, "X"], [15, "XV"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return RomanSum.logic.solve(binaries, hintValues, solveType, false, [6, 10, 15]);
         },

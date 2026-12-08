@@ -6,6 +6,7 @@ import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
@@ -45,6 +46,7 @@ const ROMAN_INTERSECTION_3232: number[][] = [
 ];
 
 export const RomanIntersection = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[]): number {
             let first = BinaryUtils.getFirstBitShift(binaries[0]);

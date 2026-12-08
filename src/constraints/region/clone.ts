@@ -2,9 +2,11 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
+import { HintFormats } from "../hintFormat.js";
 
 // first half of binaries is the first region, second half is the second region, digits are the same on the same positions
 export const Clone = {
+    hint: HintFormats.none,
     logic: {
         solve(binaries: number[]): void {
             let half = Math.floor(binaries.length / 2);

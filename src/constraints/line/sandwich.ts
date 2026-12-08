@@ -6,11 +6,13 @@ import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint is the sum of all numbers between the lowest and highest number (in fullBinary) - if there are multiple pairs of those,
 // then the hint is one of the sums. There must always be at least one lowest and highest number in the region
 export const Sandwich = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[], fullBinary: number, determinate: boolean): number[] {
             if (binaries.length === 1) {

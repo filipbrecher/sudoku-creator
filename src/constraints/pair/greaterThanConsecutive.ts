@@ -5,12 +5,17 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Nonconsecutive } from "./nonconsecutive.js";
 import { PairCommon } from "./pairCommon.js";
 
 //with hint, -1 means the first one is smaller by exactly one, 0 means nonconsecutive, 1 means the first one is larger by exactly one
 export const GreaterThanConsecutive = {
+    hint: HintFormats.choice([-1, "the first is smaller by one"], [0, "not consecutive"], [1, "the first is larger by one"]),
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value !== 0);
+    },
     logic: {
         getHint(binaries: number[]): number {
             if (binaries[0] === binaries[1] >> 1) {

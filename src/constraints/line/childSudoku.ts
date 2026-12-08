@@ -3,6 +3,7 @@ import { HintValues } from "../../model/types.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormat } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the threshold is the largest binary from fullBinary
@@ -10,6 +11,7 @@ import { SolveType } from "../solveType.js";
 // we add the last sum to the hint and continue adding up again, so a sudoku row (5, 1, 4, 3, 6, 2) with the hint
 // on the right would have a region [2, 6, 3, 4, 1, 5] and a hint 6,4,3,6,2 which would be saved as string like "6 4 3 6 2"
 export const ChildSudoku = {
+    hint: <HintFormat>{kind: "numbersText", count: {min: 1, max: null}},
     logic: {
         getHint(binaries: number[], fullBinary: number): string {
             let threshold = BinaryUtils.getLastBitShift(fullBinary) + 1;

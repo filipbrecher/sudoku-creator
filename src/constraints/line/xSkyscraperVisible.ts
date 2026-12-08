@@ -5,11 +5,13 @@ import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Skyscraper } from "./skyscraper.js";
 
 // this constraint tells you whether x skyscrapers are seen, where x is the first number, 0 tells you it is not true, 1 tells that it is true
 export const XSkyscraperVisible = {
+    hint: HintFormats.yesNo("not seen", "seen"),
     logic: {
         getHint(binaries: number[]): number {
             let highest = -Infinity;

@@ -5,11 +5,16 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Nonconsecutive } from "./nonconsecutive.js";
 
 // with hint, 0 means nonconsecutive, 1 means consecutive
 export const Consecutive = {
+    hint: HintFormats.yesNo("not consecutive", "consecutive"),
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value === 1);
+    },
     logic: {
         getHint(binaries: number[]): number {
             return (binaries[0] << 1 === binaries[1]) || (binaries[1] << 1 === binaries[0]) ? 1 : 0;

@@ -51,6 +51,7 @@ Other commands:
 | `npm run test:update`            | record the current results as the expected ones (`test/golden.json`)    |
 | `npm run test:variant -- killer` | build one variant in many sizes and sets of numbers and list what fails |
 | `npm run test:engine`            | check the engine API (what the engine worker answers)                   |
+| `npm run test:catalog`           | check what the constraints say about themselves (hints, repeats)        |
 
 The tests build every case in `test/cases.js` with a fixed random seed and compare the result with
 `test/golden.json`, so a change that shouldn't change any generated puzzle can be checked. A hash of how the puzzles
@@ -99,6 +100,9 @@ number of tries for a solution (default 1000).
 - **Building.** A `Sudoku` gets its cells (`updateBoardPreset("fullBinary", ...)`) and clues (`addClue`, `addClues`
   with a constraint's `solve`). `Builder.build` then makes a solution and removes numbers and clues while the task
   can still be solved. The strategy levels (`src/engine/levels.ts`) say how hard that solving may be.
+- **Constraints.** Each constraint (registered by name in `src/storage/registry.ts`) says how its hint is written
+  (`hint`, see `src/constraints/hintFormat.ts`) and, if its rule forbids a number twice in its cells, when
+  (`forbidsRepeats`).
 - **Files.** A puzzle file (`src/storage/puzzleFile.ts`) has a puzzle's definition (the grid, its clues and the
   build settings) and optionally its solution and task; `PuzzleFiles.build` builds whatever a file doesn't have yet.
   Files name functions by the stable names in `src/storage/registry.ts`. A recipe runs a generator (a `Puzzles`

@@ -5,6 +5,7 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // 1 means odd, 2 means even
@@ -41,12 +42,16 @@ export const Parity = {
     },
 
     evenOdd: {
+
+        hint: HintFormats.choice([1, "odd"], [2, "even"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return Parity.logic.solve(binaries, hintValues, solveType, true, true);
         },
     },
 
     even: {
+
+        hint: HintFormats.choice([2, "even"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return Parity.logic.solve(binaries, hintValues, solveType, true, false);
         },
@@ -56,6 +61,8 @@ export const Parity = {
     },
 
     odd: {
+
+        hint: HintFormats.choice([1, "odd"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return Parity.logic.solve(binaries, hintValues, solveType, false, true);
         },

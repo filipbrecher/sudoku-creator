@@ -5,10 +5,12 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // first value is not used for solving
 export const StarProduct = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[]): number {
             let product = 1;

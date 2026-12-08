@@ -1,8 +1,10 @@
 import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // no hint
 export const Nonconsecutive = {
+    hint: HintFormats.none,
     logic: {
         solveOneWay(first: number, second: number, digitsRepeat: boolean): number {
             let bitCount = BinaryUtils.countBits32(first);

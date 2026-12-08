@@ -6,10 +6,12 @@ import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint is the sum of all binaries
 export const Killer = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[]): number {
             let sum = 0;

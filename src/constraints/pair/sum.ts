@@ -4,11 +4,13 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - the sum of two numbers
 export const Sum = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[]): number {
             return BinaryUtils.getFirstBitShift(binaries[0]) + BinaryUtils.getFirstBitShift(binaries[1]) + 2;

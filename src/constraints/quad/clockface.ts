@@ -6,11 +6,13 @@ import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { QuadCommon } from "./quadCommon.js";
 
 // 1 means numbers increase in the clockwise direction(white), 2 means they increase in the anti-clockwise direction(black), 0 means neither 1 nor 2
 export const Clockface = {
+    hint: HintFormats.choice([0, "neither"], [1, "white (clockwise)"], [2, "black (anticlockwise)"]),
     logic: {
         getHint(binaries: number[]): number {
             let smallerCount = 0;

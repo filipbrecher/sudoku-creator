@@ -4,9 +4,14 @@ import { Frame } from "../../rendering/frame.js";
 import { Square } from "../../rendering/square.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // numbers must grow from the bulb to the tip of the thermometer
 export const Thermometer = {
+    hint: HintFormats.none,
+    forbidsRepeats(): boolean {
+        return true;
+    },
     logic: {
         // first binary is the bulb
         solve(binaries: number[]): void {

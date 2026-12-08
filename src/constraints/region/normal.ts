@@ -3,6 +3,7 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // "hiddenSingles" only solves hidden singles; the baby and child solver use it (it isn't a level of difficulty)
 export type NormalMode = "nakedSingles" | "hiddenSingles" | "singles" | "doubles" | "triples";
@@ -14,6 +15,11 @@ export const NormalLevels = {
 } as const;
 
 export const Normal = {
+    hint: HintFormats.none,
+    // its cells can only repeat a number if there are more cells than numbers
+    forbidsRepeats(cellCount: number, maxBinary: number): boolean {
+        return cellCount <= BinaryUtils.countBits32(maxBinary);
+    },
     levels: NormalLevels,
 
     logic: {

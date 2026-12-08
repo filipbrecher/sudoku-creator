@@ -5,10 +5,12 @@ import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint tells you that a skyscraper of this height is visible
 export const SkyscraperVisible = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[], determinate: boolean): number[] {
             let visible: number[] = [];

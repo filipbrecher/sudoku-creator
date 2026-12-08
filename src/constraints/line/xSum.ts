@@ -3,10 +3,12 @@ import { SudokuError } from "../../errors.js";
 import { HintValues } from "../../model/types.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint is the sum of the first x numbers, where x is the first number
 export const XSum = {
+    hint: HintFormats.positive,
     logic: {
         getHint(binaries: number[]): number {
             let sum = 0;

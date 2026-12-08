@@ -1,8 +1,10 @@
 import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // no hint - there is at least one odd and one even number in a 2x2 region
 export const Quadro = {
+    hint: HintFormats.none,
     logic: {
         solve(binaries: number[]): void {
             let oddCount = 0;

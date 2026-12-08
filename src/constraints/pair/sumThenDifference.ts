@@ -3,11 +3,13 @@ import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // if the sum of the numbers is not larger than the largest number in fullBinary, then the hint is the sum, otherwise the hint is their difference
 export const SumThenDifference = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[], fullBinary: number): number {
             let lastBit = BinaryUtils.getLastBit(fullBinary);

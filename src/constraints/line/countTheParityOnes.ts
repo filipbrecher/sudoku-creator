@@ -4,6 +4,7 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint is the count of the particular parity
@@ -92,12 +93,16 @@ export const CountTheParityOnes = {
     },
 
     countTheEvenOnes: {
+
+        hint: HintFormats.count,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return CountTheParityOnes.logic.solve(binaries, fullBinary, hintValues, solveType, true);
         },
     },
 
     countTheOddOnes: {
+
+        hint: HintFormats.count,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return CountTheParityOnes.logic.solve(binaries, fullBinary, hintValues, solveType, false);
         },

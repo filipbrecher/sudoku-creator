@@ -1,8 +1,13 @@
 import { ResolvedLevels } from "../../engine/levels.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 
 // no hint - digits aren't the same - antiknight, antiking, etc.
 export const Anti = {
+    hint: HintFormats.none,
+    forbidsRepeats(): boolean {
+        return true;
+    },
     logic: {
         solve(binaries: number[]): void {
             if (BinaryUtils.countBits32(binaries[0]) === 1) {

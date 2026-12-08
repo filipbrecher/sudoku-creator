@@ -3,6 +3,7 @@ import { HintValues } from "../../model/types.js";
 import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Normal } from "./normal.js";
 
@@ -12,6 +13,7 @@ import { Normal } from "./normal.js";
 // mines are the highest N numbers, where n is Math.ceil(BinaryUtils.countBits32(fullBinary) / 3), so 2 for 4x4 and 6x6, 3 for 9x9
 // CAN BE IMPROVED - can use more advanced solving strategies (digitsRepeat isn't used and fullBinary isn't used)
 export const Mines = {
+    hint: HintFormats.yesNo("not true", "true"),
     logic: {
         getHint(binaries: number[], mines: number): number {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;

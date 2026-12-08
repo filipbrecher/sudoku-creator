@@ -7,12 +7,14 @@ import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormat } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint tells you the lengths of all the cycles in the region - it is saved as a string
 // each cycle is defined as follows: the number X on given position points to the next number in the cycle, which
 // is on the Xth position, and so on
 export const XLoopLengths = {
+    hint: <HintFormat>{kind: "numbersText", count: {min: 1, max: null}},
     logic: {
         getHint(binaries: number[]): string {
             let shifts = [];

@@ -4,11 +4,13 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - either the sum or the difference of two numbers
 export const SumOrDifference = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[], determinate: boolean): number[] {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;

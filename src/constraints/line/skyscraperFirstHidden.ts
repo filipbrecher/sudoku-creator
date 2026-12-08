@@ -5,11 +5,13 @@ import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Thermometer } from "./thermometer.js";
 
 // the hint tells you the first hidden skyscraper - 0 means all skyscrapers are visible
 export const SkyscraperFirstHidden = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[]): number {
             let smallerMask = 0;

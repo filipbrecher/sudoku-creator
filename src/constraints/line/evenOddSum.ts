@@ -2,10 +2,12 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { HintValues } from "../../model/types.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // the hint is the sum of all numbers in front of the first number of the opposite parity (to the first number)
 export const EvenOddSum = {
+    hint: HintFormats.count,
     logic: {
         getHint(binaries: number[]): number {
             let sum = 0;

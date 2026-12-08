@@ -5,12 +5,14 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { QuadCommon } from "./quadCommon.js";
 
 // with hint - 0 means all four numbers are either odd or even, 1 means there is exactly one even or one odd number,
 // 2 means that two numbers are odd and two numbers are even
 export const FullOrHalf = {
+    hint: HintFormats.choice([0, "all odd or all even"], [1, "one odd or one even"], [2, "two odd, two even"]),
     logic: {
         getHint(binaries: number[]): number {
             let oddCount = 0;

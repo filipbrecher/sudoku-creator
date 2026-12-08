@@ -1,12 +1,14 @@
 import { ResolvedLevels } from "../../engine/levels.js";
+import { SudokuError } from "../../errors.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { Normal } from "../region/normal.js";
-import { SudokuError } from "../../errors.js";
 
 // region - first number is the number in a grey cell, the second number is the hint, then comes the next row
 // hint - tells at which position is the first number in the next row
 export const Offset = {
+    hint: HintFormats.none,
     logic: {
         solve(binaries: number[], fullBinary: number): void {
             let lowestPossible = BinaryUtils.getFirstBitShift(fullBinary) + 1;

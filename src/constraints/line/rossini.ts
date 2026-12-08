@@ -6,11 +6,13 @@ import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // first free cells in order from the edge, -1 means the cells go in ascending order, 0 means neither -1 nor 1,
 // 1 means the cells go in descending order
 export const Rossini = {
+    hint: HintFormats.choice([-1, "increasing from the edge"], [0, "neither"], [1, "decreasing from the edge"]),
     logic: {
         getHint(binaries: number[]): number {
             let first = binaries[0];

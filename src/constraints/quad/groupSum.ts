@@ -3,10 +3,12 @@ import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
+import { HintFormats } from "../hintFormat.js";
 import { Killer } from "../region/killer.js";
 
 // the hint is the sum of the four cells (Killer's logic)
 export const GroupSum = {
+    hint: HintFormats.positive,
     solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return Killer.logic.solve(binaries, fullBinary, hintValues, solveType, false);
     },

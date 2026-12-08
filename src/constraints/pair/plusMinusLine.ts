@@ -4,6 +4,7 @@ import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { Difference } from "./difference.js";
 import { Sum } from "./sum.js";
@@ -114,6 +115,8 @@ export const PlusMinusLine = {
     },
 
     plusLine: {
+
+        hint: HintFormats.yesNo("not true", "true"),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PlusMinusLine.logic.solve(binaries, hintValues, solveType, false, true);
         },
@@ -123,6 +126,8 @@ export const PlusMinusLine = {
     },
 
     minusLine: {
+
+        hint: HintFormats.yesNo("not true", "true"),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PlusMinusLine.logic.solve(binaries, hintValues, solveType, false, false);
         },

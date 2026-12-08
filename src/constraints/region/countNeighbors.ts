@@ -3,11 +3,13 @@ import { HintValues } from "../../model/types.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
+import { HintFormats } from "../hintFormat.js";
 import { JapaneseArrow } from "../line/japaneseArrow.js";
 
 // the region is a cell and its neighbors (all 8 for the circle, the diagonal ones for the cross); like a japanese
 // arrow, the hint tells whether the cell's number is the count of distinct numbers in its neighbors
 export const CountNeighbors = {
+    hint: HintFormats.yesNo("not true", "true"),
     solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
         return JapaneseArrow.logic.solve(binaries, fullBinary, hintValues, solveType, false);
     },

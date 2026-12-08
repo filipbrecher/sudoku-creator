@@ -3,6 +3,7 @@ import { HintValues } from "../../model/types.js";
 import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint - 0 means the sought after number is not at the Xth position, 1 means it is
@@ -106,6 +107,8 @@ export const PointToSmallestBiggest = {
     },
 
     pointToSmallest: {
+
+        hint: HintFormats.yesNo("not there", "there"),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PointToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, false, true);
         },
@@ -115,6 +118,8 @@ export const PointToSmallestBiggest = {
     },
 
     pointToBiggest: {
+
+        hint: HintFormats.yesNo("not there", "there"),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return PointToSmallestBiggest.logic.solve(binaries, fullBinary, hintValues, solveType, false, false);
         },

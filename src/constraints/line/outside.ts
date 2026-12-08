@@ -5,11 +5,13 @@ import { Frame } from "../../rendering/frame.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormat } from "../hintFormat.js";
 import { Normal } from "../region/normal.js";
 import { SolveType } from "../solveType.js";
 
 // the hint tells you the numbers that appear in the region (3 cells), saved sorted like this: 12, 3, 5 = 30512 or 1, 4 = 104
 export const Outside = {
+    hint: <HintFormat>{kind: "numbers", order: "firstHighest", sorted: true, count: {min: 1, max: 3}},
     logic: {
         getHint(binaries: number[], determinate: boolean): number {
             let numbers = [];

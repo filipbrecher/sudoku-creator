@@ -6,6 +6,7 @@ import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
@@ -140,6 +141,8 @@ export const SquarePrime = {
     },
 
     square: {
+
+        hint: HintFormats.choice([0, "none"], [1, "square"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return SquarePrime.logic.solve(binaries, hintValues, solveType, true, false, false);
         },
@@ -149,6 +152,8 @@ export const SquarePrime = {
     },
 
     prime: {
+
+        hint: HintFormats.choice([0, "none"], [2, "prime"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return SquarePrime.logic.solve(binaries, hintValues, solveType, false, true, false);
         },
@@ -158,6 +163,8 @@ export const SquarePrime = {
     },
 
     squarePrime: {
+
+        hint: HintFormats.choice([0, "none"], [1, "square"], [2, "prime"]),
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return SquarePrime.logic.solve(binaries, hintValues, solveType, true, true, false);
         },

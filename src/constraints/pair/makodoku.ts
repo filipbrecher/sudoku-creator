@@ -5,6 +5,7 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { GraphicUtils } from "../../utils/graphicUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
@@ -12,6 +13,7 @@ import { PairCommon } from "./pairCommon.js";
 // 1 means the sum is smaller than or equal to maxSize and the product is bigger than maxSize,
 // 2 means the product is smaller than or equal to maxSize
 export const Makodoku = {
+    hint: HintFormats.choice([0, "neither is small enough"], [1, "only the sum is small enough"], [2, "the product is small enough"]),
     logic: {
         getHint(binaries: number[], maxSize: number): number {
             let first = BinaryUtils.getFirstBitShift(binaries[0]) + 1;

@@ -2,9 +2,11 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
+import { HintFormats } from "../hintFormat.js";
 
 // the line read forwards and backwards must spell the same
 export const Palindrome = {
+    hint: HintFormats.none,
     logic: {
         solve(binaries: number[]): void {
             let half = Math.ceil(binaries.length / 2);

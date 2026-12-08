@@ -4,11 +4,16 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats, hintsAre } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 import { PairCommon } from "./pairCommon.js";
 
 // with hint - the difference of two numbers - can be zero if digitsRepeat === true
 export const Difference = {
+    hint: HintFormats.count,
+    forbidsRepeats(_cellCount: number, _maxBinary: number, hintValues: (number | string)[] | null): boolean {
+        return hintsAre(hintValues, value => value !== 0);
+    },
     logic: {
         getHint(binaries: number[]): number {
             let first = binaries[0];

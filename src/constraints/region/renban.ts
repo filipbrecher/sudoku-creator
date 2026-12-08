@@ -4,10 +4,15 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { ArrayUtils } from "../../utils/arrayUtils.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { Normal } from "./normal.js";
 
 // numbers must not repeat in regions and if you sort them, they are consecutive
 export const Renban = {
+    hint: HintFormats.none,
+    forbidsRepeats(): boolean {
+        return true;
+    },
     logic: {
         solve(binaries: number[]): void {
             let commonBits = 0;

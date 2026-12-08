@@ -5,11 +5,13 @@ import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint - 1 means that the number below(read from left to right - so 2 and 10 is 210) is the product of the two numbers above
 // 0 means the condition is not valid
 export const ProductInASquare = {
+    hint: HintFormats.yesNo("not true", "true"),
     logic: {
         getHint(binaries: number[]): number {
             let numbers = [];

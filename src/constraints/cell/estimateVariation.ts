@@ -5,6 +5,7 @@ import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint tells you, that the binary is smaller or equal/bigger or equal
@@ -75,12 +76,16 @@ export const EstimateVariation = {
     },
 
     lowerEstimateVariation: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return EstimateVariation.logic.solve(binaries, fullBinary, hintValues, solveType, false);
         },
     },
 
     upperEstimateVariation: {
+
+        hint: HintFormats.positive,
         solve(levels: ResolvedLevels, binaries: number[], fullBinary: number, hintValues: number[] | null, solveType: number): HintValues {
             return EstimateVariation.logic.solve(binaries, fullBinary, hintValues, solveType, true);
         },

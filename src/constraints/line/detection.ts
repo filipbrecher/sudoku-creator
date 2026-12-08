@@ -4,10 +4,12 @@ import { Display } from "../../rendering/display.js";
 import { Frame } from "../../rendering/frame.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
 import { ConstraintCommon } from "../constraintCommon.js";
+import { HintFormats } from "../hintFormat.js";
 import { SolveType } from "../solveType.js";
 
 // hint - 1 means the first number must appear in at least one more cell of the region, 0 means it must not
 export const Detection = {
+    hint: HintFormats.yesNo("the first number is nowhere else", "the first number is somewhere else too"),
     logic: {
         getHint(binaries: number[]): number {
             for (let i = 1; i < binaries.length; i++) {
