@@ -1,3 +1,4 @@
+import { Catalog, catalog } from "../catalog/catalog.js";
 import { SudokuError } from "../errors.js";
 import { Log } from "../log.js";
 import { State } from "../model/state.js";
@@ -17,17 +18,20 @@ import { Solver } from "./solver.js";
 //   candidates: the numbers each cell of the file's task can still be after solving it at the given levels (the
 //     puzzle's own levels if null), null where there is no cell
 //   draw: the scene of the file's task, solution, or solution with the task's clues, at a cell size in px
+//   catalog: what an editor can put into a puzzle (see catalog/catalog.ts)
 export type EngineRequest =
     | {id: number, type: "build", file: PuzzleFile, newTask?: boolean}
     | {id: number, type: "validate", file: PuzzleFile}
     | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null}
-    | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number};
+    | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number}
+    | {id: number, type: "catalog"};
 
 export type EngineResult =
     | {type: "build", file: PuzzleFile, built: boolean}
     | {type: "validate", solutionCount: 0 | 1 | 2, solution: (number | null)[] | null}
     | {type: "candidates", numbers: (number[] | null)[]}
-    | {type: "draw", scene: Scene};
+    | {type: "draw", scene: Scene}
+    | {type: "catalog", catalog: Catalog};
 
 // the log entries of a request (info and warnings), without their data, so they can be sent to the page
 export type EngineLogEntry = {level: string, where: string, message: string, error: {kind: string, message: string} | null};
@@ -79,6 +83,8 @@ export class Engine {
                 Solver.solve(state, request.levels ?? sudoku.levels);
                 return {type: "candidates", numbers: Engine.numbers(state)};
             }
+            case "catalog":
+                return {type: "catalog", catalog: catalog()};
             case "draw": {
                 const sudoku = PuzzleFiles.load(request.file);
                 const has = request.state === "task" ? sudoku.hasTask : request.state === "solution" ? sudoku.hasSolution : sudoku.hasTask && sudoku.hasSolution;
