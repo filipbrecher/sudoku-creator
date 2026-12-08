@@ -51,8 +51,38 @@ check("draw a task", {type: "draw", file: file("thermometer-6x6.json"), state: "
     result => result.scene.items.length > 0 && Math.abs(result.scene.width - 6 * 40) < 4 ? true : `scene ${result.scene.width} wide`);
 check("draw the solution with the task's clues", {type: "draw", file: file("thermometer-6x6.json"), state: "solutionWithTaskClues", cellSize: 30},
     result => result.scene.items.some(item => item.owner.kind === "clue") ? true : "no clues drawn");
+check("write and read a file", {type: "write", file: file("thermometer-6x6.json")},
+    result => {
+        const back = Engine.handle({id: 99, type: "read", text: result.text});
+        return back.result && JSON.stringify(back.result.file) === JSON.stringify(file("thermometer-6x6.json")) ? true : "not the same file";
+    });
+checkError("read a text that isn't a puzzle file", {type: "read", text: "{}"}, "InvalidArgument");
 checkError("validate without a task", {type: "validate", file: file("killer-4x4-definition.json")}, "InvalidArgument");
 checkError("draw a missing solution", {type: "draw", file: file("thermometer-6x6-task.json"), state: "solution", cellSize: 30}, "InvalidArgument");
+
+// a task cell can hold several numbers ("one of these"): written, read, loaded and saved back the same
+{
+    const original = file("thermometer-6x6-task.json");
+    const edited = JSON.parse(JSON.stringify(original));
+    edited.task.numbers[0] = [1, 2];
+    edited.task.numbers[7] = [3, 5, 6];
+    const text = PuzzleFiles.write(edited);
+    const back = PuzzleFiles.read(text);
+    const saved = PuzzleFiles.save(PuzzleFiles.load(back));
+    const same = JSON.stringify(back.task.numbers) === JSON.stringify(edited.task.numbers)
+        && JSON.stringify(saved.task.numbers) === JSON.stringify(edited.task.numbers);
+    // every cell the same list: still a whole list in the text
+    const all = JSON.parse(JSON.stringify(original));
+    all.task.numbers = all.task.numbers.map(() => [1, 2]);
+    const allBack = PuzzleFiles.read(PuzzleFiles.write(all));
+    const allSame = JSON.stringify(allBack.task.numbers) === JSON.stringify(all.task.numbers);
+    if (same && allSame) {
+        console.log("ok    task cells with several numbers");
+    } else {
+        failed++;
+        console.log(`FAIL  task cells with several numbers: ${JSON.stringify(back.task.numbers.slice(0, 8))}`);
+    }
+}
 
 // answers must be plain data, as a worker sends them with postMessage
 const answer = Engine.handle({id: ++id, type: "build", file: file("killer-4x4-definition.json")});

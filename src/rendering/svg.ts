@@ -1,4 +1,4 @@
-import { Paint, Primitive, Rotation, Scene } from "./scene.js";
+import { Owner, Paint, Primitive, Rotation, Scene } from "./scene.js";
 
 // Turns a scene into an SVG document (a string, so it also works without a DOM, e.g. in a worker or in Node).
 export class Svg {
@@ -8,13 +8,16 @@ export class Svg {
     // Courier New (or Liberation Mono, which has the same metrics), as the page centered the old text divs
     public static readonly TEXT_BASELINE = 0.266;
 
-    public static toSvg(scene: Scene): string {
+    // withOwners: every element gets a data-owner attribute ("grid", "cell:12", "clue:3", "display:0"), so a page can
+    // tell what was clicked
+    public static toSvg(scene: Scene, withOwners: boolean = false): string {
         const items = scene.items.map((item, i) => ({item, i}))
             .sort((a, b) => a.item.layer - b.item.layer || a.i - b.i);
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Svg.num(scene.width)}" height="${Svg.num(scene.height)}" `
             + `viewBox="${Svg.num(scene.left)} ${Svg.num(scene.top)} ${Svg.num(scene.width)} ${Svg.num(scene.height)}" font-family='${Svg.FONT_FAMILY}'>`;
         for (const {item} of items) {
-            svg += Svg.primitive(item.primitive);
+            const element = Svg.primitive(item.primitive);
+            svg += withOwners ? element.replace(/^<(\w+)/, `<$1 data-owner="${Svg.owner(item.owner)}"`) : element;
         }
         return svg + "</svg>";
     }
@@ -48,6 +51,10 @@ export class Svg {
                 return `<text${attributes}${Svg.rotation(p.rotation)}>${Svg.escape(p.text)}</text>`;
             }
         }
+    }
+
+    public static owner(owner: Owner): string {
+        return owner.kind === "grid" ? "grid" : owner.kind === "cell" ? `cell:${owner.id}` : `${owner.kind}:${owner.index}`;
     }
 
     private static paint(paint: Paint): string {

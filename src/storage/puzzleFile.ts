@@ -72,7 +72,9 @@ export type PuzzleDefinition = {
 };
 
 export type PuzzleState = {
-    numbers: (number | null)[], // the number of each cell (hint cells included); null where there is no cell or it's empty
+    // the number of each cell (hint cells included); null where there is no cell or it's empty. In a task, a cell can
+    // also hold a list: its number is one of these.
+    numbers: (number | number[] | null)[],
     clues: boolean[], // which clues are there
     hints: HintValues[], // the hint of each clue that is there and has a hint not saved in the board, otherwise null
 };
@@ -332,7 +334,7 @@ export class PuzzleFiles {
         for (const part of ["solution", "task"]) {
             if (compact[part] !== undefined) {
                 for (const key of Object.keys(compact[part])) {
-                    compact[part][key] = compactList(compact[part][key]);
+                    compact[part][key] = compactList(compact[part][key], key === "numbers" ? "maybe" : key === "hints");
                 }
             }
         }
@@ -364,7 +366,7 @@ export class PuzzleFiles {
         for (const part of ["solution", "task"]) {
             const state = full[part];
             if (state !== undefined) {
-                state.numbers = expandList(state.numbers, cellCount, false, part + ".numbers");
+                state.numbers = expandList(state.numbers, cellCount, "maybe", part + ".numbers");
                 state.clues = expandList(state.clues, clueCount, false, part + ".clues");
                 state.hints = expandList(state.hints, clueCount, true, part + ".hints");
             }
@@ -383,7 +385,10 @@ export class PuzzleFiles {
                 return null;
             }
             if ( !BinaryUtils.has1Bit32(binary)) {
-                throw new SudokuError("Internal", "PuzzleFiles.saveState", `Cell ${i} has more than one number in a ${isTask ? "task" : "solution"}.`);
+                if (isTask && binary !== 0) {
+                    return BinaryUtils.binary32ToNumbers(binary);
+                }
+                throw new SudokuError("Internal", "PuzzleFiles.saveState", `Cell ${i} has more than one number in a solution, or none.`);
             }
             return BinaryUtils.binary32ToNumbers(binary)[0];
         });
@@ -412,7 +417,7 @@ export class PuzzleFiles {
             if (full === null) {
                 return null;
             }
-            return number === null ? full : BinaryUtils.numberToBinary32(number);
+            return number === null ? full : Array.isArray(number) ? BinaryUtils.numbersToBinary32(number) : BinaryUtils.numberToBinary32(number);
         });
         const hints = sudoku.clues.map((clue, i) => saved.clues[i] && clue.hasHint ? new Hint(clue.hintIsSavedInBoard, saved.hints[i]) : null);
         return new State(sudoku, board, [...saved.clues], hints);
@@ -426,14 +431,22 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 // a list whose entries are all the same becomes that entry
-function compactList(list: unknown[]): unknown {
-    return list.length > 0 && list.every(entry => same(entry, list[0])) ? list[0] : list;
+// a list as written: a single value if every entry is the same. When an entry may or may not be a list
+// (entryIsList "maybe", e.g. the numbers of a task), a list of the same lists stays whole, so that read can tell them
+// apart.
+function compactList(list: unknown[], entryIsList: boolean | "maybe" = false): unknown {
+    if (list.length === 0 || !list.every(entry => same(entry, list[0])) || (entryIsList === "maybe" && Array.isArray(list[0]))) {
+        return list;
+    }
+    return list[0];
 }
 
 // the list of count entries that value stands for: the list itself, or one value for every entry. When an entry can
-// itself be a list (entryIsList), the value is the whole list only if its entries are lists or null.
-function expandList(value: unknown, count: number, entryIsList: boolean, what: string): unknown[] {
-    const isWholeList = Array.isArray(value) && ( !entryIsList || value.every(entry => entry === null || Array.isArray(entry)));
+// itself be a list (entryIsList), the value is the whole list only if its entries are lists or null; when it may or
+// may not be one ("maybe"), only if it has count entries.
+function expandList(value: unknown, count: number, entryIsList: boolean | "maybe", what: string): unknown[] {
+    const isWholeList = Array.isArray(value) && (entryIsList === "maybe" ? value.length === count
+        : !entryIsList || value.every(entry => entry === null || Array.isArray(entry)));
     if ( !isWholeList) {
         return Array.from({length: count}, () => JSON.parse(JSON.stringify(value)));
     }
