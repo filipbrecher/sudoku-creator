@@ -27,7 +27,8 @@ export type ShownState = "task" | "solution" | "solutionWithTaskClues";
 
 type CheckResult = {version: number, count: number, atLeast: boolean, solution: (number | null)[] | null, solutions: (number | null)[][], leftOut: number};
 type CandidatesResult = {version: number, numbers: (number[] | null)[], leftOut: number};
-type Job = {kind: "check" | "candidates" | "build", label: string, auto: boolean, version: number, run: () => Promise<void>};
+// a job: run gets a function to change the label the job shows while it runs
+type Job = {kind: "check" | "candidates" | "build" | "generate", label: string, auto: boolean, version: number, run: (progress: (label: string) => void) => Promise<void>};
 
 const OPTIONS_KEY = "sudokuEditorSolve";
 // what can't be used while a build's preview is shown (only keeping, discarding, building again and what the board
@@ -220,7 +221,7 @@ export class SolveBar {
         }
         // what waits for an older version is dropped; a check or candidates for one is stopped
         this.queue = this.queue.filter(job => !job.auto || job.version === version);
-        if (this.running !== null && this.running.kind !== "build" && this.running.version !== version) {
+        if (this.running !== null && (this.running.kind === "check" || this.running.kind === "candidates") && this.running.version !== version) {
             this.engine.cancelSlow();
         }
         clearTimeout(this.autoTimer);
@@ -258,7 +259,12 @@ export class SolveBar {
         this.timer = window.setInterval(() => this.renderRunning(), 100);
         this.render();
         try {
-            await job.run();
+            await job.run(label => {
+                if (this.running !== null) {
+                    this.running.label = label;
+                    this.renderRunning();
+                }
+            });
         } catch (error) {
             if ( !(error instanceof EngineError && error.kind === "Cancelled")) {
                 this.host.setStatus(`${job.label} failed: ${error instanceof Error ? error.message : error}`, true);
@@ -269,6 +275,15 @@ export class SolveBar {
         this.render();
         this.host.refresh();
         this.pump();
+    }
+
+    // another part of the editor's job (generating): one at a time with the others, shown and cancelled the same way
+    public queueTask(label: string, run: (progress: (label: string) => void) => Promise<void>): void {
+        this.queueJob({kind: "generate", label, auto: false, version: this.host.version, run});
+    }
+
+    public get busy(): boolean {
+        return this.running !== null || this.queue.length > 0;
     }
 
     private cancel(): void {

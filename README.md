@@ -102,10 +102,14 @@ browser until it is saved.
   still be zoomed and moved, and the selection comes back after it). Keep puts its solution and task into the puzzle (replacing a hand-made
   task, after asking), Build again tries again, Discard drops it. Build settings: the levels, the required levels, how
   many givens, and the tries. A long job shows its time and can be cancelled.
+- Generate mode runs a generator: pick one, fill in its arguments (the form comes from its description in
+  `src/catalog/generators.ts`; Example arguments takes them from `data/collections`, From the open puzzle from
+  its recipe), and run it once or several times. Each result can be looked at on the board, opened in the editor (it
+  keeps its recipe), saved, or dropped; a run that made no puzzle is reported. Results are kept until the page is left.
 - The wheel zooms around the pointer, so does Ctrl + middle button and dragging up or down; the middle button and
   dragging moves the board. Fit shows the whole board again. The side panels get wider or narrower by dragging their
   inner edge (a double click there gives the usual width); their widths are kept.
-- Tab switches between Board and Clues, Ctrl+Z and Ctrl+Y undo and redo.
+- Tab goes to the next mode (Shift + Tab: the one before), Ctrl+Z and Ctrl+Y undo and redo.
 
 The page only talks to the engine through workers (`src/editor/engineClient.ts`): a quick one draws the board and
 reads and writes files, a slow one builds and solves (one job at a time, see `src/editor/solveBar.ts`).
@@ -196,8 +200,9 @@ reads and writes files, a slow one builds and solves (one job at a time, see `sr
   grid). `Svg.toSvg` turns a scene into SVG. Grid and cage lines keep their width in px whatever the cell size, so a
   puzzle is drawn again for another size rather than scaled.
 - **The engine API.** `Engine.handle` (`src/engine/engine.ts`) answers requests about puzzle files: build, validate
-  (how many solutions a task has, and some of them if there are several), candidates (what solving at some levels leaves) and draw (a scene). In the
-  browser it runs as a worker (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or solves.
+  (how many solutions a task has, and some of them if there are several), candidates (what solving at some levels
+  leaves), generate (run a recipe) and draw (a scene). In the browser it runs as a worker
+  (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or solves.
 - **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
 - **Errors and the log.** Errors are `SudokuError`s with a kind (`InvalidArgument`, `Unsupported`, `Require`,
   `Internal`). What happens while building goes to `Log`: only warnings are printed to the console; in the browser

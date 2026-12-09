@@ -1,0 +1,590 @@
+import type { Catalog } from "../catalog/catalog.js";
+import { checkArgs, KnownNames, Param } from "../catalog/generators.js";
+import { Svg } from "../rendering/svg.js";
+import type { PuzzleFile } from "../storage/puzzleFile.js";
+import type { Recipe } from "../storage/recipe.js";
+import type { EngineClient } from "./engineClient.js";
+import type { ShownState } from "./solveBar.js";
+
+// Generate mode of the editor: runs a generator (a recipe: the generator and its arguments) one or more times and
+// shows what it made. The arguments are filled in a form made from the generator's description in the catalog
+// (catalog/generators.ts); a result is looked at on the board, opened in the editor, saved, or dropped. Results are
+// kept until the page is left. A run that makes no puzzle is reported.
+
+export interface GenerateHost {
+    readonly openFile: PuzzleFile; // the puzzle open in the editor
+    open(file: PuzzleFile): void; // opens a result in the editor (asks first if the open one isn't saved)
+    save(file: PuzzleFile, name: string): Promise<void>;
+    queueTask(label: string, run: (progress: (label: string) => void) => Promise<void>): void;
+    setStatus(text: string, error?: boolean): void;
+    redraw(): void;
+}
+
+type Result = {number: number, recipe: Recipe, label: string, seconds: number, file: PuzzleFile | null, thumbnail: string | null};
+
+// where example arguments come from: the first recipe of a generator in the example collections, otherwise in the
+// batches and tournament rounds (a file that isn't there is skipped)
+const EXAMPLES = [
+    ...["basic", "consecutive", "figural", "killer", "mashup", "nonconsecutive", "nonstandard", "normal", "palindrome", "renban",
+        "samurai", "skyscraper", "testing", "xSkyscraperVisible"].map(name => `examples/${name}`),
+    ...["all", "antiVariants", "forMisa", "fourConnected", "japaneseArrows", "regionAndLineSmall66", "small66", "smallXLoopLengths",
+        "variants"].map(name => `batches/${name}`),
+    ...["turnaj1-roundFive", "turnaj1-roundFour", "turnaj1-roundOne", "turnaj1-sprint", "turnaj1-variantRound", "turnaj2-roundFive",
+        "turnaj2-roundFour", "turnaj2-roundOne", "turnaj2-roundThree", "turnaj2-roundTwo", "turnaj3-roundFive", "turnaj3-roundFour",
+        "turnaj3-roundOne", "turnaj3-roundThree", "turnaj3-roundTwo", "turnaj4-roundTwo"].map(name => `tournaments/${name}`),
+];
+const THUMBNAIL_CELL = 14;
+
+const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
+
+export class GenerateMode {
+    private catalog: Catalog | null = null;
+    private generator = "";
+    private fields: Field[] = [];
+    private examples: Map<string, unknown[]> | null = null;
+    private results: Result[] = [];
+    private selected: Result | null = null;
+    private shown: ShownState = "task";
+    private runCount = 0;
+
+    constructor(private readonly host: GenerateHost, private readonly engine: EngineClient) {
+        $<HTMLSelectElement>("generator").onchange = event => this.pick((<HTMLSelectElement>event.target).value, null);
+        $("genExample").onclick = () => this.fillExample();
+        $("genExample").title = "The arguments of an example (from data/collections)";
+        $("genFromPuzzle").onclick = () => this.fillFromRecipe(this.host.openFile.recipe ?? null);
+        $("genRun").onclick = () => this.run();
+        $<HTMLSelectElement>("genShown").onchange = event => {
+            this.shown = <ShownState>(<HTMLSelectElement>event.target).value;
+            this.host.redraw();
+        };
+        $("genOpen").onclick = () => this.selected?.file && this.host.open(this.selected.file);
+        $("genSave").onclick = () => this.selected?.file && this.host.save(this.selected.file, `${this.selected.label}-${this.selected.number}`);
+        $("genUseRecipe").onclick = () => this.selected && this.fillFromRecipe(this.selected.recipe);
+        $("genDrop").onclick = () => this.drop();
+    }
+
+    public setCatalog(catalog: Catalog): void {
+        this.catalog = catalog;
+        const select = $<HTMLSelectElement>("generator");
+        select.textContent = "";
+        const groups = new Map<string, HTMLOptGroupElement>();
+        for (const generator of catalog.generators) {
+            const prefix = generator.name.indexOf(".") === -1 ? "general" : generator.name.slice(0, generator.name.indexOf("."));
+            if ( !groups.has(prefix)) {
+                const group = document.createElement("optgroup");
+                group.label = prefix;
+                groups.set(prefix, group);
+                select.append(group);
+            }
+            groups.get(prefix)!.append(option(generator.name, generator.label));
+        }
+        this.pick(catalog.generators.find(generator => generator.name === "basic")?.name ?? catalog.generators[0].name, null);
+    }
+
+    // entering the mode: the examples are read once
+    public async entered(): Promise<void> {
+        $<HTMLButtonElement>("genFromPuzzle").disabled = this.host.openFile.recipe === undefined;
+        if (this.examples !== null) {
+            return;
+        }
+        this.examples = new Map();
+        const collections = await Promise.all(EXAMPLES.map(async name => {
+            try {
+                return await (await fetch(`data/collections/${name}.json`)).json();
+            } catch (error) {
+                return null; // no examples from this one
+            }
+        }));
+        for (const collection of collections) {
+            for (const entry of collection?.puzzles ?? []) {
+                if (entry.recipe && !this.examples.has(entry.recipe.generator)) {
+                    this.examples.set(entry.recipe.generator, entry.recipe.args);
+                }
+            }
+        }
+        this.updateExample();
+    }
+
+    // WHAT THE BOARD SHOWS
+
+    // the result to draw (null: nothing to draw)
+    public shownFile(): PuzzleFile | null {
+        return this.selected?.file ?? null;
+    }
+
+    public shownState(): ShownState {
+        return this.selected?.file?.solution === undefined ? "task" : this.shown;
+    }
+
+    // THE FORM
+
+    private pick(name: string, args: unknown[] | null): void {
+        const generator = this.catalog?.generators.find(generator => generator.name === name);
+        if (generator === undefined) {
+            return;
+        }
+        this.generator = name;
+        $<HTMLSelectElement>("generator").value = name;
+        $("genName").textContent = name;
+        const form = $("genForm");
+        form.textContent = "";
+        this.fields = generator.params.map(param => makeField(param, this.catalog!, true));
+        this.fields.forEach(field => form.append(field.element));
+        $("genProblems").textContent = "";
+        const example = this.examples?.get(name);
+        if (args !== null) {
+            this.setArgs(args);
+        } else if (example !== undefined) {
+            this.setArgs(example);
+        }
+        this.updateExample();
+    }
+
+    private updateExample(): void {
+        $<HTMLButtonElement>("genExample").disabled = this.examples?.get(this.generator) === undefined;
+    }
+
+    private setArgs(args: unknown[]): void {
+        this.fields.forEach((field, i) => field.set(i < args.length ? args[i] : undefined));
+    }
+
+    private fillExample(): void {
+        const example = this.examples?.get(this.generator);
+        if (example !== undefined) {
+            this.setArgs(example);
+            $("genProblems").textContent = "";
+        }
+    }
+
+    private fillFromRecipe(recipe: Recipe | null): void {
+        if (recipe === null) {
+            this.host.setStatus("The open puzzle has no recipe.", true);
+            return;
+        }
+        this.pick(recipe.generator, recipe.args);
+    }
+
+    // the arguments of the form, or what is wrong with them
+    private args(): {args: unknown[]} | {problems: string[]} {
+        const values = this.fields.map(field => field.get());
+        const problems: string[] = [];
+        for (const value of values) {
+            if (typeof value === "object" && value !== null && "error" in value) {
+                problems.push((<{error: string}>value).error);
+            }
+        }
+        if (problems.length > 0) {
+            return {problems};
+        }
+        const args = <unknown[]>values;
+        // positional: an argument left out (its default) can only be at the end
+        while (args.length > 0 && args[args.length - 1] === undefined) {
+            args.pop();
+        }
+        const gap = args.indexOf(undefined);
+        if (gap !== -1) {
+            return {problems: [`${this.fields[gap].param.name} must be set, as an argument after it is set`]};
+        }
+        const generator = this.catalog!.generators.find(generator => generator.name === this.generator)!;
+        const found = checkArgs({label: generator.label, params: generator.params}, args, knownNames(this.catalog!));
+        return found.length > 0 ? {problems: found} : {args};
+    }
+
+    // RUNNING
+
+    private run(): void {
+        const result = this.args();
+        if ("problems" in result) {
+            $("genProblems").textContent = result.problems.join(". ") + ".";
+            return;
+        }
+        $("genProblems").textContent = "";
+        const count = Math.max(1, Math.min(100, Math.round(Number($<HTMLInputElement>("genCount").value)) || 1));
+        const recipe: Recipe = {generator: this.generator, args: result.args};
+        const label = this.catalog!.generators.find(generator => generator.name === this.generator)!.label;
+        this.host.queueTask(`Generating (${label})`, async progress => {
+            let failed = 0;
+            for (let i = 0; i < count; i++) {
+                progress(`Generating ${label}` + (count > 1 ? `, ${i + 1} of ${count}` : ""));
+                const start = performance.now();
+                const answer = await this.engine.ask({type: "generate", recipe: JSON.parse(JSON.stringify(recipe))});
+                const seconds = (performance.now() - start) / 1000;
+                const entry: Result = {number: ++this.runCount, recipe, label, seconds, file: answer.file, thumbnail: null};
+                if (answer.file === null) {
+                    failed++;
+                } else {
+                    entry.thumbnail = await this.thumbnail(answer.file);
+                }
+                this.results.unshift(entry);
+                if (this.selected === null && entry.file !== null) {
+                    this.select(entry);
+                }
+                this.renderResults();
+            }
+            this.host.setStatus(failed === 0 ? `Generated ${count} ${count === 1 ? "puzzle" : "puzzles"}.`
+                : `Generated ${count - failed} of ${count}: ${failed} ${failed === 1 ? "run" : "runs"} made no puzzle.`, failed > 0);
+        });
+    }
+
+    private async thumbnail(file: PuzzleFile): Promise<string | null> {
+        try {
+            const drawn = await this.engine.ask({type: "draw", file, state: "task", cellSize: THUMBNAIL_CELL});
+            return Svg.toSvg(drawn.scene);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    // THE RESULTS
+
+    private select(result: Result | null): void {
+        this.selected = result;
+        this.renderResults();
+        this.host.redraw();
+    }
+
+    private drop(): void {
+        if (this.selected === null) {
+            return;
+        }
+        this.results = this.results.filter(result => result !== this.selected);
+        this.select(this.results.find(result => result.file !== null) ?? null);
+    }
+
+    public renderResults(): void {
+        const list = $("genResults");
+        list.textContent = "";
+        if (this.results.length === 0) {
+            list.append(help("Nothing generated yet. Results are kept until the page is left."));
+        }
+        for (const result of this.results) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "gen-card" + (result === this.selected ? " on" : "") + (result.file === null ? " failed" : "");
+            const picture = document.createElement("span");
+            picture.className = "gen-thumb";
+            if (result.thumbnail !== null) {
+                picture.innerHTML = result.thumbnail;
+            } else {
+                picture.textContent = result.file === null ? "no puzzle" : "";
+            }
+            const caption = document.createElement("span");
+            caption.className = "gen-caption";
+            caption.textContent = `${result.number}. ${result.label}, ${result.seconds.toFixed(1)} s`;
+            card.append(picture, caption);
+            card.disabled = result.file === null;
+            card.onclick = () => this.select(result === this.selected ? null : result);
+            list.append(card);
+        }
+        const selected = this.selected;
+        $("genSelected").hidden = selected === null;
+        const shown = $<HTMLSelectElement>("genShown");
+        shown.value = this.shown;
+        shown.disabled = selected?.file?.solution === undefined;
+    }
+}
+
+// THE FIELDS OF THE FORM
+
+type Field = {
+    param: Param;
+    element: HTMLElement;
+    get(): unknown; // undefined: left out (the default); {error}: what is wrong
+    set(value: unknown): void; // undefined: the default
+};
+
+// a field for a parameter; top: an argument of the generator (otherwise a field of an object)
+function makeField(param: Param, catalog: Catalog, top: boolean): Field {
+    const wrap = document.createElement(param.type === "object" ? "fieldset" : "div");
+    wrap.className = "gen-field";
+    const head = document.createElement(param.type === "object" ? "legend" : "div");
+    head.className = "gen-head";
+    const name = document.createElement("span");
+    name.textContent = param.name;
+    head.append(name);
+    wrap.append(head);
+
+    const inner = makeInput(param, catalog);
+    const defaultBox = param.optional ? box("default") : null;
+    const chooseBox = param.nullable ? box(top ? "the generator chooses" : "none") : null;
+    for (const option of [defaultBox, chooseBox]) {
+        if (option !== null) {
+            head.append(option.label);
+        }
+    }
+    wrap.append(inner.element);
+    const update = () => {
+        const off = (defaultBox?.input.checked ?? false) || (chooseBox?.input.checked ?? false);
+        inner.element.classList.toggle("off", off);
+        inner.element.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>("input, select, textarea, button")
+            .forEach(control => control.disabled = off);
+    };
+    defaultBox?.input.addEventListener("change", () => {
+        if (defaultBox.input.checked && chooseBox) {
+            chooseBox.input.checked = false;
+        }
+        update();
+    });
+    chooseBox?.input.addEventListener("change", () => {
+        if (chooseBox.input.checked && defaultBox) {
+            defaultBox.input.checked = false;
+        }
+        update();
+    });
+    const field: Field = {
+        param,
+        element: wrap,
+        get() {
+            if (defaultBox?.input.checked) {
+                return undefined;
+            }
+            if (chooseBox?.input.checked) {
+                return null;
+            }
+            return inner.get();
+        },
+        set(value) {
+            if (defaultBox) {
+                defaultBox.input.checked = value === undefined;
+            }
+            if (chooseBox) {
+                chooseBox.input.checked = value === null;
+            }
+            if (value !== undefined && value !== null) {
+                inner.set(value);
+            }
+            update();
+        },
+    };
+    field.set(param.optional ? undefined : param.nullable ? null : undefined);
+    return field;
+}
+
+type Input = {element: HTMLElement, get(): unknown, set(value: unknown): void};
+
+function makeInput(param: Param, catalog: Catalog): Input {
+    const error = (text: string) => ({error: `${param.name}: ${text}`});
+    switch (param.type) {
+        case "integer": {
+            if (param.values !== undefined) {
+                const select = selectOf(param.values.map(value => [String(value), String(value)]));
+                return {element: select, get: () => Number(select.value), set: value => select.value = String(value)};
+            }
+            const input = document.createElement("input");
+            input.type = "number";
+            input.step = "1";
+            if (param.min !== undefined) {
+                input.min = String(param.min);
+            }
+            if (param.max !== undefined) {
+                input.max = String(param.max);
+            }
+            input.value = String(param.min ?? 1);
+            return {element: input, get: () => input.value.trim() === "" ? error("missing") : Number(input.value), set: value => input.value = String(value)};
+        }
+        case "boolean": {
+            const {label, input} = box("yes");
+            return {element: label, get: () => input.checked, set: value => input.checked = value === true};
+        }
+        case "text": {
+            if (param.values !== undefined) {
+                const select = selectOf(param.values.map(value => [value, value]));
+                return {element: select, get: () => select.value, set: value => select.value = String(value)};
+            }
+            const input = document.createElement("input");
+            input.type = "text";
+            return {element: input, get: () => input.value, set: value => input.value = String(value)};
+        }
+        case "variant": {
+            const variants = catalog.variants.filter(variant => param.placement === null || variant.placement === param.placement);
+            const select = selectOf([...(param.allowNone ? [["none", "none"]] : []), ...variants.map(variant => [variant.name, `${variant.label} (${variant.name})`])]);
+            return {element: select, get: () => select.value, set: value => select.value = String(value)};
+        }
+        case "variants":
+            return variantList(catalog);
+        case "solveName": {
+            const select = selectOf(catalog.solves.map(solve => [solve, solve]));
+            return {element: select, get: () => select.value, set: value => select.value = String(value)};
+        }
+        case "displayName": {
+            const select = selectOf(catalog.displays.map(display => [display.name, display.name]));
+            return {element: select, get: () => select.value, set: value => select.value = String(value)};
+        }
+        case "numbers":
+        case "binary": {
+            // "6" (the numbers 1 to 6) or "1 2 3 5"; a binary as its numbers
+            const input = document.createElement("input");
+            input.type = "text";
+            input.placeholder = param.type === "numbers" ? "6, or 1 2 3 5" : "1 2 3 5";
+            return {
+                element: input,
+                get: () => {
+                    const numbers = input.value.trim().split(/[\s,]+/).filter(word => word !== "").map(Number);
+                    if (numbers.length === 0 || numbers.some(number => !Number.isInteger(number) || number < 1 || number > 31)) {
+                        return error("whole numbers from 1 to 31");
+                    }
+                    if (param.type === "binary") {
+                        return numbers.reduce((bits, number) => bits | (1 << (number - 1)), 0) >>> 0;
+                    }
+                    return numbers.length === 1 ? numbers[0] : numbers;
+                },
+                set: value => {
+                    if (param.type === "binary" && typeof value === "number") {
+                        input.value = Array.from({length: 31}, (_, i) => i + 1).filter(number => (value >>> (number - 1)) & 1).join(" ");
+                    } else {
+                        input.value = Array.isArray(value) ? value.join(" ") : String(value);
+                    }
+                },
+            };
+        }
+        case "levels": {
+            const element = document.createElement("div");
+            element.className = "g2";
+            const selects = catalog.levels.map(axis => {
+                const select = selectOf([["", `${axis.axis}: usual`], ...axis.order.map(level => [level, `${axis.axis}: ${level}`])]);
+                element.append(select);
+                return {axis: axis.axis, select};
+            });
+            return {
+                element,
+                get: () => {
+                    const levels: Record<string, string> = {};
+                    selects.forEach(({axis, select}) => select.value !== "" && (levels[axis] = select.value));
+                    return levels;
+                },
+                set: value => selects.forEach(({axis, select}) => select.value = (<Record<string, string>>value)[axis] ?? ""),
+            };
+        }
+        case "givens": {
+            // a maximum, or {min, max}
+            const element = document.createElement("div");
+            element.className = "inl";
+            const min = document.createElement("input");
+            const max = document.createElement("input");
+            [min, max].forEach((input, i) => {
+                input.type = "number";
+                input.min = "0";
+                input.placeholder = i === 0 ? "at least" : "at most";
+            });
+            element.append(min, max);
+            const read = (input: HTMLInputElement) => input.value.trim() === "" ? null : Number(input.value);
+            return {
+                element,
+                get: () => ({min: read(min), max: read(max)}),
+                set: value => {
+                    const givens = typeof value === "number" ? {min: null, max: value} : <{min: number | null, max: number | null}>value;
+                    min.value = givens.min === null || givens.min === undefined ? "" : String(givens.min);
+                    max.value = givens.max === null || givens.max === undefined ? "" : String(givens.max);
+                },
+            };
+        }
+        case "object": {
+            const element = document.createElement("div");
+            const fields = param.fields.map(field => makeField(field, catalog, false));
+            fields.forEach(field => element.append(field.element));
+            return {
+                element,
+                get: () => {
+                    const object: Record<string, unknown> = {};
+                    for (const field of fields) {
+                        const value = field.get();
+                        if (typeof value === "object" && value !== null && "error" in value) {
+                            return value;
+                        }
+                        if (value !== undefined) {
+                            object[field.param.name] = value;
+                        }
+                    }
+                    return object;
+                },
+                set: value => fields.forEach(field => field.set((<Record<string, unknown>>value)[field.param.name])),
+            };
+        }
+        case "cellValues":
+        case "cellLists":
+        case "levelsList": {
+            // rare and long: as JSON
+            const input = document.createElement("textarea");
+            input.rows = 3;
+            input.placeholder = "JSON";
+            return {
+                element: input,
+                get: () => {
+                    try {
+                        return JSON.parse(input.value);
+                    } catch (thrown) {
+                        return error("not JSON");
+                    }
+                },
+                set: value => input.value = JSON.stringify(value),
+            };
+        }
+    }
+}
+
+// a list of variants: one select per variant, with buttons to add and remove
+function variantList(catalog: Catalog): Input {
+    const element = document.createElement("div");
+    const rows = document.createElement("div");
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "ghost small";
+    add.textContent = "Add a variant";
+    element.append(rows, add);
+    const addRow = (value: string) => {
+        const row = document.createElement("div");
+        row.className = "inl gen-row";
+        const select = selectOf(catalog.variants.map(variant => [variant.name, `${variant.label} (${variant.name})`]));
+        select.value = value;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "ghost small";
+        remove.textContent = "×";
+        remove.title = "Remove";
+        remove.onclick = () => row.remove();
+        row.append(select, remove);
+        rows.append(row);
+    };
+    add.onclick = () => addRow(catalog.variants[0].name);
+    return {
+        element,
+        get: () => [...rows.querySelectorAll("select")].map(select => select.value),
+        set: value => {
+            rows.textContent = "";
+            (Array.isArray(value) ? value : [value]).forEach(name => addRow(String(name)));
+        },
+    };
+}
+
+function knownNames(catalog: Catalog): KnownNames {
+    return {variants: catalog.variants, solves: catalog.solves, displays: catalog.displays.map(display => display.name)};
+}
+
+function selectOf(options: string[][]): HTMLSelectElement {
+    const select = document.createElement("select");
+    options.forEach(([value, text]) => select.append(option(value, text)));
+    return select;
+}
+
+function option(value: string, text: string): HTMLOptionElement {
+    const element = document.createElement("option");
+    element.value = value;
+    element.textContent = text;
+    return element;
+}
+
+function box(text: string): {label: HTMLLabelElement, input: HTMLInputElement} {
+    const label = document.createElement("label");
+    label.className = "chk";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    label.append(input, text);
+    return {label, input};
+}
+
+function help(text: string): HTMLElement {
+    const element = document.createElement("p");
+    element.className = "help";
+    element.textContent = text;
+    return element;
+}

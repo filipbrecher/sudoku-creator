@@ -2,6 +2,7 @@ import { Svg } from "../rendering/svg.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import { Board, OverlayMark } from "./board.js";
 import { ClueMode } from "./clueMode.js";
+import { GenerateMode } from "./generateMode.js";
 import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { History } from "./history.js";
@@ -10,13 +11,14 @@ import { BoardView, resizablePanels } from "./view.js";
 import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
-// settings), Clues mode the clues (see clueMode.ts). The puzzle is a puzzle file, changed through History; the engine
+// settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts). The puzzle is a puzzle file, changed through History; the engine
 // runs in workers (EngineClient) and draws the board.
 //
 // A built solution (and the task built from it) fits the rules it was built for: changing the rules removes both,
 // changing the task by hand removes the solution (after asking, see edit).
 
-type Mode = "board" | "clues";
+type Mode = "board" | "clues" | "generate";
+const MODES: Mode[] = ["board", "clues", "generate"];
 type Tool = "cells" | NumberTool | "builder";
 
 const TEMPLATES = [
@@ -45,6 +47,7 @@ class Editor {
     private readonly clues: ClueMode;
     private readonly view: BoardView;
     private readonly solve: SolveBar;
+    private readonly generate: GenerateMode;
     private version = 0; // goes up with every change of the file
     private mode: Mode = "board";
     private tool: Tool = "givens";
@@ -95,10 +98,26 @@ class Editor {
             redraw: () => this.scheduleDraw(),
             refresh: () => this.updateOverlay(),
         }, engine);
+        this.generate = new GenerateMode({
+            get openFile() {
+                return editor.file;
+            },
+            open: file => {
+                if (this.startOver(file, false)) {
+                    this.setMode("board");
+                    this.setStatus("Opened the generated puzzle.");
+                }
+            },
+            save: async (file, name) => void await this.saveFile(file, name),
+            queueTask: (label, run) => this.solve.queueTask(label, run),
+            setStatus: (text, error) => this.setStatus(text, error),
+            redraw: () => this.scheduleDraw(),
+        }, engine);
         this.engine.ask({type: "catalog"})
             .then(result => {
                 this.clues.setCatalog(result.catalog);
                 this.solve.setCatalog(result.catalog);
+                this.generate.setCatalog(result.catalog);
             })
             .catch(error => this.setStatus(`The clue types can't be loaded: ${message(error)}`, true));
         this.history.onChange(() => this.changed());
@@ -242,6 +261,19 @@ class Editor {
         $("boardTools").hidden = mode !== "board";
         $("clueTools").hidden = mode !== "clues";
         $("clueSide").hidden = mode !== "clues";
+        $("generateTools").hidden = mode !== "generate";
+        $("generateSide").hidden = mode !== "generate";
+        $("boardSide").hidden = mode === "generate";
+        // Generate mode shows its results on the board, not the puzzle (the selection comes back after it)
+        const generating = mode === "generate";
+        if (document.body.classList.contains("generating") !== generating) {
+            document.body.classList.toggle("generating", generating);
+            this.scheduleDraw();
+        }
+        if (generating) {
+            this.generate.entered();
+            this.generate.renderResults();
+        }
         this.select(this.selection.filter(id => this.cellsTool || isCell(this.file, id)));
     }
 
@@ -313,15 +345,23 @@ class Editor {
     }
 
     private async draw(): Promise<void> {
-        const file = this.file;
+        const generating = this.mode === "generate";
+        const result = generating ? this.generate.shownFile() : null;
+        $("genEmpty").hidden = !generating || result !== null;
+        $("board").hidden = generating && result === null;
+        if (generating && result === null) {
+            return;
+        }
+        const file = result ?? this.file;
         const main = $("main");
         const {height, width} = file.definition;
         const fitCell = Math.max(20, Math.min(72, Math.floor(Math.min((main.clientWidth - 40) / (width + 2), (main.clientHeight - 40) / (height + 2)))));
         const cellSize = this.view.cellSize(fitCell);
         const count = ++this.drawCount;
         try {
-            const shown = this.solve.shownFile(file);
-            const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state: this.solve.shownState(file), cellSize});
+            const shown = generating ? file : this.solve.shownFile(file);
+            const state = generating ? this.generate.shownState() : this.solve.shownState(file);
+            const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state, cellSize});
             if (count !== this.drawCount) {
                 return; // a newer drawing is coming
             }
@@ -337,7 +377,7 @@ class Editor {
 
     private updateOverlay(): void {
         const file = this.file;
-        if (this.solve.previewing) {
+        if (this.solve.previewing || this.mode === "generate") {
             // the preview alone (the selection and the marks come back after it)
             this.board.drawOverlay([], []);
             return;
@@ -483,7 +523,10 @@ class Editor {
         }
         if (event.key === "Tab") {
             event.preventDefault();
-            this.setMode(this.mode === "board" ? "clues" : "board");
+            this.setMode(MODES[(MODES.indexOf(this.mode) + (event.shiftKey ? MODES.length - 1 : 1)) % MODES.length]);
+            return;
+        }
+        if (this.mode === "generate") {
             return;
         }
         if (this.mode === "clues" && this.clues.key(event)) {
@@ -699,28 +742,38 @@ class Editor {
         }
     }
 
-    private startOver(file: PuzzleFile, saved: boolean): void {
+    // returns whether it started over (it asks first if the puzzle isn't saved)
+    private startOver(file: PuzzleFile, saved: boolean): boolean {
         if ( !this.history.isSaved && !confirm("The puzzle isn't saved. Start over anyway?")) {
-            return;
+            return false;
         }
         this.selection = [];
         this.pending = null;
         this.history.reset(file, saved);
         this.setStatus("");
+        return true;
     }
 
     private async save(): Promise<void> {
+        if (await this.saveFile(fileToSave(this.file), this.file.name ?? "puzzle")) {
+            this.history.markSaved();
+        }
+    }
+
+    // downloads a puzzle file; returns whether it did
+    private async saveFile(file: PuzzleFile, name: string): Promise<boolean> {
         try {
-            const result = await this.engine.ask({type: "write", file: fileToSave(this.file)});
+            const result = await this.engine.ask({type: "write", file});
             const link = document.createElement("a");
             link.href = URL.createObjectURL(new Blob([result.text], {type: "application/json"}));
-            link.download = `${(this.file.name ?? "puzzle").replace(/[\\/:*?"<>|]+/g, "-")}.json`;
+            link.download = `${name.replace(/[\\/:*?"<>|]+/g, "-")}.json`;
             link.click();
             setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-            this.history.markSaved();
             this.setStatus(`Saved ${link.download}.`);
+            return true;
         } catch (error) {
             this.setStatus(`Couldn't save: ${message(error)}`, true);
+            return false;
         }
     }
 }

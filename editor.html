@@ -24,7 +24,8 @@
 <nav id="modes" role="tablist" aria-label="Mode">
   <button role="tab" data-mode="board" aria-selected="true">Board</button>
   <button role="tab" data-mode="clues" aria-selected="false">Clues</button>
-  <span class="hint">Tab switches</span>
+  <button role="tab" data-mode="generate" aria-selected="false">Generate</button>
+  <span class="hint">Tab: next mode</span>
 </nav>
 
 <div id="solveBar">
@@ -60,10 +61,6 @@
       <option value="solution">show the solution</option>
       <option value="solutionWithTaskClues">show the solution with the task's clues</option>
     </select>
-  </div>
-  <div id="job" class="grp" hidden>
-    <span id="jobText"></span>
-    <button id="cancelJob" class="danger">Cancel</button>
   </div>
 </div>
 
@@ -116,11 +113,25 @@
         <p class="help">In the selected cells, or the whole grid if none are selected.</p>
       </div>
     </section>
+    <section id="generateTools" hidden>
+      <h2>Generator</h2>
+      <select id="generator" aria-label="Generator"></select>
+      <p id="genName" class="help mono"></p>
+      <div id="genForm" class="gen-form"></div>
+      <div class="btns">
+        <button id="genExample" class="ghost" title="The arguments of an example (from data/collections)">Example arguments</button>
+        <button id="genFromPuzzle" class="ghost" title="The recipe the open puzzle was generated with">From the open puzzle</button>
+      </div>
+      <label class="f">Times<input id="genCount" type="number" min="1" max="100" step="1" value="1"></label>
+      <div class="btns"><button id="genRun">Run</button></div>
+      <p id="genProblems" class="warn"></p>
+    </section>
   </aside>
 
   <div id="resizeLeft" class="resizer" title="Drag to resize, double-click for the usual width"></div>
   <main id="main">
     <div id="board"></div>
+    <p id="genEmpty" class="gen-empty" hidden>Run a generator: what it makes shows up here.</p>
     <button id="fit" class="ghost fit" title="Whole board in view. Wheel zooms, middle button drags, Ctrl + middle button zooms.">Fit</button>
   </main>
   <div id="resizeRight" class="resizer" title="Drag to resize, double-click for the usual width"></div>
@@ -136,18 +147,46 @@
         <div id="properties"></div>
       </section>
     </div>
-    <section>
-      <h2>Selected</h2>
-      <div id="selectionInfo" class="info"></div>
-    </section>
-    <section>
-      <h2>Puzzle</h2>
-      <div id="puzzleInfo" class="info"></div>
-    </section>
+    <div id="generateSide" hidden>
+      <section id="genSelected" hidden>
+        <h2>Selected result</h2>
+        <select id="genShown" aria-label="What the board shows">
+          <option value="task">show the task</option>
+          <option value="solution">show the solution</option>
+          <option value="solutionWithTaskClues">show the solution with the task's clues</option>
+        </select>
+        <div class="btns">
+          <button id="genOpen">Open in the editor</button>
+          <button id="genSave" class="ghost">Save</button>
+          <button id="genUseRecipe" class="ghost" title="Put its generator and arguments into the form">Use its arguments</button>
+          <button id="genDrop" class="danger">Drop</button>
+        </div>
+      </section>
+      <section>
+        <h2>Results</h2>
+        <div id="genResults" class="gen-results"></div>
+      </section>
+    </div>
+    <div id="boardSide">
+      <section>
+        <h2>Selected</h2>
+        <div id="selectionInfo" class="info"></div>
+      </section>
+      <section>
+        <h2>Puzzle</h2>
+        <div id="puzzleInfo" class="info"></div>
+      </section>
+    </div>
   </aside>
 </div>
 
-<footer id="status" role="status" aria-live="polite"></footer>
+<footer>
+  <span id="status" role="status" aria-live="polite"></span>
+  <span id="job" hidden>
+    <span id="jobText"></span>
+    <button id="cancelJob" class="danger">Cancel</button>
+  </span>
+</footer>
 
 <dialog id="newDialog">
   <form method="dialog">
