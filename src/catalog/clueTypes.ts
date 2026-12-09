@@ -114,14 +114,20 @@ const ClueTypeData = {
     "countNeighbors": {label: "Count neighbors", shape: "region", displays: ["countNeighbors.circle", "countNeighbors.cross"]},
     "killer": {label: "Killer", shape: "region", displays: ["killer", "line.littleKiller"]},
     "mines": {label: "Mines", shape: "region", displays: ["mines"]},
-    "normal": {label: "Normal (different numbers)", shape: "region", displays: ["normal", "normal.greyBackground", "region.extraRegion", "normal.dashedBorder", "line.diagonal", "none"]},
+    "normal": {label: "Normal (different numbers)", shape: "region", displays: ["none", "normal", "normal.greyBackground", "region.extraRegion", "normal.dashedBorder", "line.diagonal"]},
     "renban": {label: "Renban", shape: "region", displays: ["renban.greyBackground", "renban"]},
     "starProduct": {label: "Star product", shape: "region", displays: ["starProduct.hint", "starProduct.stars"]},
 } satisfies Record<keyof typeof ConstraintNames, ClueTypeData>;
 
+// more clue types of a constraint: the same clue, with another first display
+const MoreClueTypes = {
+    "normal.region": {constraint: "normal", label: "Normal region (bold border)", shape: "region", displays: ["normal", "normal.greyBackground", "region.extraRegion", "normal.dashedBorder", "line.diagonal", "none"]},
+} satisfies Record<string, ClueTypeData & {constraint: keyof typeof ConstraintNames}>;
+
 // a clue type as the catalog gives it to a page (plain data)
 export type ClueType = {
-    name: string; // the constraint's name: its solve is this name, its general solve this name + ".digitsRepeat"
+    name: string; // the type's own name: the constraint's name, or (another type of the same constraint) a longer one
+    constraint: string; // the constraint's name: its solve is this name, its general solve this name + ".digitsRepeat"
     label: string;
     shape: ClueShape;
     ordered: boolean; // the order of its cells matters
@@ -136,12 +142,12 @@ const PATTERN_SHAPES: Partial<Record<ClueShape, PatternShape>> = {pair: "pair", 
 
 export function clueTypes(): ClueType[] {
     const types: ClueType[] = [];
-    for (const name in ClueTypeData) {
-        const data: ClueTypeData = ClueTypeData[<keyof typeof ClueTypeData>name];
-        const constraint: Constraint = ConstraintNames[<keyof typeof ConstraintNames>name];
+    const add = (name: string, constraintName: keyof typeof ConstraintNames, data: ClueTypeData) => {
+        const constraint: Constraint = ConstraintNames[constraintName];
         const patternShape = PATTERN_SHAPES[data.shape];
         types.push({
             name,
+            constraint: constraintName,
             label: data.label,
             shape: data.shape,
             ordered: data.shape === "line" || data.shape === "outside" || data.shape === "quad",
@@ -152,6 +158,13 @@ export function clueTypes(): ClueType[] {
             forbidsRepeats: constraint.forbidsRepeats !== undefined,
             patterns: patternShape === undefined ? [] : (<PatternName[]>Object.keys(Patterns)).filter(pattern => Patterns[pattern].shape === patternShape),
         });
+    };
+    for (const name in ClueTypeData) {
+        add(name, <keyof typeof ConstraintNames>name, ClueTypeData[<keyof typeof ClueTypeData>name]);
+    }
+    for (const name in MoreClueTypes) {
+        const data = MoreClueTypes[<keyof typeof MoreClueTypes>name];
+        add(name, data.constraint, data);
     }
     return types;
 }

@@ -72,6 +72,15 @@ check("a placed clue: general solve, first display, forced; with a hint not part
     return normal.default && !normal.hasHint ? true : `normal: ${JSON.stringify(normal)}`;
 });
 
+check("the two normal types: the same rule, with and without a drawing", () => {
+    const row = Clues.newClue(type("normal"), [0, 1, 2]);
+    const box = Clues.newClue(type("normal.region"), [0, 1, 6]);
+    if (row.solve !== "normal" || row.display !== "none" || box.solve !== "normal" || box.display !== "normal") {
+        return `${JSON.stringify(row)} ${JSON.stringify(box)}`;
+    }
+    return Clues.typeOf(catalog, box.solve)?.name === "normal" ? true : "typeOf(normal) isn't the normal type";
+});
+
 check("a killer with a hand-made hint: task entries, validate, round trip", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);

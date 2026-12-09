@@ -144,7 +144,7 @@ export class ClueMode {
             for (const cell of group.area) {
                 marks.push({kind: "area", cell});
             }
-            const type = this.catalog?.clueTypes.find(type => type.name === group.constraint);
+            const type = this.catalog?.clueTypes.find(type => type.constraint === group.constraint);
             label(group.area, `${type?.label ?? group.constraint} group`);
         } else {
             const display = definition.displays[this.item.index];
@@ -424,7 +424,7 @@ export class ClueMode {
         // groups
         definition.groups.forEach((group, g) => {
             const clues = definition.clues.map((clue, i) => clue.group === g ? i : -1).filter(i => i !== -1);
-            const type = catalog.clueTypes.find(type => type.name === group.constraint);
+            const type = catalog.clueTypes.find(type => type.constraint === group.constraint);
             const head = row({kind: "group", index: g}, `${type?.label ?? group.constraint} group`, `${Patterns[<PatternName>group.pattern]?.label ?? group.pattern}, ${clues.length}`);
             head.onclick = event => {
                 event.preventDefault();
@@ -461,7 +461,7 @@ export class ClueMode {
         const panel = $("properties");
         panel.textContent = "";
         if (this.item === null) {
-            panel.append(help("Select a clue in the list, or right-click it on the board (again: the next one there)."));
+            panel.append(help("Select a clue in the list, or right-click it on the board: again goes to the next one there, then the drawings there, then nothing. Shift+right-click goes the other way (drawings first). A right-click where there is no clue unselects."));
             return;
         }
         if (this.item.kind === "clue") {
@@ -605,7 +605,7 @@ export class ClueMode {
         const file = this.file;
         const catalog = this.catalog!;
         const group = file.definition.groups[index];
-        const type = catalog.clueTypes.find(type => type.name === group.constraint) ?? null;
+        const type = catalog.clueTypes.find(type => type.constraint === group.constraint) ?? null;
         const clues = file.definition.clues.filter(clue => clue.group === index);
         heading(panel, `${type?.label ?? group.constraint} group`);
         panel.append(help(`${clues.length} clues. Select one in the list to change it alone.`));
@@ -667,7 +667,7 @@ export class ClueMode {
             this.host.edit(file => void (file.definition.displays[editing.index].region = cells), null);
         } else {
             const group = this.file.definition.groups[editing.index];
-            const type = this.catalog!.clueTypes.find(type => type.name === group.constraint);
+            const type = this.catalog!.clueTypes.find(type => type.constraint === group.constraint);
             if (type !== undefined) {
                 const regions = groupRegions(this.file, Patterns[<PatternName>group.pattern].regions, cells);
                 this.host.edit(file => regenerateGroup(file, editing.index, type, group.pattern, cells, regions), "rules");
@@ -751,7 +751,7 @@ function place(owners: string[], cell: number | null): string {
 }
 
 function label(catalog: Catalog, name: string): string {
-    return catalog.clueTypes.find(type => type.name === name)?.label ?? name;
+    return catalog.clueTypes.find(type => type.constraint === name)?.label ?? name;
 }
 
 // small DOM helpers

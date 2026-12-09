@@ -50,7 +50,12 @@ is how many of its neighbours hold a mine. Hint 0: it isn't.
 ## normal
 
 No number repeats in its cells: the rows, columns and boxes of a sudoku are normal regions, and so is an irregular
-region or a diagonal. No hint.
+region or a diagonal. No hint. It is placed without a drawing (like the rows and columns); pick a display to draw it.
+
+## normal.region
+
+The same rule as `normal`, placed with a bold border around its cells: the quick way to add the boxes or irregular
+regions of a sudoku. Once placed, it is a normal clue like any other (its drawing can be changed).
 
 ## renban
 

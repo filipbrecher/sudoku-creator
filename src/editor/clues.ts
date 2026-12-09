@@ -20,14 +20,14 @@ export function typeName(solve: string): string {
 
 export function typeOf(catalog: Catalog, solve: string): ClueType | null {
     const name = typeName(solve);
-    return catalog.clueTypes.find(type => type.name === name) ?? null;
+    return catalog.clueTypes.find(type => type.constraint === name) ?? null;
 }
 
 // a new clue of this type on these cells (in order)
 export function newClue(type: ClueType, region: number[], group: number | null = null): PuzzleClue {
     const hasHint = type.hint.kind !== "none";
     return {
-        solve: type.hasGeneralSolve ? type.name + REPEAT : type.name,
+        solve: type.hasGeneralSolve ? type.constraint + REPEAT : type.constraint,
         display: type.displays[0].name,
         region: [...region],
         levels: {},
@@ -281,7 +281,7 @@ export function groupRegions(file: PuzzleFile, regions: (area: number[], width: 
 // adds a group: a clue of the type on every place of the pattern in the area; returns the group's index
 export function addGroup(file: PuzzleFile, type: ClueType, pattern: string, area: number[], regions: number[][]): number {
     const index = file.definition.groups.length;
-    file.definition.groups.push({constraint: type.name, pattern, area: [...area]});
+    file.definition.groups.push({constraint: type.constraint, pattern, area: [...area]});
     addClues(file, regions.map(region => newClue(type, region, index)));
     return index;
 }
