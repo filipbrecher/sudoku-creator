@@ -223,6 +223,24 @@ check("number displays: a mapped one, its texts, overlaps, drawn with the other 
     return roundTrip(file);
 });
 
+check("a clue with a hint cell (not part of the rules) builds: the solution's hint cell is its hint", () => {
+    for (let i = 0; i < 10; i++) {
+        const file = copy(base);
+        file.task = undefined;
+        const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+        Clues.setHintPos(file, index, 10);
+        const built = ask({type: "build", file: {...file, task: undefined}});
+        if ( !built.built) {
+            return "not built";
+        }
+        const numbers = built.file.solution.numbers;
+        if (numbers[0] + numbers[1] !== numbers[10]) {
+            return `the solution's hint cell is ${numbers[10]}, the sum ${numbers[0] + numbers[1]}`;
+        }
+    }
+    return true;
+});
+
 check("numbers can't repeat: the companion clue", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);

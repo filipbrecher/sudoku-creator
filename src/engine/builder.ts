@@ -42,10 +42,11 @@ export class Builder {
             state.updateBoard(sudoku.board.fullBinaries);
             state.updateBoard(sudoku.board.defaults.solution);
 
-            // set clues
+            // set clues: the default ones, and those whose hint is a cell's number (the solution holds that number, so it
+            // must already be the clue's hint; the task can still leave the clue out)
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let clue = sudoku.clues[i];
-                if (clue.isDefault) {
+                if (clue.isDefault || clue.hintIsSavedInBoard) {
                     state.cluesArePresent[i] = true;
                     if (clue.hasHint) {
                         state.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);

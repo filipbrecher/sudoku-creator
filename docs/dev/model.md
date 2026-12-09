@@ -181,7 +181,8 @@ again, with a new solution after `builderTries.taskPerSolution` failed tries; it
 **The solution** (`Builder.solution.tryToCreate`):
 
 1. Start from the empty state: `fullBinaries` ∩ `defaults.solution`, default clues present with their
-   `defaultHintValues`.
+   `defaultHintValues`, and so are the clues whose hint is in a cell (`hintPos`), default or not: the solution
+   gives that cell a number, which must then be the clue's hint (the task can still leave such a clue out).
 2. Give up at once if the rules have no solution at all (solving with singles finds a contradiction).
 3. Solve; then, while some cell isn't solved, give the cell with the fewest numbers one of them at random and solve
    again. A contradiction fails the try; every cell solved is a solution.
