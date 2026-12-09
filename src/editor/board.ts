@@ -11,12 +11,13 @@ import type { Scene } from "../rendering/scene.js";
 export type OverlayMark =
     | {kind: "text", cell: number, text: string, corner: "topLeft" | "topRight" | "bottomLeft" | "bottomRight" | "center", color: string}
     | {kind: "hatch", cell: number}
-    | {kind: "clue", cells: number[], ordered: boolean} // the cells of a clue, the first one marked (and their order)
+    // the cells of a clue, the first one marked (and their order); drawing: of a drawing (no rule), in another color
+    | {kind: "clue", cells: number[], ordered: boolean, drawing?: boolean}
     | {kind: "area", cell: number} // a cell of a group's area
     | {kind: "value", cell: number, value: number} // a number the engine found (a solution's)
     | {kind: "candidates", cell: number, numbers: number[], max: number} // numbers the cell can still be, as pencil marks
     | {kind: "tint", cell: number} // a cell the engine points out (e.g. where solutions differ)
-    | {kind: "label", cell: number, text: string}; // a name written just above a cell (of the selected clue)
+    | {kind: "label", cell: number, text: string, drawing?: boolean}; // a name written just above a cell (of the selected clue)
 
 export class Board {
     private readonly drawing: HTMLDivElement;
@@ -117,7 +118,7 @@ export class Board {
         let svg = "";
         for (const mark of marks) {
             if (mark.kind === "clue") {
-                svg += this.clueMark(mark.cells, mark.ordered);
+                svg += this.clueMark(mark.cells, mark.ordered, mark.drawing === true);
                 continue;
             }
             const [left, top] = this.corner(mark.cell);
@@ -131,7 +132,7 @@ export class Board {
             }
             if (mark.kind === "label") {
                 const fontSize = Math.max(11, Math.min(16, size * 0.3));
-                svg += `<text x="${left + 1}" y="${top - fontSize * 0.35}" font-size="${fontSize}" class="mark-label">${escapeText(mark.text)}</text>`;
+                svg += `<text x="${left + 1}" y="${top - fontSize * 0.35}" font-size="${fontSize}" class="mark-label${mark.drawing ? " drawing" : ""}">${escapeText(mark.text)}</text>`;
                 continue;
             }
             if (mark.kind === "tint") {
@@ -176,21 +177,22 @@ export class Board {
     }
 
     // a clue's cells: outlined, the first one stronger, with a line through them in order (ordered clues)
-    private clueMark(cells: number[], ordered: boolean): string {
+    private clueMark(cells: number[], ordered: boolean, drawing: boolean): string {
         const size = this.grid!.cellSize;
+        const tone = drawing ? " drawing" : "";
         let svg = "";
         cells.forEach((cell, i) => {
             const [left, top] = this.corner(cell);
-            svg += `<rect x="${left + 3}" y="${top + 3}" width="${size - 6}" height="${size - 6}" class="mark-clue${i === 0 ? " first" : ""}"/>`;
+            svg += `<rect x="${left + 3}" y="${top + 3}" width="${size - 6}" height="${size - 6}" class="mark-clue${i === 0 ? " first" : ""}${tone}"/>`;
         });
         if (ordered && cells.length > 1) {
             const points = cells.map(cell => {
                 const [left, top] = this.corner(cell);
                 return `${left + size / 2},${top + size / 2}`;
             });
-            svg += `<polyline points="${points.join(" ")}" class="mark-clue-line"/>`;
+            svg += `<polyline points="${points.join(" ")}" class="mark-clue-line${tone}"/>`;
             const [left, top] = this.corner(cells[0]);
-            svg += `<circle cx="${left + size / 2}" cy="${top + size / 2}" r="${size * 0.09}" class="mark-clue-start"/>`;
+            svg += `<circle cx="${left + size / 2}" cy="${top + size / 2}" r="${size * 0.09}" class="mark-clue-start${tone}"/>`;
         }
         return svg;
     }

@@ -122,13 +122,13 @@ export class ClueMode {
             return marks;
         }
         const definition = this.file.definition;
-        const label = (cells: number[], text: string) => {
+        const label = (cells: number[], text: string, drawing = false) => {
             // above the leftmost of the topmost cells
             const width = definition.width;
             const top = Math.min(...cells.map(id => Math.floor(id / width)));
             const cell = Math.min(...cells.filter(id => Math.floor(id / width) === top));
             if (cells.length > 0) {
-                marks.push({kind: "label", cell, text});
+                marks.push({kind: "label", cell, text, drawing});
             }
         };
         if (this.item.kind === "clue") {
@@ -148,8 +148,8 @@ export class ClueMode {
             label(group.area, `${type?.label ?? group.constraint} group`);
         } else {
             const display = definition.displays[this.item.index];
-            marks.push({kind: "clue", cells: display.region, ordered: false});
-            label(display.region, display.display);
+            marks.push({kind: "clue", cells: display.region, ordered: false, drawing: true});
+            label(display.region, display.display, true);
         }
         return marks;
     }
@@ -405,7 +405,7 @@ export class ClueMode {
         const row = (item: Item, label: string, detail: string) => {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = "row" + (this.item?.kind === item.kind && this.item.index === item.index ? " on" : "");
+            button.className = "row" + (this.item?.kind === item.kind && this.item.index === item.index ? " on" : "") + (item.kind === "display" ? " drawing" : "");
             const name = document.createElement("span");
             name.textContent = label;
             const more = document.createElement("span");

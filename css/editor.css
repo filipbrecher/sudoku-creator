@@ -1,4 +1,4 @@
-:root{--bg:#eef1ef;--panel:#fff;--ink:#17201c;--mute:#5d6a63;--line:#cdd6d1;--accent:#1f6f54;--accent-ink:#fff;--bad:#b3261e;--warn:#9a5b00;--select:#2f6fd6}
+:root{--bg:#eef1ef;--panel:#fff;--ink:#17201c;--mute:#5d6a63;--line:#cdd6d1;--accent:#1f6f54;--accent-ink:#fff;--bad:#b3261e;--warn:#9a5b00;--select:#2f6fd6;--drawing:#e8430c}
 *,*:before,*:after{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column}
@@ -47,6 +47,10 @@ main.zooming{cursor:ns-resize}
 .board-overlay .mark-clue.first{stroke-width:3}
 .board-overlay .mark-clue-line{fill:none;stroke:#e8890c;stroke-width:2;stroke-opacity:.8;stroke-linejoin:round}
 .board-overlay .mark-clue-start{fill:#e8890c}
+.board-overlay .mark-clue.drawing{fill:var(--drawing);stroke:var(--drawing)}
+.board-overlay .mark-clue-line.drawing{stroke:var(--drawing)}
+.board-overlay .mark-clue-start.drawing{fill:var(--drawing)}
+.board-overlay .mark-label.drawing{fill:#c0300c}
 .board-overlay .mark-area{fill:#e8890c;fill-opacity:.1}
 .board-overlay .mark-label{fill:#c26d00;font-family:system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .board-overlay .mark-engine{fill:#9459d4;font-family:system-ui,sans-serif;font-weight:500}
@@ -91,6 +95,7 @@ button.row{display:flex;justify-content:space-between;gap:8px;width:100%;text-al
 .clue-list details>button.row{padding-left:16px}
 button.row:hover{background:#eef4f1}
 button.row.on{background:#fbe6cc}
+button.row.on.drawing{background:#fdd9cc}
 summary button.row{flex:1;min-width:0}
 button.row .mute{white-space:nowrap;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #properties h3{margin-top:0}
