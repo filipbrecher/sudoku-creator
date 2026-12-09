@@ -64,6 +64,10 @@ check("write and read a file", {type: "write", file: file("thermometer-6x6.json"
         const back = Engine.handle({id: 99, type: "read", text: result.text});
         return back.result && JSON.stringify(back.result.file) === JSON.stringify(file("thermometer-6x6.json")) ? true : "not the same file";
     });
+check("generate a puzzle from a recipe", {type: "generate", recipe: {generator: "basic", args: [{size: 4, regionType: "region", subHeight: 2, subWidth: 2}]}},
+    result => result.file !== null && result.file.task && result.file.recipe.generator === "basic" ? true : "no puzzle");
+checkError("generate with wrong arguments", {type: "generate", recipe: {generator: "basic", args: [{size: "big"}]}}, "InvalidArgument");
+checkError("generate with an unknown generator", {type: "generate", recipe: {generator: "nothing", args: []}}, "InvalidArgument");
 checkError("read a text that isn't a puzzle file", {type: "read", text: "{}"}, "InvalidArgument");
 checkError("validate without a task", {type: "validate", file: file("killer-4x4-definition.json")}, "InvalidArgument");
 checkError("draw a missing solution", {type: "draw", file: file("thermometer-6x6-task.json"), state: "solution", cellSize: 30}, "InvalidArgument");

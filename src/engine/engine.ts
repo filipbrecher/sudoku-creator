@@ -1,10 +1,12 @@
-import { Catalog, catalog } from "../catalog/catalog.js";
+import { Catalog, catalog, knownNames } from "../catalog/catalog.js";
+import { checkArgs, GeneratorDescriptions } from "../catalog/generators.js";
 import { SudokuError } from "../errors.js";
 import { Log } from "../log.js";
 import { State } from "../model/state.js";
 import { Renderer } from "../rendering/renderer.js";
 import { Scene } from "../rendering/scene.js";
 import { PuzzleFile, PuzzleFiles } from "../storage/puzzleFile.js";
+import { Recipe, Recipes } from "../storage/recipe.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Levels } from "./levels.js";
 import { Repeats } from "./repeats.js";
@@ -20,6 +22,8 @@ import { Solver } from "./solver.js";
 //   candidates: the numbers each cell of the file's task can still be after solving it at the given levels (the
 //     puzzle's own levels if null), null where there is no cell
 //   draw: the scene of the file's task, solution, or solution with the task's clues, at a cell size in px
+//   generate: runs a recipe (a generator and its arguments, checked first): the puzzle file it made, with the recipe,
+//     or null if it made none (no puzzle, or no task within its tries)
 //   catalog: what an editor can put into a puzzle (see catalog/catalog.ts)
 //   read: the puzzle file of a text (checked by loading it); write: the text of a puzzle file
 export type EngineRequest =
@@ -27,6 +31,7 @@ export type EngineRequest =
     | {id: number, type: "validate", file: PuzzleFile, solutions?: number}
     | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null}
     | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number}
+    | {id: number, type: "generate", recipe: Recipe}
     | {id: number, type: "catalog"}
     | {id: number, type: "read", text: string}
     | {id: number, type: "write", file: PuzzleFile};
@@ -36,6 +41,7 @@ export type EngineResult =
     | {type: "validate", solutionCount: number, atLeast: boolean, solution: (number | null)[] | null, solutions: (number | null)[][]}
     | {type: "candidates", numbers: (number[] | null)[]}
     | {type: "draw", scene: Scene, grid: DrawnGrid}
+    | {type: "generate", file: PuzzleFile | null}
     | {type: "catalog", catalog: Catalog}
     | {type: "read", file: PuzzleFile}
     | {type: "write", text: string};
@@ -97,6 +103,19 @@ export class Engine {
                 const state = sudoku.task.deepcopy();
                 Solver.solve(state, request.levels ?? sudoku.levels);
                 return {type: "candidates", numbers: Engine.numbers(state)};
+            }
+            case "generate": {
+                const recipe = request.recipe;
+                const description = GeneratorDescriptions[<keyof typeof GeneratorDescriptions>recipe.generator];
+                if ( !Object.prototype.hasOwnProperty.call(GeneratorDescriptions, recipe.generator) || !Array.isArray(recipe.args)) {
+                    throw new SudokuError("InvalidArgument", "Engine.generate", `Unknown generator: ${recipe.generator}`);
+                }
+                const problems = checkArgs(description, recipe.args, knownNames());
+                if (problems.length > 0) {
+                    throw new SudokuError("InvalidArgument", "Engine.generate", problems.join("; "));
+                }
+                const sudoku = Recipes.run(recipe);
+                return {type: "generate", file: sudoku === null || !sudoku.hasTask ? null : PuzzleFiles.save(sudoku, recipe)};
             }
             case "catalog":
                 return {type: "catalog", catalog: catalog()};
