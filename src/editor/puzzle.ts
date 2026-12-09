@@ -164,13 +164,11 @@ export function removeCells(file: PuzzleFile, ids: number[]): number {
     return removed;
 }
 
-// adds cells back: they can hold every number of the puzzle (these if it has no cells yet) and belong to no clue
-export function addCells(file: PuzzleFile, ids: number[], ifNone: number[] = [1]): void {
-    const found = allNumbers(file);
-    const numbers = found.length > 0 ? found : ifNone;
+// adds cells: they hold no number yet (shown as ☒) and belong to no clue
+export function addCells(file: PuzzleFile, ids: number[]): void {
     for (const id of ids) {
         if (file.definition.cells[id] === null) {
-            file.definition.cells[id] = [...numbers];
+            file.definition.cells[id] = []; // no number yet (the Numbers tool gives it some)
         }
     }
 }

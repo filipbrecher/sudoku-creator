@@ -31,6 +31,7 @@ text or number field, or when the Help panel has the focus.
 | key                    | what it does                                                                    |
 |------------------------|---------------------------------------------------------------------------------|
 | a digit                | Numbers, Givens or Solution tool: set that number; the same digit again undoes it |
+| number pad digit       | the same, with Num Lock on (with it off: arrows)                                |
 | Shift + digit          | add or remove the number                                                        |
 | two digits             | a two-digit number, when the numbers go above 9                                 |
 | Delete, Backspace      | Cells tool: remove the cells; the other tools: clear what the tool sets         |

@@ -28,8 +28,8 @@ field (or the Help panel) keeps them away from it.
 ## The tools
 
 - **Cells**: which places of the grid are cells. Select places (also where there is no cell yet); Delete removes
-  their cells, Enter adds cells there. A removed cell is also taken out of the clues it was in (a clue left without
-  cells is removed).
+  their cells, Enter adds cells there. An added cell holds no number yet (it shows ☒): give it its numbers with the
+  Numbers tool. A removed cell is also taken out of the clues it was in (a clue left without cells is removed).
 - **Numbers**: the numbers a cell can hold at all. A digit makes it the cell's only number (the same digit again
   leaves it none, as does Shift + digit on its last number), Shift + digit adds or removes that one number, Delete
   gives back every number of the puzzle (every number some cell holds). Numbers go from 1 to 31, and the buttons
@@ -46,7 +46,9 @@ field (or the Help panel) keeps them away from it.
   changed (a clue's is in its properties).
 
 With numbers above 9, a second digit typed soon after the first makes a two-digit number, if it isn't above the
-highest one. The number pad in the panel does the same with a click (Shift + click adds or removes).
+highest one (in the Numbers tool, 31). The buttons in the panel do the same with a click (Shift + click adds or
+removes). The digits are those of the number row and, with Num Lock on, of the keyboard's number pad (Shift works
+with both); with Num Lock off the number pad's keys are arrows and move the selection.
 
 ## Moving around
 

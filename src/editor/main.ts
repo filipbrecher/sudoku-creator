@@ -46,6 +46,26 @@ const TOOL_HELP: Record<Tool, string> = {
 
 const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 
+// the digit a key types, and whether Shift is held: the number row (with or without Shift), and the number pad with
+// Num Lock on. With Num Lock on, Shift + a number pad key comes as the key's other meaning (an arrow, Home, ...) and,
+// on Windows, without Shift: that is a digit with Shift too. With Num Lock off the number pad keys are arrows, Home, ...
+function typedDigit(event: KeyboardEvent): {digit: number, shift: boolean} | null {
+    const row = /^Digit([0-9])$/.exec(event.code);
+    if (row) {
+        return {digit: Number(row[1]), shift: event.shiftKey};
+    }
+    const pad = /^Numpad([0-9])$/.exec(event.code);
+    if (pad) {
+        if (/^[0-9]$/.test(event.key)) {
+            return {digit: Number(pad[1]), shift: event.shiftKey};
+        }
+        if (event.getModifierState("NumLock")) {
+            return {digit: Number(pad[1]), shift: true};
+        }
+    }
+    return null;
+}
+
 class Editor {
     private history: History;
     private readonly board: Board;
@@ -65,7 +85,6 @@ class Editor {
     private keyCount = 0;
     private drawCount = 0;
     private drawTimer = 0;
-    private newNumbers: () => number[] = () => [1];
 
     constructor(private readonly engine: EngineClient, file: PuzzleFile, saved: boolean) {
         this.history = new History(file);
@@ -280,7 +299,6 @@ class Editor {
             };
         }
         // the numbers of the first cells added to a grid without cells: the New dialog's
-        this.newNumbers = () => Array.from({length: read("newNumbers", MAX_NUMBER)}, (_, i) => i + 1);
 
         // only the mouse changes the panels: a button, a choice or a box gives the keys back to the board when used
         document.addEventListener("change", event => {
@@ -655,12 +673,11 @@ class Editor {
             this.select([]);
             return;
         }
-        // the digits of the number row and of the number pad (also without Num Lock: never arrows)
-        const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code);
-        if (digit) {
+        const digit = typedDigit(event);
+        if (digit !== null) {
             event.preventDefault();
             if (this.mode === "board" && (this.tool === "numbers" || this.tool === "givens" || this.tool === "solution")) {
-                this.typeDigit(Number(digit[1]), event.shiftKey);
+                this.typeDigit(digit.digit, digit.shift);
             }
             return;
         }
@@ -771,10 +788,10 @@ class Editor {
     private addSelectedCells(): void {
         const cells = this.selection.filter(id => !isCell(this.file, id));
         if (cells.length > 0) {
-            if ( !this.edit(file => addCells(file, cells, this.newNumbers()), "rules")) {
+            if ( !this.edit(file => addCells(file, cells), "rules")) {
                 return;
             }
-            this.setStatus(`Added ${cells.length} ${cells.length === 1 ? "cell" : "cells"}. They belong to no clue yet.`);
+            this.setStatus(`Added ${cells.length} ${cells.length === 1 ? "cell" : "cells"}. They hold no number and belong to no clue yet: give them numbers with the Numbers tool.`);
         }
     }
 
