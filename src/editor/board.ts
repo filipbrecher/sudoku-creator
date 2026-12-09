@@ -224,6 +224,11 @@ export class Board {
     }
 
     private pointerDown(event: PointerEvent): void {
+        // a box of the panels (a clue's hint, say) gives the keys back to the board: its change is kept
+        const focused = document.activeElement;
+        if (focused instanceof HTMLInputElement || focused instanceof HTMLSelectElement || focused instanceof HTMLTextAreaElement) {
+            focused.blur();
+        }
         if (event.button !== 0) {
             return;
         }
