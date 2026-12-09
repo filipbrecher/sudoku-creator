@@ -53,6 +53,7 @@ class Editor {
     private keyCount = 0;
     private drawCount = 0;
     private drawTimer = 0;
+    private newNumbers: () => number[] = () => [1];
 
     constructor(private readonly engine: EngineClient, file: PuzzleFile, saved: boolean) {
         this.history = new History(file);
@@ -60,8 +61,7 @@ class Editor {
             this.history.reset(file, false);
         }
         this.board = new Board($("board"), id => this.cellsTool || isCell(this.file, id), selection => this.select(selection),
-            (x, y, cell) => this.mode === "clues" && this.clues.click(this.board.ownersAt(x, y), cell),
-            (x, y, cell) => this.mode === "clues" && this.clues.doubleClick(this.board.ownersAt(x, y), cell));
+            (x, y, cell) => this.mode === "clues" && this.clues.rightClick(this.board.ownersAt(x, y), cell));
         this.view = new BoardView($("main"), $("board"), () => this.scheduleDraw());
         resizablePanels([
             {panel: $("left"), handle: $("resizeLeft"), side: "left"},
@@ -196,12 +196,41 @@ class Editor {
             };
             templates.append(button);
         }
-        $("newEmpty").onclick = event => {
-            event.preventDefault();
-            const read = (id: string, max: number) => Math.max(1, Math.min(max, Math.round(Number($<HTMLInputElement>(id).value)) || 1));
-            (<HTMLDialogElement>$("newDialog")).close();
-            this.startOver(emptyFile(read("newHeight", 40), read("newWidth", 40), read("newNumbers", MAX_NUMBER)), false);
-        };
+        const read = (id: string, max: number) => Math.max(1, Math.min(max, Math.round(Number($<HTMLInputElement>(id).value)) || 1));
+        for (const [id, withCells] of <[string, boolean][]>[["newEmpty", true], ["newBlank", false]]) {
+            $(id).onclick = event => {
+                event.preventDefault();
+                (<HTMLDialogElement>$("newDialog")).close();
+                this.startOver(emptyFile(read("newHeight", 40), read("newWidth", 40), read("newNumbers", MAX_NUMBER), withCells), false);
+                if ( !withCells) {
+                    this.setMode("board");
+                    this.setTool("cells");
+                    this.setStatus("A grid without cells: select places and press Enter to add cells.");
+                }
+            };
+        }
+        // the numbers of the first cells added to a grid without cells: the New dialog's
+        this.newNumbers = () => Array.from({length: read("newNumbers", MAX_NUMBER)}, (_, i) => i + 1);
+
+        // only the mouse changes the panels: a button, a choice or a box gives the keys back to the board when used
+        document.addEventListener("change", event => {
+            const target = <HTMLElement>event.target;
+            if (target.matches("select, input[type=radio], input[type=checkbox]")) {
+                target.blur();
+            }
+        }, true);
+        document.addEventListener("click", event => {
+            const button = (<HTMLElement>event.target).closest("button");
+            if (button !== null && button.closest("dialog") === null) {
+                button.blur();
+            }
+        }, true);
+        // a click where nothing can be selected unselects (the board's own places are handled by the board)
+        $("main").addEventListener("pointerdown", event => {
+            if (event.button === 0 && !event.shiftKey && !this.solve.previewing && (<Element>event.target).closest(".board-overlay, button") === null) {
+                this.select([]);
+            }
+        });
         this.setTool(this.tool);
     }
 
@@ -315,7 +344,8 @@ class Editor {
         }
         const marks: OverlayMark[] = [];
         if (this.mode === "board") {
-            for (const cell of this.board.cellsInView()) {
+            // (the drawing may still be of the grid before a New or Open)
+            for (const cell of this.board.cellsInView().filter(id => id < file.definition.cells.length)) {
                 if ( !isCell(file, cell)) {
                     if (this.tool === "cells") {
                         marks.push({kind: "hatch", cell});
@@ -422,7 +452,15 @@ class Editor {
 
     private key(event: KeyboardEvent): void {
         const target = <HTMLElement>event.target;
-        if (target.matches("input, select, textarea") || (<HTMLDialogElement>$("newDialog")).open || this.solve.previewing) {
+        if (document.querySelector("dialog[open]") !== null || target.matches("textarea, input:not([type=radio]):not([type=checkbox])")) {
+            return; // typing into a field, or a dialog
+        }
+        if (target.matches("select, input, button")) {
+            // a choice, a box or a button that kept the focus: the key is the board's, not theirs
+            event.preventDefault();
+            target.blur();
+        }
+        if (this.solve.previewing) {
             return;
         }
         const ctrl = event.ctrlKey || event.metaKey;
@@ -570,7 +608,7 @@ class Editor {
     private addSelectedCells(): void {
         const cells = this.selection.filter(id => !isCell(this.file, id));
         if (cells.length > 0) {
-            if ( !this.edit(file => addCells(file, cells), "rules")) {
+            if ( !this.edit(file => addCells(file, cells, this.newNumbers()), "rules")) {
                 return;
             }
             this.setStatus(`Added ${cells.length} ${cells.length === 1 ? "cell" : "cells"}. They belong to no clue yet.`);

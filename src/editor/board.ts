@@ -15,7 +15,8 @@ export type OverlayMark =
     | {kind: "area", cell: number} // a cell of a group's area
     | {kind: "value", cell: number, value: number} // a number the engine found (a solution's)
     | {kind: "candidates", cell: number, numbers: number[], max: number} // numbers the cell can still be, as pencil marks
-    | {kind: "tint", cell: number}; // a cell the engine points out (e.g. where solutions differ)
+    | {kind: "tint", cell: number} // a cell the engine points out (e.g. where solutions differ)
+    | {kind: "label", cell: number, text: string}; // a name written just above a cell (of the selected clue)
 
 export class Board {
     private readonly drawing: HTMLDivElement;
@@ -26,15 +27,13 @@ export class Board {
     private selection: number[] = [];
     private drag: {adding: boolean, seen: Set<number>, unselect: boolean, shift: boolean} | null = null;
 
-    // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection; onClick and
-    // onDoubleClick: a click (without Shift or dragging, after selecting) or a double click at this point of the page,
-    // on this cell (or null)
+    // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection; onRightClick: a
+    // right click at this point of the page, on this cell (or null)
     constructor(
         container: HTMLElement,
         private readonly isSelectable: (id: number) => boolean,
         private readonly onSelect: (selection: number[]) => void,
-        private readonly onClick: (x: number, y: number, cell: number | null) => void = () => {},
-        private readonly onDoubleClick: (x: number, y: number, cell: number | null) => void = () => {},
+        private readonly onRightClick: (x: number, y: number, cell: number | null) => void = () => {},
     ) {
         container.classList.add("board");
         this.drawing = document.createElement("div");
@@ -46,7 +45,10 @@ export class Board {
         this.overlay.addEventListener("pointermove", event => this.pointerMove(event));
         this.overlay.addEventListener("pointerup", event => this.pointerUp(event));
         this.overlay.addEventListener("pointercancel", () => this.drag = null);
-        this.overlay.addEventListener("dblclick", event => this.onDoubleClick(event.clientX, event.clientY, this.cellAt(event)));
+        this.overlay.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            this.onRightClick(event.clientX, event.clientY, this.cellAt(event));
+        });
     }
 
     // the owners (see Svg.owner) of the engine's drawing at a point of the page, topmost first
@@ -112,6 +114,11 @@ export class Board {
             }
             if (mark.kind === "hatch") {
                 svg += `<rect x="${left + 2}" y="${top + 2}" width="${size - 4}" height="${size - 4}" class="mark-hatch"/>`;
+                continue;
+            }
+            if (mark.kind === "label") {
+                const fontSize = Math.max(11, Math.min(16, size * 0.3));
+                svg += `<text x="${left + 1}" y="${top - fontSize * 0.35}" font-size="${fontSize}" class="mark-label">${escapeText(mark.text)}</text>`;
                 continue;
             }
             if (mark.kind === "tint") {
@@ -208,7 +215,6 @@ export class Board {
         if (cell === null) {
             if ( !event.shiftKey) {
                 this.onSelect([]);
-                this.onClick(event.clientX, event.clientY, null);
             }
             return;
         }
@@ -229,7 +235,7 @@ export class Board {
         this.onSelect(selection);
     }
 
-    private pointerUp(event: PointerEvent): void {
+    private pointerUp(_event: PointerEvent): void {
         const drag = this.drag;
         this.drag = null;
         if (drag === null || drag.seen.size !== 1 || drag.shift) {
@@ -238,7 +244,6 @@ export class Board {
         if (drag.unselect) {
             this.onSelect([]);
         }
-        this.onClick(event.clientX, event.clientY, [...drag.seen][0]);
     }
 
     private pointerMove(event: PointerEvent): void {

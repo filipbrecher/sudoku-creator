@@ -9,8 +9,9 @@ export function copyFile(file: PuzzleFile): PuzzleFile {
     return JSON.parse(JSON.stringify(file));
 }
 
-// an empty grid: every cell holds 1 to numbers, no clues, the outline of the grid drawn
-export function emptyFile(height: number, width: number, numbers: number): PuzzleFile {
+// an empty grid: every cell holds 1 to numbers, no clues, the outline of the grid drawn; or (withCells false) a grid
+// without any cells and nothing drawn, to add cells to
+export function emptyFile(height: number, width: number, numbers: number, withCells: boolean = true): PuzzleFile {
     const cellCount = height * width;
     const all = Array.from({length: numbers}, (_, i) => i + 1);
     return {
@@ -20,13 +21,13 @@ export function emptyFile(height: number, width: number, numbers: number): Puzzl
         definition: {
             height,
             width,
-            cells: Array.from({length: cellCount}, () => [...all]),
+            cells: Array.from({length: cellCount}, () => withCells ? [...all] : null),
             fixed: new Array(cellCount).fill(null),
             taskCells: new Array(cellCount).fill(null),
             removePriority: new Array(cellCount).fill(1),
             clues: [],
             groups: [],
-            displays: [{display: "border.area", region: Array.from({length: cellCount}, (_, i) => i), parameters: null}],
+            displays: withCells ? [{display: "border.area", region: Array.from({length: cellCount}, (_, i) => i), parameters: null}] : [],
             numberDisplays: [],
             render: {scope: null},
             build: {
@@ -87,7 +88,7 @@ export function allNumbers(file: PuzzleFile): number[] {
 }
 
 export function isCell(file: PuzzleFile, id: number): boolean {
-    return file.definition.cells[id] !== null;
+    return (file.definition.cells[id] ?? null) !== null;
 }
 
 // the numbers that a tool works on, as a list per cell (empty: none)
@@ -163,12 +164,13 @@ export function removeCells(file: PuzzleFile, ids: number[]): number {
     return removed;
 }
 
-// adds cells back: they can hold every number of the puzzle and belong to no clue
-export function addCells(file: PuzzleFile, ids: number[]): void {
-    const numbers = allNumbers(file);
+// adds cells back: they can hold every number of the puzzle (these if it has no cells yet) and belong to no clue
+export function addCells(file: PuzzleFile, ids: number[], ifNone: number[] = [1]): void {
+    const found = allNumbers(file);
+    const numbers = found.length > 0 ? found : ifNone;
     for (const id of ids) {
         if (file.definition.cells[id] === null) {
-            file.definition.cells[id] = numbers.length > 0 ? [...numbers] : [1];
+            file.definition.cells[id] = [...numbers];
         }
     }
 }

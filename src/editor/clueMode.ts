@@ -42,7 +42,7 @@ export class ClueMode {
     private item: Item | null = null; // the selected clue, group or display
     private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
     private open = new Set<string>(); // the open parts of the list
-    // after a double click, clicks on the same place go through what is there
+    // right clicks on the same place go through what is there
     private cycle: {place: string, items: Item[], at: number} | null = null;
 
     constructor(private readonly host: ClueHost) {
@@ -122,28 +122,48 @@ export class ClueMode {
             return marks;
         }
         const definition = this.file.definition;
+        const label = (cells: number[], text: string) => {
+            // above the leftmost of the topmost cells
+            const width = definition.width;
+            const top = Math.min(...cells.map(id => Math.floor(id / width)));
+            const cell = Math.min(...cells.filter(id => Math.floor(id / width) === top));
+            if (cells.length > 0) {
+                marks.push({kind: "label", cell, text});
+            }
+        };
         if (this.item.kind === "clue") {
             const clue = definition.clues[this.item.index];
             const type = this.catalog === null ? null : typeOf(this.catalog, clue.solve);
             marks.push({kind: "clue", cells: clue.region, ordered: type?.ordered ?? false});
+            label(clue.region, type?.label ?? clue.solve);
             if (clue.hintPos !== null) {
                 marks.push({kind: "text", cell: clue.hintPos, text: "hint", corner: "topLeft", color: "#e8890c"});
             }
         } else if (this.item.kind === "group") {
-            for (const cell of definition.groups[this.item.index].area) {
+            const group = definition.groups[this.item.index];
+            for (const cell of group.area) {
                 marks.push({kind: "area", cell});
             }
+            const type = this.catalog?.clueTypes.find(type => type.name === group.constraint);
+            label(group.area, `${type?.label ?? group.constraint} group`);
         } else {
-            marks.push({kind: "clue", cells: definition.displays[this.item.index].region, ordered: false});
+            const display = definition.displays[this.item.index];
+            marks.push({kind: "clue", cells: display.region, ordered: false});
+            label(display.region, display.display);
         }
         return marks;
     }
 
-    // a double click on the board: selects what is drawn there, or a clue on the cell; later clicks on the same place
-    // select the next one there
-    public doubleClick(owners: string[], cell: number | null): void {
-        if (this.cycle !== null && this.cycle.place === place(owners, cell)) {
-            return; // its clicks went on already
+    // a right click on the board: selects what is drawn there, or a clue on the cell; another right click on the same
+    // place selects the next one there
+    public rightClick(owners: string[], cell: number | null): void {
+        const cycle = this.cycle;
+        if (cycle !== null && cycle.place === place(owners, cell)) {
+            const at = (cycle.at + 1) % cycle.items.length;
+            this.host.select([]);
+            this.selectItem(cycle.items[at]);
+            this.cycle = {...cycle, at};
+            return;
         }
         const items: Item[] = [];
         const seen = new Set<string>();
@@ -169,19 +189,6 @@ export class ClueMode {
         this.host.select([]);
         this.selectItem(items[0]);
         this.cycle = {place: place(owners, cell), items, at: 0};
-    }
-
-    // a click on the board: after a double click on the same place, the next thing there (returns whether it was)
-    public click(owners: string[], cell: number | null): boolean {
-        const cycle = this.cycle;
-        if (cycle === null || cycle.place !== place(owners, cell)) {
-            return false;
-        }
-        const at = (cycle.at + 1) % cycle.items.length;
-        this.host.select([]);
-        this.selectItem(cycle.items[at]);
-        this.cycle = {...cycle, at};
-        return true;
     }
 
     // the clues on any of the cells, the smallest first
@@ -211,10 +218,9 @@ export class ClueMode {
             button.className = "pal" + (name === this.current ? " on" : "");
             button.textContent = label;
             button.title = title;
-            button.onclick = event => {
-                // the buttons stay (so that a double click places); a click on the picked one unpicks it (not the
-                // second click of a double click)
-                const unpick = this.current === name && event.detail < 2;
+            button.onclick = () => {
+                // a click on the picked one unpicks it
+                const unpick = this.current === name;
                 this.current = unpick ? null : name;
                 palette.querySelectorAll("button.pal.on").forEach(other => other.classList.remove("on"));
                 if ( !unpick) {
@@ -222,7 +228,6 @@ export class ClueMode {
                 }
                 this.updatePlace();
             };
-            button.ondblclick = () => this.place();
             return button;
         };
         if (this.paletteKind === "clues") {
@@ -454,7 +459,7 @@ export class ClueMode {
         const panel = $("properties");
         panel.textContent = "";
         if (this.item === null) {
-            panel.append(help("Select a clue in the list, or double-click it on the board."));
+            panel.append(help("Select a clue in the list, or right-click it on the board (again: the next one there)."));
             return;
         }
         if (this.item.kind === "clue") {

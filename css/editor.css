@@ -46,6 +46,7 @@ main.zooming{cursor:ns-resize}
 .board-overlay .mark-clue-line{fill:none;stroke:#e8890c;stroke-width:2;stroke-opacity:.8;stroke-linejoin:round}
 .board-overlay .mark-clue-start{fill:#e8890c}
 .board-overlay .mark-area{fill:#e8890c;fill-opacity:.1}
+.board-overlay .mark-label{fill:#c26d00;font-family:system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .board-overlay .mark-engine{fill:#9459d4;font-family:system-ui,sans-serif;font-weight:500}
 .board-overlay .mark-tint{fill:#9459d4;fill-opacity:.12}
 .board-overlay .mark-hatch{fill:#cfd8d3;fill-opacity:.5;stroke:#9aa5a0;stroke-dasharray:3 3}

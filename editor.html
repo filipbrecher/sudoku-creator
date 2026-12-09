@@ -97,7 +97,7 @@
     </section>
     <section id="clueTools" hidden>
       <h2>Place</h2>
-      <p class="help">Select cells in order and pick a type (either first), then Enter places the clue. Double-click a clue on the board to select it, click again for the next one there.</p>
+      <p class="help">Select cells in order and pick a type (either first), then Enter places the clue. Right-click a clue on the board to select it, again for the next one there.</p>
       <div class="inl wide">
         <input id="clueSearch" type="text" placeholder="Search" aria-label="Search clue types" autocomplete="off">
         <select id="paletteKind" aria-label="What to place">
@@ -162,6 +162,7 @@
     </div>
     <div class="btns">
       <button id="newEmpty" value="empty">Create empty grid</button>
+      <button id="newBlank" value="blank" class="ghost" title="A grid of this size without any cells and nothing drawn, to add cells to">Create grid without cells</button>
       <button value="cancel" class="ghost">Cancel</button>
     </div>
   </form>

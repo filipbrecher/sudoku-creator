@@ -66,21 +66,23 @@ number of tries for a solution (default 1000).
 ## The editor
 
 The editor (`editor.html`, served by `npm start` at http://localhost:8080/editor.html) is being built in steps. So
-far it edits the grid (Board mode): which cells there are, the numbers each cell can hold, the givens of a
-hand-made task, numbers the solution must have, and the builder's settings per cell; and the clues (Clues mode). It
-checks and builds puzzles (the bar under the modes). New starts from a template (`data/templates`) or an empty grid;
-Open and Save read and download puzzle files; the last puzzle is kept in the browser until it is saved.
+far it edits the grid (Board mode): which cells there are, the numbers each cell can hold, the givens of a hand-made
+task, numbers the solution must have, and the builder's settings per cell; and the clues (Clues mode). It checks and
+builds puzzles (the bar under the modes). New starts from a template (`data/templates`), an empty grid, or a grid
+without cells (to add cells to); Open and Save read and download puzzle files; the last puzzle is kept in the
+browser until it is saved.
 
 - Select cells with a click or drag; Shift adds or removes cells (the first cell decides which). A click on the only
-  selected cell unselects it. The order the cells are selected in is kept. Arrows move to the next cell, Shift + arrow adds it, Escape clears the selection.
+  selected cell, or on a place that can't be selected, unselects. Only the mouse changes the panels: keys always go
+  to the board (except while typing into a text or number field). The order the cells are selected in is kept. Arrows move to the next cell, Shift + arrow adds it, Escape clears the selection.
 - A digit (of the number row or the number pad) sets the number of the selected cells, or clears it if it's already
   their only number; Shift + digit adds or removes it (a given with several numbers means the cell is one of them). When numbers go above 9, a second digit typed soon after makes a two-digit number, if it
   isn't above the highest one. Delete clears. The number pad does the same with a click (Shift + click toggles).
 - Clues mode: select cells in order and pick a clue type (either first), then Enter places the clue. "Drawings only"
   places a custom display instead (no rule). "Add as group" puts a clue of the type on every place of a pattern
   (neighbors, a knight's move, ...) in the selected cells, or the whole grid. A click on the picked type unpicks it.
-- A clue is selected in the list or by a double click on the board (then a click on the same place: the next one
-  there). Its properties: the
+- A clue is selected in the list or by a right click on the board (again on the same place: the next one there); its
+  name is written above it. Its properties: the
   display (with a warning if its cells don't fit it), the hint (several possible values separated by `|`, empty for
   building to find it), changing its cells (the selection starts as its cells, Enter applies, Escape cancels), and in
   Advanced the solve, "numbers can't repeat" (a normal clue on the same cells), default, forced, remove priority and a
