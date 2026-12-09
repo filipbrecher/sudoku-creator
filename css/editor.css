@@ -139,6 +139,5 @@ button.small{padding:2px 8px;font-size:.8rem}
 .gen-card{display:flex;flex-direction:column;gap:4px;align-items:stretch;background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px;font-weight:400;font-size:.78rem;text-align:left}
 .gen-card.on{border-color:#e8890c;box-shadow:0 0 0 2px #fbe6cc}
 .gen-card.failed{color:var(--bad);background:#fbf1f0}
-.gen-card:disabled{opacity:1;cursor:default}
 .gen-thumb{display:flex;align-items:center;justify-content:center;min-height:60px}
 .gen-thumb svg{max-width:100%;height:auto}

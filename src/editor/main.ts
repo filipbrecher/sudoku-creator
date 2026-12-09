@@ -348,6 +348,7 @@ class Editor {
         const generating = this.mode === "generate";
         const result = generating ? this.generate.shownFile() : null;
         $("genEmpty").hidden = !generating || result !== null;
+        $("genEmpty").textContent = this.generate.emptyText();
         $("board").hidden = generating && result === null;
         if (generating && result === null) {
             return;

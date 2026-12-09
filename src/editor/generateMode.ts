@@ -53,6 +53,7 @@ export class GenerateMode {
         $("genSave").onclick = () => this.selected?.file && this.host.save(this.selected.file, `${this.selected.label}-${this.selected.number}`);
         $("genUseRecipe").onclick = () => this.selected && this.fillFromRecipe(this.selected.recipe);
         $("genDrop").onclick = () => this.drop();
+        $("genRetry").onclick = () => this.retry();
     }
 
     public setCatalog(catalog: Catalog): void {
@@ -102,6 +103,11 @@ export class GenerateMode {
     // the result to draw (null: nothing to draw)
     public shownFile(): PuzzleFile | null {
         return this.selected?.file ?? null;
+    }
+
+    // what the board says when it draws nothing
+    public emptyText(): string {
+        return this.selected !== null ? `Run ${this.selected.number} made no puzzle: retry or drop it.` : "Run a generator: what it makes shows up here.";
     }
 
     public shownState(): ShownState {
@@ -243,6 +249,26 @@ export class GenerateMode {
         this.select(this.results.find(result => result.file !== null) ?? null);
     }
 
+    // a run that made no puzzle, once more with its recipe: its card gets what it makes
+    private retry(): void {
+        const result = this.selected;
+        if (result === null || result.file !== null) {
+            return;
+        }
+        this.host.queueTask(`Retrying run ${result.number}`, async () => {
+            const start = performance.now();
+            const answer = await this.engine.ask({type: "generate", recipe: JSON.parse(JSON.stringify(result.recipe))});
+            result.seconds = (performance.now() - start) / 1000;
+            result.file = answer.file;
+            result.thumbnail = answer.file === null ? null : await this.thumbnail(answer.file);
+            this.host.setStatus(answer.file === null ? `Run ${result.number} made no puzzle again.` : `Run ${result.number} made a puzzle.`, answer.file === null);
+            this.renderResults();
+            if (this.selected === result) {
+                this.host.redraw();
+            }
+        });
+    }
+
     public renderResults(): void {
         const list = $("genResults");
         list.textContent = "";
@@ -264,12 +290,17 @@ export class GenerateMode {
             caption.className = "gen-caption";
             caption.textContent = `${result.number}. ${result.label}, ${result.seconds.toFixed(1)} s`;
             card.append(picture, caption);
-            card.disabled = result.file === null;
             card.onclick = () => this.select(result === this.selected ? null : result);
             list.append(card);
         }
+        // a result with a puzzle can be opened or saved; one without can be tried again
         const selected = this.selected;
+        const failed = selected !== null && selected.file === null;
         $("genSelected").hidden = selected === null;
+        $("genShown").hidden = failed;
+        $("genOpen").hidden = failed;
+        $("genSave").hidden = failed;
+        $("genRetry").hidden = !failed;
         const shown = $<HTMLSelectElement>("genShown");
         shown.value = this.shown;
         shown.disabled = selected?.file?.solution === undefined;
