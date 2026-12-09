@@ -6,6 +6,7 @@ import { GenerateMode } from "./generateMode.js";
 import { PagesMode } from "./pagesMode.js";
 import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
+import { Help, generatorTarget, ruleTarget } from "./help.js";
 import { History } from "./history.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
@@ -22,6 +23,7 @@ import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbe
 type Mode = "board" | "clues" | "generate" | "pages";
 const MODES: Mode[] = ["board", "clues", "generate", "pages"];
 type Tool = "cells" | NumberTool | "builder";
+const MODE_HELP: Record<Mode, string> = {board: "user/board.md", clues: "user/clues.md", generate: "user/generate.md", pages: "user/pages.md"};
 
 const TEMPLATES = [
     {file: "4x4.json", label: "4x4 (2x2)"},
@@ -51,6 +53,7 @@ class Editor {
     private readonly solve: SolveBar;
     private readonly generate: GenerateMode;
     private readonly pages: PagesMode;
+    private readonly help = new Help();
     private version = 0; // goes up with every change of the file
     private mode: Mode = "board";
     private tool: Tool = "givens";
@@ -129,6 +132,7 @@ class Editor {
                 this.clues.setCatalog(result.catalog);
                 this.solve.setCatalog(result.catalog);
                 this.generate.setCatalog(result.catalog);
+                this.help.setCatalog(result.catalog);
             })
             .catch(error => this.setStatus(`The clue types can't be loaded: ${message(error)}`, true));
         this.history.onChange(() => this.changed());
@@ -197,6 +201,19 @@ class Editor {
         $("mustHidden").onclick = () => this.setTaskCells("hidden");
         $("either").onclick = () => this.setTaskCells(null);
         $("setPriority").onclick = () => this.setPriority();
+        for (const button of document.querySelectorAll<HTMLButtonElement>("button.ask[data-help]")) {
+            button.onclick = event => {
+                event.preventDefault(); // (in a legend: not its label's)
+                this.help.open(button.dataset.help!);
+            };
+        }
+        $("currentTypeHelp").onclick = () => {
+            const type = this.clues.currentType();
+            if (type !== null) {
+                this.help.open(ruleTarget(type));
+            }
+        };
+        $("generatorHelp").onclick = () => this.help.open(generatorTarget(this.generate.generatorName));
 
         document.addEventListener("keydown", event => this.key(event));
         window.addEventListener("resize", () => this.scheduleDraw());
@@ -550,6 +567,15 @@ class Editor {
             // a choice, a box or a button that kept the focus: the key is the board's, not theirs
             event.preventDefault();
             target.blur();
+        }
+        if (event.key === "F1") {
+            event.preventDefault();
+            this.help.open(MODE_HELP[this.mode]);
+            return;
+        }
+        if (event.key === "Escape" && this.help.isOpen) {
+            this.help.close();
+            return;
         }
         if (this.solve.previewing) {
             return;

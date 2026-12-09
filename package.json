@@ -12,6 +12,8 @@
     "test:catalog": "tsc && node test/catalog.js",
     "test:editor": "tsc && node test/editor.js",
     "test:pdf": "tsc && node test/pdf.js",
+    "test:markdown": "tsc && node test/markdown.js",
+    "test:all": "tsc && node test/test.js && node test/engine.js && node test/catalog.js && node test/editor.js && node test/pdf.js && node test/markdown.js",
     "site": "node tools/site.js"
   },
   "devDependencies": {

@@ -33,7 +33,7 @@ const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 
 export class GenerateMode {
     private catalog: Catalog | null = null;
-    private generator = "";
+    private generator = ""; // its name
     private fields: Field[] = [];
     private examples: Map<string, unknown[]> | null = null;
     private results: Result[] = [];
@@ -56,6 +56,11 @@ export class GenerateMode {
         $("genDrop").onclick = () => this.drop();
         $("genRetry").onclick = () => this.retry();
         $("genToPages").onclick = () => this.selected?.file && this.host.toPages(this.selected.file, `${this.selected.label} ${this.selected.number}`);
+    }
+
+    // the generator of the form
+    public get generatorName(): string {
+        return this.generator;
     }
 
     public setCatalog(catalog: Catalog): void {

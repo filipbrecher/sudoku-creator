@@ -254,7 +254,8 @@ export class ClueMode {
         this.updatePlace();
     }
 
-    private currentType(): ClueType | null {
+    // the clue type to place (null: none, or a display)
+    public currentType(): ClueType | null {
         return this.catalog === null || this.paletteKind !== "clues" || this.current === null ? null
             : this.catalog.clueTypes.find(type => type.name === this.current) ?? null;
     }
@@ -264,6 +265,7 @@ export class ClueMode {
         const type = this.currentType();
         $("currentType").textContent = this.current === null ? "Pick a clue type." : this.paletteKind === "clues" ? type?.label ?? this.current : `Display ${this.current}`;
         $<HTMLButtonElement>("placeClue").disabled = this.current === null;
+        $("currentTypeHelp").hidden = type === null;
         const patterns = type?.patterns ?? [];
         $("groupControls").hidden = patterns.length === 0;
         const select = $<HTMLSelectElement>("groupPattern");

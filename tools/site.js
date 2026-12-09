@@ -1,6 +1,6 @@
 // npm run site: compiles the project and puts the website into site/ (what GitHub Pages serves, see
 // .github/workflows/pages.yml): the editor as index.html, and the files it loads, by their paths from the project's
-// root (as npm start serves them).
+// root (as npm start serves them), and the docs for the Help panel.
 import fs from "fs";
 import path from "path";
 import {spawnSync} from "child_process";
@@ -47,5 +47,6 @@ const counts = {
     fonts: copy("fonts"),
     data: copy("data"),
     images: copy("images"),
+    docs: copy("docs", file => file.endsWith(".md")), // the Help panel shows them
 };
 console.log(`Wrote site/: index.html, ${Object.keys(counts).map(folder => `${folder}/ (${counts[folder]} files)`).join(", ")}.`);

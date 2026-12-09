@@ -1,0 +1,30 @@
+# The engine and the editor
+
+## The engine API
+
+`Engine.handle` (`src/engine/engine.ts`) answers requests about puzzle files: build, validate (how many solutions a
+task has, and some of them if there are several), candidates (what solving at some levels leaves), generate (run a
+recipe), draw (a scene), the catalog, reading and writing puzzle files and collections, and `main` (what
+`Main.main` returns, see [Printing while developing](printing.md)). `test/engine.js` checks what it answers.
+
+In the browser it runs as a worker (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or
+solves.
+
+## The editor
+
+The editor (`src/editor/editor.html`, its code in `src/editor/`) only talks to the engine through workers
+(`src/editor/engineClient.ts`): a quick one draws the board and reads and writes files and the catalog, a slow one
+builds, solves and generates (one job at a time, see `src/editor/solveBar.ts`).
+
+- `main.ts`: the page, Board mode, the modes and the keys
+- `clueMode.ts`, `clues.ts`: Clues mode, and the changes it makes to a puzzle file (`clues.ts` has no DOM, so
+  `test/editor.js` can run it)
+- `solveBar.ts`: Check, Candidates, Build and the job queue
+- `generateMode.ts`, `pagesMode.ts`: Generate and Pages mode
+- `help.ts`: the Help panel (see [The website and the docs](site.md))
+- `board.ts`, `view.ts`: the board's overlay (selection, marks), zooming and moving, the side panels
+- `history.ts`: undo and redo of the puzzle file
+- `puzzle.ts`: puzzle file helpers (cells, numbers, new files)
+
+The puzzle is a puzzle file, changed through `History`. A built solution fits the rules it was built for: changing
+the rules removes both, changing the task by hand removes the solution (after asking, see `Editor.edit`).

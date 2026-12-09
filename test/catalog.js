@@ -3,6 +3,8 @@
 //     or solve if it has none) must find a contradiction when all its cells hold the same number
 //   - Repeats.resolve: switches a clue to its stronger solve exactly when its numbers can't repeat
 //   - every recipe (in data/collections and the test cases) fits its generator's arguments (catalog/generators.ts)
+//   - every clue type has its rule in docs/user/rules/<its shape>.md (a "## <name>" heading), and no heading there
+//     names an unknown type; the rules not written yet ("*Not written yet.*") are listed
 // (The regression tests check every built puzzle against the clue types, display shapes and hint formats.)
 //
 //   npm run test:catalog
@@ -21,6 +23,7 @@ const {Sudoku} = await load("model/sudoku.js");
 const {Shapes} = await load("regions/shapes.js");
 const {GeneratorDescriptions, checkArgs} = await load("catalog/generators.js");
 const {knownNames} = await load("catalog/catalog.js");
+const {clueTypes} = await load("catalog/clueTypes.js");
 const {cases} = await import(pathToFileURL(path.join(ROOT, "test", "cases.js")).href);
 
 let failed = 0;
@@ -143,6 +146,40 @@ function report(ok, message) {
     report(checkArgs(GeneratorDescriptions["basic"], [{size: 4, regionType: "region", variant: "killer"}], known).length === 1, "checkArgs: an unknown option");
     report(checkArgs(GeneratorDescriptions["mashup.threeSideBySide6x6"], ["killer", "none", "nope", "sum", "sum", "x"], known).length === 1, "checkArgs: an unknown variant");
     console.log(`recipes: ${recipes.length} checked`);
+}
+
+// the rule texts
+{
+    const RULES = path.join(ROOT, "docs", "user", "rules");
+    const types = new Map(clueTypes().map(type => [type.name, type]));
+    const found = new Map(); // name -> [file, ...]
+    const unwritten = [];
+    for (const file of fs.readdirSync(RULES).filter(file => file.endsWith(".md") && file !== "README.md").sort()) {
+        const text = fs.readFileSync(path.join(RULES, file), "utf8");
+        const sections = text.split(/^## /m).slice(1);
+        for (const section of sections) {
+            const name = section.slice(0, section.indexOf("\n")).trim();
+            const body = section.slice(section.indexOf("\n")).trim();
+            found.set(name, [...(found.get(name) ?? []), file]);
+            const type = types.get(name);
+            if (type === undefined) {
+                report(false, `rules: ${file} has a heading "${name}", which is no clue type`);
+            } else if (file !== `${type.shape}.md`) {
+                report(false, `rules: ${name} is in ${file}, but its shape is ${type.shape}`);
+            }
+            if (body === "" || body === "*Not written yet.*") {
+                unwritten.push(name);
+            }
+        }
+    }
+    for (const [name, files] of found) {
+        report(files.length === 1, `rules: ${name} has ${files.length} headings (${files.join(", ")})`);
+    }
+    for (const [name, type] of types) {
+        report(found.has(name), `rules: ${name} has no rule (a "## ${name}" heading in docs/user/rules/${type.shape}.md)`);
+    }
+    console.log(`rules: ${types.size - unwritten.length} of ${types.size} clue types written` +
+        (unwritten.length > 0 ? ` (not yet: ${unwritten.join(", ")})` : ""));
 }
 
 console.log(failed === 0 ? "all ok" : `${failed} failed`);
