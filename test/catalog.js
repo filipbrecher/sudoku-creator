@@ -4,7 +4,7 @@
 //   - Repeats.resolve: switches a clue to its stronger solve exactly when its numbers can't repeat
 //   - every recipe (in data/collections and the test cases) fits its generator's arguments (catalog/generators.ts)
 //   - every clue type has its rule in docs/user/rules/<its shape>.md (a "## <name>" heading), and no heading there
-//     names an unknown type; the rules not written yet ("*Not written yet.*") are listed
+//     names an unknown type, and every rule has a text
 // (The regression tests check every built puzzle against the clue types, display shapes and hint formats.)
 //
 //   npm run test:catalog
@@ -169,6 +169,7 @@ function report(ok, message) {
             }
             if (body === "" || body === "*Not written yet.*") {
                 unwritten.push(name);
+                report(false, `rules: ${name} (${file}) has no text yet`);
             }
         }
     }
@@ -178,8 +179,7 @@ function report(ok, message) {
     for (const [name, type] of types) {
         report(found.has(name), `rules: ${name} has no rule (a "## ${name}" heading in docs/user/rules/${type.shape}.md)`);
     }
-    console.log(`rules: ${types.size - unwritten.length} of ${types.size} clue types written` +
-        (unwritten.length > 0 ? ` (not yet: ${unwritten.join(", ")})` : ""));
+    console.log(`rules: ${types.size - unwritten.length} of ${types.size} clue types written`);
 }
 
 console.log(failed === 0 ? "all ok" : `${failed} failed`);

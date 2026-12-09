@@ -135,7 +135,8 @@ three steps:
 
    The constraint's solve gets `(levels, binaries, maxBinary, hintValues, solveType)`, changes `binaries` in place,
    and returns the new hint values (`null` when there is nothing to say). `maxBinary` is the union of the cells'
-   `fullBinaries` (the largest number it may assume).
+   `fullBinaries`: every number the region's cells may hold. A number that isn't in it can never be in any of them
+   (in an 8×8 sudoku with the numbers 1 to 4 and 6 to 9, 5 is never in `maxBinary`).
 3. **Output.** The binaries go back into the board (with `clueOutput: "solved"`, only the cells it solved fully), and
    the new hint values into the `Hint` (with `clueOutput: "solved"`, only once one value is left).
 
@@ -163,9 +164,10 @@ levels win over a clue's, axis by axis, and an axis set by neither has its usual
   them, recurse. Checking a task (the engine's `validate`) uses `findSolutions`, so it counts real solutions,
   whatever the levels.
 
-The logical solver at the puzzle's levels is what "can be solved" means everywhere in building: a task counts only
-if that solver solves it completely, which also proves it has exactly one solution (with `solver: "bruteforce"`,
-"can be solved" means "has exactly one solution").
+When building says a task "can be solved", it means: `countSolutionsUnsolved` with the puzzle's levels returns 1,
+so the logical solver (with those levels) fills every cell without guessing. A task like that has exactly one
+solution, and a solver needs no harder strategies than those levels. With `solver: "bruteforce"` the solver searches
+instead, and "can be solved" only means "has exactly one solution".
 
 ## The Builder
 

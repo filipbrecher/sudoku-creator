@@ -2,7 +2,8 @@
 
 Makes printable variant sudokus (killer, thermometer, skyscraper, kropki and many more) and some other grid puzzles.
 It is an editor that runs in the browser: make puzzles by hand or with the generators, check and build them, lay
-them out on pages for a PDF, or save them as PNG or SVG pictures. It is published on the project's GitHub Pages site.
+them out on pages for a PDF, or save them as PNG or SVG pictures. It is published at
+https://filipbrecher.github.io/sudoku-creator/.
 
 ## Running it locally
 

@@ -65,8 +65,9 @@ are true (2 and 4 are double and square), any of them can be given.
 
 ## makodoku
 
-Compares the sum and the product of the two numbers with the biggest number of the grid (9 in a 9×9 sudoku). Hint 2:
-the product isn't bigger than it. Hint 1: the sum isn't, but the product is. Hint 0: both are bigger.
+Compares the sum and the product of the two numbers with the biggest number the two cells can hold (9 in a 9×9
+sudoku). Hint 2: the product isn't bigger than it. Hint 1: the sum isn't, but the product is. Hint 0: both are
+bigger.
 
 ## nonconsecutive
 
@@ -122,8 +123,8 @@ The hint is either the sum or the difference of the two numbers; it doesn't say 
 
 ## sumThenDifference
 
-The hint is the sum of the two numbers if the sum isn't bigger than the biggest number of the grid (9 in a 9×9
-sudoku); otherwise it is their difference.
+The hint is the sum of the two numbers if the sum isn't bigger than the biggest number the two cells can hold (9 in
+a 9×9 sudoku); otherwise it is their difference.
 
 ## twoThreeKropki
 

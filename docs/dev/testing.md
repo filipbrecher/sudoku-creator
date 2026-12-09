@@ -14,8 +14,8 @@ are drawn is compared too (a case drawn differently shows as `DRAWN`). `npm run 
 
 - `test/engine.js`: the engine API, as the editor's workers ask it.
 - `test/catalog.js`: what the constraints say about themselves (repeats), `Repeats.resolve`, every recipe against
-  its generator's arguments, and the rule texts (every clue type has one in `docs/user/rules/`, no heading names an
-  unknown type; it lists the rules not written yet).
+  its generator's arguments, and the rule texts (every clue type has a heading with a text in
+  `docs/user/rules/<its shape>.md`, and no heading names an unknown type).
 - `test/editor.js`: the editor's clue changes (`src/editor/clues.ts`) with the engine.
 - `test/pdf.js`: the fonts and the PDF writer (`npm run test:pdf -- out.pdf` keeps the PDF to look at).
 - `test/markdown.js`: the Markdown converter of the Help panel, and every link between the docs (to a file and a
