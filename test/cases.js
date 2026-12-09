@@ -239,6 +239,7 @@ export const cases = {
         "Recipes.run({generator: \"nonstandard.parquet\", args: [6]})",
         "Recipes.run({generator: \"mashup.threeSideBySide6x6\", args: [\"killerRepeat\", \"japaneseArrowDiagonal\", \"extraRegion\", \"sum.digitsRepeat\", \"sum.inOneCellGap\", \"sum\"]})",
         "CollectionFiles.build(CollectionFiles.read(file(\"collection.json\")), path => file(\"../../\" + path))",
+        "CollectionFiles.build(CollectionFiles.read(file(\"collection-inline.json\")), path => file(\"../../\" + path))",
     ],
 
     // 5-60 s each; run by `npm run test:slow`

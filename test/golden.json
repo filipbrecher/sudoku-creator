@@ -1379,6 +1379,12 @@
     "puzzles": 3,
     "built": 3
   },
+  "CollectionFiles.build(CollectionFiles.read(file(\"collection-inline.json\")), path => file(\"../../\" + path))": {
+    "hash": "b0493fdabe3207a8",
+    "drawing": "7369b98063ffe58d",
+    "puzzles": 2,
+    "built": 2
+  },
   "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/fourConnected.json\")), path => file(\"../../\" + path))": {
     "hash": "a59f81a847bb73f2",
     "drawing": "43efc5df2d30e2ab",

@@ -5,6 +5,7 @@ import { Log } from "../log.js";
 import { State } from "../model/state.js";
 import { Renderer } from "../rendering/renderer.js";
 import { Scene } from "../rendering/scene.js";
+import { CollectionFile, CollectionFiles } from "../storage/collectionFile.js";
 import { PuzzleFile, PuzzleFiles } from "../storage/puzzleFile.js";
 import { Recipe, Recipes } from "../storage/recipe.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
@@ -26,6 +27,7 @@ import { Solver } from "./solver.js";
 //     or null if it made none (no puzzle, or no task within its tries)
 //   catalog: what an editor can put into a puzzle (see catalog/catalog.ts)
 //   read: the puzzle file of a text (checked by loading it); write: the text of a puzzle file
+//   readCollection, writeCollection: the same for a collection (the puzzle files in it are read as such)
 export type EngineRequest =
     | {id: number, type: "build", file: PuzzleFile, newTask?: boolean}
     | {id: number, type: "validate", file: PuzzleFile, solutions?: number}
@@ -34,7 +36,9 @@ export type EngineRequest =
     | {id: number, type: "generate", recipe: Recipe}
     | {id: number, type: "catalog"}
     | {id: number, type: "read", text: string}
-    | {id: number, type: "write", file: PuzzleFile};
+    | {id: number, type: "write", file: PuzzleFile}
+    | {id: number, type: "readCollection", text: string}
+    | {id: number, type: "writeCollection", collection: CollectionFile};
 
 export type EngineResult =
     | {type: "build", file: PuzzleFile, built: boolean}
@@ -44,7 +48,9 @@ export type EngineResult =
     | {type: "generate", file: PuzzleFile | null}
     | {type: "catalog", catalog: Catalog}
     | {type: "read", file: PuzzleFile}
-    | {type: "write", text: string};
+    | {type: "write", text: string}
+    | {type: "readCollection", collection: CollectionFile}
+    | {type: "writeCollection", text: string};
 
 // where the cells are in a drawn scene: cell (y, x) of the render scope (from-to, in cells of the grid) has its
 // top-left corner at (left + (x - from.x) * cellSize, top + (y - from.y) * cellSize)
@@ -126,6 +132,10 @@ export class Engine {
             }
             case "write":
                 return {type: "write", text: PuzzleFiles.write(request.file)};
+            case "readCollection":
+                return {type: "readCollection", collection: CollectionFiles.read(request.text)};
+            case "writeCollection":
+                return {type: "writeCollection", text: CollectionFiles.write(request.collection)};
             case "draw": {
                 const sudoku = PuzzleFiles.load(request.file);
                 const has = request.state === "task" ? sudoku.hasTask : request.state === "solution" ? sudoku.hasSolution : sudoku.hasTask && sudoku.hasSolution;

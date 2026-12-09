@@ -68,6 +68,15 @@ check("generate a puzzle from a recipe", {type: "generate", recipe: {generator: 
     result => result.file !== null && result.file.task && result.file.recipe.generator === "basic" ? true : "no puzzle");
 checkError("generate with wrong arguments", {type: "generate", recipe: {generator: "basic", args: [{size: "big"}]}}, "InvalidArgument");
 checkError("generate with an unknown generator", {type: "generate", recipe: {generator: "nothing", args: []}}, "InvalidArgument");
+check("read and write a collection with a puzzle in it", {type: "readCollection", text: fs.readFileSync(path.join(ROOT, "test", "files", "collection-inline.json"), "utf8")},
+    result => {
+        const puzzle = result.collection.puzzles[0].puzzle;
+        if ( !puzzle || puzzle.definition.cells.length !== 16) {
+            return "no puzzle in it";
+        }
+        const text = Engine.handle({id: 0, type: "writeCollection", collection: result.collection}).result.text;
+        return text === fs.readFileSync(path.join(ROOT, "test", "files", "collection-inline.json"), "utf8") ? true : "written differently";
+    });
 checkError("read a text that isn't a puzzle file", {type: "read", text: "{}"}, "InvalidArgument");
 checkError("validate without a task", {type: "validate", file: file("killer-4x4-definition.json")}, "InvalidArgument");
 checkError("draw a missing solution", {type: "draw", file: file("thermometer-6x6-task.json"), state: "solution", cellSize: 30}, "InvalidArgument");
