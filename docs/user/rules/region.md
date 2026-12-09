@@ -38,8 +38,13 @@ cell's number is how many different numbers its neighbours hold. Hint 0: it isn'
 
 ## killer
 
-The hint is the sum of the numbers in the cage. Numbers may repeat in it unless something else forbids it; tick
-**Numbers can't repeat in its cells** (in the clue's properties) for a classic killer cage.
+The hint is the sum of the numbers in the cage, and numbers can't repeat in it: a classic killer cage. It is placed
+with **Numbers can't repeat in its cells** ticked (in the clue's properties); untick it to let them repeat.
+
+## killerRepeat
+
+A killer cage in which numbers may repeat (unless something else forbids it, like a row): the hint is the sum of
+the numbers in it. It is the same clue as `killer`, placed with **Numbers can't repeat in its cells** unticked.
 
 ## mines
 
@@ -50,12 +55,7 @@ is how many of its neighbours hold a mine. Hint 0: it isn't.
 ## normal
 
 No number repeats in its cells: the rows, columns and boxes of a sudoku are normal regions, and so is an irregular
-region or a diagonal. No hint. It is placed without a drawing (like the rows and columns); pick a display to draw it.
-
-## normal.region
-
-The same rule as `normal`, placed with a bold border around its cells: the quick way to add the boxes or irregular
-regions of a sudoku. Once placed, it is a normal clue like any other (its drawing can be changed).
+region or a diagonal. No hint.
 
 ## renban
 

@@ -10,7 +10,8 @@ import { PatternName, Patterns, PatternShape } from "./patterns.js";
 //   edge of the grid (in order, from the edge), region: any cells
 export type ClueShape = "cell" | "pair" | "quad" | "line" | "outside" | "region";
 
-type ClueTypeData = {label: string, shape: ClueShape, displays: (keyof typeof DisplayNames)[]};
+// noRepeats: a clue placed alone gets a "normal" clue on the same cells too, so its numbers can't repeat
+type ClueTypeData = {label: string, shape: ClueShape, displays: (keyof typeof DisplayNames)[], noRepeats?: boolean};
 
 const ClueTypeData = {
     "estimate.lowerEstimate": {label: "Lower estimate", shape: "cell", displays: ["estimate"]},
@@ -112,16 +113,16 @@ const ClueTypeData = {
     "quadruple": {label: "Quadruple", shape: "quad", displays: ["quadruple"]},
     "clone": {label: "Clone", shape: "region", displays: ["clone", "none"]},
     "countNeighbors": {label: "Count neighbors", shape: "region", displays: ["countNeighbors.circle", "countNeighbors.cross"]},
-    "killer": {label: "Killer", shape: "region", displays: ["killer", "line.littleKiller"]},
+    "killer": {label: "Killer", shape: "region", displays: ["killer", "line.littleKiller"], noRepeats: true},
     "mines": {label: "Mines", shape: "region", displays: ["mines"]},
-    "normal": {label: "Normal (different numbers)", shape: "region", displays: ["none", "normal", "normal.greyBackground", "region.extraRegion", "normal.dashedBorder", "line.diagonal"]},
+    "normal": {label: "Normal (different numbers)", shape: "region", displays: ["normal", "normal.greyBackground", "region.extraRegion", "normal.dashedBorder", "line.diagonal", "none"]},
     "renban": {label: "Renban", shape: "region", displays: ["renban.greyBackground", "renban"]},
     "starProduct": {label: "Star product", shape: "region", displays: ["starProduct.hint", "starProduct.stars"]},
 } satisfies Record<keyof typeof ConstraintNames, ClueTypeData>;
 
-// more clue types of a constraint: the same clue, with another first display
+// more clue types of a constraint: the same clue, placed in another way
 const MoreClueTypes = {
-    "normal.region": {constraint: "normal", label: "Normal region (bold border)", shape: "region", displays: ["normal", "normal.greyBackground", "region.extraRegion", "normal.dashedBorder", "line.diagonal", "none"]},
+    "killerRepeat": {constraint: "killer", label: "Killer (numbers may repeat)", shape: "region", displays: ["killer", "line.littleKiller"]},
 } satisfies Record<string, ClueTypeData & {constraint: keyof typeof ConstraintNames}>;
 
 // a clue type as the catalog gives it to a page (plain data)
@@ -136,6 +137,7 @@ export type ClueType = {
     hasGeneralSolve: boolean; // it has a solveDigitsRepeat (numbers may repeat in its cells)
     forbidsRepeats: boolean; // its rule can forbid repeats in its cells (see Constraint.forbidsRepeats)
     patterns: string[]; // the placement patterns of a group of these clues (see patterns.ts)
+    noRepeats: boolean; // placed alone, it comes with a "normal" clue on the same cells (its numbers can't repeat)
 };
 
 const PATTERN_SHAPES: Partial<Record<ClueShape, PatternShape>> = {pair: "pair", quad: "quad", outside: "outside"};
@@ -157,6 +159,7 @@ export function clueTypes(): ClueType[] {
             hasGeneralSolve: constraint.solveDigitsRepeat !== undefined,
             forbidsRepeats: constraint.forbidsRepeats !== undefined,
             patterns: patternShape === undefined ? [] : (<PatternName[]>Object.keys(Patterns)).filter(pattern => Patterns[pattern].shape === patternShape),
+            noRepeats: data.noRepeats === true,
         });
     };
     for (const name in ClueTypeData) {

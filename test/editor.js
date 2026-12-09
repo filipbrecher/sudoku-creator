@@ -72,13 +72,13 @@ check("a placed clue: general solve, first display, forced; with a hint not part
     return normal.default && !normal.hasHint ? true : `normal: ${JSON.stringify(normal)}`;
 });
 
-check("the two normal types: the same rule, with and without a drawing", () => {
-    const row = Clues.newClue(type("normal"), [0, 1, 2]);
-    const box = Clues.newClue(type("normal.region"), [0, 1, 6]);
-    if (row.solve !== "normal" || row.display !== "none" || box.solve !== "normal" || box.display !== "normal") {
-        return `${JSON.stringify(row)} ${JSON.stringify(box)}`;
+check("killer comes with no repeats, killerRepeat without; both are killer clues", () => {
+    const killer = type("killer"), repeat = type("killerRepeat");
+    if ( !killer.noRepeats || repeat.noRepeats || repeat.constraint !== "killer") {
+        return `${JSON.stringify(killer)} ${JSON.stringify(repeat)}`;
     }
-    return Clues.typeOf(catalog, box.solve)?.name === "normal" ? true : "typeOf(normal) isn't the normal type";
+    const clue = Clues.newClue(repeat, [0, 1]);
+    return clue.solve === "killer.digitsRepeat" && Clues.typeOf(catalog, clue.solve)?.name === "killer" ? true : JSON.stringify(clue);
 });
 
 check("a killer with a hand-made hint: task entries, validate, round trip", () => {

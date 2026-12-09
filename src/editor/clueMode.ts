@@ -315,7 +315,8 @@ export class ClueMode {
             return;
         }
         let index = -1;
-        if (this.host.edit(file => void (index = addClues(file, [newClue(type, cells)])), "rules")) {
+        const clues = [newClue(type, cells), ...(type.noRepeats ? [noRepeatCompanion(cells)] : [])];
+        if (this.host.edit(file => void (index = addClues(file, clues)), "rules")) {
             const problem = shapeProblem(type.displays[0].shape, cells, this.file.definition.width, id => isCell(this.file, id));
             this.afterPlacing({kind: "clue", index}, problem === null ? null : `Placed, but it can't be drawn well: ${problem}.`);
             if (type.hint.kind !== "none") {

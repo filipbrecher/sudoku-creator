@@ -15,9 +15,8 @@ and the clues of the task (cages, dots, arrows, …). What each clue type means 
 3. **Enter** (or **Place on selection**) places the clue. The type stays picked, so you can select the next cells
    and press Enter again; a click on the picked type unpicks it.
 
-A clue is placed with its type's first display (change it in its properties). Different numbers come in two
-types: **Normal (different numbers)** is placed without a drawing, for rows, columns and diagonals, and **Normal
-region (bold border)** with a bold border, for boxes and irregular regions.
+A clue is placed with its type's first display (change it in its properties). **Killer** is placed with **Numbers
+can't repeat in its cells** ticked, **Killer (numbers may repeat)** without it.
 
 The **?** next to the picked type opens its rule. **Drawings only** (instead of **Clue types**) places a drawing
 without a rule, for decorations and marks.
