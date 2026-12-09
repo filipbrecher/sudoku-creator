@@ -277,9 +277,10 @@ class Editor {
         $("pagesTools").hidden = mode !== "pages";
         $("pagesSide").hidden = mode !== "pages";
         $("boardSide").hidden = mode === "generate" || mode === "pages";
-        // the open puzzle's name and undo belong to Board and Clues; the other modes have a title of their own
+        // the open puzzle's name, New, Open, Save and undo belong to Board and Clues; the other modes have a title of
+        // their own
         const puzzleMode = mode === "board" || mode === "clues";
-        for (const id of ["name", "saved", "undo", "redo"]) {
+        for (const id of ["name", "saved", "new", "open", "save", "undo", "redo"]) {
             $(id).hidden = !puzzleMode;
         }
         $("modeTitle").hidden = puzzleMode;
