@@ -26,6 +26,8 @@ tables). Links between the docs open in the panel, others in a new tab. Two page
 - `docs/user/rules/<shape>.md`: every `## <clue type's name>` heading shows the type's label, and its cells, hint,
   drawings and repeats under it.
 - `docs/user/generate.md`: the `## The generators` heading gets every generator with its arguments.
+- `docs/user/variants.md`: every `### <variant's name>` heading shows the variant's label and whether it goes inside
+  or outside the grid.
 
 The **?** buttons open a page at a heading: `data-help="user/clues.md"` on a button in `editor.html`, or the rule of
 the picked clue type and the generator of the form (`ruleTarget`, `generatorTarget`). The docs read on GitHub as

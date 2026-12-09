@@ -13,6 +13,7 @@ a PDF or save them as pictures.
 - [Files](files.md): puzzle files, pictures, collections, and opening puzzles from the address
 - [Keys and mouse](keys.md): everything the keyboard and the mouse do
 - [The rules of the clues](rules/README.md): what each clue type means
+- [Variants](variants.md): what each variant of the generators puts into a sudoku
 
 In the editor, **Help** (or F1) opens this manual; the **?** buttons open it where it talks about what they are next
 to. Esc closes it.

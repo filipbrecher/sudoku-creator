@@ -36,7 +36,7 @@ once more, or **Drop** it. Results are kept until the page is left or reloaded.
 |------------------------|-----------------------------------------------------------------------------------------|
 | `size`                 | rows and columns                                                                        |
 | `binarySize`           | the numbers: n means 1 to n, or a list of numbers (usual: 1 to `size`)                  |
-| `variants`             | a variant, or a list of them (killer, thermometer, kropki, …)                           |
+| `variants`             | a variant, or a list of them (killer, thermometer, kropki, …; see [Variants](variants.md)) |
 | `regionType`           | the regions besides the rows and columns: none, region (boxes), irregular or scattered  |
 | `subHeight`, `subWidth`| the size of the boxes                                                                   |
 | `noGivens`             | the task has no given numbers, only clues (where the variants can do without)           |

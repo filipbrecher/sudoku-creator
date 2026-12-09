@@ -24,7 +24,8 @@ cells it needs to `DisplayShapes` in `src/catalog/displays.ts`.
 ## A variant
 
 Variants are records in the files of `src/variants/` (by clue shape). Add the variant to such a record; a new file's
-record goes into `Variants.all` in `src/variants/index.ts`. `npm run test:variant -- <name>` builds it in many sizes
+record goes into `Variants.all` in `src/variants/index.ts`. Describe it under a `### <name>` heading in
+`docs/user/variants.md` (`npm run test:catalog` fails on a variant without one). `npm run test:variant -- <name>` builds it in many sizes
 and sets of numbers.
 
 ## A generator

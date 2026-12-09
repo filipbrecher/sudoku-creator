@@ -8,6 +8,7 @@ import { describeFormat } from "./clues.js";
 //   - rules/<shape>.md: every "## <clue type's name>" heading shows the type's label, and its cells, hint, drawings
 //     and repeats under it (the rule itself is the text under the heading)
 //   - generate.md: "## The generators" gets every generator with its arguments
+//   - variants.md: every "### <variant's name>" heading shows the variant's label and where it goes
 // The pages are fetched when first shown (by their paths from the site's root, as npm start and npm run site serve
 // them).
 
@@ -58,7 +59,7 @@ export class Help {
 
     public setCatalog(catalog: Catalog): void {
         this.catalog = catalog;
-        if (this.page !== null && (this.page.startsWith("user/rules/") || this.page.startsWith("user/generate.md"))) {
+        if (this.page !== null && (this.page.startsWith("user/rules/") || this.page.startsWith("user/generate.md") || this.page.startsWith("user/variants.md"))) {
             void this.show(this.page, false); // now with the catalog's facts
         }
     }
@@ -148,7 +149,17 @@ export class Help {
 
     // the catalog's facts for the rules and the generators
     private heading(file: string, level: number, text: string): {html?: string, after?: string} | undefined {
-        if (this.catalog === null || level !== 2) {
+        if (this.catalog === null) {
+            return undefined;
+        }
+        if (file === "user/variants.md" && level === 3) {
+            const variant = this.catalog.variants.find(variant => variant.name === text);
+            return variant === undefined ? undefined : {
+                html: `${escapeHtml(variant.label)} <code class="name">${escapeHtml(variant.name)}</code>`,
+                after: `<p class="args">${variant.placement === "inside" ? "Inside the grid" : "Outside the grid"}</p>`,
+            };
+        }
+        if (level !== 2) {
             return undefined;
         }
         if (file.startsWith("user/rules/")) {

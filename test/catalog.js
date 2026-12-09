@@ -5,6 +5,7 @@
 //   - every recipe (in data/collections and the test cases) fits its generator's arguments (catalog/generators.ts)
 //   - every clue type has its rule in docs/user/rules/<its shape>.md (a "## <name>" heading), and no heading there
 //     names an unknown type, and every rule has a text
+//   - every variant has a text in docs/user/variants.md (a "### <name>" heading)
 // (The regression tests check every built puzzle against the clue types, display shapes and hint formats.)
 //
 //   npm run test:catalog
@@ -180,6 +181,25 @@ function report(ok, message) {
         report(found.has(name), `rules: ${name} has no rule (a "## ${name}" heading in docs/user/rules/${type.shape}.md)`);
     }
     console.log(`rules: ${types.size - unwritten.length} of ${types.size} clue types written`);
+}
+
+// the variant texts: a "### <name>" heading with a text for every variant, and none for an unknown one
+{
+    const {Variants} = await load("variants/index.js");
+    const names = new Set(Object.keys(Variants.all));
+    const text = fs.readFileSync(path.join(ROOT, "docs", "user", "variants.md"), "utf8");
+    const found = new Map();
+    for (const section of text.split(/^### /m).slice(1)) {
+        const name = section.slice(0, section.indexOf("\n")).trim();
+        const body = section.slice(section.indexOf("\n")).split(/^#/m)[0].trim();
+        found.set(name, (found.get(name) ?? 0) + 1);
+        report(names.has(name), `variants: docs/user/variants.md has a heading "${name}", which is no variant`);
+        report(body !== "", `variants: ${name} has no text`);
+    }
+    for (const name of names) {
+        report(found.get(name) === 1, `variants: ${name} has ${found.get(name) ?? 0} headings in docs/user/variants.md`);
+    }
+    console.log(`variants: ${names.size} described`);
 }
 
 console.log(failed === 0 ? "all ok" : `${failed} failed`);
