@@ -1,5 +1,6 @@
 // npm start: compiles the project in watch mode and serves it at http://localhost:8080
-// (or the next free port). Browsers only load ES modules over http, not from file://.
+// (or the next free port): the editor (src/editor/editor.html) at /, everything else by its path from the project's
+// root, as the built site has it (npm run site). Browsers only load ES modules over http, not from file://.
 // Set the PORT environment variable to use another port. Stop with Ctrl+C.
 import fs from "fs";
 import http from "http";
@@ -18,7 +19,12 @@ const CONTENT_TYPES = {
     ".png": "image/png",
     ".ico": "image/x-icon",
     ".svg": "image/svg+xml",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".ttf": "font/ttf",
+    ".pdf": "application/pdf",
 };
+const PAGE = path.join(ROOT, "src", "editor", "editor.html");
 
 // run the project's own tsc (node_modules/typescript) with node, so no shell or npx is needed
 const tscPackage = createRequire(import.meta.url).resolve("typescript/package.json");
@@ -34,8 +40,8 @@ const server = http.createServer((request, response) => {
         response.writeHead(403).end();
         return;
     }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
-        file = path.join(file, "index.html");
+    if (urlPath === "/" || urlPath === "/index.html") {
+        file = PAGE;
     }
     fs.readFile(file, (error, data) => {
         if (error) {

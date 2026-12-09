@@ -11,7 +11,8 @@
     "test:engine": "tsc && node test/engine.js",
     "test:catalog": "tsc && node test/catalog.js",
     "test:editor": "tsc && node test/editor.js",
-    "test:pdf": "tsc && node test/pdf.js"
+    "test:pdf": "tsc && node test/pdf.js",
+    "site": "node tools/site.js"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
