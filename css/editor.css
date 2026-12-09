@@ -25,6 +25,7 @@ section{margin-bottom:18px}
 #tools label:has(input:checked){background:#e3efe9;font-weight:600}
 .help{font-size:.84rem;color:var(--mute);margin:8px 0}
 .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.pad.wide{grid-template-columns:repeat(8,1fr);gap:3px}
 .pad button{padding:6px 0;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .pad button.all{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .pad button.some{background:#e3efe9}

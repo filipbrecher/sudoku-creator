@@ -112,7 +112,7 @@ export function setCellNumbers(file: PuzzleFile, tool: NumberTool, id: number, n
     switch (tool) {
         case "numbers":
             if (file.definition.cells[id] !== null) {
-                file.definition.cells[id] = sorted.length === 0 ? allNumbers(file) : sorted;
+                file.definition.cells[id] = sorted; // (none: the cell can't hold any number)
             }
             return;
         case "givens":
