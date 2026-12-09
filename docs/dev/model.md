@@ -29,7 +29,7 @@ The definition:
 | `board.removePriority`         | the order building tries to remove the cells' numbers in (lowest first, `-1` last)        |
 | `clues`                        | the clues (see below), in a fixed order: every State refers to them by index              |
 | `groups`                       | how groups of clues were made (a constraint on every place of a pattern in an area)       |
-| `customDisplays`, `customBinaryDisplays` | drawings without a rule, and how the cells' numbers are drawn                   |
+| `customDisplays`, `customBinaryDisplays` | drawings without a rule, and how some cells' numbers are drawn (the others the usual way) |
 | `levels`, `require`            | the strategy levels the task must be solvable with, and those it must need                |
 | `givens`                       | at least and at most how many numbers and clues the task may give                         |
 | `builderTries`                 | how many solutions, tasks per solution and tasks building tries                           |

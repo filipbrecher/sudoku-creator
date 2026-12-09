@@ -14,11 +14,14 @@ export class Renderer {
 
     private static renderBinaries(frame: Frame): void {
         let sudoku = frame.state.sudoku;
-        let binaryDisplays = sudoku.customBinaryDisplays;
-        if (binaryDisplays.length === 0) {
-            let defaultDisplay = new CustomBinaryDisplay(Display.binary.default.display, ArrayUtils.createArray1dIncremented(sudoku.board.fullBinaries.length, 0, 1), null);
-            binaryDisplays = [defaultDisplay];
+        // the cells no number display covers show their numbers in the default way
+        let covered = new Set<number>();
+        for (const display of sudoku.customBinaryDisplays) {
+            display.region.forEach(id => covered.add(id));
         }
+        let rest = ArrayUtils.createArray1dIncremented(sudoku.board.fullBinaries.length, 0, 1).filter(id => !covered.has(id));
+        let binaryDisplays = rest.length === 0 ? sudoku.customBinaryDisplays
+            : [new CustomBinaryDisplay(Display.binary.default.display, rest, null), ...sudoku.customBinaryDisplays];
         for (let i = 0; i < binaryDisplays.length; i++) {
             let binaryDisplay = binaryDisplays[i];
             let region = binaryDisplay.getXYRegion(frame.sudokuWidth);
