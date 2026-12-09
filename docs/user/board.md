@@ -9,33 +9,40 @@ cages, …) are clues: see [Clues mode](clues.md).
 **New** starts from a template (rows, columns and boxes placed), an empty grid (cells and numbers, but no rules), or
 a grid without cells (to add cells to, for puzzles that aren't rectangles). **Open** reads a puzzle file, also one
 dropped on the page; **Save** downloads it. **Export image** saves the task, the solution, or the solution with the
-task's clues as a picture (see [Files](files.md#pictures)). The puzzle is kept in the browser until it is saved, and comes back when
-the page is opened again. The name at the top is the puzzle's name.
+task's clues as a picture (see [Files](files.md#pictures)). The browser also keeps the open puzzle, saved or not, and
+opens it again the next time. The name at the top is the puzzle's name.
 
 ## Selecting
 
-- Click or drag over cells to select them. Shift adds or removes cells (the first cell decides which).
-- A click on the only selected cell, or on a place that can't be selected, unselects.
-- The order the cells are selected in is kept: clues use it (see [Clues mode](clues.md)).
-- The arrows move to the next cell, Shift + arrow adds it, Escape clears the selection, Ctrl+A selects every place
-  the tool can select.
+- Click a cell, or drag over cells, to select them instead of what was selected.
+- Shift + click or drag changes the selection: if the first cell you press on wasn't selected, the cells are added;
+  if it was, they are removed.
+- A click on the only selected cell unselects it; a click on a place that can't be selected unselects everything.
+- The order the cells were selected in is kept: clues use it (see [Clues mode](clues.md)).
+- The arrows move the selection to the next cell, Shift + arrow adds the next cell, Escape clears the selection,
+  Ctrl+A selects every place the tool can select.
 
-Only the mouse changes the side panels: the keys always go to the board, except while typing into a text or number
-field.
+The keys always act on the board, also after you click a button in a side panel; only typing into a text or number
+field (or the Help panel) keeps them away from it.
 
 ## The tools
 
-- **Cells**: which places of the grid are cells. Select places (also where there is no cell); Delete removes the
-  cells, Enter adds them back. Removed cells leave their clues.
-- **Numbers**: the numbers a cell can hold. A digit sets them (again: back to every number), Shift + digit adds or
-  removes one, Delete gives back every number. Numbers go from 1 to 31.
-- **Givens**: the numbers the task shows. A digit sets it (again: clears it), Shift + digit adds or removes one (a
-  given with several numbers means the cell is one of them), Delete clears.
-- **Solution**: numbers the solution must have. Building keeps them. A digit sets one, Shift + digit adds or
-  removes one, Delete clears.
-- **Builder**: for building, must a cell be given or hidden in the task (G, H, Delete for either), and its remove
-  priority: the builder tries to remove givens and clues in the order of their remove priority, the lowest first
-  (a cell has 1 and a clue 2 unless changed); -1 comes after all the others. A clue's is in its properties.
+- **Cells**: which places of the grid are cells. Select places (also where there is no cell yet); Delete removes
+  their cells, Enter adds cells there. A removed cell is also taken out of the clues it was in (a clue left without
+  cells is removed).
+- **Numbers**: the numbers a cell can hold at all. A digit makes it the cell's only number (the same digit again
+  gives back every number), Shift + digit adds or removes that one number, Delete gives back every number. Numbers
+  go from 1 to 31.
+- **Givens**: the numbers a hand-made task shows. A digit makes it the cell's given (the same digit again clears
+  it), Shift + digit adds or removes one more (a given with several numbers says the cell is one of them), Delete
+  clears.
+- **Solution**: numbers the solution must have in a cell; building makes a solution that uses them. A digit sets
+  one (the same digit again clears it), Shift + digit adds or removes one (the cell must be one of them), Delete
+  clears.
+- **Builder**: settings for building, per cell. G: the task must show the cell's number; H: the task must not show
+  it; Delete: building decides. And the cell's **remove priority**: building tries to remove the givens and clues
+  in the order of their priority, the lowest first, and -1 after all the others. A cell has 1 and a clue 2 unless
+  changed (a clue's is in its properties).
 
 With numbers above 9, a second digit typed soon after the first makes a two-digit number, if it isn't above the
 highest one. The number pad in the panel does the same with a click (Shift + click adds or removes).

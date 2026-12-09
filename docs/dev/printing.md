@@ -6,7 +6,8 @@ The editor's address can put puzzles onto its pages (Pages mode), ready to be sa
   generated, puzzles without a task are built).
 - `&place=2x3` also puts them onto pages: 2 in a row, 3 rows on a page, in the collection's order.
 - `&solutions` then adds pages with their solutions after them.
-- `?main` does the same with what `Main.main` (`src/main.ts`) returns; it runs in the engine's worker:
+- `?main` puts on the pages whatever `Main.main` (`src/main.ts`) returns, instead of a collection named in the
+  address. The engine's worker runs it; edit it to return one of:
 
   ```ts
   return Main.printCollection("data/collections/examples/basic.json");            // place "2x3", with solutions

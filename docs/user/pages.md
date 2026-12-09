@@ -6,8 +6,9 @@ Pages mode lays puzzles and images out on A4 pages and saves them as a PDF.
 
 The list on the left holds what can go onto the pages:
 
-- **Add puzzles, collections or images**: puzzle files, collections (their recipes are generated, and puzzles
-  without a task are built) and images. They can also be dropped there, and images pasted (Ctrl+V).
+- **Add puzzles, collections or images**: puzzle files, collections and images (PNG, JPEG, …). A collection's
+  recipes are generated, and its puzzles without a task are built. Files can also be dropped onto the list, and an
+  image pasted (Ctrl+V).
 - **Add the open puzzle**: the puzzle open in Board and Clues mode.
 - **Add to pages** in [Generate mode](generate.md) adds a result.
 
@@ -15,32 +16,35 @@ The list on the left holds what can go onto the pages:
 
 ## Laying out
 
-- Drag a puzzle or an image from the list onto an empty page or between rows to start a new row, or next to another
-  to put it into that row. Placed ones can be dragged too, also to other pages.
-- The things in a row are as high as they can be while the row fills the page width.
-- Drag the bottom edge of a row to make it lower; the things in it then move apart. A double click on the edge undoes
-  it.
-- If the rows don't fit on the page, they all get lower by the same factor until they do.
-- Delete, or the red ×, removes the selected one from the page.
+- Drag a puzzle or an image from the list onto a page: onto an empty page or between two rows, it starts a new row;
+  next to something placed, it joins that row. What is placed can be dragged too, also to another page.
+- The things in a row all get the same height, as big as possible while the row still fits the page width.
+- Drag the bottom edge of a row up to make the row lower (its things get smaller and move apart). A double click on
+  the edge gives the row its full height back.
+- If the rows don't fit on the page one below the other, they all shrink by the same factor until they do.
+- Delete, or the red ×, takes the selected one off its page (it stays in the list).
 
-**Add page** and **Clear pages** add a page and empty them all. **Add solution pages** copies the pages with puzzles
-after them, with every puzzle showing its solution. The margins and the gaps between things are set in mm.
+**Add page** adds an empty page; **Clear pages** takes everything off the pages. **Add solution pages** adds, after
+the last page, a copy of every page that has puzzles on it, with each puzzle showing its solution. The margins and
+the gaps between things are set in mm.
 
 ## The selected puzzle
 
-Click a puzzle or an image on a page to select it. Its **title**, what it **shows** (its task, its solution, or the
-solution with the task's clues) and its row's **height** can be changed (**Auto** gives the row back its height).
+Click a puzzle or an image on a page to select it (a double click also puts the cursor into its title). Its
+**title**, what it **shows** (its task, its solution, or the solution with the task's clues) and its row's
+**height** can be changed; **Auto** gives the row its full height back.
 
 ## Titles
 
-Every puzzle can have a title, above it and centred or left of it at the top, in a size in pt. **Number all** gives
-every puzzle a numbered title instead ("#." makes 1., 2., …). A **page title** can be shown on every page ("Page #"
-makes "Page 1/2").
+Every puzzle can have a title: centred above it, or to its left, level with its top; the size is in pt. **Number
+all** gives every puzzle a number as its title instead, from a pattern where # is the number ("#." gives 1., 2., …).
+A **page title** can be shown at the top of every page; there # is the page number and the page count ("Page #"
+gives "Page 1/2").
 
 ## The PDF
 
-**Download PDF** saves the pages. The puzzles are drawn as vectors at their size on paper, with the fonts the editor
-comes with (only the letters it uses go into the file). **Save collection** saves the list's puzzles as a collection,
-with the puzzles in it (see [Files](files.md)).
+**Download PDF** saves the pages. The puzzles are drawn as lines and letters (not pixels), so they stay sharp when
+printed, with the fonts the editor comes with (only the letters used go into the file). **Save collection** saves
+the puzzles of the list as a collection, with each puzzle written into it (see [Files](files.md)).
 
-Nothing in Pages mode is kept after the page is left, except what is saved.
+Pages mode keeps nothing when the page is left or reloaded: save the PDF or the collection first.

@@ -86,7 +86,7 @@ So there are three kinds of clue:
 ## Hint
 
 A hint is the **list of values a clue can still have** (`HintValues`): numbers (`[15]` for a cage of 15) or texts
-(`["1", "3"]` for a fraction). `null` means "any value" (not known yet), `[]` means none fits (a contradiction), and
+(`["3 1 4"]` for neighbors, whose hint is a few numbers in a row). `null` means "any value" (not known yet), `[]` means none fits (a contradiction), and
 more than one value means it isn't decided yet. The format of the values (a positive number, a choice, a few
 numbers) is the constraint's `hint` (`src/constraints/hintFormat.ts`), which the files and the editor use.
 
@@ -126,15 +126,15 @@ three steps:
 
    | solve type        | when                                              | what the constraint does                    |
    |-------------------|---------------------------------------------------|---------------------------------------------|
-   | `IMPOSSIBLE`      | a cell has no number left, or no hint value       | nothing: the clue fails (`0`)               |
+   | `IMPOSSIBLE`      | a cell has no number left, or no hint value       | not called: `Clue.solve` sets the first cell to `0` and the hint to `[]` |
    | `GET_HINT`        | all cells solved, hint unknown (`null`)           | returns the hint (`[a + b]` for a sum)      |
    | `VERIFY`          | all cells solved, one hint value                  | checks they fit (if not: `[]`, and a cell `0`) |
    | `SOLVE_HINT`      | all cells solved, several hint values             | keeps the values that fit                   |
-   | `SOLVE_BINARIES`  | cells not solved, one hint value                  | removes the numbers that can't be           |
+   | `SOLVE_BINARIES`  | cells not solved, one hint value                  | removes the numbers that don't fit the hint |
    | `SOLVE_ALL`       | cells not solved, several hint values             | both                                        |
 
    The constraint's solve gets `(levels, binaries, maxBinary, hintValues, solveType)`, changes `binaries` in place,
-   and returns the new hint values (`null` when there is nothing to say). `maxBinary` is the union of the cells'
+   and returns the new hint values (`null` leaves them as they are). `maxBinary` is the union of the cells'
    `fullBinaries`: every number the region's cells may hold. A number that isn't in it can never be in any of them
    (in an 8×8 sudoku with the numbers 1 to 4 and 6 to 9, 5 is never in `maxBinary`).
 3. **Output.** The binaries go back into the board (with `clueOutput: "solved"`, only the cells it solved fully), and
@@ -153,10 +153,13 @@ levels win over a clue's, axis by axis, and an axis set by neither has its usual
 
 - `solveOnce(state, levels)`: one pass over the present clues. The `solver` axis says how:
   - `normal` and `bruteforce`: every clue solves in turn on the same board, so each sees what the others found.
-  - `child`: every clue (but the normal regions) solves on its own copy of the board from the start of the pass;
-    the results are intersected, the normal regions find hidden singles, and only fully solved cells stay. A clue
-    never builds on another clue's partial work in the same pass.
-  - `baby`: like `child`, but one clue at a time with the normal regions after it, and only solved cells stay.
+  - `child`: the normal regions find naked singles; then every other clue solves on its own copy of that board, so
+    none sees what another finds in the same pass; the copies are intersected, the normal regions find hidden
+    singles, and every cell that isn't solved goes back to its `fullBinaries`. Only solved cells carry over to the
+    next pass.
+  - `baby`: the normal regions find naked singles; then the other clues solve one after another on the board, each
+    followed by hidden singles in the normal regions, and after each one every cell that isn't solved goes back to
+    what it was at the start of the pass. So a clue passes on only the cells it (with the singles) solves.
 - `solve(state, levels)`: `solveOnce` until a pass removes no bit.
 - `countSolutionsUnsolved(state, levels)`: solves a copy and says 0 (a contradiction), 1 (every cell solved) or 2
   (not solved: more solutions, or the levels aren't enough). With `solver: "bruteforce"` it searches instead.
@@ -171,8 +174,9 @@ instead, and "can be solved" only means "has exactly one solution".
 
 ## The Builder
 
-`Builder.build(sudoku)` (`src/engine/builder.ts`) makes the solution and then the task, retrying within
-`builderTries`.
+`Builder.build(sudoku)` (`src/engine/builder.ts`) makes a solution and then a task. If a task try fails, it tries
+again, with a new solution after `builderTries.taskPerSolution` failed tries; it gives up after
+`builderTries.solution` solution tries or `builderTries.task` task tries in all.
 
 **The solution** (`Builder.solution.tryToCreate`):
 
@@ -188,7 +192,8 @@ instead, and "can be solved" only means "has exactly one solution".
    solution (`GET_HINT`). A clue with no possible hint for this solution (first seen even, in a row without an even
    number) is left out. That is `solutionWithTaskClues`. Then the cells the task must not show (`defaults.task`
    0) are emptied.
-2. The task must be solvable as it is (it is the solution with everything given); otherwise the try fails.
+2. The task must be solvable as it starts (every number and clue still in, but the hidden cells emptied); otherwise
+   the try fails.
 3. The **optional** givens are the cells whose `defaults.task` is `null` and the clues that aren't forced. They are
    tried in the order of their remove priority (lowest first, `-1` last; numbers and clues of the same priority in
    random order, weighted by how many of each are left). Each one is removed (a cell back to its `fullBinaries`, a

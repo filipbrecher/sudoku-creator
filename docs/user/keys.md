@@ -1,6 +1,7 @@
 # Keys and mouse
 
-The keys always go to the board, except while typing into a text or number field, or in the Help panel.
+The keys always act on the board (also after a click on a button in a side panel), except while you type into a
+text or number field, or when the Help panel has the focus.
 
 ## Everywhere
 
@@ -15,7 +16,7 @@ The keys always go to the board, except while typing into a text or number field
 | key or mouse                   | what it does                                                             |
 |--------------------------------|--------------------------------------------------------------------------|
 | click, drag                    | select cells                                                             |
-| Shift + click, drag            | add or remove cells (the first cell decides which)                       |
+| Shift + click, drag            | add cells, or remove them if the first cell pressed was selected         |
 | arrows                         | move to the next cell                                                    |
 | Shift + arrows                 | add the next cell                                                        |
 | Esc                            | clear the selection                                                      |
@@ -29,12 +30,12 @@ The keys always go to the board, except while typing into a text or number field
 
 | key                    | what it does                                                                    |
 |------------------------|---------------------------------------------------------------------------------|
-| a digit                | set the number (the tool says which: numbers, given, solution); again: clear it |
+| a digit                | Numbers, Givens or Solution tool: set that number; the same digit again undoes it |
 | Shift + digit          | add or remove the number                                                        |
 | two digits             | a two-digit number, when the numbers go above 9                                 |
-| Delete, Backspace      | clear                                                                           |
+| Delete, Backspace      | Cells tool: remove the cells; the other tools: clear what the tool sets         |
 | Enter, Insert          | Cells tool: add cells                                                           |
-| G, H                   | Builder tool: must be given, must be hidden                                     |
+| G, H                   | Builder tool: the task must show the cell, must hide it (Delete: either)        |
 
 ## Clues mode
 

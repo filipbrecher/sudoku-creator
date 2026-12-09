@@ -1,5 +1,8 @@
 # Architecture
 
+An overview of the code, part by part. [The model](model.md) goes deeper into the sudoku, its clues and hints, and
+how the solver and the builder work.
+
 ## Cells and numbers
 
 The grid is a 1d array of cells (`y * width + x`). The possible numbers of a cell are bits: number 1 is `0b1`,
@@ -9,10 +12,11 @@ there is no cell. Numbers go from 1 to 31: 32 would be the bit `1 << 31`, which 
 
 ## Constraints
 
-Constraints (`src/constraints/`) are the solving building blocks: for one clue shape (a cell, a pair, a 2x2 quad, a
-line or a region) they solve the numbers of its cells, and compute and draw its hint (e.g. the sum of a killer
-cage). Each constraint is registered by name in `src/storage/registry.ts` and says how its hint is written (`hint`,
-see `src/constraints/hintFormat.ts`) and, if its rule forbids a number twice in its cells, when (`forbidsRepeats`).
+Constraints (`src/constraints/`) are the rules of the clues, by the shape of cells they take (a cell, a pair, a 2x2
+quad, a line or a region): each solves the numbers of a clue's cells, works out its hint (e.g. the sum of a killer
+cage) and draws it. Each constraint is registered by name in `src/storage/registry.ts`. It says how its hint is
+written (`hint`, see `src/constraints/hintFormat.ts`), and `forbidsRepeats` says for which hints its own rule
+forbids a number twice in its cells (a thermometer always does).
 
 ## Variants and puzzles
 
@@ -49,8 +53,9 @@ clues.
 The display functions (of the constraints, `Display`) draw into the `Square`s of a `Frame` with `CellContent`
 (text, shapes, lines, cage lines) and `setBorder`. `Renderer.draw` collects that into a `Scene`: plain data in px for
 one cell size, where every item knows its owner (a cell, a clue, a custom display or the grid). `Svg.toSvg` turns a
-scene into SVG, and `CanvasScene.draw` (`src/rendering/canvas.ts`) draws it onto a canvas (the editor's PNG export). Grid and cage lines keep their width in px whatever the cell size, so a puzzle is drawn again for
-another size rather than scaled.
+scene into SVG, and `CanvasScene.draw` (`src/rendering/canvas.ts`) draws it onto a canvas (the editor's PNG
+export). Grid and cage lines keep their width in px whatever the cell size, so a puzzle is drawn again for another
+size rather than scaled.
 
 ## PDF
 
@@ -79,7 +84,7 @@ src/
   model/           Sudoku, Clue, Hint, State and helpers for adding sudoku grids
   puzzles/         the puzzle factories (Puzzles)
   regions/         generating cell regions: directions, shapes, lines, cages, ...
-  rendering/       drawing the sudokus (scenes, SVG)
+  rendering/       drawing the sudokus (scenes, SVG, canvas)
   catalog/         what an editor can put into a puzzle (clue types, display shapes, patterns, generators)
   storage/         puzzle files, recipes, collections and the registry of names
   utils/           array, bit and drawing helpers

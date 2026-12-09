@@ -1,28 +1,39 @@
 # Checking and building
 
-The bar under the modes (in Board and Clues mode) checks the task on the board and builds puzzles. A long job shows
-its time in the bottom bar and can be cancelled there; jobs run one at a time.
+The bar under the modes (in Board and Clues mode) checks the task on the board and builds puzzles. Jobs run one at a
+time; a job that is running shows its time in the bottom bar, with **Cancel**.
 
 ## Check
 
-**Check** counts the solutions of the task: the givens and the hints entered by hand. One solution ("unique
-solution") is what a sudoku needs. With one, the choice next to it shows the solution on the board. With several,
-**if several, show** says how many of them to bring back; they can be looked at one by one, or where they differ.
-Clues whose hint isn't known yet are left out (the result says how many).
+**Check** counts the solutions of the task on the board: a built task, or the givens and hints you entered (a
+hand-made task). It searches, so it finds every solution, however hard. One solution is what a sudoku needs.
+
+- With one, the choice next to the result can show the solution on the board.
+- With several, **if several, show** says how many of them Check brings back; the choice next to the result shows
+  one of them at a time, or the cells where they differ.
+- Clues whose hint isn't known yet (no hint typed) can't be checked with, so Check leaves them out; the result says
+  how many.
 
 ## Candidates
 
-**Candidates** shows the numbers each cell can still be after solving, at the puzzle's levels or at another one (see
-[Levels](#levels)): what a solver at that level can work out. Numbers the engine found are drawn in purple.
+**Candidates** solves the task without guessing, at the puzzle's levels or at the levels you pick (see
+[Levels](#levels)), and shows the numbers each cell can still be: what a solver who knows those strategies can work
+out. Numbers the engine found are drawn in purple.
 
-Check and Candidates can run by themselves after every change (**auto**). A result is gone after a change.
+With **auto**, Check and Candidates run again by themselves after every change. Without it, a result disappears when
+the puzzle changes.
 
 ## Build
 
 **Build** makes a solution and a task from the definition: the cells and their numbers, the clues, the numbers the
-solution must have and the builder's settings. It never starts from the givens or the hints of a hand-made task.
-It finds a solution, then removes givens and clues (and finds the hints) while the task can still be solved at the
-puzzle's levels.
+solution must have and the builder's settings. It doesn't use the givens or the hints of a hand-made task.
+
+1. It makes a solution that obeys the rules (picking numbers at random where the rules leave a choice).
+2. It works out every clue's hint from that solution.
+3. It starts the task as the full solution with all the clues, and removes given numbers and clues one at a time,
+   putting each back if the task can't be solved without it at the puzzle's levels.
+
+So the task it makes can always be solved without guessing, with the strategies of the puzzle's levels.
 
 The result is a preview: nothing else can be done until it is kept or discarded (the board can still be zoomed and
 moved). **Keep** puts its solution and task into the puzzle (replacing a hand-made task, after asking), **Build
@@ -33,16 +44,19 @@ bar).
 
 ## Build settings
 
-- **Levels**: how hard the solving may get. The task must be solvable with these. "Usual" is the level a clue sets,
-  or the usual one.
-- **Required levels**: the task must need each of these: it can't be solved with the level before it. This makes a
-  task harder.
-- **Givens**: how many numbers and clues the task may give, at least and at most (empty: any).
-- **Tries**: how often the builder tries before it gives up: solutions, tasks per solution, and tasks.
+- **Levels**: per axis, the hardest level the task may need; the task must be solvable with these. **usual (…)**
+  means the puzzle doesn't set the axis: each clue uses its own level if it has one, otherwise the level in
+  brackets.
+- **Required levels**: levels the task must need: with that axis one level easier, it must not be solvable. This
+  makes a task harder (and building slower, since more tries fail).
+- **Givens**: at least and at most how many given numbers, and how many clues, the task may have (empty: any).
+- **Tries**: when building gives up: after this many solutions, this many task tries for one solution (then it makes
+  a new solution), or this many task tries in all.
 
 ## Levels
 
-The solver's levels come in axes, each from the easiest level to the hardest:
+The solver's strategies are set on axes, each with levels from the easiest to the hardest. A level allows its
+strategies and those of the easier levels.
 
 | axis         | levels                                         | usual       |
 |--------------|------------------------------------------------|-------------|
@@ -51,8 +65,16 @@ The solver's levels come in axes, each from the easiest level to the hardest:
 | `clueOutput` | solved, all                                    | all         |
 | `normal`     | nakedSingles, singles, doubles, triples        | singles     |
 
-- `solver`: how the solver passes the board to the clues.
-- `clueInput`: "solved" means a clue only sees the cells that are solved.
-- `clueOutput`: "solved" means a clue only writes the cells it solves completely.
-- `normal`: how much the "different numbers" regions (rows, columns, boxes) work out, from naked singles only to
-  triples.
+- `solver`: how the clues work together.
+  - baby: the clues take turns, and a clue only passes on the cells it solves completely.
+  - child: every clue works from the same board, without seeing what the others find in the same round; only
+    solved cells are kept.
+  - normal: the clues take turns and each sees everything the ones before it found.
+  - bruteforce: the task only needs to have one solution; the solver may guess.
+- `clueInput`: "solved" means a clue only takes the solved cells into account (it treats the others as able to
+  hold anything).
+- `clueOutput`: "solved" means a clue only changes the cells it solves completely (it doesn't strike out single
+  candidates).
+- `normal`: how much the "different numbers" regions (rows, columns, boxes) work out: only naked singles (a cell with
+  one number left), singles (also hidden singles: a number with one place left), doubles (also naked and hidden
+  pairs), or triples (also triples).
