@@ -456,6 +456,7 @@ class Editor {
     }
 
     private updatePad(): void {
+        this.updateToolButtons();
         const pad = $("pad");
         if (this.tool === "cells" || this.tool === "builder") {
             return;
@@ -477,9 +478,23 @@ class Editor {
             const count = counts.get(number) ?? 0;
             button.className = this.selection.length > 0 && count === this.selection.length ? "all" : count > 0 ? "some" : "";
             button.title = "Click sets (again: clears), Shift + click adds or removes";
+            button.disabled = this.selection.length === 0;
             button.onclick = event => this.enterNumber(number, event.shiftKey, `pad:${this.keyCount++}`);
             pad.append(button);
         }
+    }
+
+    // a tool's buttons can only be pressed when they would change something in the selected cells
+    private updateToolButtons(): void {
+        const definition = this.file.definition;
+        const cells = this.selection.filter(id => isCell(this.file, id));
+        $<HTMLButtonElement>("removeCells").disabled = cells.length === 0;
+        $<HTMLButtonElement>("addCells").disabled = cells.length === this.selection.length;
+        const all = (value: "given" | "hidden" | null) => cells.every(id => (definition.taskCells[id] ?? null) === value);
+        $<HTMLButtonElement>("mustGiven").disabled = cells.length === 0 || all("given");
+        $<HTMLButtonElement>("mustHidden").disabled = cells.length === 0 || all("hidden");
+        $<HTMLButtonElement>("either").disabled = cells.length === 0 || all(null);
+        $<HTMLButtonElement>("setPriority").disabled = cells.length === 0;
     }
 
     private updateInfo(): void {
@@ -548,6 +563,12 @@ class Editor {
             } else {
                 this.history.undo();
             }
+            return;
+        }
+        if (ctrl && puzzleMode && event.key.toLowerCase() === "a") {
+            // every place that can be selected with the tool (Cells: also where there is no cell)
+            event.preventDefault();
+            this.select(this.file.definition.cells.map((_, id) => id).filter(id => this.cellsTool || isCell(this.file, id)));
             return;
         }
         if (ctrl && puzzleMode && event.key.toLowerCase() === "y") {

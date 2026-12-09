@@ -104,6 +104,7 @@ button.danger{background:#fff;color:var(--bad);border:1px solid #e3b5b1;font-wei
 button.danger:hover{border-color:var(--bad)}
 #solveBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:6px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:.88rem}
 #solveBar .grp{display:flex;align-items:center;gap:8px}
+#solveBar .grp+.grp:not([hidden]){border-left:1px solid var(--line);padding-left:18px}
 #solveBar button{padding:4px 10px;font-size:.86rem}
 #solveBar label.chk{margin:0}
 #solveBar .mini{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:.82rem}

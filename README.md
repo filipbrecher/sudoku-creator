@@ -118,7 +118,8 @@ download puzzle files; the last puzzle is kept in the browser until it is saved.
 - The wheel zooms around the pointer, so does Ctrl + middle button and dragging up or down; the middle button and
   dragging moves the board. Fit shows the whole board again. The side panels get wider or narrower by dragging their
   inner edge (a double click there gives the usual width); their widths are kept.
-- Tab goes to the next mode (Shift + Tab: the one before), Ctrl+Z and Ctrl+Y undo and redo.
+- Tab goes to the next mode (Shift + Tab: the one before), Ctrl+Z and Ctrl+Y undo and redo, Ctrl+A selects every
+  place the tool can select.
 
 The page only talks to the engine through workers (`src/editor/engineClient.ts`): a quick one draws the board and
 reads and writes files, a slow one builds and solves (one job at a time, see `src/editor/solveBar.ts`).
