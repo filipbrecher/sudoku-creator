@@ -10,7 +10,8 @@
     "test:variant": "tsc && node test/variant.js",
     "test:engine": "tsc && node test/engine.js",
     "test:catalog": "tsc && node test/catalog.js",
-    "test:editor": "tsc && node test/editor.js"
+    "test:editor": "tsc && node test/editor.js",
+    "test:pdf": "tsc && node test/pdf.js"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
