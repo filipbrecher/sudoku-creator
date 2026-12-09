@@ -53,8 +53,10 @@ through what is there, and then to nothing (unselected):
 3. the drawings (displays without a rule) on the cell, the largest first; the border of the grid is one of them;
 4. the number displays on the cell, the largest first.
 
-So a right-click where there is no clue unselects, and another one selects the drawings there. Shift+right-click goes
-the other way: it reaches the smallest drawing on the cell first. Right-clicks don't change the selected cells.
+So a right-click where there is no clue (or beside the board) unselects, and another one selects the drawings there.
+Shift+right-click (or Ctrl+right-click) goes the other way: it reaches the smallest number display or drawing on the
+cell first. Firefox always opens its own menu on Shift+right-click (a page can't stop it), so use Ctrl there. Right
+clicks don't change the selected cells, and neither does a click in the **Clues** list.
 
 The selected clue's type is written above it on the board, in orange; a drawing or a number display is marked in
 orange-red. A click on the selected clue (or group) in the list unselects it. Delete removes the selected clue.

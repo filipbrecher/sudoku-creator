@@ -187,6 +187,19 @@ class Editor {
         };
         $("save").onclick = () => this.save();
         $("exportImage").onclick = () => this.imageExport.open(fileToDraw(this.file), this.file.name ?? "puzzle", this.solve.shownState(this.file));
+        // right clicks beside the board (outside its drawing): no browser menu, and in Clues mode they unselect
+        const besideBoard = (event: MouseEvent) => (this.mode === "board" || this.mode === "clues")
+            && !(<Element>event.target).closest(".board-overlay, button, input, select, textarea, a");
+        $("main").addEventListener("pointerdown", event => {
+            if (event.button === 2 && besideBoard(event) && this.mode === "clues") {
+                this.clues.rightClick([], null, event.shiftKey || event.ctrlKey);
+            }
+        });
+        $("main").addEventListener("contextmenu", event => {
+            if (besideBoard(event)) {
+                event.preventDefault();
+            }
+        });
         $("fit").onclick = () => this.view.fit();
         $("plainNumbers").onclick = () => {
             this.plainNumbers = !this.plainNumbers;

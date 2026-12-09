@@ -467,7 +467,6 @@ export class ClueMode {
 
     // a click in the list: selects the item, or unselects it if it was selected
     private toggleItem(item: Item): void {
-        this.host.select([]);
         const selected = this.item !== null && this.item.kind === item.kind && this.item.index === item.index;
         this.selectItem(selected ? null : item);
     }
@@ -566,7 +565,7 @@ export class ClueMode {
         const panel = $("properties");
         panel.textContent = "";
         if (this.item === null) {
-            panel.append(help("Select a clue in the list, or right-click it on the board: again goes to the next one there, then the drawings there, then nothing. Shift+right-click goes the other way (drawings first). A right-click where there is no clue unselects."));
+            panel.append(help("Select a clue in the list, or right-click it on the board: again goes to the next one there, then the drawings there, then nothing. Shift+right-click (or Ctrl) goes the other way (drawings first). A right-click where there is no clue unselects."));
             return;
         }
         if (this.item.kind === "clue") {
