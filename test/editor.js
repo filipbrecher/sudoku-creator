@@ -241,6 +241,25 @@ check("a clue with a hint cell (not part of the rules) builds: the solution's hi
     return true;
 });
 
+check("warnings: a rule's number of cells, a drawing that doesn't fit, a hint drawn outside the grid", () => {
+    const file = copy(base); // 4x4, no room around the grid
+    const kropki = Clues.addClues(file, [Clues.newClue(type("kropki"), [8, 9, 10])]);
+    const problems = Clues.clueProblems(catalog, file, kropki);
+    if (problems.length !== 2 || !/needs two cells; it has 3 cells/.test(problems[1])) {
+        return `kropki: ${JSON.stringify(problems)}`;
+    }
+    const xsum = Clues.addClues(file, [Clues.newClue(type("xSum"), [0, 1, 2, 3])]);
+    if ( !/outside the grid/.test(Clues.clueProblems(catalog, file, xsum).join(" "))) {
+        return `xsum: ${JSON.stringify(Clues.clueProblems(catalog, file, xsum))}`;
+    }
+    Clues.setHintPos(file, xsum, 15);
+    if (Clues.clueProblems(catalog, file, xsum).length !== 0) {
+        return `xsum with a hint cell: ${JSON.stringify(Clues.clueProblems(catalog, file, xsum))}`;
+    }
+    const good = Clues.addClues(file, [Clues.newClue(type("kropki"), [12, 13])]);
+    return Clues.clueProblems(catalog, file, good).length === 0 ? true : "a fine kropki warned about";
+});
+
 check("numbers can't repeat: the companion clue", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);

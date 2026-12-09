@@ -72,13 +72,19 @@ numbers as usual.
 - **default**: the numbers as usual.
 - The others belong to the special boards of some generators and take their settings as **Parameters** (JSON).
 
-Two number displays on the same cells both draw there: their properties and the list (⚠) warn about it.
+Two number displays on the same cells both draw there: their properties and the list (a red !) warn about it.
 **Plain numbers** (next to **Fit**, under the board) draws the board without the number displays, which is easier for
 typing and checking numbers; it changes only what the editor shows, not the puzzle (saving and exporting keep them).
 
 ## A clue's properties
 
-- **Display**: how it is drawn. A warning says when its cells don't fit the drawing.
+- **Display**: how it is drawn.
+- **Warnings** (also a red **!** after the clue in the list, and after its type or group there): its cells don't
+  fit the drawing (a dot needs two neighbors, …); its rule needs another number of cells (one for a cell clue, two
+  for a two-cell clue, four for a 2×2 clue, at least two for a line); or its hint would be drawn outside the grid
+  (an outside clue whose first cell is at the edge of the whole grid: there is no room for the hint, so put it in a
+  cell, or use a grid with a free row or column there). A drawing (a display without a rule) gets the warning about
+  its cells too, and a number display the one about overlapping another.
 - **Hint**: what the clue says, in its type's format (a number, a choice, a few numbers). Several values separated
   by `|` mean "one of these". Empty: not known; building works it out.
 - **Hint cell** (**Use selected cell**, **None**): the hint becomes the number of a cell, like the circle of a sum

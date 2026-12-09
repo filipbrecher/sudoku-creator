@@ -1,5 +1,6 @@
 import type { Catalog } from "../catalog/catalog.js";
-import type { ClueType } from "../catalog/clueTypes.js";
+import type { ClueShape, ClueType } from "../catalog/clueTypes.js";
+import { shapeProblem } from "../catalog/displays.js";
 import { HintFormat, hintNumbers, hintValue } from "../constraints/hintFormat.js";
 import type { PuzzleClue, PuzzleFile } from "../storage/puzzleFile.js";
 import { MAX_NUMBER, compactNumbers, emptyTask } from "./puzzle.js";
@@ -185,18 +186,77 @@ function hintCellProblem(file: PuzzleFile, cell: number, numbers: number[], isDe
 // the place just before an outside clue's first cell (where its drawing writes the hint), if it is a cell: the hint can
 // go in it; null if there is none
 export function cellBefore(file: PuzzleFile, cells: number[]): number | null {
+    const before = placeBefore(file, cells);
+    if (before === null || !before.inGrid) {
+        return null;
+    }
+    const id = before.y * file.definition.width + before.x;
+    return (file.definition.cells[id] ?? null) !== null ? id : null;
+}
+
+// the place just before the first of a line of cells (going back from the second to the first), and whether it is in
+// the grid; null if there are fewer than two cells or the first two aren't neighbors
+function placeBefore(file: PuzzleFile, cells: number[]): {y: number, x: number, inGrid: boolean} | null {
     const width = file.definition.width;
     if (cells.length < 2) {
         return null;
     }
     const y = Math.floor(cells[0] / width), x = cells[0] % width;
     const dy = Math.floor(cells[1] / width) - y, dx = cells[1] % width - x;
-    const by = y - dy, bx = x - dx;
-    if (Math.max(Math.abs(dy), Math.abs(dx)) !== 1 || by < 0 || bx < 0 || bx >= width || by >= file.definition.height) {
+    if (Math.max(Math.abs(dy), Math.abs(dx)) !== 1) {
         return null;
     }
-    const id = by * width + bx;
-    return (file.definition.cells[id] ?? null) !== null ? id : null;
+    const by = y - dy, bx = x - dx;
+    return {y: by, x: bx, inGrid: by >= 0 && bx >= 0 && bx < width && by < file.definition.height};
+}
+
+// WARNINGS
+
+// how many cells a rule of each shape needs
+const RULE_CELLS: Record<ClueShape, {fits: (count: number) => boolean, text: string}> = {
+    cell: {fits: count => count === 1, text: "one cell"},
+    pair: {fits: count => count === 2, text: "two cells"},
+    quad: {fits: count => count === 4, text: "four cells (a 2x2 square)"},
+    line: {fits: count => count >= 2, text: "at least two cells"},
+    outside: {fits: count => count >= 1, text: "at least one cell"},
+    region: {fits: count => count >= 1, text: "at least one cell"},
+};
+
+// what is wrong with a clue, as warnings: its drawing doesn't fit its cells, its rule (solve) needs another number of
+// cells, or its hint is drawn outside the grid
+export function clueProblems(catalog: Catalog, file: PuzzleFile, index: number): string[] {
+    const clue = file.definition.clues[index];
+    const problems: string[] = [];
+    const isCell = (id: number) => (file.definition.cells[id] ?? null) !== null;
+    const shape = catalog.displays.find(display => display.name === clue.display)?.shape;
+    const drawn = shape === undefined ? null : shapeProblem(shape, clue.region, file.definition.width, isCell, clue.hintPos !== null);
+    if (drawn !== null) {
+        problems.push(`It can't be drawn well: ${drawn}.`);
+    }
+    const type = typeOf(catalog, clue.solve);
+    if (type !== null && !RULE_CELLS[type.shape].fits(clue.region.length)) {
+        const count = clue.region.length;
+        problems.push(`Its rule (${clue.solve}) needs ${RULE_CELLS[type.shape].text}; it has ${count} ${count === 1 ? "cell" : "cells"}.`);
+    }
+    if (shape === "outside" && clue.hasHint && clue.hintPos === null) {
+        const before = placeBefore(file, clue.region);
+        const scope = file.definition.render.scope;
+        const drawnOutside = before !== null && ( !before.inGrid || (scope !== null
+            && (before.y < scope.from.y || before.y > scope.to.y || before.x < scope.from.x || before.x > scope.to.x)));
+        if (drawnOutside) {
+            problems.push("Its hint is drawn just before its first cell, outside the grid, where the picture has no room for it: "
+                + "put the hint in a cell (Hint cell), or use a grid with a free row or column there (places without cells).");
+        }
+    }
+    return problems;
+}
+
+// what is wrong with a drawing (a display without a rule): it doesn't fit its cells
+export function displayProblems(catalog: Catalog, file: PuzzleFile, index: number): string[] {
+    const display = file.definition.displays[index];
+    const shape = catalog.displays.find(entry => entry.name === display.display)?.shape;
+    const drawn = shape === undefined ? null : shapeProblem(shape, display.region, file.definition.width, id => (file.definition.cells[id] ?? null) !== null);
+    return drawn === null ? [] : [`It can't be drawn well: ${drawn}.`];
 }
 
 // lets the clue's hint cell hold every number from 1 to 31 (so a large hint fits)

@@ -1,10 +1,9 @@
 import type { Catalog } from "../catalog/catalog.js";
 import type { ClueShape, ClueType } from "../catalog/clueTypes.js";
-import { shapeProblem } from "../catalog/displays.js";
 import { Patterns, PatternName } from "../catalog/patterns.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
-import { addClues, addDisplay, addGroup, addNumberDisplay, mappedTexts, numberOverlaps, setMappedText, setNumberDisplay, cellBefore, clueHint, describeFormat, groupRegions, hintText, letHintCellHoldAll, newClue,
+import { addClues, addDisplay, addGroup, addNumberDisplay, clueProblems, displayProblems, mappedTexts, numberOverlaps, setMappedText, setNumberDisplay, cellBefore, clueHint, describeFormat, groupRegions, hintText, letHintCellHoldAll, newClue,
     noRepeatClue, noRepeatCompanion, parseHint, regenerateGroup, removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay,
     setHintPos, setRegion, setSolve, typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
@@ -399,10 +398,10 @@ export class ClueMode {
         const clues = [newClue(type, cells), ...(type.noRepeats ? [noRepeatCompanion(cells)] : [])];
         if (this.host.edit(file => void (index = addClues(file, clues)), "rules")) {
             const shape = type.displays[0].shape;
-            const problem = shapeProblem(shape, cells, this.file.definition.width, id => isCell(this.file, id));
+            const problems = clueProblems(this.catalog!, this.file, index);
             const before = shape === "outside" && type.hint.kind !== "none" ? cellBefore(this.file, cells) : null;
-            this.afterPlacing({kind: "clue", index}, problem === null ? null : `Placed, but it can't be drawn well: ${problem}`
-                + (before === null ? "." : `; its hint can go in the cell before it (Hint cell: Use ${this.cellsText([before])}).`));
+            this.afterPlacing({kind: "clue", index}, problems.length === 0 ? null : `Placed, but: ${problems.join(" ")}`
+                + (before === null ? "" : ` Its hint can go in the cell before it (Hint cell: Use ${this.cellsText([before])}).`));
             if (type.hint.kind !== "none") {
                 const input = document.querySelector<HTMLInputElement | HTMLSelectElement>("#properties .hint-input");
                 input?.focus();
@@ -485,12 +484,15 @@ export class ClueMode {
         list.textContent = "";
         const definition = this.file.definition;
         const catalog = this.catalog!;
-        const row = (item: Item, label: string, detail: string) => {
+        const row = (item: Item, label: string, detail: string, bad: boolean = false) => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "row" + (this.item?.kind === item.kind && this.item.index === item.index ? " on" : "") + (item.kind === "display" || item.kind === "number" ? " drawing" : "");
             const name = document.createElement("span");
             name.textContent = label;
+            if (bad) {
+                name.append(bang());
+            }
             const more = document.createElement("span");
             more.className = "mute";
             more.textContent = detail;
@@ -498,13 +500,17 @@ export class ClueMode {
             button.onclick = () => this.toggleItem(item);
             return button;
         };
-        const part = (key: string, summary: HTMLElement | string, count: number) => {
+        // (bad: something in it has a warning)
+        const part = (key: string, summary: HTMLElement | string, count: number, bad: boolean = false) => {
             const details = document.createElement("details");
             details.open = this.open.has(key);
             details.ontoggle = () => details.open ? this.open.add(key) : this.open.delete(key);
             const head = document.createElement("summary");
             if (typeof summary === "string") {
                 head.textContent = `${summary} (${count})`;
+                if (bad) {
+                    head.append(bang());
+                }
             } else {
                 head.append(summary);
             }
@@ -512,18 +518,20 @@ export class ClueMode {
             list.append(details);
             return details;
         };
+        const bad = definition.clues.map((_, index) => clueProblems(catalog, this.file, index).length > 0);
         const clueRow = (index: number) => {
             const clue = definition.clues[index];
             const type = typeOf(catalog, clue.solve);
             const hint = type === null ? "" : hintText(type.hint, clueHint(this.file, index));
-            return row({kind: "clue", index}, this.cellsText(clue.region), hint === "" ? "" : `hint ${hint}`);
+            return row({kind: "clue", index}, this.cellsText(clue.region), hint === "" ? "" : `hint ${hint}`, bad[index]);
         };
 
         // groups
         definition.groups.forEach((group, g) => {
             const clues = definition.clues.map((clue, i) => clue.group === g ? i : -1).filter(i => i !== -1);
             const type = catalog.clueTypes.find(type => type.constraint === group.constraint);
-            const head = row({kind: "group", index: g}, `${type?.label ?? group.constraint} group`, `${Patterns[<PatternName>group.pattern]?.label ?? group.pattern}, ${clues.length}`);
+            const head = row({kind: "group", index: g}, `${type?.label ?? group.constraint} group`, `${Patterns[<PatternName>group.pattern]?.label ?? group.pattern}, ${clues.length}`,
+                clues.some(index => bad[index]));
             head.onclick = event => {
                 event.preventDefault();
                 this.toggleItem({kind: "group", index: g});
@@ -541,19 +549,20 @@ export class ClueMode {
         });
         const names = [...byType.keys()].sort((a, b) => label(catalog, a).localeCompare(label(catalog, b)));
         for (const name of names) {
-            const details = part(`type:${name}`, label(catalog, name), byType.get(name)!.length);
+            const details = part(`type:${name}`, label(catalog, name), byType.get(name)!.length, byType.get(name)!.some(index => bad[index]));
             byType.get(name)!.forEach(index => details.append(clueRow(index)));
         }
         // custom displays
         if (definition.displays.length > 0) {
-            const details = part("displays", "Drawings only", definition.displays.length);
-            definition.displays.forEach((display, index) => details.append(row({kind: "display", index}, display.display, this.cellsText(display.region))));
+            const badDrawings = definition.displays.map((_, index) => displayProblems(catalog, this.file, index).length > 0);
+            const details = part("displays", "Drawings only", definition.displays.length, badDrawings.some(bad => bad));
+            definition.displays.forEach((display, index) => details.append(row({kind: "display", index}, display.display, this.cellsText(display.region), badDrawings[index])));
         }
         // number displays
         if (definition.numberDisplays.length > 0) {
-            const details = part("numberDisplays", "Number displays", definition.numberDisplays.length);
-            definition.numberDisplays.forEach((display, index) => details.append(row({kind: "number", index},
-                (numberOverlaps(this.file, index).length > 0 ? "⚠ " : "") + display.display, this.cellsText(display.region))));
+            const badNumbers = definition.numberDisplays.map((_, index) => numberOverlaps(this.file, index).length > 0);
+            const details = part("numberDisplays", "Number displays", definition.numberDisplays.length, badNumbers.some(bad => bad));
+            definition.numberDisplays.forEach((display, index) => details.append(row({kind: "number", index}, display.display, this.cellsText(display.region), badNumbers[index])));
         }
         if (list.childElementCount === 0) {
             list.textContent = "No clues yet.";
@@ -602,10 +611,7 @@ export class ClueMode {
         ], clue.display, value => this.host.edit(file => void (file.definition.clues[index].display = value), null));
         panel.append(display);
         const shape = catalog.displays.find(d => d.name === clue.display)?.shape;
-        const problem = shape === undefined ? null : shapeProblem(shape, clue.region, file.definition.width, id => isCell(file, id), clue.hintPos !== null);
-        if (problem !== null) {
-            panel.append(warning(`It can't be drawn well: ${problem}.`));
-        }
+        clueProblems(catalog, file, index).forEach(problem => panel.append(warning(problem)));
 
         // hint
         if (clue.hasHint && type !== null) {
@@ -749,6 +755,10 @@ export class ClueMode {
         const clues = file.definition.clues.filter(clue => clue.group === index);
         heading(panel, `${type?.label ?? group.constraint} group`);
         panel.append(help(`${clues.length} clues. Select one in the list to change it alone.`));
+        const bad = file.definition.clues.filter((clue, i) => clue.group === index && clueProblems(catalog, file, i).length > 0).length;
+        if (bad > 0) {
+            panel.append(warning(`${bad} of its clues ${bad === 1 ? "has a warning" : "have warnings"} (marked ! in the list).`));
+        }
         if (type !== null) {
             panel.append(select("Pattern", type.patterns.map(pattern => option(pattern, Patterns[<PatternName>pattern].label)), group.pattern, value => {
                 const regions = groupRegions(file, Patterns[<PatternName>value].regions, group.area);
@@ -771,6 +781,7 @@ export class ClueMode {
         panel.append(select("Display", this.catalog!.displays.map(d => option(d.name, d.name)), display.display,
             value => this.host.edit(file => void (file.definition.displays[index].display = value), null)));
         this.cellsField(panel, {kind: "display", index}, display.region);
+        displayProblems(this.catalog!, file, index).forEach(problem => panel.append(warning(problem)));
         panel.append(buttonRow(button("Delete drawing", () => this.deleteItem(), "danger")));
     }
 
@@ -1042,6 +1053,15 @@ function help(text: string): HTMLElement {
     const element = document.createElement("p");
     element.className = "help";
     element.textContent = text;
+    return element;
+}
+
+// the red mark of something with a warning (in the list)
+function bang(): HTMLElement {
+    const element = document.createElement("span");
+    element.className = "bang";
+    element.textContent = " !";
+    element.title = "It has a warning (see its properties)";
     return element;
 }
 
