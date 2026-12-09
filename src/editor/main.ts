@@ -37,11 +37,11 @@ const DRAFT_KEY = "sudokuEditorDraft";
 const COMBINE_MS = 1000; // how long after a digit the next one can make a two-digit number
 
 const TOOL_HELP: Record<Tool, string> = {
-    cells: "Select cells, then Delete removes them and Enter adds them back. Removed cells leave their clues.",
-    numbers: "The numbers a cell can hold. A digit sets them (again: back to every number), Shift + digit adds or removes one, Delete gives back every number.",
-    givens: "The numbers the task shows. A digit sets it (again: clears it), Shift + digit adds or removes one (the cell is one of them), Delete clears.",
-    solution: "Numbers the solution must have. A digit sets it (again: clears it), Shift + digit adds or removes one, Delete clears.",
-    builder: "For building: must a cell be given or hidden in the task (G, H, Delete for either), and its remove priority.",
+    cells: "Select places (also where there is no cell yet): Delete removes their cells, Enter adds cells. A removed cell is also taken out of its clues.",
+    numbers: "The numbers a cell can hold. A digit makes it the cell's only number (the same digit again: every number back), Shift + digit adds or removes one, Delete gives back every number.",
+    givens: "The numbers a hand-made task shows. A digit sets the given (the same digit again: clears it), Shift + digit adds or removes one more (the cell is one of them), Delete clears.",
+    solution: "Numbers the solution must use in a cell. A digit sets one (the same digit again: clears it), Shift + digit adds or removes one (the cell is one of them), Delete clears.",
+    builder: "For building: G: the task must show the cell's number, H: it must hide it, Delete: building decides. Remove priority: lower is tried first, -1 last.",
 };
 
 const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);

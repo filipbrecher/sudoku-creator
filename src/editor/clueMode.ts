@@ -528,10 +528,10 @@ export class ClueMode {
         }
         if (clue.hasHint) {
             advanced.append(check("Part of the rules (default)", clue.default, on => this.edit(file => setDefault(file, index, on), "rules"),
-                "The hint is fixed: building must make a solution that fits it."));
+                "A rule of the puzzle, like the rows: the solution must obey it (and its hint, if typed), and the task always shows it."));
         }
         advanced.append(check("Must be in the task (forced)", clue.forced, on => this.host.edit(file => void (file.definition.clues[index].forced = on), null),
-            "Otherwise building may leave the clue out."));
+            "Building never removes it from the task. Without it, building removes the clue if the task can be solved without it."));
         advanced.append(numberField("Remove priority", clue.removePriority, -1, value => this.host.edit(file => void (file.definition.clues[index].removePriority = value), null)));
         if (clue.hasHint) {
             const row = document.createElement("div");

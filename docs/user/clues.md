@@ -52,7 +52,10 @@ board. A click on the selected clue (or group) in the list unselects it. Delete 
     the clue if the task can be solved without it.
   - **Remove priority**: the order building tries to remove clues in, as for the givens (see
     [Board mode](board.md#the-tools)).
-  - **Hint cell**: a cell to write the hint in, instead of where the drawing puts it.
+  - **Hint cell** (**Use selected cell**, **None**): the hint becomes the number of a cell of the grid, like the
+    circle of a sum arrow. It is then solved like that cell's numbers, and building can give or hide it like a given
+    number. Only for hints that are one number a cell can hold (up to 31); without a hint cell (**none**), the drawing
+    shows the hint.
 
 ## Repeated numbers
 
