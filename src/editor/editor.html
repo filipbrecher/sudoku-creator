@@ -106,10 +106,15 @@
         <select id="paletteKind" aria-label="What to place">
           <option value="clues">Clue types</option>
           <option value="displays">Drawings only</option>
+          <option value="sets">Sets of clues</option>
         </select>
       </div>
       <div id="palette" class="palette"></div>
       <p class="current"><span id="currentType"></span> <button id="currentTypeHelp" class="ask" title="Its rule" hidden>?</button></p>
+      <div id="setControls" hidden>
+        <label id="setOptionsLabel" class="f">Choice<select id="setOptions"></select></label>
+        <p id="setHelp" class="help"></p>
+      </div>
       <div class="btns"><button id="placeClue">Place on selection (Enter)</button></div>
       <div id="groupControls" hidden>
         <label class="f">As a group: a clue on every place of

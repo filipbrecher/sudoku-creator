@@ -7,9 +7,10 @@ import type { OverlayMark } from "./board.js";
 import { addClues, addDisplay, addGroup, cellBefore, clueHint, describeFormat, groupRegions, hintText, letHintCellHoldAll, newClue,
     noRepeatClue, noRepeatCompanion, parseHint, regenerateGroup, removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay,
     setHintPos, setRegion, setSolve, typeName, typeOf } from "./clues.js";
+import { CLUE_SETS, squareOf } from "./clueSets.js";
 import { MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 
-// Clues mode of the editor: the palette (clue types, or displays alone), placing clues and groups, the list of the
+// Clues mode of the editor: the palette (clue types, displays alone, or sets of clues), placing clues and groups, the list of the
 // clues, groups and custom displays, and the properties of the one selected.
 //
 // Placing: select cells (in order) and pick a type, in either order; Enter places the clue. "Add as group" puts a
@@ -37,7 +38,7 @@ const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 
 export class ClueMode {
     private catalog: Catalog | null = null;
-    private paletteKind: "clues" | "displays" = "clues";
+    private paletteKind: "clues" | "displays" | "sets" = "clues";
     private current: string | null = null; // the type (or display) to place
     private item: Item | null = null; // the selected clue, group or display
     private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
@@ -48,7 +49,7 @@ export class ClueMode {
     constructor(private readonly host: ClueHost) {
         $<HTMLInputElement>("clueSearch").oninput = () => this.renderPalette();
         $<HTMLSelectElement>("paletteKind").onchange = event => {
-            this.paletteKind = <"clues" | "displays">(<HTMLSelectElement>event.target).value;
+            this.paletteKind = <"clues" | "displays" | "sets">(<HTMLSelectElement>event.target).value;
             this.current = null;
             this.renderPalette();
         };
@@ -255,6 +256,10 @@ export class ClueMode {
                     palette.append(entry(type.name, type.label, `${type.name}\nHint: ${describeFormat(type.hint)}`));
                 }
             }
+        } else if (this.paletteKind === "sets") {
+            for (const set of CLUE_SETS.filter(set => fits(set.label) || fits(set.name))) {
+                palette.append(entry(set.name, set.label, set.help));
+            }
         } else {
             for (const display of this.catalog.displays.filter(display => fits(display.name))) {
                 palette.append(entry(display.name, display.name, `Draws only (no rule). Cells: ${display.shape}`));
@@ -266,6 +271,18 @@ export class ClueMode {
         this.updatePlace();
     }
 
+    // the set of clues to place (null: none, or not a set)
+    private currentSet() {
+        return this.paletteKind !== "sets" || this.current === null ? null : CLUE_SETS.find(set => set.name === this.current) ?? null;
+    }
+
+    // the selected cells changed (a set's choices depend on them)
+    public selectionChanged(): void {
+        if (this.paletteKind === "sets") {
+            this.updatePlace();
+        }
+    }
+
     // the clue type to place (null: none, or a display)
     public currentType(): ClueType | null {
         return this.catalog === null || this.paletteKind !== "clues" || this.current === null ? null
@@ -275,8 +292,23 @@ export class ClueMode {
     // the place buttons and the patterns of the current type
     private updatePlace(): void {
         const type = this.currentType();
-        $("currentType").textContent = this.current === null ? "Pick a clue type." : this.paletteKind === "clues" ? type?.label ?? this.current : `Display ${this.current}`;
-        $<HTMLButtonElement>("placeClue").disabled = this.current === null;
+        const set = this.currentSet();
+        $("currentType").textContent = this.current === null ? "Pick a clue type." : this.paletteKind === "clues" ? type?.label ?? this.current
+            : set !== null ? set.label : `Display ${this.current}`;
+        // a set: its choices for the selected square
+        const square = set === null ? null : squareOf(this.file, this.host.selection);
+        const setOptions = set === null || square === null || "error" in square ? [] : set.options(square.size);
+        $("setControls").hidden = set === null;
+        $("setOptionsLabel").hidden = setOptions.length === 0;
+        const setSelect = $<HTMLSelectElement>("setOptions");
+        const chosen = setSelect.value;
+        setSelect.textContent = "";
+        setOptions.forEach(choice => setSelect.append(option(choice.value, choice.label)));
+        if (setOptions.some(choice => choice.value === chosen)) {
+            setSelect.value = chosen;
+        }
+        $("setHelp").textContent = set === null ? "" : square === null || "error" in square ? (square?.error ?? "") : `${square.size}x${square.size} square selected.`;
+        $<HTMLButtonElement>("placeClue").disabled = this.current === null || (set !== null && (square === null || "error" in square));
         $("currentTypeHelp").hidden = type === null;
         const patterns = type?.patterns ?? [];
         $("groupControls").hidden = patterns.length === 0;
@@ -300,6 +332,33 @@ export class ClueMode {
         }
         if (cells.length === 0) {
             this.host.setStatus("Select the cells of the clue first (in order), then press Enter.", true);
+            return;
+        }
+        const set = this.currentSet();
+        if (set !== null) {
+            const square = squareOf(this.file, cells);
+            if ("error" in square) {
+                this.host.setStatus(square.error, true);
+                return;
+            }
+            const made = set.make(square.square, square.size, $<HTMLSelectElement>("setOptions").value);
+            let index = -1;
+            if (this.host.edit(file => {
+                index = addClues(file, made.clues);
+                for (const display of made.displays) {
+                    const same = file.definition.displays.some(other => other.display === display.display && other.region.join(",") === display.region.join(","));
+                    if ( !same) {
+                        file.definition.displays.push(display);
+                    }
+                }
+            }, "rules")) {
+                const numbers = new Set(square.square.map(id => (this.file.definition.cells[id] ?? []).join(",")));
+                const expected = Array.from({length: square.size}, (_, i) => i + 1).join(",");
+                const note = numbers.size === 1 && numbers.has(expected) ? "" : ` Note: its cells don't all hold 1-${square.size} (the Numbers tool in Board mode changes that).`;
+                this.host.select([]);
+                this.host.setStatus(`Placed ${made.clues.length} clues.${note}`, note !== "");
+                this.selectItem({kind: "clue", index});
+            }
             return;
         }
         if (this.paletteKind === "displays") {

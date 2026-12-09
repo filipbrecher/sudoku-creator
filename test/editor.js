@@ -12,6 +12,7 @@ const {Engine} = await load("engine/engine.js");
 const {Log} = await load("log.js");
 const {Patterns} = await load("catalog/patterns.js");
 const Clues = await load("editor/clues.js");
+const sets = await load("editor/clueSets.js");
 const {removeCells} = await load("editor/puzzle.js");
 Log.echo = null;
 
@@ -170,6 +171,29 @@ check("a hint cell holds only numbers its cell can hold, from 1 to 31", () => {
         return `after letting it hold 1-31: ${JSON.stringify(file.definition.cells[4])}`;
     }
     return Clues.setHintPos(file, index, 9999) !== null ? true : "a place that isn't a cell accepted";
+});
+
+check("sets of clues: a sudoku's rows, columns and boxes on a square", () => {
+    const Sets = sets;
+    const file = copy(base); // 4x4
+    const wrong = Sets.squareOf(file, [0, 1, 4]);
+    const square = Sets.squareOf(file, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    if ( !("error" in wrong) || "error" in square || square.size !== 4) {
+        return `squareOf: ${JSON.stringify(wrong)} ${JSON.stringify(square)}`;
+    }
+    const sudoku = Sets.CLUE_SETS.find(set => set.name === "sudoku");
+    if (sudoku.options(6).map(o => o.value).join(" ") !== "2x3 3x2 none" || sudoku.options(4).map(o => o.value).join(" ") !== "2x2 none") {
+        return `options: ${JSON.stringify(sudoku.options(6))}`;
+    }
+    const made = sudoku.make(square.square, 4, "2x2");
+    const boxes = made.clues.filter(clue => clue.display === "normal").map(clue => clue.region.join(","));
+    if (made.clues.length !== 12 || boxes.join(" ") !== "0,1,4,5 2,3,6,7 8,9,12,13 10,11,14,15") {
+        return JSON.stringify(made.clues.map(clue => clue.region));
+    }
+    file.definition.clues = [];
+    file.task = undefined;
+    Clues.addClues(file, made.clues);
+    return roundTrip(file);
 });
 
 check("numbers can't repeat: the companion clue", () => {

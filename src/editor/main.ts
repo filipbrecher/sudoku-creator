@@ -358,6 +358,7 @@ class Editor {
         this.updateOverlay();
         this.updatePad();
         this.updateInfo();
+        this.clues.selectionChanged();
     }
 
     private setStatus(text: string, error: boolean = false): void {

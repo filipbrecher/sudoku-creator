@@ -21,6 +21,16 @@ can't repeat in its cells** ticked, **Killer (numbers may repeat)** without it.
 The **?** next to the picked type opens its rule. **Drawings only** (instead of **Clue types**) places a drawing
 without a rule, for decorations and marks.
 
+**Sets of clues** places several clues at once on a selected square of cells (select every cell of it):
+
+- **Sudoku: rows, columns and boxes**: the rows and columns (not drawn), the boxes (bold borders; pick their size,
+  or none) and the border of the square, as the templates have them. Say for a sudoku added to a grid by hand, or
+  several sudokus on one grid.
+- **Both diagonals (sudoku X)**: the two main diagonals, drawn as dashed lines.
+
+They are ordinary clues afterwards, changed or removed one by one. Placing says when the square's cells don't hold
+the numbers 1 to its size.
+
 ## Groups of clues
 
 **Add as group** puts a clue of the picked type on every place of a pattern in the selected cells, or in the whole
