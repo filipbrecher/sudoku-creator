@@ -4,10 +4,10 @@ import { shapeProblem } from "../catalog/displays.js";
 import { Patterns, PatternName } from "../catalog/patterns.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
-import { addClues, addDisplay, addGroup, clueHint, describeFormat, groupRegions, hintText, newClue, noRepeatClue,
-    noRepeatCompanion, parseHint, regenerateGroup, removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay,
+import { addClues, addDisplay, addGroup, cellBefore, clueHint, describeFormat, groupRegions, hintText, letHintCellHoldAll, newClue,
+    noRepeatClue, noRepeatCompanion, parseHint, regenerateGroup, removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay,
     setHintPos, setRegion, setSolve, typeName, typeOf } from "./clues.js";
-import { isCell } from "./puzzle.js";
+import { MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 
 // Clues mode of the editor: the palette (clue types, or displays alone), placing clues and groups, the list of the
 // clues, groups and custom displays, and the properties of the one selected.
@@ -317,8 +317,11 @@ export class ClueMode {
         let index = -1;
         const clues = [newClue(type, cells), ...(type.noRepeats ? [noRepeatCompanion(cells)] : [])];
         if (this.host.edit(file => void (index = addClues(file, clues)), "rules")) {
-            const problem = shapeProblem(type.displays[0].shape, cells, this.file.definition.width, id => isCell(this.file, id));
-            this.afterPlacing({kind: "clue", index}, problem === null ? null : `Placed, but it can't be drawn well: ${problem}.`);
+            const shape = type.displays[0].shape;
+            const problem = shapeProblem(shape, cells, this.file.definition.width, id => isCell(this.file, id));
+            const before = shape === "outside" && type.hint.kind !== "none" ? cellBefore(this.file, cells) : null;
+            this.afterPlacing({kind: "clue", index}, problem === null ? null : `Placed, but it can't be drawn well: ${problem}`
+                + (before === null ? "." : `; its hint can go in the cell before it (Hint cell: Use ${this.cellsText([before])}).`));
             if (type.hint.kind !== "none") {
                 const input = document.querySelector<HTMLInputElement | HTMLSelectElement>("#properties .hint-input");
                 input?.focus();
@@ -519,6 +522,7 @@ export class ClueMode {
         // hint
         if (clue.hasHint && type !== null) {
             panel.append(this.hintField(index, type));
+            panel.append(this.hintCellField(index, shape === "outside"));
         }
 
         // advanced
@@ -548,25 +552,58 @@ export class ClueMode {
         advanced.append(check("Must be in the task (forced)", clue.forced, on => this.host.edit(file => void (file.definition.clues[index].forced = on), null),
             "Building never removes it from the task. Without it, building removes the clue if the task can be solved without it."));
         advanced.append(numberField("Remove priority", clue.removePriority, -1, value => this.host.edit(file => void (file.definition.clues[index].removePriority = value), null)));
-        if (clue.hasHint) {
-            const row = document.createElement("div");
-            row.className = "f";
-            row.append(`Hint cell: ${clue.hintPos === null ? "none (drawn by the display)" : this.cellsText([clue.hintPos])}`);
-            const buttons = document.createElement("div");
-            buttons.className = "btns";
-            buttons.append(button("Use selected cell", () => {
+        panel.append(advanced);
+        panel.append(buttonRow(button("Delete clue", () => this.deleteItem(), "danger")));
+    }
+
+    // the cell that holds the hint (instead of the drawing): the selected cell, or (outside clues) the cell before it
+    private hintCellField(index: number, outside: boolean): HTMLElement {
+        const file = this.file;
+        const clue = file.definition.clues[index];
+        const scope = clue.default ? "rules" : "task";
+        const wrap = document.createElement("div");
+        wrap.className = "f";
+        wrap.append(`Hint cell: ${clue.hintPos === null ? "none (the drawing shows the hint)" : this.cellsText([clue.hintPos])}`);
+        const buttons: HTMLButtonElement[] = [];
+        if ( !clue.default) {
+            buttons.push(button("Use selected cell", () => {
                 const cell = this.host.selection[this.host.selection.length - 1];
                 if (cell === undefined) {
                     this.host.setStatus("Select the cell for the hint first.", true);
                     return;
                 }
-                this.edit(file => setHintPos(file, index, cell), clue.default ? "rules" : "task");
-            }), button("None", () => this.edit(file => setHintPos(file, index, null), clue.default ? "rules" : "task")));
-            row.append(buttons);
-            advanced.append(row);
+                this.useHintCell(index, cell);
+            }));
+            const before = outside && clue.hintPos === null ? cellBefore(file, clue.region) : null;
+            if (before !== null) {
+                buttons.push(button(`Use ${this.cellsText([before])} (before it)`, () => this.useHintCell(index, before)));
+            }
+            if (clue.hintPos !== null) {
+                buttons.push(button("None", () => this.edit(file => setHintPos(file, index, null), scope)));
+            }
+            wrap.append(buttonRow(...buttons));
         }
-        panel.append(advanced);
-        panel.append(buttonRow(button("Delete clue", () => this.deleteItem(), "danger")));
+        if (clue.hintPos !== null) {
+            const cell = clue.hintPos;
+            const holds = file.definition.cells[cell] ?? [];
+            const name = this.cellsText([cell]);
+            wrap.append(help(`The hint is ${name}'s number: type it here, or in ${name} in Board mode (${clue.default ? "Numbers" : "Givens"} tool). `
+                + `${name} can hold ${holds.length === 0 ? "no number" : compactNumbers(holds)}; a cell holds 1 to ${MAX_NUMBER} at most, so a larger hint can't be in a cell.`));
+            const inOthers = file.definition.clues.some((other, i) => i !== index && other.region.indexOf(cell) !== -1);
+            if ( !clue.default && !inOthers && holds.length < MAX_NUMBER) {
+                wrap.append(buttonRow(button(`Let ${name} hold 1-${MAX_NUMBER}`, () => this.host.edit(file => letHintCellHoldAll(file, index), "rules"))));
+            }
+        }
+        return wrap;
+    }
+
+    private useHintCell(index: number, cell: number): void {
+        const before = clueHint(this.file, index);
+        this.edit(file => setHintPos(file, index, cell), "task");
+        const after = clueHint(this.file, index);
+        if (before !== null && after === null && this.file.definition.clues[index].hintPos === cell) {
+            this.host.setStatus(`The hint (${before.join(" | ")}) isn't a number ${this.cellsText([cell])} can hold, so it was left out: let the cell hold more numbers, then type the hint again.`, true);
+        }
     }
 
     private hintField(index: number, type: ClueType): HTMLElement {

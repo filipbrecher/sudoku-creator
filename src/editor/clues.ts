@@ -2,7 +2,7 @@ import type { Catalog } from "../catalog/catalog.js";
 import type { ClueType } from "../catalog/clueTypes.js";
 import { HintFormat, hintNumbers, hintValue } from "../constraints/hintFormat.js";
 import type { PuzzleClue, PuzzleFile } from "../storage/puzzleFile.js";
-import { emptyTask } from "./puzzle.js";
+import { MAX_NUMBER, compactNumbers, emptyTask } from "./puzzle.js";
 
 // Changing the clues, groups and custom displays of a puzzle file in the editor (plain data, no engine).
 //
@@ -146,6 +146,10 @@ export function setClueHint(file: PuzzleFile, index: number, values: (number | s
     }
     if (clue.hintPos !== null) {
         const numbers = values === null ? null : values.map(Number);
+        const problem = numbers === null ? null : hintCellProblem(file, clue.hintPos, numbers, clue.default);
+        if (problem !== null) {
+            return problem;
+        }
         if (clue.default) {
             file.definition.cells[clue.hintPos] = numbers;
         } else {
@@ -160,6 +164,47 @@ export function setClueHint(file: PuzzleFile, index: number, values: (number | s
     file.task ??= emptyTask(file);
     file.task.hints[index] = values === null ? null : <number[] | string[]>[...values];
     return null;
+}
+
+// what is wrong with these numbers as the hint in a hint cell (a cell holds numbers from 1 to 31, and a hint that
+// isn't part of the rules only numbers its cell can hold), or null
+function hintCellProblem(file: PuzzleFile, cell: number, numbers: number[], isDefault: boolean): string | null {
+    const wrong = numbers.filter(number => !Number.isInteger(number) || number < 1 || number > MAX_NUMBER);
+    if (wrong.length > 0) {
+        return `A hint in a cell can only be a number from 1 to ${MAX_NUMBER} (not ${wrong.join(", ")}).`;
+    }
+    const holds = file.definition.cells[cell] ?? [];
+    const missing = isDefault ? [] : numbers.filter(number => holds.indexOf(number) === -1);
+    if (missing.length > 0) {
+        return `The hint cell can't hold ${missing.join(", ")} (it holds ${holds.length === 0 ? "no number" : compactNumbers(holds)}): `
+            + "let it hold more numbers first (Hint cell, or the Numbers tool in Board mode).";
+    }
+    return null;
+}
+
+// the place just before an outside clue's first cell (where its drawing writes the hint), if it is a cell: the hint can
+// go in it; null if there is none
+export function cellBefore(file: PuzzleFile, cells: number[]): number | null {
+    const width = file.definition.width;
+    if (cells.length < 2) {
+        return null;
+    }
+    const y = Math.floor(cells[0] / width), x = cells[0] % width;
+    const dy = Math.floor(cells[1] / width) - y, dx = cells[1] % width - x;
+    const by = y - dy, bx = x - dx;
+    if (Math.max(Math.abs(dy), Math.abs(dx)) !== 1 || by < 0 || bx < 0 || bx >= width || by >= file.definition.height) {
+        return null;
+    }
+    const id = by * width + bx;
+    return (file.definition.cells[id] ?? null) !== null ? id : null;
+}
+
+// lets the clue's hint cell hold every number from 1 to 31 (so a large hint fits)
+export function letHintCellHoldAll(file: PuzzleFile, index: number): void {
+    const cell = file.definition.clues[index].hintPos;
+    if (cell !== null && file.definition.cells[cell] !== null) {
+        file.definition.cells[cell] = Array.from({length: MAX_NUMBER}, (_, i) => i + 1);
+    }
 }
 
 // a hint as the user writes it: the numbers of one value separated by spaces, several possible values by "|"
@@ -245,6 +290,9 @@ export function setHintPos(file: PuzzleFile, index: number, cell: number | null)
     if (cell !== null && values !== null && values.some(value => typeof value === "string")) {
         return "This hint isn't a number, so it can't be in a cell.";
     }
+    if (cell !== null && (file.definition.cells[cell] ?? null) === null) {
+        return "The hint cell must be a cell (add one with the Cells tool in Board mode).";
+    }
     if (clue.hintPos !== null && file.task) {
         file.task.numbers[clue.hintPos] = null;
     }
@@ -252,7 +300,10 @@ export function setHintPos(file: PuzzleFile, index: number, cell: number | null)
     if (file.task) {
         file.task.hints[index] = null;
     }
-    setClueHint(file, index, values);
+    // (a hint that doesn't fit the cell is left out: the hint isn't known then)
+    if (setClueHint(file, index, values) !== null) {
+        setClueHint(file, index, null);
+    }
     return null;
 }
 

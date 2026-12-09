@@ -154,6 +154,24 @@ check("a hint cell", () => {
     return file.task.numbers[4] === null && JSON.stringify(file.task.hints[index]) === "[3]" ? true : "hint not moved back";
 });
 
+check("a hint cell holds only numbers its cell can hold, from 1 to 31", () => {
+    const file = copy(base);
+    const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    Clues.setClueHint(file, index, [7]);
+    // the cell holds 1-4: the hint 7 doesn't fit, so it is left out
+    if (Clues.setHintPos(file, index, 4) !== null || file.definition.clues[index].hintPos !== 4 || Clues.clueHint(file, index) !== null) {
+        return `7 put in a cell of 1-4: ${JSON.stringify(Clues.clueHint(file, index))}`;
+    }
+    if (Clues.setClueHint(file, index, [7]) === null || Clues.setClueHint(file, index, [40]) === null) {
+        return "a hint the cell can't hold accepted";
+    }
+    Clues.letHintCellHoldAll(file, index);
+    if (Clues.setClueHint(file, index, [7]) !== null || file.task.numbers[4] !== 7 || Clues.setClueHint(file, index, [32]) === null) {
+        return `after letting it hold 1-31: ${JSON.stringify(file.definition.cells[4])}`;
+    }
+    return Clues.setHintPos(file, index, 9999) !== null ? true : "a place that isn't a cell accepted";
+});
+
 check("numbers can't repeat: the companion clue", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);

@@ -53,6 +53,15 @@ unselects it. Delete removes the selected clue.
 - **Display**: how it is drawn. A warning says when its cells don't fit the drawing.
 - **Hint**: what the clue says, in its type's format (a number, a choice, a few numbers). Several values separated
   by `|` mean "one of these". Empty: not known; building works it out.
+- **Hint cell** (**Use selected cell**, **None**): the hint becomes the number of a cell, like the circle of a sum
+  arrow, or a cell added outside the grid (with the Cells tool) for an outside clue such as a sandwich. It is then
+  solved like that cell's numbers, and building can give or hide it like a given number; you can type it in the
+  properties, or in the cell in Board mode with the Givens tool. A cell holds numbers from 1 to 31 at most, and only
+  the ones it can hold (**Let … hold 1-31** widens them, when the cell is in no other clue), so a larger hint (a long
+  sum, say) can't be in a cell. Without a hint cell (**none**), the drawing shows the hint. For an outside clue whose
+  first cell has a cell before it, **Use … (before it)** puts the hint there; the drawing then no longer needs the
+  clue to start at the edge of the grid. Only for hints that are numbers, and not for a clue that is part of the
+  rules.
 - **Cells**: change its cells. The selection starts as its cells; change it (Shift adds or removes), then Enter
   applies and Escape cancels.
 - **Advanced**:
@@ -64,10 +73,6 @@ unselects it. Delete removes the selected clue.
     the clue if the task can be solved without it.
   - **Remove priority**: the order building tries to remove clues in, as for the givens (see
     [Board mode](board.md#the-tools)).
-  - **Hint cell** (**Use selected cell**, **None**): the hint becomes the number of a cell of the grid, like the
-    circle of a sum arrow. It is then solved like that cell's numbers, and building can give or hide it like a given
-    number. Only for hints that are one number a cell can hold (up to 31); without a hint cell (**none**), the drawing
-    shows the hint.
 
 ## Repeated numbers
 
