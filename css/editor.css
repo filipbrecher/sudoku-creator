@@ -231,3 +231,16 @@ aside.help-panel[hidden]{display:none}
 .help-body dl.facts dt{color:var(--mute)}
 .help-body dl.facts dd{margin:0}
 .help-body p.args{font-size:.84rem;color:var(--mute);margin:2px 0 8px}
+/* Export image: the settings and a preview of the picture as it will be saved */
+#imageDialog{max-width:min(980px,96vw);width:min(980px,96vw)}
+.image-layout{display:flex;gap:18px;align-items:stretch}
+.image-settings{flex:0 0 260px}
+.image-preview{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.image-view{position:relative;height:min(460px,60vh);overflow:hidden;border:1px solid var(--line);border-radius:6px;cursor:grab;touch-action:none;
+  background:repeating-conic-gradient(#e9ecea 0% 25%,#f8f9f8 0% 50%) 0 0/16px 16px}
+.image-view.dragging{cursor:grabbing}
+.image-view img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.image-view img.pixels{image-rendering:pixelated}
+.image-bar{display:flex;align-items:center;gap:8px;font-size:.82rem}
+.image-bar .sp{flex:1}
+@media (max-width:720px){.image-layout{flex-direction:column}.image-settings{flex:none}}

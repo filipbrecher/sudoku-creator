@@ -22,6 +22,11 @@ as a picture:
   or on a fine screen.
 - **transparent around the grid**: the margin has no background; the grid's rectangle stays white.
 
+The preview next to the settings shows the very file that **Export** saves, made again shortly after a setting
+changes. The wheel zooms it around the pointer and dragging moves it; **Fit** shows all of it, **100%** puts one
+pixel of the picture on one pixel of the screen, and past 100% the PNG's pixels show as squares, so you can see how
+thick the lines really come out. Under it are the picture's size in pixels and the file's size.
+
 The file is named after the puzzle and what it shows (`killer-solution.png`). A PNG uses the same font as the PDF.
 
 ## Collections

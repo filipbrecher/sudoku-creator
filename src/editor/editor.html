@@ -340,6 +340,8 @@
 <dialog id="imageDialog">
   <form id="imageForm" method="dialog">
     <h2>Export image</h2>
+    <div class="image-layout">
+    <div class="image-settings">
     <label class="f">Show<select id="imageState">
       <option value="task">the task</option>
       <option value="solution">the solution</option>
@@ -354,6 +356,20 @@
       <option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option>
     </select></label>
     <label class="chk"><input id="imageTransparent" type="checkbox"> transparent around the grid</label>
+    </div>
+    <div class="image-preview">
+      <div id="imageView" class="image-view" title="The picture as it will be saved: the wheel zooms, dragging moves it">
+        <img id="imagePicture" alt="Preview of the picture">
+      </div>
+      <div class="image-bar">
+        <span id="imageInfo" class="mute"></span>
+        <span class="sp"></span>
+        <span id="imageZoom" class="mute"></span>
+        <button id="imageFit" type="button" class="ghost small">Fit</button>
+        <button id="imageActual" type="button" class="ghost small" title="One pixel of the picture on one pixel of the screen">100%</button>
+      </div>
+    </div>
+    </div>
     <div class="btns">
       <button id="imageSave" value="export">Export</button>
       <button value="cancel" class="ghost">Cancel</button>
