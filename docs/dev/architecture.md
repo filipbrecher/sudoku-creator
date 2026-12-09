@@ -26,7 +26,8 @@ four connected sudokus and nonstandard puzzles.
 
 A `Sudoku` gets its cells (`updateBoardPreset("fullBinary", ...)`) and clues (`addClue`, `addClues` with a
 constraint's `solve`). `Builder.build` then makes a solution and removes numbers and clues while the task can still
-be solved. The strategy levels (`src/engine/levels.ts`) say how hard that solving may be.
+be solved. The strategy levels (`src/engine/levels.ts`) say how hard that solving may be. [The model](model.md)
+explains the sudoku, its clues, hints and states, and the solver and the builder in detail.
 
 ## Repeats
 
@@ -48,7 +49,7 @@ clues.
 The display functions (of the constraints, `Display`) draw into the `Square`s of a `Frame` with `CellContent`
 (text, shapes, lines, cage lines) and `setBorder`. `Renderer.draw` collects that into a `Scene`: plain data in px for
 one cell size, where every item knows its owner (a cell, a clue, a custom display or the grid). `Svg.toSvg` turns a
-scene into SVG. Grid and cage lines keep their width in px whatever the cell size, so a puzzle is drawn again for
+scene into SVG, and `CanvasScene.draw` (`src/rendering/canvas.ts`) draws it onto a canvas (the editor's PNG export). Grid and cage lines keep their width in px whatever the cell size, so a puzzle is drawn again for
 another size rather than scaled.
 
 ## PDF

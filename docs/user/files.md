@@ -7,6 +7,24 @@ them, its solution, its task and the recipe it was generated with. **Open** and 
 read and download them. The open puzzle is also kept in the browser until it is saved, and comes back when the page
 is opened again.
 
+## Pictures
+
+**Export image** (at the top in Board and Clues mode, and for the selected result in Generate mode) saves a puzzle
+as a picture:
+
+- **Show**: the task, the solution, or the solution with the task's clues (what the puzzle has; the board's choice
+  comes first).
+- **Format**: PNG (a picture of pixels, for documents, websites and messages) or SVG (lines and letters, which stay
+  sharp at any size; it names its fonts, so they depend on the program that shows it).
+- **Cell size**: the size of a cell in the drawing, in px. Grid lines and cages keep their width, so they look
+  thicker in smaller cells, as on the board.
+- **Margin**: the room around the grid, in px.
+- **Resolution** (PNG): 2× makes a picture with twice the pixels each way and the same look: sharper when printed
+  or on a fine screen.
+- **transparent around the grid**: no white background around the cells.
+
+The file is named after the puzzle and what it shows (`killer-solution.png`). A PNG uses the same font as the PDF.
+
 ## Collections
 
 A collection is a list of puzzles: puzzle files, puzzles written into it, or recipes (a generator and its

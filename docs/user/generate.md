@@ -16,6 +16,8 @@ Then:
 
 - **Open in the editor**: opens it in Board mode, with its recipe (Save keeps it in the file).
 - **Save**: downloads it as a puzzle file.
+- **Export image**: saves its task, its solution, or its solution with the task's clues as a picture (see
+  [Files](files.md#pictures)).
 - **Add to pages**: puts it into the list of [Pages mode](pages.md).
 - **Use its arguments**: puts its generator and arguments into the form.
 - **Drop**: removes it from the results.

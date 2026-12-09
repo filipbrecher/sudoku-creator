@@ -8,6 +8,7 @@ import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { Help, generatorTarget, ruleTarget } from "./help.js";
 import { History } from "./history.js";
+import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
@@ -54,6 +55,7 @@ class Editor {
     private readonly generate: GenerateMode;
     private readonly pages: PagesMode;
     private readonly help = new Help();
+    private readonly imageExport: ImageExport;
     private version = 0; // goes up with every change of the file
     private mode: Mode = "board";
     private tool: Tool = "givens";
@@ -92,6 +94,7 @@ class Editor {
                 this.updateInfo();
             },
         });
+        this.imageExport = new ImageExport(engine, (text, error) => this.setStatus(text, error));
         this.solve = new SolveBar({
             get file() {
                 return editor.file;
@@ -115,6 +118,7 @@ class Editor {
                 }
             },
             save: async (file, name) => void await this.saveFile(file, name),
+            exportImage: (file, name, state) => this.imageExport.open(file, name, state),
             toPages: (file, name) => this.pages.addPuzzle(file, name),
             queueTask: (label, run) => this.solve.queueTask(label, run),
             setStatus: (text, error) => this.setStatus(text, error),
@@ -181,6 +185,7 @@ class Editor {
             }
         };
         $("save").onclick = () => this.save();
+        $("exportImage").onclick = () => this.imageExport.open(fileToDraw(this.file), this.file.name ?? "puzzle", this.solve.shownState(this.file));
         $("fit").onclick = () => this.view.fit();
         $("undo").onclick = () => this.history.undo();
         $("redo").onclick = () => this.history.redo();
@@ -297,7 +302,7 @@ class Editor {
         // the open puzzle's name, New, Open, Save and undo belong to Board and Clues; the other modes have a title of
         // their own
         const puzzleMode = mode === "board" || mode === "clues";
-        for (const id of ["name", "saved", "new", "open", "save", "undo", "redo"]) {
+        for (const id of ["name", "saved", "new", "open", "save", "exportImage", "undo", "redo"]) {
             $(id).hidden = !puzzleMode;
         }
         $("modeTitle").hidden = puzzleMode;

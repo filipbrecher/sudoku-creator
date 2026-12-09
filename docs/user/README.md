@@ -2,7 +2,7 @@
 
 Sudoku Creator makes printable variant sudokus (killer, thermometer, skyscraper, kropki and many more) and some
 other grid puzzles. Make a puzzle by hand or with a generator, check and build it, and lay puzzles out on pages for
-a PDF.
+a PDF or save them as pictures.
 
 - [Getting started](getting-started.md): a first puzzle, from an empty grid to a PDF
 - [Board mode](board.md): the grid, its cells and numbers, selecting, moving around
@@ -10,7 +10,7 @@ a PDF.
 - [Checking and building](checking-and-building.md): Check, Candidates, Build and its settings
 - [Generate mode](generate.md): the generators and their arguments
 - [Pages mode](pages.md): laying puzzles out on pages, and the PDF
-- [Files](files.md): puzzle files, collections, and opening puzzles from the address
+- [Files](files.md): puzzle files, pictures, collections, and opening puzzles from the address
 - [Keys and mouse](keys.md): everything the keyboard and the mouse do
 - [The rules of the clues](rules/README.md): what each clue type means
 

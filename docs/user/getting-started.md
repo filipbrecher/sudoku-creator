@@ -13,7 +13,8 @@ A first puzzle: a 6×6 killer sudoku made by hand, built, and printed.
 5. **Build** (in the bar under the tabs) makes a solution and a task that can be solved: it removes givens and clues
    while the task stays solvable. The result is a preview: **Keep** it, **Build again**, or **Discard** it.
 6. **Check** counts the solutions of the task on the board; one solution is what a sudoku needs.
-7. **Save** downloads the puzzle as a file (it is kept in the browser until then too).
+7. **Save** downloads the puzzle as a file (it is kept in the browser until then too). **Export image** saves it as a
+   picture instead: its task, its solution, or both in one.
 8. Go to **Pages** mode, **Add the open puzzle**, and drag it from the list onto the page. **Download PDF** saves the
    pages; **Add solution pages** adds pages with the solutions first.
 

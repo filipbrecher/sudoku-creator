@@ -3,6 +3,8 @@
 How the code works and how to change it. The user manual is in [docs/user](../user/README.md) (the editor's Help
 panel shows it).
 
+- [The model](model.md): what a sudoku, a clue, a hint and a state are, what exists when, and how the solver and
+  the builder work on them (start here)
 - [Architecture](architecture.md): cells and numbers, constraints, variants, building, repeats, drawing, the project
   layout
 - [Files](files.md): puzzle files, recipes, collections and the registry of names

@@ -1,8 +1,8 @@
 # Sudoku Creator
 
 Makes printable variant sudokus (killer, thermometer, skyscraper, kropki and many more) and some other grid puzzles.
-It is an editor that runs in the browser: make puzzles by hand or with the generators, check and build them, and lay
-them out on pages for a PDF. It is published on the project's GitHub Pages site.
+It is an editor that runs in the browser: make puzzles by hand or with the generators, check and build them, lay
+them out on pages for a PDF, or save them as PNG or SVG pictures. It is published on the project's GitHub Pages site.
 
 ## Running it locally
 
@@ -25,8 +25,8 @@ This serves the editor at http://localhost:8080.
 
 - [The manual](docs/user/README.md): how to use the editor, and the rules of every clue type. The editor shows it in
   its Help panel.
-- [The developer documentation](docs/dev/README.md): how the code works, how to add clue types, variants and
-  generators, the tests, and printing while developing.
+- [The developer documentation](docs/dev/README.md): the model (sudokus, clues, hints, the solver and the builder),
+  how the code works, how to add clue types, variants and generators, the tests, and printing while developing.
 
 ## License
 

@@ -22,6 +22,8 @@ builds, solves and generates (one job at a time, see `src/editor/solveBar.ts`).
 - `solveBar.ts`: Check, Candidates, Build and the job queue
 - `generateMode.ts`, `pagesMode.ts`: Generate and Pages mode
 - `help.ts`: the Help panel (see [The website and the docs](site.md))
+- `imageExport.ts`: Export image (Board, Clues and Generate mode): a scene as PNG (through `CanvasScene`, with the
+  PDF's Liberation Mono) or SVG
 - `board.ts`, `view.ts`: the board's overlay (selection, marks), zooming and moving, the side panels
 - `history.ts`: undo and redo of the puzzle file
 - `puzzle.ts`: puzzle file helpers (cells, numbers, new files)

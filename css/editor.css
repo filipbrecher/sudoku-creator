@@ -147,6 +147,9 @@ button.small{padding:2px 8px;font-size:.8rem}
 /* Pages mode (as the puzzle-sheets tool) */
 @font-face{font-family:"Pages Sans";src:url(../fonts/LiberationSans-Regular.ttf) format("truetype");font-weight:400}
 @font-face{font-family:"Pages Sans";src:url(../fonts/LiberationSans-Bold.ttf) format("truetype");font-weight:700}
+/* the puzzles' font in exported pictures (as in the PDF) */
+@font-face{font-family:"Puzzle Mono";src:url(../fonts/LiberationMono-Regular.ttf) format("truetype");font-weight:400}
+@font-face{font-family:"Puzzle Mono";src:url(../fonts/LiberationMono-Bold.ttf) format("truetype");font-weight:700}
 body.paging #solveBar{display:none}
 #pagesTools fieldset,#pagesSide fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:6px 10px 10px;min-width:0}
 #pagesTools legend,#pagesSide legend{font-weight:600;font-size:.92rem;padding:0 4px}

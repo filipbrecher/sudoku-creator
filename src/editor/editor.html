@@ -18,6 +18,7 @@
   <button id="new" class="ghost">New</button>
   <button id="open" class="ghost">Open</button>
   <button id="save" class="ghost">Save</button>
+  <button id="exportImage" class="ghost" title="Save the task or the solution as a PNG or SVG picture">Export image</button>
   <input id="file" type="file" accept=".json,application/json" hidden>
   <button id="undo" class="ghost" title="Undo (Ctrl+Z)">Undo</button>
   <button id="redo" class="ghost" title="Redo (Ctrl+Y)">Redo</button>
@@ -263,6 +264,7 @@
         <div class="btns">
           <button id="genOpen">Open in the editor</button>
           <button id="genSave" class="ghost">Save</button>
+          <button id="genImage" class="ghost" title="Save it as a PNG or SVG picture">Export image</button>
           <button id="genRetry" hidden title="Run its recipe once more">Retry</button>
           <button id="genToPages" class="ghost" title="Put it into the list of Pages mode">Add to pages</button>
           <button id="genUseRecipe" class="ghost" title="Put its generator and arguments into the form">Use its arguments</button>
@@ -330,6 +332,30 @@
     <div id="buildBody"></div>
     <div class="btns">
       <button id="buildSave" value="save">Save</button>
+      <button value="cancel" class="ghost">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="imageDialog">
+  <form id="imageForm" method="dialog">
+    <h2>Export image</h2>
+    <label class="f">Show<select id="imageState">
+      <option value="task">the task</option>
+      <option value="solution">the solution</option>
+      <option value="solutionWithTaskClues">the solution with the task's clues</option>
+    </select></label>
+    <div class="g3">
+      <label class="f">Format<select id="imageFormat"><option value="png">PNG</option><option value="svg">SVG</option></select></label>
+      <label class="f" title="The size of a cell in the drawing: lines and cages keep their width, so they look thicker in smaller cells">Cell size (px)<input id="imageCell" type="number" min="8" max="400" value="50"></label>
+      <label class="f">Margin (px)<input id="imageMargin" type="number" min="0" max="1000" value="10"></label>
+    </div>
+    <label id="imageScaleField" class="f" title="A sharper picture with the same look: its pixels are this many times the drawing's">Resolution<select id="imageScale">
+      <option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option>
+    </select></label>
+    <label class="chk"><input id="imageTransparent" type="checkbox"> transparent around the grid</label>
+    <div class="btns">
+      <button id="imageSave" value="export">Export</button>
       <button value="cancel" class="ghost">Cancel</button>
     </div>
   </form>

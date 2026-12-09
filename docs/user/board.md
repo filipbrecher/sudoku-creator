@@ -8,7 +8,8 @@ cages, …) are clues: see [Clues mode](clues.md).
 
 **New** starts from a template (rows, columns and boxes placed), an empty grid (cells and numbers, but no rules), or
 a grid without cells (to add cells to, for puzzles that aren't rectangles). **Open** reads a puzzle file, also one
-dropped on the page; **Save** downloads it. The puzzle is kept in the browser until it is saved, and comes back when
+dropped on the page; **Save** downloads it. **Export image** saves the task, the solution, or the solution with the
+task's clues as a picture (see [Files](files.md#pictures)). The puzzle is kept in the browser until it is saved, and comes back when
 the page is opened again. The name at the top is the puzzle's name.
 
 ## Selecting
