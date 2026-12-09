@@ -15,6 +15,7 @@ export interface GenerateHost {
     readonly openFile: PuzzleFile; // the puzzle open in the editor
     open(file: PuzzleFile): void; // opens a result in the editor (asks first if the open one isn't saved)
     save(file: PuzzleFile, name: string): Promise<void>;
+    toPages(file: PuzzleFile, name: string): void; // puts a result into the list of Pages mode
     queueTask(label: string, run: (progress: (label: string) => void) => Promise<void>): void;
     setStatus(text: string, error?: boolean): void;
     redraw(): void;
@@ -54,6 +55,7 @@ export class GenerateMode {
         $("genUseRecipe").onclick = () => this.selected && this.fillFromRecipe(this.selected.recipe);
         $("genDrop").onclick = () => this.drop();
         $("genRetry").onclick = () => this.retry();
+        $("genToPages").onclick = () => this.selected?.file && this.host.toPages(this.selected.file, `${this.selected.label} ${this.selected.number}`);
     }
 
     public setCatalog(catalog: Catalog): void {
@@ -300,6 +302,7 @@ export class GenerateMode {
         $("genShown").hidden = failed;
         $("genOpen").hidden = failed;
         $("genSave").hidden = failed;
+        $("genToPages").hidden = failed;
         $("genRetry").hidden = !failed;
         const shown = $<HTMLSelectElement>("genShown");
         shown.value = this.shown;

@@ -9,6 +9,7 @@ const MAX_CELL = 160;
 const PANELS_KEY = "sudokuEditorPanels";
 
 export class BoardView {
+    public enabled = true; // off: the area is used for something else (the pages), which scrolls as usual
     private zoom = 1; // the cell size is the fitting one times this
     private panX = 0;
     private panY = 0;
@@ -19,12 +20,15 @@ export class BoardView {
     // area: where the board is (it's centered there); board: what is moved; redraw: draw the board again
     constructor(private readonly area: HTMLElement, private readonly board: HTMLElement, private readonly redraw: () => void) {
         area.addEventListener("wheel", event => {
+            if ( !this.enabled) {
+                return;
+            }
             event.preventDefault();
             const lines = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? 400 : 1;
             this.zoomTo(this.zoom * Math.exp(-event.deltaY * lines * 0.0015), event.clientX, event.clientY);
         }, {passive: false});
         area.addEventListener("pointerdown", event => {
-            if (event.button !== 1) {
+            if (event.button !== 1 || !this.enabled) {
                 return;
             }
             event.preventDefault();

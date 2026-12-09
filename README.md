@@ -26,8 +26,8 @@ Main.printCollection("data/collections/examples/basic.json");
 It prints the solutions once, then the tasks. `Main.printCollection(path, copyCount, printSolution)` can also print
 more copies of the tasks, or no solutions.
 
-A collection (`data/collections/`) is a list of puzzles, each a puzzle file or a recipe (a generator and its
-arguments). `data/collections/examples/` has an example of every generator (the 25x19 clump in `mashup.json` takes a
+A collection (`data/collections/`) is a list of puzzles, each a puzzle file (`{"file": path}`, or the puzzle file itself
+in it, `{"puzzle": {...}}`) or a recipe (a generator and its arguments). `data/collections/examples/` has an example of every generator (the 25x19 clump in `mashup.json` takes a
 few minutes to generate), so it is a good place to start:
 
 ```json
@@ -54,6 +54,7 @@ Other commands:
 | `npm run test:engine`            | check the engine API (what the engine worker answers)                   |
 | `npm run test:catalog`           | check the catalog: repeat rules, resolving repeats, recipe arguments    |
 | `npm run test:editor`            | check the editor's clue changes with the engine (read, draw, build)     |
+| `npm run test:pdf`               | check the fonts and the PDF writer (`-- out.pdf` keeps the PDF)         |
 
 The tests build every case in `test/cases.js` with a fixed random seed and compare the result with
 `test/golden.json`, so a change that shouldn't change any generated puzzle can be checked. A hash of how the puzzles
@@ -69,7 +70,8 @@ number of tries for a solution (default 1000).
 The editor (`editor.html`, served by `npm start` at http://localhost:8080/editor.html) is being built in steps. So
 far it edits the grid (Board mode): which cells there are, the numbers each cell can hold, the givens of a hand-made
 task, numbers the solution must have, and the builder's settings per cell; and the clues (Clues mode). It checks and
-builds puzzles (the bar under the modes). New starts from a template (`data/templates`), an empty grid, or a grid
+builds puzzles (the bar under the modes), runs the generators (Generate mode) and lays puzzles out on pages for a
+PDF (Pages mode). New starts from a template (`data/templates`), an empty grid, or a grid
 without cells (to add cells to); Open and Save read and download puzzle files; the last puzzle is kept in the
 browser until it is saved.
 
@@ -108,6 +110,15 @@ browser until it is saved.
   from its recipe), and run it once or several times. Each result can be looked at on the board, opened in the
   editor (it keeps its recipe), saved, or dropped; a run that made no puzzle is reported, and can be retried or
   dropped. Results are kept until the page is left.
+- Pages mode lays puzzles and images out on A4 pages and saves them as a PDF, as the puzzle-sheets tool does: drag
+  them from the list onto a page, into a row or between rows; a row is as high as it can be while it fills the page
+  width, its bottom edge can be dragged to lower it, and a page that is too full shrinks its rows. The list takes the
+  open puzzle, Generate results (Add to pages), puzzle files, collections (their recipes are generated, puzzles
+  without a task are built) and images. A placed puzzle shows its task, its solution, or the solution with the task's
+  clues; Add solution pages copies the pages after them with the solutions. Titles (numbered or the puzzles' names)
+  and a page title can be added. Save collection saves the list's puzzles as a collection with the puzzles in it.
+  The PDF draws the puzzles as vectors at their size on paper, with the fonts in `fonts/` (only the letters it uses
+  go into it). Nothing is kept after the page is left, except what is saved.
 - The wheel zooms around the pointer, so does Ctrl + middle button and dragging up or down; the middle button and
   dragging moves the board. Fit shows the whole board again. The side panels get wider or narrower by dragging their
   inner edge (a double click there gives the usual width); their widths are kept.
@@ -203,9 +214,13 @@ reads and writes files, a slow one builds and solves (one job at a time, see `sr
   puzzle is drawn again for another size rather than scaled.
 - **The engine API.** `Engine.handle` (`src/engine/engine.ts`) answers requests about puzzle files: build, validate
   (how many solutions a task has, and some of them if there are several), candidates (what solving at some levels
-  leaves), generate (run a recipe) and draw (a scene). In the browser it runs as a worker
+  leaves), generate (run a recipe), draw (a scene), and reading and writing puzzle files and collections. In the
+  browser it runs as a worker
   (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or solves.
 - **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
+- **PDF.** `PdfDocument` (`src/pdf/pdf.ts`) writes PDFs without a library: text, scenes (as vectors, like
+  `Svg.toSvg`) and pictures. Its text uses TrueType fonts (`src/pdf/trueType.ts`) put into the file as subsets, with
+  `DejaVuSansMono` for the letters the Liberation fonts lack. `src/pages/layout.ts` lays the pages out.
 - **Errors and the log.** Errors are `SudokuError`s with a kind (`InvalidArgument`, `Unsupported`, `Require`,
   `Internal`). What happens while building goes to `Log`: only warnings are printed to the console; in the browser
   console, `Log.entries` has the rest and `Log.echo = "debug"` prints everything.
@@ -216,6 +231,8 @@ reads and writes files, a slow one builds and solves (one job at a time, see `sr
 src/
   main.ts          what gets printed (Main.main)
   editor/          the editor page (editor.html)
+  pages/           laying puzzles out on pages (the editor's Pages mode)
+  pdf/             writing PDFs, and reading and subsetting TrueType fonts
   constraints/     the solving building blocks, by clue shape (cell, pair, quad, line, region)
   engine/          the Builder, the Solver, the strategy levels and the engine API (with its worker)
   model/           Sudoku, Clue, Hint, State and helpers for adding sudoku grids
@@ -233,6 +250,7 @@ data/templates/    the editor's templates for new puzzles
 test/              the regression tests (test/files: puzzle files for them) and the variant check
 tools/start.js     the npm start script
 css/, images/      the pages' styles and icon
+fonts/             the fonts of the pages and their PDFs, with their licenses (fonts/README.md)
 ```
 
 ## License

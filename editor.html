@@ -25,6 +25,7 @@
   <button role="tab" data-mode="board" aria-selected="true">Board</button>
   <button role="tab" data-mode="clues" aria-selected="false">Clues</button>
   <button role="tab" data-mode="generate" aria-selected="false">Generate</button>
+  <button role="tab" data-mode="pages" aria-selected="false">Pages</button>
   <span class="hint">Tab: next mode</span>
 </nav>
 
@@ -113,6 +114,34 @@
         <p class="help">In the selected cells, or the whole grid if none are selected.</p>
       </div>
     </section>
+    <section id="pagesTools" hidden>
+      <fieldset>
+        <legend>Puzzles and images</legend>
+        <label id="pgDrop" class="drop"><input type="file" id="pgFiles" accept=".json,application/json,image/*" multiple>
+          <strong>Add puzzles, collections or images</strong><small>or drop them here, or paste images (Ctrl+V)</small></label>
+        <div class="btns"><button id="pgAddOpen" class="ghost small">Add the open puzzle</button></div>
+        <div class="traybar">
+          <label class="chk"><input type="checkbox" id="pgOnlyUnused" autocomplete="off"> Only unused</label>
+          <button id="pgReset" class="ghost small">Empty the list</button>
+        </div>
+        <div id="pgTray" class="tray"></div>
+        <p class="help" id="pgTrayHint"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Pages</legend>
+        <div class="g2">
+          <label class="f">Margin left/right (mm)<input type="number" id="pgMargin" min="0" max="60" step="1" value="10" autocomplete="off"></label>
+          <label class="f">Margin top/bottom (mm)<input type="number" id="pgMarginV" min="0" max="60" step="1" value="15" autocomplete="off"></label>
+          <label class="f">Gap across (mm)<input type="number" id="pgGapAcross" min="0" max="50" step="0.5" value="5" autocomplete="off"></label>
+          <label class="f">Gap down (mm)<input type="number" id="pgGapDown" min="0" max="50" step="0.5" value="5" autocomplete="off"></label>
+        </div>
+        <div class="btns">
+          <button id="pgAddPage" class="ghost small">Add page</button>
+          <button id="pgClearPages" class="ghost small">Clear pages</button>
+          <button id="pgSolutionPages" class="ghost small" title="Copies the pages with puzzles after them, with every puzzle showing its solution">Add solution pages</button>
+        </div>
+      </fieldset>
+    </section>
     <section id="generateTools" hidden>
       <h2>Generator</h2>
       <select id="generator" aria-label="Generator"></select>
@@ -132,6 +161,10 @@
   <main id="main">
     <div id="board"></div>
     <p id="genEmpty" class="gen-empty" hidden>Run a generator: what it makes shows up here.</p>
+    <div id="pagesView" hidden>
+      <div id="pgTop"><span id="pgStats"></span></div>
+      <div id="pgPages"></div>
+    </div>
     <button id="fit" class="ghost fit" title="Whole board in view. Wheel zooms, middle button drags, Ctrl + middle button zooms.">Fit</button>
   </main>
   <div id="resizeRight" class="resizer" title="Drag to resize, double-click for the usual width"></div>
@@ -147,6 +180,74 @@
         <div id="properties"></div>
       </section>
     </div>
+    <div id="pagesSide" hidden>
+      <fieldset>
+        <legend>Selected</legend>
+        <p class="help" id="pgSelNone">Click a puzzle or an image on a page to select it.</p>
+        <div id="pgSelOn" hidden>
+          <label class="f">Title<input type="text" id="pgSelTitle" autocomplete="off"></label>
+          <p class="help" id="pgSelNumHint" hidden>Numbered titles are on, so this title is not shown. It comes back when you turn them off.</p>
+          <label class="f" id="pgSelStateLabel">Shows
+            <select id="pgSelState" autocomplete="off">
+              <option value="task">the task</option>
+              <option value="solution">the solution</option>
+              <option value="solutionWithTaskClues">the solution with the task's clues</option>
+            </select></label>
+          <label class="f">Row height (mm)
+            <span class="inl"><input type="number" id="pgRowH" min="1" step="0.5" autocomplete="off"><button id="pgRowAuto" class="ghost small">Auto</button></span></label>
+          <p class="help" id="pgRowHint"></p>
+          <div class="btns"><button id="pgSelDel" class="ghost small">Remove from the page</button></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Titles</legend>
+        <div class="g2">
+          <label class="f">Position
+            <select id="pgTpos" autocomplete="off">
+              <option value="top">Above, centred</option>
+              <option value="left" selected>Left, at the top</option>
+            </select></label>
+          <label class="f">Size (pt)<input type="number" id="pgTsize" min="4" max="48" step="0.5" value="11" autocomplete="off"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="pgNumOn" autocomplete="off" checked> Number all</label>
+        <label class="f">Numbered title (# becomes 1, 2, …)<input type="text" id="pgNumText" value="#." autocomplete="off"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Page title</legend>
+        <label class="chk"><input type="checkbox" id="pgPtOn" autocomplete="off"> Show a page title</label>
+        <div class="g2">
+          <label class="f">Text (# becomes 1/2, …)<input type="text" id="pgPtText" value="Page #" autocomplete="off" disabled></label>
+          <label class="f">Size (pt)<input type="number" id="pgPtSize" min="4" max="48" step="0.5" value="14" autocomplete="off" disabled></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Display and export</legend>
+        <div class="g2">
+          <label class="f">Zoom
+            <select id="pgZoom" autocomplete="off">
+              <option value="fit">Whole page</option>
+              <option value="0.5">50 %</option><option value="0.75">75 %</option>
+              <option value="1">100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option>
+            </select></label>
+          <label class="f">File name<input type="text" id="pgFname" value="puzzles" autocomplete="off"></label>
+        </div>
+        <div class="btns">
+          <button id="pgPdf">Download PDF</button>
+          <button id="pgSaveCollection" class="ghost" title="The puzzles of the list as a collection, with the puzzles in it">Save collection</button>
+        </div>
+      </fieldset>
+      <details class="how">
+        <summary>How it works</summary>
+        <ul>
+          <li>Drop a puzzle or an image on an empty page or between rows to start a new row. Drop it next to another to put it into that row.</li>
+          <li>The things in a row are as high as they can be while the row fills the page width.</li>
+          <li>Drag the bottom edge of a row to make it lower; the things in it then move apart. Double-click the edge to undo.</li>
+          <li>If the rows don't fit on the page, they all get lower by the same factor until they do.</li>
+          <li>Drag puzzles and images to move them, also to other pages. <b>Delete</b> or the red × removes one.</li>
+          <li>A collection's recipes are generated when it's added; puzzles without a task are built.</li>
+        </ul>
+      </details>
+    </div>
     <div id="generateSide" hidden>
       <section id="genSelected" hidden>
         <h2>Selected result</h2>
@@ -159,6 +260,7 @@
           <button id="genOpen">Open in the editor</button>
           <button id="genSave" class="ghost">Save</button>
           <button id="genRetry" hidden title="Run its recipe once more">Retry</button>
+          <button id="genToPages" class="ghost" title="Put it into the list of Pages mode">Add to pages</button>
           <button id="genUseRecipe" class="ghost" title="Put its generator and arguments into the form">Use its arguments</button>
           <button id="genDrop" class="danger">Drop</button>
         </div>

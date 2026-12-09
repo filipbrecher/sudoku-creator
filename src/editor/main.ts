@@ -3,6 +3,7 @@ import type { PuzzleFile } from "../storage/puzzleFile.js";
 import { Board, OverlayMark } from "./board.js";
 import { ClueMode } from "./clueMode.js";
 import { GenerateMode } from "./generateMode.js";
+import { PagesMode } from "./pagesMode.js";
 import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { History } from "./history.js";
@@ -11,14 +12,15 @@ import { BoardView, resizablePanels } from "./view.js";
 import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
-// settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts). The puzzle is a puzzle file, changed through History; the engine
+// settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts), Pages mode
+// lays puzzles out on pages for a PDF (see pagesMode.ts). The puzzle is a puzzle file, changed through History; the engine
 // runs in workers (EngineClient) and draws the board.
 //
 // A built solution (and the task built from it) fits the rules it was built for: changing the rules removes both,
 // changing the task by hand removes the solution (after asking, see edit).
 
-type Mode = "board" | "clues" | "generate";
-const MODES: Mode[] = ["board", "clues", "generate"];
+type Mode = "board" | "clues" | "generate" | "pages";
+const MODES: Mode[] = ["board", "clues", "generate", "pages"];
 type Tool = "cells" | NumberTool | "builder";
 
 const TEMPLATES = [
@@ -48,6 +50,7 @@ class Editor {
     private readonly view: BoardView;
     private readonly solve: SolveBar;
     private readonly generate: GenerateMode;
+    private readonly pages: PagesMode;
     private version = 0; // goes up with every change of the file
     private mode: Mode = "board";
     private tool: Tool = "givens";
@@ -109,9 +112,17 @@ class Editor {
                 }
             },
             save: async (file, name) => void await this.saveFile(file, name),
+            toPages: (file, name) => this.pages.addPuzzle(file, name),
             queueTask: (label, run) => this.solve.queueTask(label, run),
             setStatus: (text, error) => this.setStatus(text, error),
             redraw: () => this.scheduleDraw(),
+        }, engine);
+        this.pages = new PagesMode({
+            get openFile() {
+                return fileToSave(editor.file);
+            },
+            queueTask: (label, run) => this.solve.queueTask(label, run),
+            setStatus: (text, error) => this.setStatus(text, error),
         }, engine);
         this.engine.ask({type: "catalog"})
             .then(result => {
@@ -263,7 +274,18 @@ class Editor {
         $("clueSide").hidden = mode !== "clues";
         $("generateTools").hidden = mode !== "generate";
         $("generateSide").hidden = mode !== "generate";
-        $("boardSide").hidden = mode === "generate";
+        $("pagesTools").hidden = mode !== "pages";
+        $("pagesSide").hidden = mode !== "pages";
+        $("boardSide").hidden = mode === "generate" || mode === "pages";
+        // Pages mode shows the pages instead of the board
+        const paging = mode === "pages";
+        if (document.body.classList.contains("paging") !== paging) {
+            document.body.classList.toggle("paging", paging);
+            $("pagesView").hidden = !paging;
+            this.view.enabled = !paging;
+            this.pages.setActive(paging);
+            this.scheduleDraw();
+        }
         // Generate mode shows its results on the board, not the puzzle (the selection comes back after it)
         const generating = mode === "generate";
         if (document.body.classList.contains("generating") !== generating) {
@@ -345,6 +367,11 @@ class Editor {
     }
 
     private async draw(): Promise<void> {
+        if (this.mode === "pages") {
+            $("board").hidden = true;
+            $("genEmpty").hidden = true;
+            return;
+        }
         const generating = this.mode === "generate";
         const result = generating ? this.generate.shownFile() : null;
         $("genEmpty").hidden = !generating || result !== null;
@@ -528,6 +555,10 @@ class Editor {
             return;
         }
         if (this.mode === "generate") {
+            return;
+        }
+        if (this.mode === "pages") {
+            this.pages.key(event);
             return;
         }
         if (this.mode === "clues" && this.clues.key(event)) {
