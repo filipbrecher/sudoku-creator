@@ -29,7 +29,7 @@ const GOLDEN_FILE = path.join(TEST_DIR, "golden.json");
 // ---- worker: loads the project once, then runs the cases it is sent ----
 
 // the pages' and the worker's entry points, which start things when they are imported
-const ENTRY_POINTS = [path.join(ROOT, "src", "index.ts"), path.join(ROOT, "src", "engine", "engineWorker.ts"), path.join(ROOT, "src", "editor", "main.ts")];
+const ENTRY_POINTS = [path.join(ROOT, "src", "engine", "engineWorker.ts"), path.join(ROOT, "src", "editor", "main.ts")];
 
 // the compiled build/ file of every .ts file under src/ except the entry points;
 // stale files in build/ without a .ts file are ignored
@@ -73,18 +73,11 @@ async function loadProject() {
     for (const file of moduleFiles(path.join(ROOT, "src"))) {
         Object.assign(scope, await import(pathToFileURL(file).href));
     }
-    // batch functions don't return their sudokus, they hand them to a Printer
-    const nextSudoku = Object.getOwnPropertyDescriptor(scope.Printer.prototype, "nextSudoku");
-    Object.defineProperty(scope.Printer.prototype, "nextSudoku", {
-        set(sudoku) { captured.push(sudoku); nextSudoku.set.call(this, sudoku); },
-        configurable: true,
-    });
     scope.Log.echo = null; // the console is quiet anyway; this also skips formatting the echoed entries
     return scope;
 }
 
 const clock = {now: 0};
-let captured = [];
 
 function seedRandom(seed) {
     let state = seed >>> 0;
@@ -97,7 +90,6 @@ function seedRandom(seed) {
 function reset(seed) {
     clock.now = 0;
     seedRandom(seed);
-    captured = [];
 }
 
 function snapshotState(state) {
@@ -200,7 +192,7 @@ function runCase(scope, code) {
         // and file(name) gives the text of test/files/<name>
         const caseScope = {...scope, seed: seedRandom, file: name => fs.readFileSync(path.join(TEST_DIR, "files", name), "utf8")};
         const result = new Function(...Object.keys(caseScope), `return (${code});`)(...Object.values(caseScope));
-        const sudokus = captured.slice();
+        const sudokus = [];
         for (const sudoku of Array.isArray(result) ? result : [result]) { // a case can return a sudoku or a list of them
             if (sudoku && sudoku.clues && !sudokus.includes(sudoku)) {
                 sudokus.push(sudoku);

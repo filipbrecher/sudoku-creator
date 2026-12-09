@@ -76,7 +76,7 @@ export class EngineClient {
 
     // the result of a request, or an EngineError (with the warnings the engine logged in its message)
     public async ask<R extends Request>(request: R): Promise<ResultOf<R>> {
-        const worker = request.type === "build" || request.type === "validate" || request.type === "candidates" || request.type === "generate" ? this.slow : this.quick;
+        const worker = request.type === "build" || request.type === "validate" || request.type === "candidates" || request.type === "generate" || request.type === "main" ? this.slow : this.quick;
         const answer = await worker.send(request);
         if (answer.error) {
             throw new EngineError(answer.error.kind, answer.error.message);

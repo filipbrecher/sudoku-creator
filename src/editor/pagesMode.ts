@@ -187,6 +187,85 @@ export class PagesMode {
         this.render();
     }
 
+    // PRINTING FROM THE ADDRESS
+
+    // what the page's address asks for (see README.md): a collection (?collection=path), or what Main.main says
+    // (?main); place ("CxR": C in a row, R rows on a page; null: only into the list) and solutions (pages with the
+    // solutions after them) come from the address, or else from Main.main
+    public printFromAddress(options: {collection: string | null, main: boolean, place: string | null, solutions: boolean | null}): void {
+        this.host.queueTask("Loading the puzzles to print", async progress => {
+            let collection = options.collection;
+            let place = options.place;
+            let solutions = options.solutions;
+            const sources: Source[] = [];
+            const problems: string[] = [];
+            if (options.main) {
+                progress("Running Main.main");
+                const print = (await this.engine.ask({type: "main"})).print;
+                if (print === null) {
+                    this.host.setStatus("Main.main (src/main.ts) returns nothing to print.", true);
+                    return;
+                }
+                collection ??= print.collection;
+                place ??= print.place;
+                solutions ??= print.solutions;
+                for (const file of print.files) {
+                    const source = await this.puzzleSource(file, null);
+                    if (source !== null) {
+                        sources.push(source);
+                    }
+                }
+            }
+            if (collection !== null) {
+                const response = await fetch(collection);
+                if ( !response.ok) {
+                    this.host.setStatus(`${collection} can't be read (${response.status}).`, true);
+                    return;
+                }
+                sources.push(...await this.collectionSources(await response.text(), progress, problems));
+            }
+            this.sources.push(...sources);
+            let status = `Added ${sources.length} to the list`;
+            if (place !== null) {
+                const size = /^(\d+)x(\d+)$/.exec(place);
+                if (size === null || Number(size[1]) < 1 || Number(size[2]) < 1) {
+                    problems.push(`place=${place} isn't "CxR" (C in a row, R rows on a page)`);
+                } else {
+                    const pages = this.placeAll(sources, Number(size[1]), Number(size[2]));
+                    status += ` and on ${pages} ${pages === 1 ? "page" : "pages"}`;
+                    if (solutions) {
+                        this.addSolutionPages();
+                        status += ", with the solutions after them";
+                    }
+                }
+            }
+            this.host.setStatus(status + (problems.length > 0 ? `; ${problems.join("; ")}` : "."), problems.length > 0);
+            this.render();
+        });
+    }
+
+    // puts puzzles onto the pages in their order, perRow in a row and rows rows on a page (after what is on the pages,
+    // or instead of the empty pages); returns how many pages they are on
+    private placeAll(sources: Source[], perRow: number, rows: number): number {
+        if (this.pages.every(page => page.rows.length === 0)) {
+            this.pages = [];
+        }
+        const before = this.pages.length;
+        for (let i = 0; i < sources.length; i += perRow) {
+            const row = {userHeight: null, items: sources.slice(i, i + perRow).map(source => this.newPlacement(source))};
+            const last = this.pages[this.pages.length - 1];
+            if (last === undefined || this.pages.length === before || last.rows.length >= rows) {
+                this.pages.push({rows: [row]});
+            } else {
+                last.rows.push(row);
+            }
+        }
+        if (this.pages.length === 0) {
+            this.pages.push({rows: []});
+        }
+        return this.pages.length - before;
+    }
+
     // KEYS (returns whether it used the key)
 
     public key(event: KeyboardEvent): boolean {

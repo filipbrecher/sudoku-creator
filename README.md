@@ -1,8 +1,8 @@
 # Sudoku Creator
 
 Generates printable variant sudokus (killer, thermometer, skyscraper, kropki and many more) and some other grid
-puzzles. The page builds the puzzles chosen in the code and draws them in the browser, ready to be printed.
-There is no UI for choosing puzzles yet: they are picked in `src/main.ts`.
+puzzles. Its page is an editor: make puzzles by hand or with the generators, check and build them, and lay them out
+on pages for a PDF. It runs in the browser; `npm run site` builds it as a website (published on GitHub Pages).
 
 ## Running it
 
@@ -13,22 +13,18 @@ npm install
 npm start
 ```
 
-`npm start` compiles the TypeScript in watch mode and serves the page at http://localhost:8080 (or the next free
-port; set `PORT` to choose one). Open it, wait for the puzzles to generate and print the page.
+`npm start` compiles the TypeScript in watch mode and serves the editor at http://localhost:8080 (or the next free
+port; set `PORT` to choose one). The page is `src/editor/editor.html`; every other file is served by its path from
+the project's root, as on the website.
 
-What gets printed is chosen in `Main.main` (`src/main.ts`). It prints nothing until you add (or uncomment) the
-collection to print:
+`npm run site` compiles the project and writes the website into `site/`: the editor as `index.html`, with the files
+it loads (`build/`, `css/`, `fonts/`, `data/`, `images/`). `.github/workflows/pages.yml` builds it on every push to
+`master` and publishes it on GitHub Pages (the repository's Settings > Pages > Source must be GitHub Actions).
 
-```ts
-Main.printCollection("data/collections/examples/basic.json");
-```
-
-It prints the solutions once, then the tasks. `Main.printCollection(path, copyCount, printSolution)` can also print
-more copies of the tasks, or no solutions.
-
-A collection (`data/collections/`) is a list of puzzles, each a puzzle file (`{"file": path}`, or the puzzle file itself
-in it, `{"puzzle": {...}}`) or a recipe (a generator and its arguments). `data/collections/examples/` has an example of every generator (the 25x19 clump in `mashup.json` takes a
-few minutes to generate), so it is a good place to start:
+A collection (`data/collections/`) is a list of puzzles, each a puzzle file (`{"file": path}`, or the puzzle file
+itself in it, `{"puzzle": {...}}`) or a recipe (a generator and its arguments). `data/collections/examples/` has an
+example of every generator (the 25x19 clump in `mashup.json` takes a few minutes to generate), so it is a good place
+to start:
 
 ```json
 {
@@ -47,6 +43,7 @@ Other commands:
 | command                          | what it does                                                            |
 |----------------------------------|-------------------------------------------------------------------------|
 | `npm run build`                  | compile once into `build/`                                              |
+| `npm run site`                   | compile and write the website into `site/`                              |
 | `npm test`                       | compile and run the fast regression tests                               |
 | `npm run test:slow`              | also run the slow tests                                                 |
 | `npm run test:update`            | record the current results as the expected ones (`test/golden.json`)    |
@@ -67,13 +64,12 @@ number of tries for a solution (default 1000).
 
 ## The editor
 
-The editor (`editor.html`, served by `npm start` at http://localhost:8080/editor.html) is being built in steps. So
-far it edits the grid (Board mode): which cells there are, the numbers each cell can hold, the givens of a hand-made
-task, numbers the solution must have, and the builder's settings per cell; and the clues (Clues mode). It checks and
-builds puzzles (the bar under the modes), runs the generators (Generate mode) and lays puzzles out on pages for a
-PDF (Pages mode). New starts from a template (`data/templates`), an empty grid, or a grid
-without cells (to add cells to); Open and Save read and download puzzle files; the last puzzle is kept in the
-browser until it is saved.
+The editor (`src/editor/editor.html`, served by `npm start` at http://localhost:8080) edits the grid (Board mode):
+which cells there are, the numbers each cell can hold, the givens of a hand-made task, numbers the solution must
+have, and the builder's settings per cell; and the clues (Clues mode). It checks and builds puzzles (the bar under
+the modes), runs the generators (Generate mode) and lays puzzles out on pages for a PDF (Pages mode). New starts
+from a template (`data/templates`), an empty grid, or a grid without cells (to add cells to); Open and Save read and
+download puzzle files; the last puzzle is kept in the browser until it is saved.
 
 - Select cells with a click or drag; Shift adds or removes cells (the first cell decides which). A click on the only
   selected cell, or on a place that can't be selected, unselects. Only the mouse changes the panels: keys always go
@@ -131,23 +127,32 @@ reads and writes files, a slow one builds and solves (one job at a time, see `sr
 
 (This will move to the developer documentation.)
 
-- **A generator** (a `Puzzles` function): add a recipe with its arguments to a collection and print the collection.
-  A recipe names the generator by its name in `src/storage/generators.ts`, so a new generator is added there first.
-- **A puzzle file:** add `{"file": "data/puzzles/..."}` to a collection.
-- **Any code** (a generator you are writing, a sudoku made by hand): print it from `Main.main` with a `Printer`
-  (import `Printer` from `./rendering/printer.js` and `Puzzles` from `./puzzles/index.js`):
+The editor's address can put puzzles onto its pages (Pages mode), ready to be saved as a PDF:
+
+- `?collection=data/collections/examples/killer.json` adds a collection's puzzles to the list (its recipes are
+  generated, puzzles without a task are built).
+- `&place=2x3` also puts them onto pages: 2 in a row, 3 rows on a page, in the collection's order.
+- `&solutions` then adds pages with their solutions after them.
+- `?main` does the same with what `Main.main` (`src/main.ts`) returns; it runs in the engine's worker:
 
   ```ts
-  const printer = new Printer();
-  printer.nextSudoku = Puzzles.basic({size: 6, variants: "killer", regionType: "region", subHeight: 2, subWidth: 3});
-  printer.nextSudoku = Puzzles.samurai.custom();
-  printer.printInBatches(1, true);  // copies of the tasks, print the solutions
+  return Main.printCollection("data/collections/examples/basic.json");            // place "2x3", with solutions
+  return Main.printCollection("data/collections/examples/basic.json", null, false); // only into the list
+  return Main.printSudokus([Puzzles.basic({size: 6, variants: "killer", regionType: "region", subHeight: 2, subWidth: 3}),
+      Puzzles.samurai.custom()], "2x2", true);                                       // sudokus made in code
   ```
 
-  `printer.setLastDimensions(count, height, width)` sets the size of the last `count` sudokus.
-- **Saving it as a puzzle file:** `console.log(PuzzleFiles.write(PuzzleFiles.save(sudoku)))` (from
-  `./storage/puzzleFile.js`) prints the file's text; save it in `data/puzzles/<group>/<name>.json`. When the sudoku
-  came from a generator, `PuzzleFiles.save(sudoku, {generator: "basic", args: [...]})` also records its recipe.
+  (import `Puzzles` from `./puzzles/index.js`). `&place` and `&solutions` in the address win over what `Main.main`
+  says.
+
+- **A generator** (a `Puzzles` function): add a recipe with its arguments to a collection, or run it in the editor's
+  Generate mode. A recipe names the generator by its name in `src/storage/generators.ts`, so a new generator is
+  added there first.
+- **A puzzle file:** add `{"file": "data/puzzles/..."}` to a collection, or open it in the editor.
+- **Saving it as a puzzle file:** the editor saves what it opens or generates. From code,
+  `console.log(PuzzleFiles.write(PuzzleFiles.save(sudoku)))` (from `./storage/puzzleFile.js`) prints the file's text
+  in the worker's console; save it in `data/puzzles/<group>/<name>.json`. When the sudoku came from a generator,
+  `PuzzleFiles.save(sudoku, {generator: "basic", args: [...]})` also records its recipe.
 
 ## How it works
 
@@ -217,7 +222,6 @@ reads and writes files, a slow one builds and solves (one job at a time, see `sr
   leaves), generate (run a recipe), draw (a scene), and reading and writing puzzle files and collections. In the
   browser it runs as a worker
   (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or solves.
-- **Printing.** `Printer` collects the sudokus (`printer.nextSudoku = ...`) and draws them onto pages.
 - **PDF.** `PdfDocument` (`src/pdf/pdf.ts`) writes PDFs without a library: text, scenes (as vectors, like
   `Svg.toSvg`) and pictures. Its text uses TrueType fonts (`src/pdf/trueType.ts`) put into the file as subsets, with
   `DejaVuSansMono` for the letters the Liberation fonts lack. `src/pages/layout.ts` lays the pages out.
@@ -229,8 +233,8 @@ reads and writes files, a slow one builds and solves (one job at a time, see `sr
 
 ```
 src/
-  main.ts          what gets printed (Main.main)
-  editor/          the editor page (editor.html)
+  main.ts          what the editor prints with ?main (Main.main)
+  editor/          the editor page (editor.html) and its code
   pages/           laying puzzles out on pages (the editor's Pages mode)
   pdf/             writing PDFs, and reading and subsetting TrueType fonts
   constraints/     the solving building blocks, by clue shape (cell, pair, quad, line, region)
@@ -238,7 +242,7 @@ src/
   model/           Sudoku, Clue, Hint, State and helpers for adding sudoku grids
   puzzles/         the puzzle factories (Puzzles)
   regions/         generating cell regions: directions, shapes, lines, cages, ...
-  rendering/       drawing the sudokus and printing pages
+  rendering/       drawing the sudokus (scenes, SVG)
   catalog/         what an editor can put into a puzzle (clue types, display shapes, patterns, generators)
   storage/         puzzle files, recipes, collections and the registry of names
   utils/           array, bit and drawing helpers
@@ -248,7 +252,9 @@ data/puzzles/      puzzle files (the hand-made puzzles)
 data/collections/  collections: the former batches and tournament rounds, and examples of every generator
 data/templates/    the editor's templates for new puzzles
 test/              the regression tests (test/files: puzzle files for them) and the variant check
-tools/start.js     the npm start script
+tools/start.js     the npm start script (serves the project, the editor at /)
+tools/site.js      the npm run site script (the website, into site/)
+.github/workflows/ pages.yml: builds the website and publishes it on GitHub Pages
 css/, images/      the pages' styles and icon
 fonts/             the fonts of the pages and their PDFs, with their licenses (fonts/README.md)
 ```

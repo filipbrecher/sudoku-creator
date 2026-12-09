@@ -1,9 +1,5 @@
 // Sizes, colors, shapes and directions used when drawing.
 export class Style {
-    public static readonly DEFAULT_CELL_SIZE = 50;
-
-    public static readonly DEFAULT_NAME_FONT_SIZE = 13;
-
     // basic directions always 0, 1, 2, 3
     public static readonly CENTER = 8;
     public static readonly TOP = 0;

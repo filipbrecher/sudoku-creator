@@ -5,6 +5,7 @@ import { Log } from "../log.js";
 import { State } from "../model/state.js";
 import { Renderer } from "../rendering/renderer.js";
 import { Scene } from "../rendering/scene.js";
+import { Main } from "../main.js";
 import { CollectionFile, CollectionFiles } from "../storage/collectionFile.js";
 import { PuzzleFile, PuzzleFiles } from "../storage/puzzleFile.js";
 import { Recipe, Recipes } from "../storage/recipe.js";
@@ -26,6 +27,7 @@ import { Solver } from "./solver.js";
 //   generate: runs a recipe (a generator and its arguments, checked first): the puzzle file it made, with the recipe,
 //     or null if it made none (no puzzle, or no task within its tries)
 //   catalog: what an editor can put into a puzzle (see catalog/catalog.ts)
+//   main: what Main.main says to print (its sudokus as puzzle files), or null
 //   read: the puzzle file of a text (checked by loading it); write: the text of a puzzle file
 //   readCollection, writeCollection: the same for a collection (the puzzle files in it are read as such)
 export type EngineRequest =
@@ -35,6 +37,7 @@ export type EngineRequest =
     | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number}
     | {id: number, type: "generate", recipe: Recipe}
     | {id: number, type: "catalog"}
+    | {id: number, type: "main"}
     | {id: number, type: "read", text: string}
     | {id: number, type: "write", file: PuzzleFile}
     | {id: number, type: "readCollection", text: string}
@@ -47,6 +50,7 @@ export type EngineResult =
     | {type: "draw", scene: Scene, grid: DrawnGrid}
     | {type: "generate", file: PuzzleFile | null}
     | {type: "catalog", catalog: Catalog}
+    | {type: "main", print: {collection: string | null, files: PuzzleFile[], place: string | null, solutions: boolean} | null}
     | {type: "read", file: PuzzleFile}
     | {type: "write", text: string}
     | {type: "readCollection", collection: CollectionFile}
@@ -125,6 +129,11 @@ export class Engine {
             }
             case "catalog":
                 return {type: "catalog", catalog: catalog()};
+            case "main": {
+                const print = Main.main();
+                return {type: "main", print: print === null ? null
+                    : {collection: print.collection, files: print.sudokus.map(sudoku => PuzzleFiles.save(sudoku)), place: print.place, solutions: print.solutions}};
+            }
             case "read": {
                 const file = PuzzleFiles.read(request.text);
                 PuzzleFiles.load(file);

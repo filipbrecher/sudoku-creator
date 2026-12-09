@@ -783,6 +783,20 @@ class Editor {
         }
     }
 
+    // the page's address: ?collection=path or ?main puts puzzles onto pages to print (with &place=CxR and &solutions,
+    // see README.md)
+    public fromAddress(parameters: URLSearchParams): void {
+        const collection = parameters.get("collection");
+        const main = parameters.has("main");
+        if (collection === null && !main) {
+            return;
+        }
+        const solutions = parameters.get("solutions");
+        this.setMode("pages");
+        this.pages.printFromAddress({collection, main, place: parameters.get("place"),
+            solutions: solutions === null ? (main ? null : false) : solutions !== "0" && solutions !== "false"});
+    }
+
     // returns whether it started over (it asks first if the puzzle isn't saved)
     private startOver(file: PuzzleFile, saved: boolean): boolean {
         if ( !this.history.isSaved && !confirm("The puzzle isn't saved. Start over anyway?")) {
@@ -840,8 +854,13 @@ function list(rows: [string, string][]): HTMLElement {
     return dl;
 }
 
-// starts with the draft of the last visit, or the 9x9 template
+// starts with the draft of the last visit, or the 9x9 template; then does what the address asks for (printing)
 async function start(): Promise<void> {
+    const editor = await open();
+    editor.fromAddress(new URLSearchParams(location.search));
+}
+
+async function open(): Promise<Editor> {
     let draft: {file: PuzzleFile, saved: boolean} | null = null;
     try {
         const text = localStorage.getItem(DRAFT_KEY);
@@ -851,8 +870,7 @@ async function start(): Promise<void> {
     }
     const engine = new EngineClient();
     if (draft !== null && draft.file && draft.file.definition) {
-        new Editor(engine, draft.file, draft.saved);
-        return;
+        return new Editor(engine, draft.file, draft.saved);
     }
     let file: PuzzleFile;
     try {
@@ -860,7 +878,7 @@ async function start(): Promise<void> {
     } catch (error) {
         file = emptyFile(9, 9, 9);
     }
-    new Editor(engine, file, true);
+    return new Editor(engine, file, true);
 }
 
 start();

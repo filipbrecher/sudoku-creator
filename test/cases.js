@@ -1,4 +1,4 @@
-// Cases for test/test.js: each is code that builds puzzles (it returns a Sudoku or hands Sudokus to a Printer).
+// Cases for test/test.js: each is code that builds puzzles (it returns a Sudoku or a list of them).
 // Taken from the puzzle calls in Main.main. Add new puzzles here, then run `npm run test:update`.
 
 export const cases = {

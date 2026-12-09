@@ -1,39 +1,29 @@
-import { SudokuError } from "./errors.js";
-import { Log } from "./log.js";
-import { Printer } from "./rendering/printer.js";
-import { CollectionFiles } from "./storage/collectionFile.js";
+import { Sudoku } from "./model/sudoku.js";
 
-// What gets printed: Main.main prints the chosen collection (see README.md).
+// What a developer prints: the editor opened with ?main (http://localhost:8080/?main) puts what Main.main returns
+// onto its pages (Pages mode), ready to be saved as a PDF. See README.md.
+
+// what to print: a collection (by its path from the project's root) or sudokus made in code; place: "CxR" puts C
+// puzzles in a row and R rows on a page (null: they are only put into the list); solutions: pages with the solutions
+// come after the tasks
+export type PrintRequest = {collection: string | null, sudokus: Sudoku[], place: string | null, solutions: boolean};
+
 export class Main {
-
-    // prints the puzzles of a collection file, by its path from the project's root (e.g. "data/collections/x.json"):
-    // the solutions once (if printSolution), then copyCount copies of the tasks
-    public static async printCollection(path: string, copyCount: number = 1, printSolution: boolean = true): Promise<void> {
-        const start = new Date().getTime();
-        const load = async (file: string): Promise<string> => {
-            const response = await fetch(file);
-            if ( !response.ok) {
-                throw new SudokuError("InvalidArgument", "Main.printCollection", `Can't load ${file} (${response.status}).`);
-            }
-            return response.text();
-        };
-        const collection = CollectionFiles.read(await load(path));
-        const texts = new Map<string, string>();
-        for (const file of CollectionFiles.paths(collection)) {
-            texts.set(file, await load(file));
-        }
-        const printer = new Printer();
-        for (const sudoku of CollectionFiles.build(collection, file => texts.get(file)!)) {
-            printer.nextSudoku = sudoku;
-        }
-        printer.printInBatches(copyCount, printSolution, true);
-        Log.info("Main.printCollection", `${path}: ${((new Date().getTime() - start) / 1000).toFixed(1)} s`);
+    public static printCollection(path: string, place: string | null = "2x3", solutions: boolean = true): PrintRequest {
+        return {collection: path, sudokus: [], place, solutions};
     }
 
-    public static main() {
+    public static printSudokus(sudokus: Sudoku[], place: string | null = "2x3", solutions: boolean = true): PrintRequest {
+        return {collection: null, sudokus, place, solutions};
+    }
+
+    // runs in the engine's worker, when the editor is opened with ?main
+    public static main(): PrintRequest | null {
         // todo - describe the rules of the variants and nonstandard puzzles in the documentation for puzzle authors and solvers
 
-        // what gets printed: a collection from data/collections/ (the solutions once, then the tasks), e.g.
-        // Main.printCollection("data/collections/examples/basic.json");
+        // what gets printed, e.g.:
+        // return Main.printCollection("data/collections/examples/basic.json");
+        // return Main.printSudokus([Puzzles.basic({size: 6, variants: "killer", regionType: "region", subHeight: 2, subWidth: 3})], "2x2", false);
+        return null;
     }
 }
