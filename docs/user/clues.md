@@ -36,9 +36,18 @@ puts a clue on the same cells. A clue's cells can only be changed through its gr
 
 ## Selecting a clue
 
-Select a clue in the **Clues** list (on the right), or right-click it on the board; where clues overlap, another
-right-click on the same place selects the next one there. The selected clue's type is written above it on the
-board. A click on the selected clue (or group) in the list unselects it. Delete removes the selected clue.
+Select a clue in the **Clues** list (on the right), or right-click it on the board. Right-clicks on the same place go
+through what is there, and then to nothing (unselected):
+
+1. what is drawn at that point (a clue's line, a dot between two cells, …);
+2. the clues on the cell, the smallest first;
+3. the drawings (displays without a rule) on the cell, the largest first; the border of the grid is one of them.
+
+So a right-click where there is no clue unselects, and another one selects the drawings there. Shift+right-click goes
+the other way: it reaches the smallest drawing on the cell first. Right-clicks don't change the selected cells.
+
+The selected clue's type is written above it on the board. A click on the selected clue (or group) in the list
+unselects it. Delete removes the selected clue.
 
 ## A clue's properties
 

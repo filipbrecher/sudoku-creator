@@ -28,12 +28,12 @@ export class Board {
     private drag: {adding: boolean, seen: Set<number>, unselect: boolean, shift: boolean} | null = null;
 
     // isSelectable: can this cell be selected (with the current tool)? onSelect: the new selection; onRightClick: a
-    // right click at this point of the page, on this cell (or null)
+    // right click at this point of the page, on this cell (or null), with Shift held or not
     constructor(
         container: HTMLElement,
         private readonly isSelectable: (id: number) => boolean,
         private readonly onSelect: (selection: number[]) => void,
-        private readonly onRightClick: (x: number, y: number, cell: number | null) => void = () => {},
+        private readonly onRightClick: (x: number, y: number, cell: number | null, shift: boolean) => void = () => {},
     ) {
         container.classList.add("board");
         this.drawing = document.createElement("div");
@@ -45,9 +45,21 @@ export class Board {
         this.overlay.addEventListener("pointermove", event => this.pointerMove(event));
         this.overlay.addEventListener("pointerup", event => this.pointerUp(event));
         this.overlay.addEventListener("pointercancel", () => this.drag = null);
+        // a right click is handled when the button goes down: Firefox sends no contextmenu event for Shift+right-click.
+        // A context menu without a right button press (e.g. Ctrl+click on a Mac) is handled as a right click too.
+        let pressed = false;
+        this.overlay.addEventListener("pointerdown", event => {
+            pressed = event.button === 2;
+            if (pressed) {
+                this.onRightClick(event.clientX, event.clientY, this.cellAt(event), event.shiftKey);
+            }
+        });
         this.overlay.addEventListener("contextmenu", event => {
             event.preventDefault();
-            this.onRightClick(event.clientX, event.clientY, this.cellAt(event));
+            if ( !pressed) {
+                this.onRightClick(event.clientX, event.clientY, this.cellAt(event), event.shiftKey);
+            }
+            pressed = false;
         });
     }
 

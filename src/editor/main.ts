@@ -72,7 +72,7 @@ class Editor {
             this.history.reset(file, false);
         }
         this.board = new Board($("board"), id => this.cellsTool || isCell(this.file, id), selection => this.select(selection),
-            (x, y, cell) => this.mode === "clues" && this.clues.rightClick(this.board.ownersAt(x, y), cell));
+            (x, y, cell, shift) => this.mode === "clues" && this.clues.rightClick(this.board.ownersAt(x, y), cell, shift));
         this.view = new BoardView($("main"), $("board"), () => this.scheduleDraw());
         resizablePanels([
             {panel: $("left"), handle: $("resizeLeft"), side: "left"},

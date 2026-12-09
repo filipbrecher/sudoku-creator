@@ -39,13 +39,15 @@ text or number field, or when the Help panel has the focus.
 
 ## Clues mode
 
-| key or mouse      | what it does                                                       |
-|-------------------|--------------------------------------------------------------------|
-| Enter             | place the picked clue type on the selection                        |
-| right click       | select the clue there (again: the next one there)                  |
-| Delete, Backspace | remove the selected clue                                           |
-| Esc               | unselect the clue (when no cells are selected)                     |
-| Enter, Esc        | while changing a clue's cells: apply, cancel                       |
+| key or mouse      | what it does                                                 |
+|-------------------|--------------------------------------------------------------|
+| Enter             | place the picked clue type on the selection                  |
+| right click       | select the clue there (again: the next one, then drawings)   |
+| Shift+right click | the same, the other way (drawings first)                     |
+| right click       | where there is no clue: unselect                             |
+| Delete, Backspace | remove the selected clue                                     |
+| Esc               | unselect the clue (when no cells are selected)               |
+| Enter, Esc        | while changing a clue's cells: apply, cancel                 |
 
 ## Pages mode
 

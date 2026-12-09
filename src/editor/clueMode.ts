@@ -43,7 +43,7 @@ export class ClueMode {
     private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
     private open = new Set<string>(); // the open parts of the list
     // right clicks on the same place go through what is there
-    private cycle: {place: string, items: Item[], at: number} | null = null;
+    private cycle: {place: string, items: (Item | null)[], at: number} | null = null;
 
     constructor(private readonly host: ClueHost) {
         $<HTMLInputElement>("clueSearch").oninput = () => this.renderPalette();
@@ -154,41 +154,53 @@ export class ClueMode {
         return marks;
     }
 
-    // a right click on the board: selects what is drawn there, or a clue on the cell; another right click on the same
-    // place selects the next one there
-    public rightClick(owners: string[], cell: number | null): void {
-        const cycle = this.cycle;
-        if (cycle !== null && cycle.place === place(owners, cell)) {
-            const at = (cycle.at + 1) % cycle.items.length;
-            this.host.select([]);
-            this.selectItem(cycle.items[at]);
-            this.cycle = {...cycle, at};
-            return;
-        }
-        const items: Item[] = [];
-        const seen = new Set<string>();
-        const push = (item: Item) => {
-            const key = `${item.kind}:${item.index}`;
-            if ( !seen.has(key)) {
-                seen.add(key);
-                items.push(item);
+    // a right click on the board goes through what is there: what is drawn at the point, the clues on the cell (the
+    // smallest first), the drawings on the cell (the largest first), then nothing (unselected), and again. The first
+    // right click on a place selects what is drawn there or the first clue, or unselects if there is none; with Shift
+    // it goes the other way (so it reaches the smallest drawing first). The selected cells stay as they are.
+    public rightClick(owners: string[], cell: number | null, backwards: boolean): void {
+        const step = backwards ? -1 : 1;
+        let cycle = this.cycle;
+        if (cycle === null || cycle.place !== place(owners, cell)) {
+            const items: (Item | null)[] = [];
+            const seen = new Set<string>();
+            const push = (item: Item) => {
+                const key = `${item.kind}:${item.index}`;
+                if ( !seen.has(key)) {
+                    seen.add(key);
+                    items.push(item);
+                }
+            };
+            for (const owner of owners) {
+                const match = /^(clue|display):(\d+)$/.exec(owner);
+                if (match) {
+                    push({kind: <"clue" | "display">match[1], index: Number(match[2])});
+                }
             }
-        };
-        for (const owner of owners) {
-            const match = /^(clue|display):(\d+)$/.exec(owner);
-            if (match) {
-                push({kind: <"clue" | "display">match[1], index: Number(match[2])});
+            if (cell !== null) {
+                this.cluesOn([cell]).forEach(index => push({kind: "clue", index}));
             }
+            const first = items.length; // nothing drawn at the point and no clue: start at "nothing"
+            if (cell !== null) {
+                this.displaysOn(cell).reverse().forEach(index => push({kind: "display", index}));
+            }
+            items.push(null);
+            const none = items.length - 1;
+            const target = backwards ? (none > 0 ? none - 1 : none) : (first > 0 ? 0 : none);
+            cycle = {place: place(owners, cell), items, at: target - step};
         }
-        if (cell !== null) {
-            this.cluesOn([cell]).forEach(index => push({kind: "clue", index}));
-        }
-        if (items.length === 0) {
-            return;
-        }
-        this.host.select([]);
-        this.selectItem(items[0]);
-        this.cycle = {place: place(owners, cell), items, at: 0};
+        const at = (cycle.at + step + cycle.items.length) % cycle.items.length;
+        this.selectItem(cycle.items[at]);
+        this.cycle = {...cycle, at};
+    }
+
+    // the displays on the cell, the smallest first
+    private displaysOn(cell: number): number[] {
+        return this.file.definition.displays
+            .map((display, index) => ({index, size: display.region.length, on: display.region.indexOf(cell) !== -1}))
+            .filter(entry => entry.on)
+            .sort((a, b) => a.size - b.size)
+            .map(entry => entry.index);
     }
 
     // the clues on any of the cells, the smallest first
@@ -360,6 +372,8 @@ export class ClueMode {
             } else {
                 this.open.add(`type:${typeName(clue.solve)}`);
             }
+        } else if (item !== null && item.kind === "display") {
+            this.open.add("displays");
         }
         this.render();
         this.host.refresh();
