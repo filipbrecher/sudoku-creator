@@ -5,6 +5,11 @@ import { ArrayUtils } from "./arrayUtils.js";
 
 // Helpers for drawing: roman numerals, text and shape sizes, directions and rotations, and whether a character renders.
 export class GraphicUtils {
+    // the cells of a region as [down, right] from the origin cell (for CellContent.getPolyline)
+    public static relativeCells(region: [number, number][], origin: [number, number]): [number, number][] {
+        return region.map(([y, x]) => [y - origin[0], x - origin[1]]);
+    }
+
     private static romanNumeralLookup: {size: number, symbol: string}[] = [
         {size: 1000, symbol: "M"},{size: 900, symbol: "CM"},{size: 500, symbol: "D"},{size: 400, symbol: "CD"},
         {size: 100, symbol: "C"},{size: 90, symbol: "XC"},{size: 50, symbol: "L"},{size: 40, symbol: "XL"},

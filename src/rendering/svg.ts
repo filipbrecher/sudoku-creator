@@ -36,6 +36,8 @@ export class Svg {
             case "ellipse":
                 return `<ellipse cx="${Svg.num(p.center[0])}" cy="${Svg.num(p.center[1])}" rx="${Svg.num(p.rx)}" ry="${Svg.num(p.ry)}"`
                     + `${Svg.paint(p.paint)}${Svg.rotation(p.rotation)}/>`;
+            case "group":
+                return `<g${p.opacity !== 1 ? ` opacity="${p.opacity}"` : ""}>${p.items.map(item => Svg.primitive(item)).join("")}</g>`;
             case "text": {
                 let attributes = ` x="${Svg.num(p.center[0])}" y="${Svg.num(p.center[1] + p.size * Svg.TEXT_BASELINE)}"`
                     + ` font-size="${Svg.num(p.size)}" text-anchor="middle" fill="${p.color}"`;
@@ -64,6 +66,9 @@ export class Svg {
             attributes += ` stroke="${paint.stroke}" stroke-width="${Svg.num(width)}"`;
             if (paint.cap) {
                 attributes += ` stroke-linecap="${paint.cap}"`;
+            }
+            if (paint.join) {
+                attributes += ` stroke-linejoin="${paint.join}"`;
             }
             if (paint.dash === "dashed") {
                 attributes += ` stroke-dasharray="${Svg.num(3 * width)} ${Svg.num(3 * width)}"`;

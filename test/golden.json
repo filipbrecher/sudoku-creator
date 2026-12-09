@@ -1,7 +1,7 @@
 {
   "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/regionAndLineSmall66.json\")), path => file(\"../../\" + path))": {
     "hash": "66e80af4e062466e",
-    "drawing": "d5b3989425c03719",
+    "drawing": "32c2b87a75a8d919",
     "puzzles": 12,
     "built": 12
   },
@@ -205,7 +205,7 @@
   },
   "Puzzles.basic({size: 4, variants: \"diagonal\", regionType: \"region\", subHeight: 2, subWidth: 2})": {
     "hash": "48e288a6fc7f9db7",
-    "drawing": "2fda5d506e3b0246",
+    "drawing": "f99833704095ec63",
     "puzzles": 1,
     "built": 1
   },
@@ -841,73 +841,73 @@
   },
   "Puzzles.basic({size: 9, variants: \"palindrome\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "1ca345cfde4bbabf",
-    "drawing": "4aae9ff10cb19cbe",
+    "drawing": "b186f9664b9fef0d",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"arithmeticSequence\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "3d4676207cf830e1",
-    "drawing": "25040b51d573b280",
+    "drawing": "125e59aea2b86f70",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"geometricSequence\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "67f8ee843faec78e",
-    "drawing": "5c1b493841a637d9",
+    "drawing": "839f63bbd64de6a1",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"consecutiveLine\", regionType: \"region\", subHeight: 3, subWidth: 3})": {
     "hash": "0e90a770abe17037",
-    "drawing": "bbfaa3936e5257c7",
+    "drawing": "722274bb48451ce2",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"thermometer\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "15c32526ff4c3cdb",
-    "drawing": "60824e3f12babd7c",
+    "drawing": "634f02d2de5ed758",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"thermometerUnoriented\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "3b21d1ff9c7ffc0f",
-    "drawing": "725535d62dd56449",
+    "drawing": "85c30f023d373358",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"upAndDown\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "595d930cfd76b104",
-    "drawing": "6390c1fd6dff6669",
+    "drawing": "5c7fb9e1ddb6c5e6",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"sumArrow\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "2a4a3af620b9d1a8",
-    "drawing": "926a873e70a4282b",
+    "drawing": "78835c8c438cc49d",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"skyscraperArrow\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "6e0de21f5dbb7557",
-    "drawing": "ec9804ab458cfb47",
+    "drawing": "54127017cc7fd19a",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"countTheEvenOnes\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "4ce3685f2c2d0253",
-    "drawing": "ebac7bc9b45963bd",
+    "drawing": "79e04950e37f98c6",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"countTheOddOnes\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "435f67a3198f1a81",
-    "drawing": "9de9071b1ebbeeae",
+    "drawing": "603cb9220ede2d69",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"countDifferentOnes\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true, outsideCluesAreForced: false, solutionTries: 1000})": {
     "hash": "761865cf36b6eebd",
-    "drawing": "e230d65a3a899e76",
+    "drawing": "00a27fd38108a46c",
     "puzzles": 1,
     "built": 1
   },
@@ -985,43 +985,43 @@
   },
   "Puzzles.basic({size: 6, variants: \"extraRegion\", regionType: \"irregular\"})": {
     "hash": "7a3f46ad8228d84f",
-    "drawing": "d3ea4f5469d2b6a0",
+    "drawing": "09b0bacfdac38ca3",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"extraRegion\", regionType: \"region\", subHeight: 3, subWidth: 3})": {
     "hash": "9b74f21cec7ef58e",
-    "drawing": "b637a88b639797a3",
+    "drawing": "bb711eaaa964a740",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 9, variants: \"clone\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "908840d31793f046",
-    "drawing": "5caa8b85b71dc36d",
+    "drawing": "f0daa73e38ee3fbc",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 4, variants: \"killer\", regionType: \"none\"})": {
     "hash": "c72e7e0429a7ae62",
-    "drawing": "0b2d02d182bf6b8d",
+    "drawing": "0810956b6a47fc47",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 6, binarySize: 5, variants: \"killer\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: false})": {
     "hash": "e9f975b4668b8eba",
-    "drawing": "67edfbfa5245860d",
+    "drawing": "a6d6f28e2b8d5e1b",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 6, variants: \"killer\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true})": {
     "hash": "5c254db25713813b",
-    "drawing": "af5265836e07847d",
+    "drawing": "f7a68c1deff004af",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.basic({size: 6, variants: \"killerRepeat\", regionType: \"region\", subHeight: 2, subWidth: 3, noGivens: true})": {
     "hash": "5b3a796a8c8123b6",
-    "drawing": "86cf9a986f98eb25",
+    "drawing": "0bc05cc40b0b0614",
     "puzzles": 1,
     "built": 1
   },
@@ -1045,7 +1045,7 @@
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/figural/mario16x12.json\")))": {
     "hash": "0f178be87a86caa3",
-    "drawing": "fef4eb8cfceff38b",
+    "drawing": "9f171c0a2bf6410b",
     "puzzles": 1,
     "built": 1
   },
@@ -1087,7 +1087,7 @@
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/samurai/stretched6666.json\")))": {
     "hash": "e24a056f4f9ff882",
-    "drawing": "e8d50e4308ba9c0c",
+    "drawing": "1c56cda5c229b350",
     "puzzles": 1,
     "built": 1
   },
@@ -1129,7 +1129,7 @@
   },
   "Puzzles.xSkyscraperVisible.noClues77IrregularRegionDiagonalBruteforce()": {
     "hash": "e46c479f40368267",
-    "drawing": "61e1b7730e0ec3bf",
+    "drawing": "2f57c18a9c919432",
     "puzzles": 1,
     "built": 1
   },
@@ -1153,7 +1153,7 @@
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/xSkyscraperVisible/noClues55Diagonal.json\")))": {
     "hash": "06db80c313aec578",
-    "drawing": "7c863d6e5a30c1bd",
+    "drawing": "d905873b39343776",
     "puzzles": 1,
     "built": 1
   },
@@ -1177,19 +1177,19 @@
   },
   "Puzzles.killer.noClues99region33()": {
     "hash": "8361cf26606f56fc",
-    "drawing": "da3d9a17dc5afb9f",
+    "drawing": "24a29b6209abcd4f",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.killer.customDonut99region33()": {
     "hash": "47eda0f08f52c5c2",
-    "drawing": "ae10efa8c21bcab6",
+    "drawing": "63b2e97c17852177",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.killer.customHoles99region33()": {
     "hash": "6ae134119b76d807",
-    "drawing": "04b774306b5ab4fb",
+    "drawing": "178cd55ab79a030d",
     "puzzles": 1,
     "built": 1
   },
@@ -1243,13 +1243,13 @@
   },
   "Puzzles.consecutive.line66region23()": {
     "hash": "0a92d4f1da034634",
-    "drawing": "9a24d29787076450",
+    "drawing": "5924d27ccf649b94",
     "puzzles": 1,
     "built": 1
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"../../data/puzzles/normal/testing.json\")))": {
     "hash": "03c9da74a70ff58d",
-    "drawing": "e02f1d07edaee5c6",
+    "drawing": "6c331952175ff1dd",
     "puzzles": 1,
     "built": 1
   },
@@ -1285,49 +1285,49 @@
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"stretched\"))": {
     "hash": "f783c59fe6e60634",
-    "drawing": "0584665f5f8908dd",
+    "drawing": "fa069d4529386f4f",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"makodoku\"))": {
     "hash": "885c02c4cc03a013",
-    "drawing": "d2320d4181408831",
+    "drawing": "23efead54fcc483f",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"nonconsecutive\"))": {
     "hash": "4b8e939d43bc3a64",
-    "drawing": "5197b285416b49b6",
+    "drawing": "7f83ebbd90130a11",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"disparity\"))": {
     "hash": "464755a1d7cf5fc2",
-    "drawing": "d41f01d1658c1fdc",
+    "drawing": "d4e7f0158f1cecbc",
     "puzzles": 1,
     "built": 1
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"killer-4x4-definition.json\")))": {
     "hash": "b32ebe33d55ed79c",
-    "drawing": "9f596bd99396ef0b",
+    "drawing": "237e25d28bb2a0a7",
     "puzzles": 1,
     "built": 1
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-definition.json\")))": {
     "hash": "08a1b3d1a912356b",
-    "drawing": "b4e2403c6ba9f67b",
+    "drawing": "ae7c05a1baffd97a",
     "puzzles": 1,
     "built": 1
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-solution.json\")))": {
     "hash": "2f877e31536c3a7d",
-    "drawing": "f0c939f1082e2487",
+    "drawing": "31d9019e99762ffc",
     "puzzles": 1,
     "built": 1
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task.json\")))": {
     "hash": "b7fcc6cf2ddb6320",
-    "drawing": "df680ddb7a64644c",
+    "drawing": "7937af0492b58033",
     "puzzles": 1,
     "built": 1
   },
@@ -1339,13 +1339,13 @@
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")))": {
     "hash": "b7fcc6cf2ddb6320",
-    "drawing": "df680ddb7a64644c",
+    "drawing": "7937af0492b58033",
     "puzzles": 1,
     "built": 1
   },
   "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), true)": {
     "hash": "2f877e31536c3a7d",
-    "drawing": "f0c939f1082e2487",
+    "drawing": "31d9019e99762ffc",
     "puzzles": 1,
     "built": 1
   },
@@ -1369,37 +1369,37 @@
   },
   "Recipes.run({generator: \"mashup.threeSideBySide6x6\", args: [\"killerRepeat\", \"japaneseArrowDiagonal\", \"extraRegion\", \"sum.digitsRepeat\", \"sum.inOneCellGap\", \"sum\"]})": {
     "hash": "c00d0e04e8d4a0fc",
-    "drawing": "7ebd061c76e79fcd",
+    "drawing": "c04f248c21e6e8de",
     "puzzles": 1,
     "built": 1
   },
   "CollectionFiles.build(CollectionFiles.read(file(\"collection.json\")), path => file(\"../../\" + path))": {
     "hash": "b9487e76c4fae62f",
-    "drawing": "9866a9d5dadc55cf",
+    "drawing": "69f1adbd096df5ce",
     "puzzles": 3,
     "built": 3
   },
   "CollectionFiles.build(CollectionFiles.read(file(\"collection-inline.json\")), path => file(\"../../\" + path))": {
     "hash": "b0493fdabe3207a8",
-    "drawing": "7369b98063ffe58d",
+    "drawing": "a0d37c3dda778e82",
     "puzzles": 2,
     "built": 2
   },
   "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/fourConnected.json\")), path => file(\"../../\" + path))": {
     "hash": "a59f81a847bb73f2",
-    "drawing": "43efc5df2d30e2ab",
+    "drawing": "5aa10f2f145529e7",
     "puzzles": 2,
     "built": 2
   },
   "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/small66.json\")), path => file(\"../../\" + path))": {
     "hash": "7cfb35a05b24bf6f",
-    "drawing": "055d09aa9d5c908f",
+    "drawing": "1c20f0a7e2dc9eba",
     "puzzles": 14,
     "built": 14
   },
   "CollectionFiles.build(CollectionFiles.read(file(\"../../data/collections/batches/antiVariants.json\")), path => file(\"../../\" + path))": {
     "hash": "de96d6b7fde33d3f",
-    "drawing": "960270c26cf277e9",
+    "drawing": "fff9a73b69432340",
     "puzzles": 24,
     "built": 24
   },
@@ -1477,7 +1477,7 @@
   },
   "Puzzles.basic({size: 9, variants: \"meanArrow\", regionType: \"region\", subHeight: 3, subWidth: 3, noGivens: true})": {
     "hash": "8dc361de4e9ded65",
-    "drawing": "8727d3f37f6ea954",
+    "drawing": "81998c778dceb79c",
     "puzzles": 1,
     "built": 1
   },
@@ -1531,13 +1531,13 @@
   },
   "Puzzles.palindrome.long66region23()": {
     "hash": "4ba5384d68457b47",
-    "drawing": "27c1c012d507237e",
+    "drawing": "40dfcb08e362b019",
     "puzzles": 1,
     "built": 1
   },
   "Puzzles.palindrome.long99region33()": {
     "hash": "e407f8cf4abe3e32",
-    "drawing": "48cd41059cc8b633",
+    "drawing": "90e340ca8a320f12",
     "puzzles": 1,
     "built": 1
   },
@@ -1549,67 +1549,67 @@
   },
   "Puzzles.consecutive.line99region33()": {
     "hash": "9b1fc061319fa665",
-    "drawing": "038f407e4a5c4d67",
+    "drawing": "5587838a9d61c904",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"stretchedDiagonal\"))": {
     "hash": "c27b4336e9a0dea3",
-    "drawing": "26868cfbde3393e6",
+    "drawing": "30eecef6e8f59d0b",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"skyscraperVisible\"))": {
     "hash": "bf47dc9ef7d92dcf",
-    "drawing": "1332b07f83f15e9d",
+    "drawing": "a41b969c3f7f4bd7",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"xPositionValue\"))": {
     "hash": "7c1f10eb96f0ebfe",
-    "drawing": "327d033d76e93ce7",
+    "drawing": "a8f7edf0e566e90d",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"outside\"))": {
     "hash": "3c0e71941ceba5e1",
-    "drawing": "a7475d28dd290099",
+    "drawing": "d4d3a67af8ce4cc6",
     "puzzles": 1,
     "built": 1
   },
   "(seed(1), Puzzles.fourConnected.random6666(\"firstSeenEven\"))": {
     "hash": "29e207012f4b6ecb",
-    "drawing": "2e6754626c192281",
+    "drawing": "4fcb8e959cebe197",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"firstSeenOdd\"))": {
     "hash": "af91ad27453e0afd",
-    "drawing": "b82e831c71b5deb8",
+    "drawing": "0cdeaa61bacdbcc6",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"firstSeenEvenOrFirstOdd\"))": {
     "hash": "ad07091b0319d75a",
-    "drawing": "6b15d251a90e352a",
+    "drawing": "11d09a37cb025159",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"secondSeenEvenOrSecondOdd\"))": {
     "hash": "9d6a374a15f99b79",
-    "drawing": "64e76b96f223015b",
+    "drawing": "20790934dc5a3555",
     "puzzles": 1,
     "built": 1
   },
   "(seed(1), Puzzles.fourConnected.random6666(\"secondSeenSameParity\"))": {
     "hash": "fccc35e91a60f9cc",
-    "drawing": "234a1303706862c4",
+    "drawing": "3e936f8676846e93",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"firstSeenOtherParity\"))": {
     "hash": "1d69422143b0612d",
-    "drawing": "a1d32528961170a9",
+    "drawing": "db0d2c85940b09fb",
     "puzzles": 1,
     "built": 1
   },
@@ -1621,127 +1621,127 @@
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"consecutive\"))": {
     "hash": "f55c8097e55eff68",
-    "drawing": "8886fa6c97deacb1",
+    "drawing": "8a2bf63a121b8efa",
     "puzzles": 1,
     "built": 1
   },
   "(seed(1), Puzzles.fourConnected.random6666(\"greaterThanConsecutive\"))": {
     "hash": "5c14f86c100e27e2",
-    "drawing": "b78bc3e06e49d282",
+    "drawing": "4a26a6f3ec1a1e7c",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"greaterThanOrEqual\"))": {
     "hash": "a5fa449b6716057d",
-    "drawing": "7a2996be7fabdd2d",
+    "drawing": "3245f8efd1514ef2",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"kropki\"))": {
     "hash": "9d329293f0bd6c6a",
-    "drawing": "239824e188888fcb",
+    "drawing": "69e411370c32dcc6",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"antikropki\"))": {
     "hash": "8156e25aa7ae8963",
-    "drawing": "ce8079fec0b987eb",
+    "drawing": "99e3a8b425b23da0",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"fadedKropki\"))": {
     "hash": "b2f9094d867d1b0d",
-    "drawing": "76d507463dcc6ce2",
+    "drawing": "5d8ce4b5fe1481b0",
     "puzzles": 1,
     "built": 1
   },
   "(seed(1), Puzzles.fourConnected.random6666(\"twoThreeKropki\"))": {
     "hash": "655187d9f562fad2",
-    "drawing": "08a7cff7704a9928",
+    "drawing": "89bbaa160f4b68c0",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"doubleKropki\"))": {
     "hash": "275191dea63894d1",
-    "drawing": "438390dbd07b44c7",
+    "drawing": "a22b593ada5064ea",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"kropkiSquared\"))": {
     "hash": "aaaa0aa2c90ddc4f",
-    "drawing": "283db2112680a1c9",
+    "drawing": "e77bb4358f5558d3",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"romanIntersection\"))": {
     "hash": "5f110448edabed94",
-    "drawing": "9c44a9af163e95b4",
+    "drawing": "618a57a8c6475054",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"XV\"))": {
     "hash": "1326d7e00feab6a8",
-    "drawing": "40399ac60f5e8ef0",
+    "drawing": "ad4f7ad72be2f924",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"XVIXV\"))": {
     "hash": "bcab977f773cef46",
-    "drawing": "9f4883e6ed749a85",
+    "drawing": "c55bdfedc23b18b6",
     "puzzles": 1,
     "built": 1
   },
   "(seed(1), Puzzles.fourConnected.random6666(\"sum\"))": {
     "hash": "77b9f665a1686489",
-    "drawing": "c8eccc91a9cc7ff4",
+    "drawing": "cefba74bfd3695ce",
     "puzzles": 1,
     "built": 1
   },
   "(seed(1), Puzzles.fourConnected.random6666(\"difference\"))": {
     "hash": "9d92f0f91f5c1785",
-    "drawing": "b5316ef52871dde7",
+    "drawing": "fc5dc7e889ddc2ac",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"sumOrDifference\"))": {
     "hash": "c0c4038521968584",
-    "drawing": "0ec8d2741e1dd57d",
+    "drawing": "333f9d73f95bc1db",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"sumThenDifference\"))": {
     "hash": "38cd3f4e831b293e",
-    "drawing": "d9751afe9fc17b23",
+    "drawing": "c37f85c6521f655d",
     "puzzles": 1,
     "built": 1
   },
   "(seed(1), Puzzles.fourConnected.random6666(\"product\"))": {
     "hash": "82d05ca3c3b0ff61",
-    "drawing": "8c59fa20caca5a9b",
+    "drawing": "6acfe772d5dc4a8a",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"quotient\"))": {
     "hash": "78d23d442d05a7ce",
-    "drawing": "a4694a3dec951c05",
+    "drawing": "1b868a67d339b9b7",
     "puzzles": 1,
     "built": 1
   },
   "(seed(4), Puzzles.fourConnected.random6666(\"square\"))": {
     "hash": "471ff6ed3c8f5e2b",
-    "drawing": "28edcdcaccc6d517",
+    "drawing": "7f36fee60414fce4",
     "puzzles": 1,
     "built": 1
   },
   "(seed(3), Puzzles.fourConnected.random6666(\"prime\"))": {
     "hash": "623150dda73dc17f",
-    "drawing": "50eca07a69930dc7",
+    "drawing": "f4379ed4fb33fb6d",
     "puzzles": 1,
     "built": 1
   },
   "(seed(2), Puzzles.fourConnected.random6666(\"squarePrime\"))": {
     "hash": "0157c607873a1ee1",
-    "drawing": "b7c5da952d1e7518",
+    "drawing": "6de752ec8c35fe27",
     "puzzles": 1,
     "built": 1
   }

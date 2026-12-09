@@ -55,8 +55,9 @@ export class Board {
     public ownersAt(x: number, y: number): string[] {
         const owners: string[] = [];
         for (const element of document.elementsFromPoint(x, y)) {
-            const owner = element.getAttribute("data-owner");
-            if (owner !== null && this.drawing.contains(element)) {
+            // (the element itself, or the group it is in)
+            const owner = element.closest("[data-owner]")?.getAttribute("data-owner") ?? null;
+            if (owner !== null && this.drawing.contains(element) && owners.indexOf(owner) === -1) {
                 owners.push(owner);
             }
         }

@@ -13,12 +13,49 @@ export class CanvasScene {
         context.scale(scale, scale);
         context.translate(-scene.left, -scene.top);
         for (const {item} of items) {
-            context.save();
-            CanvasScene.rotate(context, item.primitive.rotation);
-            CanvasScene.primitive(context, item.primitive, fontFamily);
-            context.restore();
+            CanvasScene.item(context, item.primitive, fontFamily);
         }
         context.restore();
+    }
+
+    private static item(context: CanvasRenderingContext2D, p: Primitive, fontFamily: string): void {
+        context.save();
+        CanvasScene.rotate(context, p.rotation);
+        CanvasScene.primitive(context, p, fontFamily);
+        context.restore();
+    }
+
+    // a group: its items drawn opaque on a canvas of their own, which is then laid on this one with the group's opacity
+    private static group(context: CanvasRenderingContext2D, p: Extract<Primitive, {kind: "group"}>, fontFamily: string): void {
+        const target = context.canvas;
+        const layer = CanvasScene.layer(target.width, target.height);
+        const layerContext = layer.getContext("2d")!;
+        layerContext.setTransform(1, 0, 0, 1, 0, 0);
+        layerContext.clearRect(0, 0, layer.width, layer.height);
+        layerContext.setTransform(context.getTransform());
+        for (const item of p.items) {
+            CanvasScene.item(layerContext, item, fontFamily);
+        }
+        context.save();
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.globalAlpha = p.opacity;
+        context.drawImage(layer, 0, 0);
+        context.restore();
+    }
+
+    private static layers: HTMLCanvasElement | null = null;
+
+    // a canvas to draw a group on (one, used again)
+    private static layer(width: number, height: number): HTMLCanvasElement {
+        if (CanvasScene.layers === null) {
+            CanvasScene.layers = document.createElement("canvas");
+        }
+        const layer = CanvasScene.layers;
+        if (layer.width !== width || layer.height !== height) {
+            layer.width = width;
+            layer.height = height;
+        }
+        return layer;
     }
 
     private static primitive(context: CanvasRenderingContext2D, p: Primitive, fontFamily: string): void {
@@ -60,6 +97,9 @@ export class CanvasScene {
                 context.ellipse(p.center[0], p.center[1], p.rx, p.ry, 0, 0, Math.PI * 2);
                 CanvasScene.paint(context, p.paint);
                 return;
+            case "group":
+                CanvasScene.group(context, p, fontFamily);
+                return;
             case "text": {
                 context.font = `${p.bold ? "bold " : ""}${p.size}px ${fontFamily}`;
                 context.textAlign = "center";
@@ -96,7 +136,7 @@ export class CanvasScene {
             context.strokeStyle = paint.stroke;
             context.lineWidth = width;
             context.lineCap = paint.cap ?? "butt";
-            context.lineJoin = "miter";
+            context.lineJoin = paint.join ?? "miter";
             context.setLineDash(paint.dash === "dashed" ? [3 * width, 3 * width] : paint.dash === "dotted" ? [width, width] : []);
             context.stroke();
         }

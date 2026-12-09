@@ -144,44 +144,80 @@ export class CellContent {
 
     // REGION
 
-    // a piece of a cage line: the part of a cage's outline in one cell, at its center or along a side or corner
-    // (dir), with lines on the box's sides that are in fullSides (Style.SIDE bits); a fixed distance and width
-    public static getOutskirtRegion(square: Square, dir: number, fullSides: number, options: OutskirtRegionOptions = {}): CellDrawing {
+    // a cage line around cells (in cells from this square: [down, right]), a fixed distance inside their outline: one
+    // closed path per loop of the outline (also around holes), so that its dashes go on around the corners. Cells
+    // that only touch at a corner get loops of their own there.
+    public static getRegionOutline(square: Square, cells: [number, number][], options: OutskirtRegionOptions = {}): CellDrawing {
         let bWidth = options.borderWidth ?? Style.default.outskirtRegion.bWidth;
         let bStyle = options.borderStyle ?? Style.default.outskirtRegion.bStyle;
         let bColor = options.borderColor ?? Style.default.outskirtRegion.bColor;
-
+        if (bWidth <= 0 || cells.length === 0) {
+            return {layer: Layer.line, primitives: []};
+        }
         let borderDistance = square.height < 15 || square.width < 15 ? 0 : 2;
-        let inset = borderDistance + bWidth;
-        let height = inset * 2 + 2;
-        let width = inset * 2 + 2;
-        if (dir === Style.TOP || dir === Style.CENTER || dir === Style.BOTTOM) {
-            width = square.width - inset * 2;
-        }
-        if (dir === Style.RIGHT || dir === Style.CENTER || dir === Style.LEFT) {
-            height = square.height - inset * 2;
-        }
-        let box = CellContent.alignedBox(square, dir, height, width);
-        box.left += (inset + 1) * Style.cellContent.outskirt.rightSignMultiplier[dir];
-        box.top += (inset + 1) * Style.cellContent.outskirt.downSignMultiplier[dir];
-
-        let right = box.left + box.width;
-        let bottom = box.top + box.height;
-        let half = bWidth / 2;
-        let sides: [number, Point, Point][] = [
-            [Style.SIDE.TOP, [box.left, box.top + half], [right, box.top + half]],
-            [Style.SIDE.RIGHT, [right - half, box.top], [right - half, bottom]],
-            [Style.SIDE.BOTTOM, [box.left, bottom - half], [right, bottom - half]],
-            [Style.SIDE.LEFT, [box.left + half, box.top], [box.left + half, bottom]],
-        ];
-        let primitives: Primitive[] = [];
-        for (const [side, from, to] of sides) {
-            if ((fullSides & side) !== 0 && bWidth > 0) {
-                primitives.push({kind: "path", points: [from, to], closed: false,
-                    paint: {stroke: bColor, width: bWidth, dash: bStyle === Style.border.style.dashed ? "dashed" : bStyle === Style.border.style.dotted ? "dotted" : "solid"}});
-            }
-        }
+        let distance = borderDistance + bWidth * 1.5; // from the cells' edges to the line's middle
+        let dash = bStyle === Style.border.style.dashed ? "dashed" as const : bStyle === Style.border.style.dotted ? "dotted" as const : "solid" as const;
+        let primitives: Primitive[] = CellContent.outlineLoops(cells).map(loop => {
+            let points: Point[] = loop.map(({corner: [down, right], normal: [nx, ny]}) =>
+                [right * square.width + nx * distance, down * square.height + ny * distance]);
+            return {kind: "path", points, closed: true, paint: {stroke: bColor, width: bWidth, dash}};
+        });
         return {layer: Layer.line, primitives};
+    }
+
+    // the loops of the outline of cells ([down, right]; a cell spans its corner to corner + [1, 1]), going round with
+    // the cells on the right; at each turn, the corner and the direction to move it in to get inside (the sum of the
+    // two sides' normals)
+    private static outlineLoops(cells: [number, number][]): {corner: [number, number], normal: [number, number]}[][] {
+        const key = (down: number, right: number) => `${down},${right}`;
+        const inside = new Set(cells.map(([down, right]) => key(down, right)));
+        // the sides with no cell of the region beyond them, as steps [from, to] in corners ([down, right])
+        type Step = {from: [number, number], to: [number, number]};
+        const steps: Step[] = [];
+        for (const [d, r] of cells) {
+            if ( !inside.has(key(d - 1, r))) steps.push({from: [d, r], to: [d, r + 1]}); // top, going right
+            if ( !inside.has(key(d, r + 1))) steps.push({from: [d, r + 1], to: [d + 1, r + 1]}); // right, going down
+            if ( !inside.has(key(d + 1, r))) steps.push({from: [d + 1, r + 1], to: [d + 1, r]}); // bottom, going left
+            if ( !inside.has(key(d, r - 1))) steps.push({from: [d + 1, r], to: [d, r]}); // left, going up
+        }
+        const from = new Map<string, Step[]>();
+        for (const step of steps) {
+            const k = key(...step.from);
+            from.set(k, [...(from.get(k) ?? []), step]);
+        }
+        const direction = (step: Step): [number, number] => [step.to[0] - step.from[0], step.to[1] - step.from[1]];
+        const used = new Set<Step>();
+        const loops: {corner: [number, number], normal: [number, number]}[][] = [];
+        for (const first of steps) {
+            if (used.has(first)) {
+                continue;
+            }
+            const loop: Step[] = [];
+            let step = first;
+            while ( !used.has(step)) {
+                used.add(step);
+                loop.push(step);
+                const [dd, dr] = direction(step);
+                const next = (from.get(key(...step.to)) ?? []).filter(candidate => !used.has(candidate) || candidate === first);
+                // where two loops touch at a corner, turn right (keep the cells on the right together)
+                const right: [number, number] = [dr, -dd];
+                step = next.find(candidate => direction(candidate)[0] === right[0] && direction(candidate)[1] === right[1]) ?? next[0] ?? first;
+            }
+            // the corners where the outline turns, each with the sum of its two sides' inward normals
+            const corners: {corner: [number, number], normal: [number, number]}[] = [];
+            for (let i = 0; i < loop.length; i++) {
+                const before = direction(loop[(i + loop.length - 1) % loop.length]);
+                const after = direction(loop[i]);
+                if (before[0] === after[0] && before[1] === after[1]) {
+                    continue;
+                }
+                // the cells are on the right: going right ([0, 1]) they are below, so the inward normal of [dd, dr] is
+                // [dr, -dd] in [down, right]; as [x, y]: [-dd, dr]
+                corners.push({corner: loop[i].from, normal: [-before[0] - after[0], before[1] + after[1]]});
+            }
+            loops.push(corners);
+        }
+        return loops;
     }
 
     // LINE
@@ -218,6 +254,74 @@ export class CellContent {
             paint = {stroke: color, width: actualWidth, cap: "butt" as const, opacity};
         }
         return {layer: Layer.line, primitives: [{kind: "path", points, closed: false, paint}]};
+    }
+
+    // a line through points given in cells from the square's center ([down, right]: [0, 0] is its center, [1, 0] the
+    // center of the cell below), as one path: its segments meet without gaps and, with an opacity, without darker
+    // joints. Its ends are round, and "rounded" lines are twice as wide as "angular" ones (as in getLine).
+    public static getPolyline(square: Square, points: [number, number][], options: LineOptions = {}): CellDrawing {
+        return {layer: Layer.line, primitives: [CellContent.polyline(square, points, options)]};
+    }
+
+    private static polyline(square: Square, points: [number, number][], options: LineOptions = {}): Primitive {
+        let type = options.type ?? Style.default.line.type;
+        let width = options.width ?? Style.default.line.width;
+        let color = options.color ?? Style.default.line.color;
+        let style = options.style ?? Style.default.line.style;
+        let opacity = options.opacity ?? Style.default.line.opacity;
+        let actualWidth = width * Math.min(square.height, square.width);
+        if (type === Style.line.type.rounded) {
+            actualWidth = 2 * CellContent.borderWidth(actualWidth);
+        }
+        let dash = style === Style.line.style.dashed ? "dashed" as const : style === Style.line.style.dotted ? "dotted" as const : "solid" as const;
+        let pixels: Point[] = points.map(([down, right]) => [square.width * (0.5 + right), square.height * (0.5 + down)]);
+        let round = type === Style.line.type.rounded;
+        return {kind: "path", points: pixels, closed: false,
+            paint: {stroke: color, width: actualWidth, cap: round ? "round" : "butt", join: round ? "round" : "miter", dash: round ? dash : "solid", opacity}};
+    }
+
+    // an arrow: a circle in this square's cell, and a line from the circle's edge through the cells of path (in cells
+    // from the square's center, path[0] being the circle's cell) to a tip in the last one, drawn as one (getGroup)
+    public static getArrow(square: Square, path: [number, number][], options: {circleMultiplier: number, width: number, opacity: number, color?: string}): CellDrawing {
+        const color = options.color ?? Style.color.black;
+        const circle = CellContent.getShape(square, Style.shape.circle, Style.color.transparent, {borderColor: color, shapeMultiplier: options.circleMultiplier});
+        if (path.length < 2) {
+            return CellContent.getGroup([circle], options.opacity);
+        }
+        const line = CellContent.polyline(square, path, {width: options.width, color});
+        const lineWidth = line.kind === "path" ? line.paint.width ?? 0 : 0;
+        const size = Math.min(square.height, square.width);
+        const borderWidth = CellContent.borderWidth(Style.default.shape.bWidth * size);
+        const toPx = ([down, right]: [number, number]): Point => [right * square.width, down * square.height];
+        const toCells = ([x, y]: Point): [number, number] => [y / square.height, x / square.width];
+        const unit = ([x, y]: Point): Point => {
+            const length = Math.hypot(x, y);
+            return length === 0 ? [0, 0] : [x / length, y / length];
+        };
+        // the line starts where its round end just reaches the inner edge of the circle's border
+        const [ux, uy] = unit(toPx(path[1]));
+        const start = (options.circleMultiplier * size - borderWidth) / 2 + Math.max(0, (lineWidth - borderWidth) / 2);
+        const shaft: [number, number][] = [toCells([ux * start, uy * start]), ...path.slice(1)];
+        // the tip: two wings of 0.4 cells, 45° from the line back to the cell before
+        const tip = toPx(path[path.length - 1]);
+        const before = toPx(path[path.length - 2]);
+        const [bx, by] = unit([before[0] - tip[0], before[1] - tip[1]]);
+        const wing = (degrees: number): [number, number] => {
+            const angle = degrees * Math.PI / 180;
+            const length = 0.4 * size;
+            return toCells([tip[0] + (bx * Math.cos(angle) - by * Math.sin(angle)) * length, tip[1] + (bx * Math.sin(angle) + by * Math.cos(angle)) * length]);
+        };
+        const head: [number, number][] = [wing(45), path[path.length - 1], wing(-45)];
+        return CellContent.getGroup([
+            circle,
+            {layer: Layer.line, primitives: [CellContent.polyline(square, shaft, {width: options.width, color}), CellContent.polyline(square, head, {width: options.width, color})]},
+        ], options.opacity);
+    }
+
+    // drawings of one square laid on the picture as one, with one opacity (where they overlap, it isn't darker; see the
+    // "group" primitive)
+    public static getGroup(drawings: CellDrawing[], opacity: number, layer: number = Layer.line): CellDrawing {
+        return {layer, primitives: [{kind: "group", items: ([] as Primitive[]).concat(...drawings.map(drawing => drawing.primitives)), opacity}]};
     }
 
     // SHAPE

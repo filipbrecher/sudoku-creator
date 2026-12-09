@@ -16,6 +16,7 @@ export type Paint = {
     width?: number; // of the line
     dash?: LineDash;
     cap?: "round" | "butt" | "square";
+    join?: "round" | "miter" | "bevel"; // where a path's segments meet (missing: miter)
     opacity?: number;
 };
 
@@ -28,7 +29,10 @@ export type Primitive =
     | {kind: "ellipse", center: Point, rx: number, ry: number, paint: Paint, rotation?: Rotation}
     // one line of text, centered on center; size is the font size, halo a line around the letters (drawn under them)
     | {kind: "text", center: Point, text: string, size: number, bold: boolean, color: string,
-       halo?: {color: string, width: number}, opacity?: number, rotation?: Rotation};
+       halo?: {color: string, width: number}, opacity?: number, rotation?: Rotation}
+    // primitives drawn together, then laid on the picture with one opacity: where they overlap, it isn't darker (a
+    // thermometer's bulb and line, an arrow's circle, line and tip); two groups that overlap are darker there
+    | {kind: "group", items: Primitive[], opacity: number, rotation?: undefined};
 
 export type Owner =
     | {kind: "grid"} // the background and the lines between cells
@@ -69,5 +73,6 @@ export function moved(primitive: Primitive, dx: number, dy: number): Primitive {
         case "rect": return {...primitive, x: primitive.x + dx, y: primitive.y + dy, rotation};
         case "ellipse": return {...primitive, center: move(primitive.center), rotation};
         case "text": return {...primitive, center: move(primitive.center), rotation};
+        case "group": return {...primitive, items: primitive.items.map(item => moved(item, dx, dy))};
     }
 }

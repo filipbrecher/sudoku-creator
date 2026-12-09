@@ -57,6 +57,14 @@ scene into SVG, and `CanvasScene.draw` (`src/rendering/canvas.ts`) draws it onto
 export). Grid and cage lines keep their width in px whatever the cell size, so a puzzle is drawn again for another
 size rather than scaled.
 
+A clue's line is one path through the cells' centers (`CellContent.getPolyline`, round joins), not a segment per
+cell, so it has no gaps or darker joints; a cage line is one closed path per loop of the cage's outline
+(`CellContent.getRegionOutline`), so its dashes go on around the corners. Shapes that make one drawing (a
+thermometer's bulb and line, an arrow's circle, line and tip) are a `group` primitive: drawn together, then laid on
+the picture with one opacity, so they aren't darker where they overlap, while two clues that overlap still are. The
+SVG writes a group as `<g opacity>`, the canvas draws it on a canvas of its own first, and the PDF as a transparency
+group (a form).
+
 ## PDF
 
 `PdfDocument` (`src/pdf/pdf.ts`) writes PDFs without a library: text, scenes (as vectors, like `Svg.toSvg`) and

@@ -69,6 +69,10 @@ files.forEach((file, i) => {
 const bytes = await document.toBytes("Test – puzzles");
 const out = process.argv[2] ?? null;
 check("the PDF is written", bytes.length > 1000 && new TextDecoder().decode(bytes.slice(0, 8)) === "%PDF-1.7" ? true : `${bytes.length} bytes`);
+// the thermometers are groups (a bulb and a line laid on the page as one): forms that are transparency groups
+const fileText = new TextDecoder("latin1").decode(bytes);
+check("groups are transparency groups", /\/Subtype \/Form \/BBox \[[^\]]*\] \/Group << \/S \/Transparency >>/.test(fileText)
+    ? true : "no transparency group form");
 if (out !== null) {
     fs.writeFileSync(out, bytes);
     console.log(`wrote ${out} (${Math.round(bytes.length / 1024)} KB)`);

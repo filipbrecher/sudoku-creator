@@ -100,9 +100,15 @@ export class PdfDocument {
             const content = await deflate(new TextEncoder().encode(page.operators.join("\n")));
             const contentRef = this.add(`/Length ${content.bytes.length}${content.filter}`, content.bytes);
             const names = (map: Map<string, number>) => [...map].map(([name, object]) => `/${name} ${object} 0 R`).join(" ");
+            const resources = `/Resources << /Font << ${names(page.fontRefs)} >> /XObject << ${names(page.imageRefs)} >> /ExtGState << ${names(page.stateRefs)} >> >>`;
             this.set(ref, `/Type /Page /Parent ${this.pagesRef} 0 R /MediaBox [0 0 ${num(page.width)} ${num(page.height)}] `
-                + `/Resources << /Font << ${names(page.fontRefs)} >> /XObject << ${names(page.imageRefs)} >> /ExtGState << ${names(page.stateRefs)} >> >> `
-                + `/Contents ${contentRef} 0 R`);
+                + `${resources} /Contents ${contentRef} 0 R`);
+            // the groups: forms drawn as a whole (a transparency group), with the page's resources
+            for (const group of page.groups) {
+                const bytes = await deflate(new TextEncoder().encode(group.operators));
+                this.set(group.ref, `/Type /XObject /Subtype /Form /BBox [${group.box.map(num).join(" ")}] /Group << /S /Transparency >> `
+                    + `${resources} /Length ${bytes.bytes.length}${bytes.filter}`, bytes.bytes);
+            }
         }
         this.set(this.pagesRef, `/Type /Pages /Kids [${this.pages.map(page => `${page.ref} 0 R`).join(" ")}] /Count ${this.pages.length}`);
         const catalog = this.add(`/Type /Catalog /Pages ${this.pagesRef} 0 R`);
@@ -239,6 +245,7 @@ export class PdfPage {
     public readonly fontRefs = new Map<string, number>();
     public readonly imageRefs = new Map<string, number>();
     public readonly stateRefs = new Map<string, number>();
+    public readonly groups: {ref: number, operators: string, box: [number, number, number, number]}[] = [];
 
     constructor(private readonly document: PdfDocument, public readonly width: number, public readonly height: number) {}
 
@@ -282,6 +289,10 @@ export class PdfPage {
             this.sceneText(p);
             return;
         }
+        if (p.kind === "group") {
+            this.group(p);
+            return;
+        }
         const path = p.kind === "path" ? polyline(p.points, p.closed)
             : p.kind === "rect" ? roundedRect(p.x, p.y, p.width, p.height, p.rx ?? p.ry ?? 0, p.ry ?? p.rx ?? 0)
             : ellipse(p.center, p.rx, p.ry);
@@ -290,6 +301,21 @@ export class PdfPage {
             return;
         }
         this.operators.push(`q${rotation(p.rotation)}${paint.setup} ${path} ${paint.operator} Q`);
+    }
+
+    // a group: its primitives in a form (a transparency group), drawn with the group's opacity, so that they are laid on
+    // the page as one (where they overlap, it isn't darker)
+    private group(p: Extract<Primitive, {kind: "group"}>): void {
+        const start = this.operators.length;
+        for (const item of p.items) {
+            this.primitive(item);
+        }
+        const operators = this.operators.splice(start).join("\n");
+        const ref = this.document.ref();
+        const name = `X${ref}`;
+        this.groups.push({ref, operators, box: boundingBox(p.items)});
+        this.imageRefs.set(name, ref);
+        this.operators.push(`q${this.opacity(p.opacity, p.opacity)} /${name} Do Q`);
     }
 
     // a scene's text: centered on its center, the baseline as Svg puts it
@@ -341,6 +367,7 @@ export class PdfPage {
         }
         if (stroke !== null) {
             setup += ` ${rgb(stroke)} RG ${num(width)} w ${paint.cap === "round" ? 1 : paint.cap === "square" ? 2 : 0} J`;
+            setup += ` ${paint.join === "round" ? 1 : paint.join === "bevel" ? 2 : 0} j`;
             setup += paint.dash === "dashed" ? ` [${num(3 * width)} ${num(3 * width)}] 0 d` : paint.dash === "dotted" ? ` [${num(width)} ${num(width)}] 0 d` : "";
         }
         return {setup, operator: fill !== null && stroke !== null ? "B" : fill !== null ? "f" : "S"};
@@ -357,6 +384,44 @@ export class PdfPage {
 }
 
 // PATHS (in the scene's coordinates)
+
+// a box around the primitives, with room for their lines ([left, top, right, bottom], in the scene's coordinates)
+function boundingBox(items: Primitive[]): [number, number, number, number] {
+    let box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+    const add = (x: number, y: number, room: number) => {
+        box = [Math.min(box[0], x - room), Math.min(box[1], y - room), Math.max(box[2], x + room), Math.max(box[3], y + room)];
+    };
+    for (const p of items) {
+        // a rotated primitive: room for any turn around its center
+        const turn = (x: number, y: number) => p.rotation === undefined ? 0 : Math.hypot(x - p.rotation.center[0], y - p.rotation.center[1]);
+        switch (p.kind) {
+            case "path": {
+                const room = (p.paint.width ?? 1) * 2;
+                p.points.forEach(([x, y]) => add(x, y, room + turn(x, y)));
+                break;
+            }
+            case "rect": {
+                const room = (p.paint.width ?? 1) * 2;
+                add(p.x, p.y, room + turn(p.x, p.y));
+                add(p.x + p.width, p.y + p.height, room + turn(p.x + p.width, p.y + p.height));
+                break;
+            }
+            case "ellipse":
+                add(p.center[0], p.center[1], Math.max(p.rx, p.ry) + (p.paint.width ?? 1) * 2);
+                break;
+            case "text":
+                add(p.center[0], p.center[1], p.size * Math.max(1, p.text.length) + (p.halo?.width ?? 0));
+                break;
+            case "group": {
+                const inner = boundingBox(p.items);
+                add(inner[0], inner[1], 0);
+                add(inner[2], inner[3], 0);
+                break;
+            }
+        }
+    }
+    return box[0] === Infinity ? [0, 0, 0, 0] : box;
+}
 
 function polyline(points: Point[], closed: boolean): string {
     if (points.length === 0) {

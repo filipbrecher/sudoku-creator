@@ -1,9 +1,9 @@
 import { ResolvedLevels } from "../../engine/levels.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
-import { Square } from "../../rendering/square.js";
 import { Style } from "../../rendering/style.js";
 import { BinaryUtils } from "../../utils/binaryUtils.js";
+import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { HintFormats } from "../hintFormat.js";
 
 // thermometer but we don't know the direction
@@ -58,33 +58,13 @@ export const ThermometerUnoriented = {
         ThermometerUnoriented.logic.solve(binaries);
     },
 
+    // one line through the cells' centers
     display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-        let lineWidth = Style.line.width.fat;
-
-        let square: Square;
-        for (let i = 0; i < region.length - 1; i++) {
-            let thisCell = region[i];
-            let nextCell = region[i + 1];
-            square = frame.squares[thisCell[0]][thisCell[1]];
-
-            let downSign = nextCell[0] > thisCell[0] ? 1 : -1;
-            if (nextCell[0] === thisCell[0]) {
-                downSign = 0;
-            }
-            let rightSign = nextCell[1] > thisCell[1] ? 1 : -1;
-            if (nextCell[1] === thisCell[1]) {
-                rightSign = 0;
-            }
-            let lDown = downSign;
-            let lRight = rightSign;
-            lDown += downSign * lineWidth * 1.5;
-            lRight += rightSign * lineWidth * 1.5;
-
-            let mDown = -1 * downSign * lineWidth * 0.75;
-            let mRight = -1 * rightSign * lineWidth * 0.75;
-
-            let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: mDown, moveRight: mRight}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.22});
-            square.addContent(div);
+        if (region.length < 2) {
+            return;
         }
+        let square = frame.squares[region[0][0]][region[0][1]];
+        square.addContent(CellContent.getPolyline(square, GraphicUtils.relativeCells(region, region[0]),
+            {width: Style.line.width.fat, color: Style.color.black, style: Style.line.style.solid, opacity: 0.22}));
     },
 };

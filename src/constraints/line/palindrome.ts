@@ -2,6 +2,7 @@ import { ResolvedLevels } from "../../engine/levels.js";
 import { CellContent } from "../../rendering/cellContent.js";
 import { Frame } from "../../rendering/frame.js";
 import { Style } from "../../rendering/style.js";
+import { GraphicUtils } from "../../utils/graphicUtils.js";
 import { HintFormats } from "../hintFormat.js";
 
 // the line read forwards and backwards must spell the same
@@ -22,22 +23,14 @@ export const Palindrome = {
         Palindrome.logic.solve(binaries);
     },
 
+    // one line through the cells' centers
     display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-        let lineWidth = Style.line.width.wide;
-        for (let i = 0; i < region.length - 1; i++) {
-            let square = frame.squares[region[i][0]][region[i][1]];
-
-            let lDown = region[i + 1][0] > region[i][0] ? 1.15 : -1.15;
-            if (region[i + 1][0] === region[i][0]) {
-                lDown = 0;
-            }
-            let lRight = region[i + 1][1] > region[i][1] ? 1.15 : -1.15;
-            if (region[i + 1][1] === region[i][1]) {
-                lRight = 0;
-            }
-            let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: lineWidth, color: Style.color.black, style: Style.line.style.solid, opacity: 0.2});
-            square.addContent(div);
+        if (region.length < 2) {
+            return;
         }
+        let square = frame.squares[region[0][0]][region[0][1]];
+        square.addContent(CellContent.getPolyline(square, GraphicUtils.relativeCells(region, region[0]),
+            {width: Style.line.width.wide, color: Style.color.black, style: Style.line.style.solid, opacity: 0.2}));
     },
 
     displayNumbered(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {

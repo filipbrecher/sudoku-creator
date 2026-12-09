@@ -407,76 +407,17 @@ export class Display {
         },
 
         region: {
-            SideForNoNb: [ // orthogonal
-                Style.SIDE.BOTTOM, Style.SIDE.LEFT, Style.SIDE.TOP, Style.SIDE.RIGHT,
-            ],
-            nbForDiagonalDir: [ // quad
-                [3, 4, 0], [0, 5, 1], [1, 6, 2], [2, 7, 3]
-            ],
-            dirByDirAndCheck: [ // quad
-                {first: Style.LEFT, second: Style.TOP},
-                {first: Style.TOP, second: Style.RIGHT},
-                {first: Style.RIGHT, second: Style.BOTTOM},
-                {first: Style.BOTTOM, second: Style.LEFT}
-            ],
-            sideByDirAndCheck: [ // quad
-                {first: Style.SIDE.TOP, second: Style.SIDE.LEFT},
-                {first: Style.SIDE.RIGHT, second: Style.SIDE.TOP},
-                {first: Style.SIDE.BOTTOM, second: Style.SIDE.RIGHT},
-                {first: Style.SIDE.LEFT, second: Style.SIDE.BOTTOM}
-            ],
-
-            displayOne(
-                square: Square, direction: number, fullSides: number,
-                bWidth: number | null = null, bStyle: string | null = null, bColor: string | null = null
-            ): void {
-                let div = CellContent.getOutskirtRegion(square, direction, fullSides, {borderWidth: bWidth, borderStyle: bStyle, borderColor: bColor});
-                square.addContent(div);
-            },
-
+            // a cage line inside the region's outline (one closed line per loop, see CellContent.getRegionOutline)
             displayRegion(
                 frame: Frame, region: [number, number][],
                 bWidth: number | null = null, bStyle: string | null = null, bColor: string | null = null
             ): void {
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]]
-                    let areNbIn = [];
-                    for (let j = 0; j < 8; j++) {
-                        let neighborY = square.y + Style.DIRS_8_XY[j].y;
-                        let neighborX = square.x + Style.DIRS_8_XY[j].x;
-                        areNbIn.push(ArrayUtils.indexOfPosXY(region, [neighborY, neighborX]) !== -1);
-                    }
-                    let skipRight = areNbIn[Style.RIGHT];
-                    let skipBottom = areNbIn[Style.BOTTOM];
-                    let fullSides = [0, 0, 0, 0];
-                    for (let j = 0; j < 4; j++) {
-                        if ( !areNbIn[j]) {
-                            fullSides[j] |= Display.outskirt.region.SideForNoNb[j];
-                        }
-                    }
-
-                    for (let j = 0; j < 4; j++) { // QUAD
-                        let nbs = Display.outskirt.region.nbForDiagonalDir[j];
-                        let isFirst = areNbIn[nbs[0]];
-                        let isSecond = areNbIn[nbs[1]];
-                        let isThird = areNbIn[nbs[2]];
-                        if (isFirst && ( !isSecond || !isThird)) {
-                            fullSides[Display.outskirt.region.dirByDirAndCheck[j].first] |= Display.outskirt.region.sideByDirAndCheck[j].first;
-                        }
-                        if (isThird && ( !isFirst || !isSecond)) {
-                            fullSides[Display.outskirt.region.dirByDirAndCheck[j].second] |= Display.outskirt.region.sideByDirAndCheck[j].second;
-                        }
-                    }
-                    for (let j = 0; j < 4; j++) {
-                        if (j === Style.RIGHT && skipRight) {
-                            continue;
-                        }
-                        if (j === Style.BOTTOM && skipBottom) {
-                            continue;
-                        }
-                        Display.outskirt.region.displayOne(square, j, fullSides[j], bWidth, bStyle, bColor);
-                    }
+                if (region.length === 0) {
+                    return;
                 }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                square.addContent(CellContent.getRegionOutline(square, GraphicUtils.relativeCells(region, region[0]),
+                    {borderWidth: bWidth, borderStyle: bStyle, borderColor: bColor}));
             },
         },
     }
@@ -611,71 +552,16 @@ export class Display {
             square.addContent(div);
         },
 
+        // the circle (the hint's cell), and a line from it through the region's cells to a tip in the last one, drawn as
+        // one (so where they overlap isn't darker)
         displayArrow(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
             if (hintPos === null) {
                 return;
             }
             let hintSquare = frame.squares[hintPos[0]][hintPos[1]];
-            let shapeMultiplier = 0.7;
-            let div = CellContent.getShape(hintSquare, Style.shape.circle, Style.color.transparent, {borderColor: Style.color.black, opacity: 0.4, shapeMultiplier});
-            hintSquare.addContent(div);
-
-            let lastSquare = frame.squares[region[region.length - 1][0]][region[region.length - 1][1]];
-            let dir = GraphicUtils.getDirForTwoPositions([lastSquare.y, lastSquare.x], [region[region.length - 2][0], region[region.length - 2][1]]);
-            for (let i = 0; i < 2; i++) {
-                let nextDir = i === 0 ? GraphicUtils.getNextDirClockwise(dir) : GraphicUtils.getNextDirAnticlockwise(dir);
-                let lDown = Style.DIRS_8_XY[nextDir].y * 0.4;
-                let lRight = Style.DIRS_8_XY[nextDir].x * 0.4;
-                if (nextDir > Style.LEFT) {
-                    lDown *= 1 / 1.414;
-                    lRight *= 1 / 1.414;
-                }
-                let div = CellContent.getLine(lastSquare, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: Style.line.width.stronger, color: Style.color.black, style: Style.line.style.solid, opacity: 0.4});
-                lastSquare.addContent(div);
-            }
-
-            let square: Square;
-            for (let i = -1; i < region.length - 1; i++) {
-                let thisCell = region[i];
-                let nextCell = region[i + 1];
-                if (i === -1) {
-                    thisCell = hintPos;
-                    nextCell = region[0];
-                    square = hintSquare;
-                } else {
-                    square = frame.squares[thisCell[0]][thisCell[1]];
-                }
-
-                let lDown = nextCell[0] > thisCell[0] ? 1 : -1;
-                if (nextCell[0] === thisCell[0]) {
-                    lDown = 0;
-                }
-                let lRight = nextCell[1] > thisCell[1] ? 1 : -1;
-                if (nextCell[1] === thisCell[1]) {
-                    lRight = 0;
-                }
-                if (i === -1) {
-                    let lToEdge = ((lDown === 0 || lRight === 0) ? (1 - shapeMultiplier) : (1 - shapeMultiplier / 1.414)) / 2;
-                    lDown *= 1.1 * (lToEdge + 0.5);
-                    lRight *= 1.1 * (lToEdge + 0.5);
-                } else {
-                    lDown *= 1.1;
-                    lRight *= 1.1;
-                }
-
-                let mDown = 0;
-                let mRight = 0;
-                if (i === -1) {
-                    let lToCircumference = ((lDown === 0 || lRight === 0) ? shapeMultiplier : shapeMultiplier / 1.414) / 2;
-                    mDown = lDown === 0 ? 0 : lToCircumference;
-                    mRight = lRight === 0 ? 0 : lToCircumference;
-                    mDown *= lDown < 0 ? -1 : 1;
-                    mRight *= lRight < 0 ? -1 : 1;
-                }
-
-                let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: mDown, moveRight: mRight}, {width: Style.line.width.stronger, color: Style.color.black, style: Style.line.style.solid, opacity: 0.4});
-                square.addContent(div);
-            }},
+            hintSquare.addContent(CellContent.getArrow(hintSquare, GraphicUtils.relativeCells([hintPos, ...region], hintPos),
+                {circleMultiplier: 0.7, width: Style.line.width.stronger, opacity: 0.4}));
+        },
     }
 
     public static region = {
@@ -789,20 +675,18 @@ export class Display {
             },
         },
 
+        // one dashed line along the cells (a straight region), from the first cell's edge to the last one's
         straightDashed: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
                 if (region.length < 2) {
                     return;
                 }
-                let lengthDown = region[1][0] - region[0][0];
-                let lengthRight = region[1][1] - region[0][1];
-                let moveDown = -lengthDown / 2;
-                let moveRight = -lengthRight / 2;
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let div = CellContent.getLine(square, {lengthDown, lengthRight, moveDown, moveRight}, {color: Style.color.darkgray, style: Style.line.style.dashed});
-                    square.addContent(div);
-                }
+                let stepDown = region[1][0] - region[0][0];
+                let stepRight = region[1][1] - region[0][1];
+                let last = region.length - 1;
+                let square = frame.squares[region[0][0]][region[0][1]];
+                square.addContent(CellContent.getPolyline(square, [[-stepDown / 2, -stepRight / 2], [last * stepDown + stepDown / 2, last * stepRight + stepRight / 2]],
+                    {color: Style.color.darkgray, style: Style.line.style.dashed}));
             },
         },
         diagonal: {
@@ -810,21 +694,15 @@ export class Display {
                 Display.line.straightDashed.display(frame, region, null, null);
             }
         },
+        // one line through the cells' centers
         sequence: {
             display(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
-                for (let i = 0; i < region.length - 1; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    let lDown = region[i + 1][0] > region[i][0] ? 1.08 : -1.08;
-                    if (region[i + 1][0] === region[i][0]) {
-                        lDown = 0;
-                    }
-                    let lRight = region[i + 1][1] > region[i][1] ? 1.08 : -1.08;
-                    if (region[i + 1][1] === region[i][1]) {
-                        lRight = 0;
-                    }
-                    let div = CellContent.getLine(square, {lengthDown: lDown, lengthRight: lRight, moveDown: 0, moveRight: 0}, {width: Style.line.width.normal, color: Style.color.black, style: Style.line.style.solid, opacity: 0.6});
-                    square.addContent(div);
+                if (region.length < 2) {
+                    return;
                 }
+                let square = frame.squares[region[0][0]][region[0][1]];
+                square.addContent(CellContent.getPolyline(square, GraphicUtils.relativeCells(region, region[0]),
+                    {width: Style.line.width.normal, color: Style.color.black, style: Style.line.style.solid, opacity: 0.6}));
             },
         },
     }
