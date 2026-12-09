@@ -73,8 +73,8 @@ Open and Save read and download puzzle files; the last puzzle is kept in the bro
 
 - Select cells with a click or drag; Shift adds or removes cells (the first cell decides which). A click on the only
   selected cell unselects it. The order the cells are selected in is kept. Arrows move to the next cell, Shift + arrow adds it, Escape clears the selection.
-- A digit sets the number of the selected cells, Shift + digit adds or removes it (a given with several numbers means
-  the cell is one of them). When numbers go above 9, a second digit typed soon after makes a two-digit number, if it
+- A digit (of the number row or the number pad) sets the number of the selected cells, or clears it if it's already
+  their only number; Shift + digit adds or removes it (a given with several numbers means the cell is one of them). When numbers go above 9, a second digit typed soon after makes a two-digit number, if it
   isn't above the highest one. Delete clears. The number pad does the same with a click (Shift + click toggles).
 - Clues mode: select cells in order and pick a clue type (either first), then Enter places the clue. "Drawings only"
   places a custom display instead (no rule). "Add as group" puts a clue of the type on every place of a pattern
@@ -96,7 +96,8 @@ Open and Save read and download puzzle files; the last puzzle is kept in the bro
   puzzle's levels or another one. Both can run by themselves after every change (auto); a result is gone after a
   change. Clues whose hint isn't known yet are left out. Numbers the engine found are drawn in purple.
 - Build makes a solution and a task from the definition (never from the givens or hints); New task makes another task
-  for the solution. The result is a preview: Keep puts its solution and task into the puzzle (replacing a hand-made
+  for the solution. The result is a preview: nothing else can be done until it's kept or discarded (the board can
+  still be zoomed and moved, and the selection comes back after it). Keep puts its solution and task into the puzzle (replacing a hand-made
   task, after asking), Build again tries again, Discard drops it. Build settings: the levels, the required levels, how
   many givens, and the tries. A long job shows its time and can be cancelled.
 - The wheel zooms around the pointer, so does Ctrl + middle button and dragging up or down; the middle button and

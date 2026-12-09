@@ -28,7 +28,7 @@
 </nav>
 
 <div id="solveBar">
-  <div class="grp">
+  <div id="checkGroup" class="grp">
     <button id="runCheck" class="ghost" title="Count the solutions of the task">Check</button>
     <label class="chk" title="Check again after every change"><input id="autoCheck" type="checkbox"> auto</label>
     <span id="checkText" class="result"></span>
@@ -36,7 +36,7 @@
     <label class="mini" title="How many of the solutions to bring back when there are several">if several, show
       <input id="solutionCount" type="number" min="0" max="50" step="1"></label>
   </div>
-  <div class="grp">
+  <div id="candidatesGroup" class="grp">
     <button id="runCandidates" class="ghost" title="The numbers each cell can still be after solving">Candidates</button>
     <label class="chk" title="Find them again after every change"><input id="autoCandidates" type="checkbox"> auto</label>
     <select id="candidateLevels" aria-label="Levels for the candidates"></select>
@@ -49,10 +49,11 @@
       <button id="buildSettings" class="ghost">Build settings</button>
     </span>
     <span id="buildPreview" class="inl" hidden>
-      <span class="tag">Preview</span>
+      <span class="tag" title="Keep or discard it to go on editing">Preview</span>
       <button id="keep">Keep</button>
       <button id="buildAgain" class="ghost">Build again</button>
       <button id="discard" class="ghost">Discard</button>
+      <span class="mute">keep or discard it to go on editing</span>
     </span>
     <select id="shown" aria-label="What the board shows">
       <option value="task">show the task</option>

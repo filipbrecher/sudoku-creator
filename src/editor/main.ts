@@ -31,9 +31,9 @@ const COMBINE_MS = 1000; // how long after a digit the next one can make a two-d
 
 const TOOL_HELP: Record<Tool, string> = {
     cells: "Select cells, then Delete removes them and Enter adds them back. Removed cells leave their clues.",
-    numbers: "The numbers a cell can hold. A digit sets them, Shift + digit adds or removes one, Delete gives back every number.",
-    givens: "The numbers the task shows. A digit sets it, Shift + digit adds or removes one (the cell is one of them), Delete clears.",
-    solution: "Numbers the solution must have. A digit sets it, Shift + digit adds or removes one, Delete clears.",
+    numbers: "The numbers a cell can hold. A digit sets them (again: back to every number), Shift + digit adds or removes one, Delete gives back every number.",
+    givens: "The numbers the task shows. A digit sets it (again: clears it), Shift + digit adds or removes one (the cell is one of them), Delete clears.",
+    solution: "Numbers the solution must have. A digit sets it (again: clears it), Shift + digit adds or removes one, Delete clears.",
     builder: "For building: must a cell be given or hidden in the task (G, H, Delete for either), and its remove priority.",
 };
 
@@ -308,16 +308,13 @@ class Editor {
 
     private updateOverlay(): void {
         const file = this.file;
+        if (this.solve.previewing) {
+            // the preview alone (the selection and the marks come back after it)
+            this.board.drawOverlay([], []);
+            return;
+        }
         const marks: OverlayMark[] = [];
         if (this.mode === "board") {
-            // the numbers most cells hold aren't marked
-            const sets = new Map<string, number>();
-            for (const numbers of file.definition.cells) {
-                if (numbers !== null) {
-                    sets.set(numbers.join(","), (sets.get(numbers.join(",")) ?? 0) + 1);
-                }
-            }
-            const usual = [...sets.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
             for (const cell of this.board.cellsInView()) {
                 if ( !isCell(file, cell)) {
                     if (this.tool === "cells") {
@@ -326,10 +323,7 @@ class Editor {
                     continue;
                 }
                 if (this.tool === "numbers") {
-                    const numbers = file.definition.cells[cell]!;
-                    if (numbers.join(",") !== usual) {
-                        marks.push({kind: "text", cell, text: compactNumbers(numbers), corner: "bottomLeft", color: "#1f6f54"});
-                    }
+                    marks.push({kind: "text", cell, text: compactNumbers(file.definition.cells[cell]!), corner: "bottomLeft", color: "#1f6f54"});
                 }
                 if (this.tool === "solution" || this.tool === "builder") {
                     const fixed = file.definition.fixed[cell];
@@ -376,7 +370,7 @@ class Editor {
             button.textContent = String(number);
             const count = counts.get(number) ?? 0;
             button.className = this.selection.length > 0 && count === this.selection.length ? "all" : count > 0 ? "some" : "";
-            button.title = "Click sets, Shift + click adds or removes";
+            button.title = "Click sets (again: clears), Shift + click adds or removes";
             button.onclick = event => this.enterNumber(number, event.shiftKey, `pad:${this.keyCount++}`);
             pad.append(button);
         }
@@ -428,7 +422,7 @@ class Editor {
 
     private key(event: KeyboardEvent): void {
         const target = <HTMLElement>event.target;
-        if (target.matches("input, select, textarea") || (<HTMLDialogElement>$("newDialog")).open) {
+        if (target.matches("input, select, textarea") || (<HTMLDialogElement>$("newDialog")).open || this.solve.previewing) {
             return;
         }
         const ctrl = event.ctrlKey || event.metaKey;
@@ -461,18 +455,21 @@ class Editor {
             this.select([]);
             return;
         }
+        // the digits of the number row and of the number pad (also without Num Lock: never arrows)
+        const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code);
+        if (digit) {
+            event.preventDefault();
+            if (this.mode === "board" && (this.tool === "numbers" || this.tool === "givens" || this.tool === "solution")) {
+                this.typeDigit(Number(digit[1]), event.shiftKey);
+            }
+            return;
+        }
         if (event.key.startsWith("Arrow")) {
             event.preventDefault();
             this.moveCursor(event.key, event.shiftKey);
             return;
         }
         if (this.mode !== "board") {
-            return;
-        }
-        const digit = /^Digit([0-9])$/.exec(event.code);
-        if (digit && (this.tool === "numbers" || this.tool === "givens" || this.tool === "solution")) {
-            event.preventDefault();
-            this.typeDigit(Number(digit[1]), event.shiftKey);
             return;
         }
         if (event.key === "Delete" || event.key === "Backspace") {
@@ -516,7 +513,8 @@ class Editor {
         this.pending = max >= 10 && value * 10 <= max ? {value, shift, time: now, tool, selection, key} : null;
     }
 
-    // sets the number in the selected cells (shift: adds or removes it); key: see History.change
+    // sets the number in the selected cells, or clears them if it's already their only number (shift: adds or removes
+    // it); key: see History.change
     private enterNumber(value: number, shift: boolean, key: string): void {
         const tool = this.tool;
         if (tool === "cells" || tool === "builder" || this.selection.length === 0) {
@@ -524,17 +522,15 @@ class Editor {
         }
         let skipped = 0;
         this.edit(file => {
-            for (const cell of this.selection) {
-                if ( !isCell(file, cell)) {
-                    continue;
-                }
-                if (tool !== "numbers" && file.definition.cells[cell]!.indexOf(value) === -1) {
-                    skipped++;
-                    continue;
-                }
+            skipped = 0;
+            const cells = this.selection.filter(cell => isCell(file, cell));
+            const fits = cells.filter(cell => tool === "numbers" || file.definition.cells[cell]!.indexOf(value) !== -1);
+            skipped = cells.length - fits.length;
+            const already = fits.length > 0 && fits.every(cell => cellNumbers(file, tool, cell).join(",") === String(value));
+            for (const cell of fits) {
                 const numbers = cellNumbers(file, tool, cell);
                 const at = numbers.indexOf(value);
-                setCellNumbers(file, tool, cell, shift ? (at === -1 ? [...numbers, value] : numbers.filter(number => number !== value)) : [value]);
+                setCellNumbers(file, tool, cell, shift ? (at === -1 ? [...numbers, value] : numbers.filter(number => number !== value)) : already ? [] : [value]);
             }
         }, scopeOf(tool), key);
         this.setStatus(skipped > 0 ? `${value} isn't one of the numbers of ${skipped} of the cells, so they were left as they were.` : "");

@@ -30,13 +30,17 @@ type CandidatesResult = {version: number, numbers: (number[] | null)[], leftOut:
 type Job = {kind: "check" | "candidates" | "build", label: string, auto: boolean, version: number, run: () => Promise<void>};
 
 const OPTIONS_KEY = "sudokuEditorSolve";
+// what can't be used while a build's preview is shown (only keeping, discarding, building again and what the board
+// shows can, and panning and zooming the board)
+const LOCKED = ["name", "new", "open", "save", "undo", "redo", "modes", "left", "right", "resizeLeft", "resizeRight", "checkGroup", "candidatesGroup"];
 const AUTO_DELAY = 400;
 
 const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 
 export class SolveBar {
     private catalog: Catalog | null = null;
-    private options = {autoCheck: false, autoCandidates: false, solutions: 2, candidateLevels: ""};
+    // checkView: the last way of showing a check's solutions picked (null: none yet), used again when it fits
+    private options = {autoCheck: false, autoCandidates: false, solutions: 2, candidateLevels: "", checkView: <string | null>null};
     private check: CheckResult | null = null;
     private checkView = ""; // "solution": the unique solution, "differences", or a solution's index
     private candidates: CandidatesResult | null = null;
@@ -93,7 +97,7 @@ export class SolveBar {
         };
         $<HTMLSelectElement>("checkView").onchange = event => {
             this.checkView = (<HTMLSelectElement>event.target).value;
-            this.host.refresh();
+            this.setOption("checkView", this.checkView);
         };
         $("build").onclick = () => this.queueBuild(false);
         $("newTask").onclick = () => this.queueBuild(true);
@@ -106,6 +110,10 @@ export class SolveBar {
             this.host.redraw();
         };
         $("buildSettings").onclick = () => this.openSettings();
+    }
+
+    public get previewing(): boolean {
+        return this.preview !== null;
     }
 
     public setCatalog(catalog: Catalog): void {
@@ -283,8 +291,19 @@ export class SolveBar {
                 return;
             }
             this.check = {version, count: result.solutionCount, atLeast: result.atLeast, solution: result.solution, solutions: result.solutions, leftOut};
-            this.checkView = result.solutionCount > 1 && result.solutions.length > 1 ? "differences" : "";
+            this.checkView = this.chooseCheckView(this.check);
         }});
+    }
+
+    // the way of showing the solutions of a check: the one picked last if it can, otherwise where they differ
+    private chooseCheckView(check: CheckResult): string {
+        const possible = check.count === 1 ? ["", "solution"]
+            : ["", ...(check.solutions.length > 1 ? ["differences"] : []), ...check.solutions.map((_, i) => String(i))];
+        const picked = this.options.checkView;
+        if (picked !== null && possible.indexOf(picked) !== -1) {
+            return picked;
+        }
+        return check.solutions.length > 1 ? "differences" : "";
     }
 
     private queueCandidates(auto: boolean): void {
@@ -336,7 +355,6 @@ export class SolveBar {
                 return;
             }
             this.preview = {file: result.file, version, seconds, newTask};
-            this.shown = "task";
             this.host.setStatus(`Built in ${seconds.toFixed(1)} s. Keep it, build again, or discard it.`);
             this.host.redraw();
         }});
@@ -358,7 +376,6 @@ export class SolveBar {
             return;
         }
         this.preview = null;
-        this.shown = "task";
         // the clues stay as they are (with their general solves); the solution and the task come from the build
         this.host.edit(file => {
             file.solution = built.solution;
@@ -419,8 +436,12 @@ export class SolveBar {
         $("runCandidates").textContent = this.candidates !== null && !this.options.autoCandidates ? "Hide candidates" : "Candidates";
         $("candidatesText").textContent = this.candidates !== null && this.candidates.leftOut > 0 ? `(${this.candidates.leftOut} without a hint left out)` : "";
 
-        // build
+        // build; while a preview is shown, nothing else can be done
         const previewing = this.preview !== null;
+        document.body.classList.toggle("previewing", previewing);
+        for (const id of LOCKED) {
+            $(id).inert = previewing;
+        }
         $("buildIdle").hidden = previewing;
         $("buildPreview").hidden = !previewing;
         $<HTMLButtonElement>("newTask").disabled = file.solution === undefined;
