@@ -50,13 +50,29 @@ through what is there, and then to nothing (unselected):
 
 1. what is drawn at that point (a clue's line, a dot between two cells, …);
 2. the clues on the cell, the smallest first;
-3. the drawings (displays without a rule) on the cell, the largest first; the border of the grid is one of them.
+3. the drawings (displays without a rule) on the cell, the largest first; the border of the grid is one of them;
+4. the number displays on the cell, the largest first.
 
 So a right-click where there is no clue unselects, and another one selects the drawings there. Shift+right-click goes
 the other way: it reaches the smallest drawing on the cell first. Right-clicks don't change the selected cells.
 
-The selected clue's type is written above it on the board. A click on the selected clue (or group) in the list
-unselects it. Delete removes the selected clue.
+The selected clue's type is written above it on the board, in orange; a drawing or a number display is marked in
+orange-red. A click on the selected clue (or group) in the list unselects it. Delete removes the selected clue.
+
+## Number displays
+
+**Number displays** (in the list next to the search box) change how the numbers of some cells are drawn: select the
+cells, pick one and place it. Several can be on one board, each on its own cells; the cells without one show their
+numbers as usual.
+
+- **default.mapped**: each number is shown as a text of your own (a letter, a symbol, a word), typed in its
+  properties under **Shown as**, one box per number its cells can hold. An empty box shows the number itself.
+- **default**: the numbers as usual.
+- The others belong to the special boards of some generators and take their settings as **Parameters** (JSON).
+
+Two number displays on the same cells both draw there: their properties and the list (⚠) warn about it.
+**Plain numbers** (next to **Fit**, under the board) draws the board without the number displays, which is easier for
+typing and checking numbers; it changes only what the editor shows, not the puzzle (saving and exporting keep them).
 
 ## A clue's properties
 

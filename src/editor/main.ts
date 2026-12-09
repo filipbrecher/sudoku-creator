@@ -60,6 +60,7 @@ class Editor {
     private mode: Mode = "board";
     private tool: Tool = "givens";
     private selection: number[] = [];
+    private plainNumbers = false; // the board is drawn without the number displays (Plain numbers)
     private pending: {value: number, shift: boolean, time: number, tool: Tool, selection: string, key: string} | null = null;
     private keyCount = 0;
     private drawCount = 0;
@@ -187,6 +188,10 @@ class Editor {
         $("save").onclick = () => this.save();
         $("exportImage").onclick = () => this.imageExport.open(fileToDraw(this.file), this.file.name ?? "puzzle", this.solve.shownState(this.file));
         $("fit").onclick = () => this.view.fit();
+        $("plainNumbers").onclick = () => {
+            this.plainNumbers = !this.plainNumbers;
+            this.scheduleDraw();
+        };
         $("undo").onclick = () => this.history.undo();
         $("redo").onclick = () => this.history.redo();
         $<HTMLInputElement>("name").oninput = event => {
@@ -418,7 +423,13 @@ class Editor {
         const cellSize = this.view.cellSize(fitCell);
         const count = ++this.drawCount;
         try {
-            const shown = generating ? file : this.solve.shownFile(file);
+            let shown = generating ? file : this.solve.shownFile(file);
+            const plain = $("plainNumbers");
+            plain.hidden = generating || shown.definition.numberDisplays.length === 0;
+            plain.classList.toggle("on", this.plainNumbers);
+            if (this.plainNumbers && !generating) {
+                shown = {...shown, definition: {...shown.definition, numberDisplays: []}};
+            }
             const state = generating ? this.generate.shownState() : this.solve.shownState(file);
             const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state, cellSize});
             if (count !== this.drawCount) {

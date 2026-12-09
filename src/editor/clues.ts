@@ -381,6 +381,46 @@ export function addDisplay(file: PuzzleFile, display: string, region: number[]):
     return file.definition.displays.length - 1;
 }
 
+// NUMBER DISPLAYS (how the numbers of some cells are drawn)
+
+// the texts of a mapped number display: one for each number from 1 to 31 (its parameters)
+export function mappedTexts(parameters: any[] | null): string[] {
+    return Array.from({length: MAX_NUMBER}, (_, i) => parameters !== null && parameters[i] !== undefined && parameters[i] !== null ? String(parameters[i]) : String(i + 1));
+}
+
+export function addNumberDisplay(file: PuzzleFile, display: string, region: number[]): number {
+    file.definition.numberDisplays.push({display, region: [...region], parameters: display === "default.mapped" ? mappedTexts(null) : null});
+    return file.definition.numberDisplays.length - 1;
+}
+
+// another display for a number display: a mapped one gets a text for every number
+export function setNumberDisplay(file: PuzzleFile, index: number, display: string): void {
+    const entry = file.definition.numberDisplays[index];
+    if (display === "default.mapped") {
+        entry.parameters = mappedTexts(entry.display === "default.mapped" ? entry.parameters : null);
+    } else if (display === "default") {
+        entry.parameters = null;
+    }
+    entry.display = display;
+}
+
+// what a number is shown as in a mapped number display (empty: the number itself)
+export function setMappedText(file: PuzzleFile, index: number, number: number, text: string): void {
+    const entry = file.definition.numberDisplays[index];
+    const texts = mappedTexts(entry.parameters);
+    texts[number - 1] = text.trim() === "" ? String(number) : text.trim();
+    entry.parameters = texts;
+}
+
+// the other number displays that share cells with this one, and the cells they share
+export function numberOverlaps(file: PuzzleFile, index: number): {index: number, cells: number[]}[] {
+    const displays = file.definition.numberDisplays;
+    const own = new Set(displays[index].region);
+    return displays
+        .map((other, i) => ({index: i, cells: i === index ? [] : other.region.filter(id => own.has(id))}))
+        .filter(entry => entry.cells.length > 0);
+}
+
 // SOLUTION
 
 // a change of the rules makes a built solution (and the task built from it) wrong: they are removed. A change of the

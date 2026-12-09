@@ -196,6 +196,33 @@ check("sets of clues: a sudoku's rows, columns and boxes on a square", () => {
     return roundTrip(file);
 });
 
+check("number displays: a mapped one, its texts, overlaps, drawn with the other cells as usual", () => {
+    const file = copy(base);
+    const mapped = Clues.addNumberDisplay(file, "default.mapped", [0, 1]);
+    Clues.setMappedText(file, mapped, 2, "B");
+    const texts = file.definition.numberDisplays[mapped].parameters;
+    if (texts.length !== 31 || texts[0] !== "1" || texts[1] !== "B") {
+        return `texts: ${JSON.stringify(texts)}`;
+    }
+    const plain = Clues.addNumberDisplay(file, "default", [1, 5]);
+    const overlaps = Clues.numberOverlaps(file, plain);
+    if (overlaps.length !== 1 || overlaps[0].index !== mapped || overlaps[0].cells.join() !== "1") {
+        return `overlaps: ${JSON.stringify(overlaps)}`;
+    }
+    Clues.setNumberDisplay(file, plain, "default.mapped");
+    if (file.definition.numberDisplays[plain].parameters?.length !== 31) {
+        return "no texts after becoming mapped";
+    }
+    file.definition.numberDisplays.pop();
+    file.task = {numbers: file.definition.cells.map((_, id) => id === 1 ? 2 : id === 2 ? 3 : null), clues: file.definition.clues.map(() => true), hints: file.definition.clues.map(() => null)};
+    const scene = ask({type: "draw", file, state: "task", cellSize: 30}).scene;
+    const shown = (JSON.stringify(scene).match(/"text":"[^"]*"/g) ?? []).map(text => text.slice(8, -1)).join(" ");
+    if ( !/\bB\b/.test(shown) || !/\b3\b/.test(shown)) {
+        return `drawn: ${shown}`;
+    }
+    return roundTrip(file);
+});
+
 check("numbers can't repeat: the companion clue", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);

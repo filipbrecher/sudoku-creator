@@ -4,7 +4,7 @@ import { shapeProblem } from "../catalog/displays.js";
 import { Patterns, PatternName } from "../catalog/patterns.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
-import { addClues, addDisplay, addGroup, cellBefore, clueHint, describeFormat, groupRegions, hintText, letHintCellHoldAll, newClue,
+import { addClues, addDisplay, addGroup, addNumberDisplay, mappedTexts, numberOverlaps, setMappedText, setNumberDisplay, cellBefore, clueHint, describeFormat, groupRegions, hintText, letHintCellHoldAll, newClue,
     noRepeatClue, noRepeatCompanion, parseHint, regenerateGroup, removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay,
     setHintPos, setRegion, setSolve, typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
@@ -30,7 +30,12 @@ export interface ClueHost {
     refresh(): void; // the overlay and the info panels
 }
 
-type Item = {kind: "clue" | "group" | "display", index: number};
+type Item = {kind: "clue" | "group" | "display" | "number", index: number}; // number: a number display
+
+const NUMBER_DISPLAY_HELP: Record<string, string> = {
+    "default": "The numbers as usual (e.g. to draw them over another number display).",
+    "default.mapped": "Each number shown as a text of your own (a letter, a symbol, ...), set in its properties.",
+}
 
 const SHAPE_LABELS: Record<ClueShape, string> = {cell: "One cell", pair: "Two cells", quad: "2x2 squares", line: "Lines", outside: "From outside", region: "Regions"};
 
@@ -38,7 +43,7 @@ const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 
 export class ClueMode {
     private catalog: Catalog | null = null;
-    private paletteKind: "clues" | "displays" | "sets" = "clues";
+    private paletteKind: "clues" | "displays" | "sets" | "numbers" = "clues";
     private current: string | null = null; // the type (or display) to place
     private item: Item | null = null; // the selected clue, group or display
     private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
@@ -49,7 +54,7 @@ export class ClueMode {
     constructor(private readonly host: ClueHost) {
         $<HTMLInputElement>("clueSearch").oninput = () => this.renderPalette();
         $<HTMLSelectElement>("paletteKind").onchange = event => {
-            this.paletteKind = <"clues" | "displays" | "sets">(<HTMLSelectElement>event.target).value;
+            this.paletteKind = <"clues" | "displays" | "sets" | "numbers">(<HTMLSelectElement>event.target).value;
             this.current = null;
             this.renderPalette();
         };
@@ -74,7 +79,8 @@ export class ClueMode {
     // after every change of the file (an undo can take away what was selected)
     public sync(): void {
         const definition = this.file.definition;
-        const count = (kind: Item["kind"]) => kind === "clue" ? definition.clues.length : kind === "group" ? definition.groups.length : definition.displays.length;
+        const count = (kind: Item["kind"]) => kind === "clue" ? definition.clues.length : kind === "group" ? definition.groups.length
+            : kind === "display" ? definition.displays.length : definition.numberDisplays.length;
         if (this.item !== null && this.item.index >= count(this.item.kind)) {
             this.item = null;
         }
@@ -148,9 +154,10 @@ export class ClueMode {
             const type = this.catalog?.clueTypes.find(type => type.constraint === group.constraint);
             label(group.area, `${type?.label ?? group.constraint} group`);
         } else {
-            const display = definition.displays[this.item.index];
+            const number = this.item.kind === "number";
+            const display = (number ? definition.numberDisplays : definition.displays)[this.item.index];
             marks.push({kind: "clue", cells: display.region, ordered: false, drawing: true});
-            label(display.region, display.display, true);
+            label(display.region, number ? `numbers: ${display.display}` : display.display, true);
         }
         return marks;
     }
@@ -184,6 +191,7 @@ export class ClueMode {
             const first = items.length; // nothing drawn at the point and no clue: start at "nothing"
             if (cell !== null) {
                 this.displaysOn(cell).reverse().forEach(index => push({kind: "display", index}));
+                this.displaysOn(cell, true).reverse().forEach(index => push({kind: "number", index}));
             }
             items.push(null);
             const none = items.length - 1;
@@ -195,9 +203,9 @@ export class ClueMode {
         this.cycle = {...cycle, at};
     }
 
-    // the displays on the cell, the smallest first
-    private displaysOn(cell: number): number[] {
-        return this.file.definition.displays
+    // the displays (or number displays) on the cell, the smallest first
+    private displaysOn(cell: number, numbers: boolean = false): number[] {
+        return (numbers ? this.file.definition.numberDisplays : this.file.definition.displays)
             .map((display, index) => ({index, size: display.region.length, on: display.region.indexOf(cell) !== -1}))
             .filter(entry => entry.on)
             .sort((a, b) => a.size - b.size)
@@ -256,6 +264,10 @@ export class ClueMode {
                     palette.append(entry(type.name, type.label, `${type.name}\nHint: ${describeFormat(type.hint)}`));
                 }
             }
+        } else if (this.paletteKind === "numbers") {
+            for (const name of this.catalog.numberDisplays.filter(name => fits(name))) {
+                palette.append(entry(name, name, NUMBER_DISPLAY_HELP[name] ?? "How the numbers of its cells are drawn (instead of the usual way)."));
+            }
         } else if (this.paletteKind === "sets") {
             for (const set of CLUE_SETS.filter(set => fits(set.label) || fits(set.name))) {
                 palette.append(entry(set.name, set.label, set.help));
@@ -294,7 +306,7 @@ export class ClueMode {
         const type = this.currentType();
         const set = this.currentSet();
         $("currentType").textContent = this.current === null ? "Pick a clue type." : this.paletteKind === "clues" ? type?.label ?? this.current
-            : set !== null ? set.label : `Display ${this.current}`;
+            : set !== null ? set.label : this.paletteKind === "numbers" ? `Number display ${this.current}` : `Display ${this.current}`;
         // a set: its choices for the selected square
         const square = set === null ? null : squareOf(this.file, this.host.selection);
         const setOptions = set === null || square === null || "error" in square ? [] : set.options(square.size);
@@ -369,6 +381,16 @@ export class ClueMode {
             }
             return;
         }
+        if (this.paletteKind === "numbers") {
+            const name = this.current;
+            let index = -1;
+            if (this.host.edit(file => void (index = addNumberDisplay(file, name, cells)), null)) {
+                const overlaps = numberOverlaps(this.file, index);
+                this.afterPlacing({kind: "number", index}, overlaps.length === 0 ? null
+                    : `Placed, but it overlaps ${overlaps.length === 1 ? "another number display" : `${overlaps.length} other number displays`}: both draw the numbers of the shared cells.`);
+            }
+            return;
+        }
         const type = this.currentType();
         if (type === null) {
             return;
@@ -435,8 +457,8 @@ export class ClueMode {
             } else {
                 this.open.add(`type:${typeName(clue.solve)}`);
             }
-        } else if (item !== null && item.kind === "display") {
-            this.open.add("displays");
+        } else if (item !== null && (item.kind === "display" || item.kind === "number")) {
+            this.open.add(item.kind === "display" ? "displays" : "numberDisplays");
         }
         this.render();
         this.host.refresh();
@@ -467,7 +489,7 @@ export class ClueMode {
         const row = (item: Item, label: string, detail: string) => {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = "row" + (this.item?.kind === item.kind && this.item.index === item.index ? " on" : "") + (item.kind === "display" ? " drawing" : "");
+            button.className = "row" + (this.item?.kind === item.kind && this.item.index === item.index ? " on" : "") + (item.kind === "display" || item.kind === "number" ? " drawing" : "");
             const name = document.createElement("span");
             name.textContent = label;
             const more = document.createElement("span");
@@ -528,6 +550,12 @@ export class ClueMode {
             const details = part("displays", "Drawings only", definition.displays.length);
             definition.displays.forEach((display, index) => details.append(row({kind: "display", index}, display.display, this.cellsText(display.region))));
         }
+        // number displays
+        if (definition.numberDisplays.length > 0) {
+            const details = part("numberDisplays", "Number displays", definition.numberDisplays.length);
+            definition.numberDisplays.forEach((display, index) => details.append(row({kind: "number", index},
+                (numberOverlaps(this.file, index).length > 0 ? "⚠ " : "") + display.display, this.cellsText(display.region))));
+        }
         if (list.childElementCount === 0) {
             list.textContent = "No clues yet.";
         }
@@ -545,6 +573,8 @@ export class ClueMode {
             this.clueProperties(panel, this.item.index);
         } else if (this.item.kind === "group") {
             this.groupProperties(panel, this.item.index);
+        } else if (this.item.kind === "number") {
+            this.numberDisplayProperties(panel, this.item.index);
         } else {
             this.displayProperties(panel, this.item.index);
         }
@@ -745,6 +775,67 @@ export class ClueMode {
         panel.append(buttonRow(button("Delete drawing", () => this.deleteItem(), "danger")));
     }
 
+    private numberDisplayProperties(panel: HTMLElement, index: number): void {
+        const file = this.file;
+        const display = file.definition.numberDisplays[index];
+        heading(panel, "Number display");
+        panel.append(help("How the numbers of its cells are drawn, instead of the usual way. Cells without a number display show their numbers as usual."));
+        panel.append(select("Display", this.catalog!.numberDisplays.map(name => option(name, name)), display.display,
+            value => this.host.edit(file => setNumberDisplay(file, index, value), null)));
+        this.cellsField(panel, {kind: "number", index}, display.region);
+        for (const other of numberOverlaps(file, index)) {
+            const shared = other.cells;
+            panel.append(warning(`It overlaps the number display ${file.definition.numberDisplays[other.index].display} (${this.cellsText(file.definition.numberDisplays[other.index].region)}) `
+                + `on ${this.cellsText(shared)}: both draw the numbers there.`));
+        }
+        if (display.display === "default.mapped") {
+            // what each number is shown as (up to the highest number its cells hold)
+            const top = Math.max(1, ...display.region.map(id => Math.max(0, ...(file.definition.cells[id] ?? []))));
+            const table = document.createElement("div");
+            table.className = "f mapped";
+            table.append("Shown as (each number)");
+            const grid = document.createElement("div");
+            grid.className = "mapped-grid";
+            const texts = mappedTexts(display.parameters);
+            for (let number = 1; number <= top; number++) {
+                const name = document.createElement("span");
+                name.textContent = String(number);
+                const input = document.createElement("input");
+                input.type = "text";
+                input.value = texts[number - 1];
+                input.setAttribute("aria-label", `Number ${number} is shown as`);
+                input.onchange = () => this.host.edit(file => setMappedText(file, index, number, input.value), null);
+                grid.append(name, input);
+            }
+            table.append(grid);
+            panel.append(table);
+        } else if (display.parameters !== null || display.display !== "default") {
+            const field = document.createElement("label");
+            field.className = "f";
+            field.append("Parameters (JSON, as the display takes them)");
+            const input = document.createElement("input");
+            input.type = "text";
+            input.value = JSON.stringify(display.parameters);
+            input.onchange = () => {
+                let value: any;
+                try {
+                    value = JSON.parse(input.value);
+                } catch {
+                    this.host.setStatus("The parameters aren't valid JSON.", true);
+                    return;
+                }
+                if (value !== null && !Array.isArray(value)) {
+                    this.host.setStatus("The parameters must be a list (or null).", true);
+                    return;
+                }
+                this.host.edit(file => void (file.definition.numberDisplays[index].parameters = value), null);
+            };
+            field.append(input);
+            panel.append(field);
+        }
+        panel.append(buttonRow(button("Delete number display", () => this.deleteItem(), "danger")));
+    }
+
     // the cells of an item, and changing them
     private cellsField(panel: HTMLElement, item: Item, cells: number[], name: string = "Cells"): void {
         const row = document.createElement("div");
@@ -776,6 +867,8 @@ export class ClueMode {
             this.edit(file => setRegion(file, editing.index, cells), "rules");
         } else if (editing.kind === "display") {
             this.host.edit(file => void (file.definition.displays[editing.index].region = cells), null);
+        } else if (editing.kind === "number") {
+            this.host.edit(file => void (file.definition.numberDisplays[editing.index].region = cells), null);
         } else {
             const group = this.file.definition.groups[editing.index];
             const type = this.catalog!.clueTypes.find(type => type.constraint === group.constraint);
@@ -808,6 +901,8 @@ export class ClueMode {
             this.host.edit(file => removeClues(file, [item.index]), "rules");
         } else if (item.kind === "group") {
             this.host.edit(file => removeGroup(file, item.index), "rules");
+        } else if (item.kind === "number") {
+            this.host.edit(file => void file.definition.numberDisplays.splice(item.index, 1), null);
         } else {
             this.host.edit(file => void file.definition.displays.splice(item.index, 1), null);
         }
