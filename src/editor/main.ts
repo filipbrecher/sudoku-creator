@@ -277,6 +277,13 @@ class Editor {
         $("pagesTools").hidden = mode !== "pages";
         $("pagesSide").hidden = mode !== "pages";
         $("boardSide").hidden = mode === "generate" || mode === "pages";
+        // the open puzzle's name and undo belong to Board and Clues; the other modes have a title of their own
+        const puzzleMode = mode === "board" || mode === "clues";
+        for (const id of ["name", "saved", "undo", "redo"]) {
+            $(id).hidden = !puzzleMode;
+        }
+        $("modeTitle").hidden = puzzleMode;
+        $("modeTitle").textContent = mode === "generate" ? "Generate puzzles" : mode === "pages" ? "Pages and PDF" : "";
         // Pages mode shows the pages instead of the board
         const paging = mode === "pages";
         if (document.body.classList.contains("paging") !== paging) {
@@ -532,7 +539,8 @@ class Editor {
             return;
         }
         const ctrl = event.ctrlKey || event.metaKey;
-        if (ctrl && event.key.toLowerCase() === "z") {
+        const puzzleMode = this.mode === "board" || this.mode === "clues";
+        if (ctrl && puzzleMode && event.key.toLowerCase() === "z") {
             event.preventDefault();
             if (event.shiftKey) {
                 this.history.redo();
@@ -541,7 +549,7 @@ class Editor {
             }
             return;
         }
-        if (ctrl && event.key.toLowerCase() === "y") {
+        if (ctrl && puzzleMode && event.key.toLowerCase() === "y") {
             event.preventDefault();
             this.history.redo();
             return;

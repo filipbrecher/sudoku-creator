@@ -12,6 +12,7 @@
 <header>
   <input id="name" type="text" placeholder="Untitled puzzle" aria-label="Puzzle name" autocomplete="off">
   <span id="saved" class="mute"></span>
+  <h1 id="modeTitle" class="mode-title" hidden></h1>
   <span class="sp"></span>
   <button id="new" class="ghost">New</button>
   <button id="open" class="ghost">Open</button>
@@ -24,6 +25,7 @@
 <nav id="modes" role="tablist" aria-label="Mode">
   <button role="tab" data-mode="board" aria-selected="true">Board</button>
   <button role="tab" data-mode="clues" aria-selected="false">Clues</button>
+  <span class="sep" aria-hidden="true"></span>
   <button role="tab" data-mode="generate" aria-selected="false">Generate</button>
   <button role="tab" data-mode="pages" aria-selected="false">Pages</button>
   <span class="hint">Tab: next mode</span>
