@@ -22,17 +22,10 @@ export interface GenerateHost {
 
 type Result = {number: number, recipe: Recipe, label: string, seconds: number, file: PuzzleFile | null, thumbnail: string | null};
 
-// where example arguments come from: the first recipe of a generator in the example collections, otherwise in the
-// batches and tournament rounds (a file that isn't there is skipped)
-const EXAMPLES = [
-    ...["basic", "consecutive", "figural", "killer", "mashup", "nonconsecutive", "nonstandard", "normal", "palindrome", "renban",
-        "samurai", "skyscraper", "testing", "xSkyscraperVisible"].map(name => `examples/${name}`),
-    ...["all", "antiVariants", "forMisa", "fourConnected", "japaneseArrows", "regionAndLineSmall66", "small66", "smallXLoopLengths",
-        "variants"].map(name => `batches/${name}`),
-    ...["turnaj1-roundFive", "turnaj1-roundFour", "turnaj1-roundOne", "turnaj1-sprint", "turnaj1-variantRound", "turnaj2-roundFive",
-        "turnaj2-roundFour", "turnaj2-roundOne", "turnaj2-roundThree", "turnaj2-roundTwo", "turnaj3-roundFive", "turnaj3-roundFour",
-        "turnaj3-roundOne", "turnaj3-roundThree", "turnaj3-roundTwo", "turnaj4-roundTwo"].map(name => `tournaments/${name}`),
-];
+// where example arguments come from: the first recipe of a generator in the example collections
+// (data/collections/examples has one for every generator)
+const EXAMPLES = ["basic", "consecutive", "figural", "fourConnected", "killer", "mashup", "nonconsecutive", "nonstandard", "normal",
+    "palindrome", "renban", "samurai", "skyscraper", "testing", "xSkyscraperVisible"].map(name => `examples/${name}`);
 const THUMBNAIL_CELL = 14;
 
 const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
@@ -50,7 +43,6 @@ export class GenerateMode {
     constructor(private readonly host: GenerateHost, private readonly engine: EngineClient) {
         $<HTMLSelectElement>("generator").onchange = event => this.pick((<HTMLSelectElement>event.target).value, null);
         $("genExample").onclick = () => this.fillExample();
-        $("genExample").title = "The arguments of an example (from data/collections)";
         $("genFromPuzzle").onclick = () => this.fillFromRecipe(this.host.openFile.recipe ?? null);
         $("genRun").onclick = () => this.run();
         $<HTMLSelectElement>("genShown").onchange = event => {

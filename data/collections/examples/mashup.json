@@ -9,6 +9,9 @@
     {"file": "data/puzzles/mashup/differentBinary6_4.json"},
     {"file": "data/puzzles/mashup/sizes99to11.json"},
     {"file": "data/puzzles/mashup/sizes99to11n2.json"},
-    {"file": "data/puzzles/mashup/fiveConnectedSimon.json"}
+    {"file": "data/puzzles/mashup/fiveConnectedSimon.json"},
+    {"recipe": {"generator": "mashup.clump19x19", "args": []}},
+    {"recipe": {"generator": "mashup.clump25x19", "args": []}},
+    {"recipe": {"generator": "mashup.threeSideBySide6x6", "args": ["killerRepeat", "japaneseArrowDiagonal", "extraRegion", "sum.digitsRepeat", "sum.inOneCellGap", "sum"]}}
   ]
 }

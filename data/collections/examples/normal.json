@@ -9,6 +9,7 @@
     {"recipe": {"generator": "normal.irregularBySolutionCount", "args": [5, 1]}},
     {"recipe": {"generator": "normal.irregularBySolutionCount", "args": [6, 1]}},
     {"recipe": {"generator": "normal.irregularBySolutionCount", "args": [6, 1]}},
-    {"file": "data/puzzles/normal/testing.json"}
+    {"file": "data/puzzles/normal/testing.json"},
+    {"recipe": {"generator": "normal.withSetGivens", "args": [6, 63, 2, 3, false, false, [1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1]]}}
   ]
 }

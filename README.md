@@ -27,7 +27,8 @@ It prints the solutions once, then the tasks. `Main.printCollection(path, copyCo
 more copies of the tasks, or no solutions.
 
 A collection (`data/collections/`) is a list of puzzles, each a puzzle file or a recipe (a generator and its
-arguments). `data/collections/examples/` has an example of every generator, so it is a good place to start:
+arguments). `data/collections/examples/` has an example of every generator (the 25x19 clump in `mashup.json` takes a
+few minutes to generate), so it is a good place to start:
 
 ```json
 {
@@ -103,7 +104,7 @@ browser until it is saved.
   task, after asking), Build again tries again, Discard drops it. Build settings: the levels, the required levels, how
   many givens, and the tries. A long job shows its time and can be cancelled.
 - Generate mode runs a generator: pick one, fill in its arguments (the form comes from its description in
-  `src/catalog/generators.ts`; Example arguments takes them from `data/collections`, From the open puzzle from
+  `src/catalog/generators.ts`; Example arguments takes them from `data/collections/examples`, From the open puzzle from
   its recipe), and run it once or several times. Each result can be looked at on the board, opened in the editor (it
   keeps its recipe), saved, or dropped; a run that made no puzzle is reported. Results are kept until the page is left.
 - The wheel zooms around the pointer, so does Ctrl + middle button and dragging up or down; the middle button and

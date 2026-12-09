@@ -1,0 +1,8 @@
+{
+  "format": "sudoku-creator/collection",
+  "version": 1,
+  "name": "fourConnected",
+  "puzzles": [
+    {"recipe": {"generator": "fourConnected.random6666", "args": []}}
+  ]
+}
