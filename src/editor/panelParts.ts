@@ -1,4 +1,4 @@
-// Small DOM helpers for the editor's panels (fields, buttons, help and warning texts).
+// Small DOM helpers for the editor's panels (fields, buttons, help and warning texts) and downloads.
 
 export const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 
@@ -104,4 +104,13 @@ export function warning(text: string): HTMLElement {
     element.className = "warn";
     element.textContent = text;
     return element;
+}
+
+// saves a file (a download from the page)
+export function download(blob: Blob, name: string): void {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 }

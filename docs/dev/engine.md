@@ -23,9 +23,10 @@ builds, solves and generates (one job at a time, see `src/editor/solveBar.ts`).
   to a puzzle file (`clues.ts` has no DOM, so `test/editor.js` can run it); `clueList.ts` and `clueProperties.ts`:
   its list and its properties panel, which see Clues mode through a `ClueView` (`clueView.ts`); `clueSets.ts`: the
   sets of clues (rows, columns and boxes of a square, ...), made by the editor alone
-- `panelParts.ts`: small DOM helpers for the panels (fields, buttons, help texts)
+- `panelParts.ts`: small DOM helpers for the panels (fields, buttons, help texts) and downloads
 - `solveBar.ts`: Check, Candidates, Build and the job queue
-- `generateMode.ts`, `pagesMode.ts`: Generate and Pages mode
+- `generateMode.ts`, `pagesMode.ts`: Generate and Pages mode; `pageImages.ts`: the pictures of Pages mode (reading an
+  image file, and what the PDF gets of it)
 - `help.ts`: the Help panel (see [The website and the docs](site.md))
 - `imageExport.ts`: Export image (Board, Clues and Generate mode): a scene as PNG (through `CanvasScene`, with the
   PDF's Liberation Mono) or SVG, with a preview of the file it saves (zoom and move)

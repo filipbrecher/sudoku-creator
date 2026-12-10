@@ -6,6 +6,7 @@ import type { PuzzleFile } from "../storage/puzzleFile.js";
 import { EngineClient } from "./engineClient.js";
 import { whiteCellsOnly } from "./whiteCells.js";
 import type { ShownState } from "./solveBar.js";
+import { download } from "./panelParts.js";
 
 // Export image: a puzzle's task, solution, or solution with the task's clues as a PNG or SVG file. The scene is drawn
 // at a cell size in px (lines and cages keep their width in px, as on the board, so a smaller cell has relatively
@@ -270,14 +271,6 @@ async function png(scene: Scene, scale: number): Promise<[Blob, number, number]>
     const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob(blob => blob === null ? reject(new Error("The picture is too big.")) : resolve(blob), "image/png"));
     return [blob, canvas.width, canvas.height];
-}
-
-function download(blob: Blob, fileName: string): void {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = fileName;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 }
 
 function numberOf(id: string, fallback: number): number {

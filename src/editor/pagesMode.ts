@@ -6,6 +6,8 @@ import { Svg } from "../rendering/svg.js";
 import type { CollectionFile } from "../storage/collectionFile.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { EngineClient } from "./engineClient.js";
+import { ImageSource, imageData, readImage } from "./pageImages.js";
+import { download } from "./panelParts.js";
 
 // Pages mode of the editor: puzzles (and pictures) laid out on A4 pages and saved as a PDF, as the puzzle-sheets tool
 // does it (see pages/layout.ts for the layout).
@@ -24,8 +26,6 @@ export interface PagesHost {
 
 type State = Placement["state"];
 type PuzzleSource = {id: number, kind: "puzzle", name: string, file: PuzzleFile, references: Map<State, Scene>};
-type ImageSource = {id: number, kind: "image", name: string, url: string, element: HTMLImageElement, width: number, height: number,
-    jpeg: {bytes: Uint8Array, components: 1 | 3} | null, raster: number};
 type Source = PuzzleSource | ImageSource;
 
 const REFERENCE_CELL = 30; // px: the scene a puzzle's shape and its picture in the list come from
@@ -329,7 +329,7 @@ export class PagesMode {
         const failed: string[] = [];
         for (const file of images) {
             try {
-                added.push(await this.imageSource(file));
+                added.push(await readImage(file, () => this.nextId++));
             } catch (error) {
                 failed.push(file.name);
             }
@@ -409,39 +409,6 @@ export class PagesMode {
             }
         }
         return sources;
-    }
-
-    private imageSource(file: File): Promise<ImageSource> {
-        return new Promise((resolve, reject) => {
-            const url = URL.createObjectURL(file);
-            const element = new Image();
-            element.onload = async () => {
-                const width = element.naturalWidth;
-                const height = element.naturalHeight;
-                if (width === 0 || height === 0) {
-                    URL.revokeObjectURL(url);
-                    reject(new Error("empty"));
-                    return;
-                }
-                // a JPEG goes into the PDF as it is, unless it has to be rotated or is CMYK
-                let jpeg: ImageSource["jpeg"] = null;
-                if (file.type === "image/jpeg") {
-                    const bytes = new Uint8Array(await file.arrayBuffer());
-                    const info = jpegInfo(bytes);
-                    if (info !== null && info.orientation === 1 && (info.components === 1 || info.components === 3) && info.width === width && info.height === height) {
-                        jpeg = {bytes, components: <1 | 3>info.components};
-                    }
-                }
-                // vector images become pixels in the PDF, at a good size
-                const raster = file.type === "image/svg+xml" ? Math.max(1, 2400 / Math.max(width, height)) : 1;
-                resolve({id: this.nextId++, kind: "image", name: file.name || "pasted image", url, element, width, height, jpeg, raster});
-            };
-            element.onerror = () => {
-                URL.revokeObjectURL(url);
-                reject(new Error("not an image"));
-            };
-            element.src = url;
-        });
     }
 
     private placeAt(target: DropTarget | null, sources: Source[]): void {
@@ -1077,111 +1044,10 @@ export class PagesMode {
 
 // HELPERS
 
-function download(blob: Blob, name: string): void {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-}
-
 function escape(text: string): string {
     return text.replace(/[&<>"]/g, char => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[char]!));
 }
 
 function r3(value: number): number {
     return Math.round(value * 1000) / 1000;
-}
-
-// a picture for the PDF: a JPEG as it is, otherwise its pixels (grey if it has no colors, with an alpha channel if
-// it isn't opaque)
-function imageData(source: ImageSource): PdfImage {
-    if (source.jpeg !== null) {
-        return {kind: "jpeg", bytes: source.jpeg.bytes, width: source.width, height: source.height, components: source.jpeg.components};
-    }
-    const width = Math.round(source.width * source.raster);
-    const height = Math.round(source.height * source.raster);
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d")!;
-    context.drawImage(source.element, 0, 0, width, height);
-    const data = context.getImageData(0, 0, width, height).data;
-    const count = width * height;
-    let gray = true;
-    let alpha = false;
-    for (let i = 0; i < 4 * count; i += 4) {
-        if (data[i + 3] !== 255) {
-            alpha = true;
-        }
-        if (gray && data[i + 3] !== 0 && (data[i] !== data[i + 1] || data[i] !== data[i + 2])) {
-            gray = false;
-        }
-    }
-    const color = new Uint8Array(gray ? count : 3 * count);
-    for (let i = 0, j = 0; i < count; i++) {
-        if (gray) {
-            color[i] = data[4 * i];
-        } else {
-            color[j++] = data[4 * i];
-            color[j++] = data[4 * i + 1];
-            color[j++] = data[4 * i + 2];
-        }
-    }
-    let mask: Uint8Array | null = null;
-    if (alpha) {
-        mask = new Uint8Array(count);
-        for (let i = 0; i < count; i++) {
-            mask[i] = data[4 * i + 3];
-        }
-    }
-    return {kind: "pixels", width, height, gray, color, alpha: mask};
-}
-
-// a JPEG's size, color components and EXIF orientation (null: not a JPEG it can read)
-function jpegInfo(bytes: Uint8Array): {width: number, height: number, components: number, orientation: number} | null {
-    if (bytes[0] !== 0xFF || bytes[1] !== 0xD8) {
-        return null;
-    }
-    let at = 2;
-    let orientation = 1;
-    while (at + 9 < bytes.length) {
-        if (bytes[at] !== 0xFF) {
-            return null;
-        }
-        const marker = bytes[at + 1];
-        if (marker === 0xFF) {
-            at++;
-            continue;
-        }
-        if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD8)) {
-            at += 2;
-            continue;
-        }
-        const length = (bytes[at + 2] << 8) | bytes[at + 3];
-        if (marker === 0xE1 && bytes[at + 4] === 0x45 && bytes[at + 5] === 0x78 && bytes[at + 6] === 0x69 && bytes[at + 7] === 0x66) {
-            const tiff = at + 10;
-            const little = bytes[tiff] === 0x49;
-            const u16 = (o: number) => little ? bytes[o] | (bytes[o + 1] << 8) : (bytes[o] << 8) | bytes[o + 1];
-            const u32 = (o: number) => little ? (u16(o) | (u16(o + 2) << 16)) >>> 0 : ((u16(o) << 16) | u16(o + 2)) >>> 0;
-            const ifd = tiff + u32(tiff + 4);
-            if (ifd + 2 < bytes.length) {
-                const entries = u16(ifd);
-                for (let i = 0; i < entries && ifd + 14 + i * 12 < bytes.length; i++) {
-                    const entry = ifd + 2 + i * 12;
-                    if (u16(entry) === 0x0112) {
-                        orientation = u16(entry + 8);
-                    }
-                }
-            }
-        }
-        if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
-            return {height: (bytes[at + 5] << 8) | bytes[at + 6], width: (bytes[at + 7] << 8) | bytes[at + 8], components: bytes[at + 9], orientation};
-        }
-        if (marker === 0xDA) {
-            return null;
-        }
-        at += 2 + length;
-    }
-    return null;
 }
