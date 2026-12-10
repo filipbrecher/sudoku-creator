@@ -124,6 +124,9 @@ function toBinary(numbers: number[] | null): number | null {
     return numbers === null ? null : BinaryUtils.numbersToBinary32(numbers);
 }
 
+// what PuzzleFiles.build does besides building what the file doesn't have (all false unless set)
+export type BuildOptions = {newTask?: boolean, resolveRepeats?: boolean, solutionOnly?: boolean};
+
 export class PuzzleFiles {
 
     // the puzzle file of a sudoku; the solution and the task are saved if the sudoku has them
@@ -283,7 +286,7 @@ export class PuzzleFiles {
     //   solutionOnly: only a solution is built, from the definition (any solution or task of the file is left out)
     // If building doesn't succeed (within the builder tries), the sudoku has no task (with solutionOnly: no solution).
     // resolveRepeats: first switch the clues whose numbers can't repeat to their stronger solve (see Repeats)
-    public static build(file: PuzzleFile, newTask: boolean = false, resolveRepeats: boolean = false, solutionOnly: boolean = false): Sudoku {
+    public static build(file: PuzzleFile, {newTask = false, resolveRepeats = false, solutionOnly = false}: BuildOptions = {}): Sudoku {
         const sudoku = PuzzleFiles.load(solutionOnly ? {...file, solution: undefined, task: undefined} : file);
         if (resolveRepeats) {
             Repeats.resolve(sudoku);

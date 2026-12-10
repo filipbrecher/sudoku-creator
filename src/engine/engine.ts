@@ -103,7 +103,7 @@ export class Engine {
         switch (request.type) {
             case "build": {
                 const solutionOnly = request.solutionOnly ?? false;
-                const sudoku = PuzzleFiles.build(request.file, request.newTask ?? false, true, solutionOnly);
+                const sudoku = PuzzleFiles.build(request.file, {newTask: request.newTask, resolveRepeats: true, solutionOnly});
                 return {type: "build", file: PuzzleFiles.save(sudoku, request.file.recipe ?? null), built: solutionOnly ? sudoku.hasSolution : sudoku.hasTask};
             }
             case "validate": {

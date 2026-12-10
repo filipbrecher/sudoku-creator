@@ -231,9 +231,9 @@ export const cases = {
         "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task.json\")))",
         "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6-task-not-unique.json\")))",
         "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")))",
-        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), true)",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), {newTask: true})",
         // a group of clues (kropki on every two neighbors), built with their general solve resolved as the editor will
-        "PuzzleFiles.build(PuzzleFiles.read(file(\"kropki-4x4-group-definition.json\")), false, true)",
+        "PuzzleFiles.build(PuzzleFiles.read(file(\"kropki-4x4-group-definition.json\")), {resolveRepeats: true})",
         // recipes and collections (the paths in a collection are from the project's root)
         "Recipes.run({generator: \"basic\", args: [{size: 4, variants: \"kropki\", regionType: \"region\", subHeight: 2, subWidth: 2}]})",
         "Recipes.run({generator: \"nonstandard.parquet\", args: [6]})",

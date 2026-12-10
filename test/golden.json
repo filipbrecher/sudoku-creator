@@ -1343,13 +1343,13 @@
     "puzzles": 1,
     "built": 1
   },
-  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), true)": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"thermometer-6x6.json\")), {newTask: true})": {
     "hash": "2f877e31536c3a7d",
     "drawing": "31d9019e99762ffc",
     "puzzles": 1,
     "built": 1
   },
-  "PuzzleFiles.build(PuzzleFiles.read(file(\"kropki-4x4-group-definition.json\")), false, true)": {
+  "PuzzleFiles.build(PuzzleFiles.read(file(\"kropki-4x4-group-definition.json\")), {resolveRepeats: true})": {
     "hash": "2d5f4675199d089d",
     "drawing": "6c094242bfe36cc6",
     "puzzles": 1,
