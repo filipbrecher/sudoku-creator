@@ -25,10 +25,10 @@ export class SolveType {
             return SolveType.IMPOSSIBLE;
         }
 
-        if (hintValues === null) { // if hintValues is null, then binaries must be known (clue is non-default with hints saved in object)
+        if (hintValues === null) { // if hintValues is null, then binaries must be known (clue isn't a rule, hints saved in the object)
             if ( !binariesAreKnown) {
                 throw new SudokuError("Internal", "SolveType.get", "Binaries are not all known and hintValues === null, calling to solve." +
-                "By the time we call a non-default clue with a hintValues saved in the object, all binaries should be solved(solution found).");
+                "By the time we call a clue that isn't a rule with a hintValues saved in the object, all binaries should be solved(solution found).");
             }
             return SolveType.GET_HINT;
         } else if (binariesAreKnown) {

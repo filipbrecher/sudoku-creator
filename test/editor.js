@@ -65,13 +65,13 @@ check("a placed clue: general solve, first display; with a hint not part of the 
     const killer = Clues.newClue(type("killer"), [0, 1]);
     const thermometer = Clues.newClue(type("thermometer"), [0, 1]);
     const normal = Clues.newClue(type("normal"), [0, 5]);
-    if (killer.solve !== "killer.digitsRepeat" || killer.display !== "killer" || killer.default || killer.forced || !killer.hasHint) {
+    if (killer.solve !== "killer.digitsRepeat" || killer.display !== "killer" || killer.rule || killer.forced || !killer.hasHint) {
         return `killer: ${JSON.stringify(killer)}`;
     }
-    if (thermometer.solve !== "thermometer" || thermometer.display !== "thermometer" || !thermometer.default || !thermometer.forced) {
+    if (thermometer.solve !== "thermometer" || thermometer.display !== "thermometer" || !thermometer.rule || !thermometer.forced) {
         return `thermometer: ${JSON.stringify(thermometer)}`;
     }
-    return normal.default && !normal.hasHint ? true : `normal: ${JSON.stringify(normal)}`;
+    return normal.rule && !normal.hasHint ? true : `normal: ${JSON.stringify(normal)}`;
 });
 
 check("killer comes with no repeats, killerRepeat without; both are killer clues", () => {
@@ -124,15 +124,15 @@ check("hint text both ways", () => {
 check("part of the rules: the hint moves to the definition", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
-    if (Clues.setDefault(file, index, true) === null) {
+    if (Clues.setRule(file, index, true) === null) {
         return "made default without a hint";
     }
     Clues.setClueHint(file, index, [7]);
-    if (Clues.setDefault(file, index, true) !== null || JSON.stringify(file.definition.clues[index].defaultHints) !== "[7]") {
-        return "not default";
+    if (Clues.setRule(file, index, true) !== null || JSON.stringify(file.definition.clues[index].defaultHints) !== "[7]") {
+        return "not a rule";
     }
     if (Clues.setClueHint(file, index, null) === null) {
-        return "a default clue lost its hint";
+        return "a rule lost its hint";
     }
     const built = ask({type: "build", file: {...copy(file), task: undefined}});
     if ( !built.built) {
@@ -439,7 +439,7 @@ check("another solve: the hint goes when the new one has none", () => {
     Clues.setClueHint(file, index, [3]);
     Clues.setSolve(file, index, "normal", type("normal"));
     const clue = file.definition.clues[index];
-    return clue.default && !clue.hasHint && file.task.hints[index] === null ? roundTrip(file) : JSON.stringify(clue);
+    return clue.rule && !clue.hasHint && file.task.hints[index] === null ? roundTrip(file) : JSON.stringify(clue);
 });
 
 check("a custom display and removing cells under clues", () => {

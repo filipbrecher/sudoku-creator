@@ -25,7 +25,7 @@ export const CountNeighborsVariants = {
                 {
                     levels,
                     display: CountNeighbors.displayCircle,
-                    isDefault: false,
+                    isRule: false,
                     isForced: true,
                     hasHint: true,
                 }
@@ -39,7 +39,7 @@ export const CountNeighborsVariants = {
                 {
                     levels,
                     display: CountNeighbors.displayCross,
-                    isDefault: false,
+                    isRule: false,
                     isForced: true,
                     hasHint: true,
                 }

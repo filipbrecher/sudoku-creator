@@ -21,7 +21,7 @@ export const DiagonalVariants = {
                 solve: Normal.solve,
                 levels,
                 display: Display.line.diagonal.display,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
             return emptyClueRegions(sudoku, noGivens, regions);

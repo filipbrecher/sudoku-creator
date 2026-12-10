@@ -51,7 +51,7 @@ function arrowVariant(name: keyof typeof constraints): InsideVariant["add"] {
                     {
                         levels,
                         display: constraint.display,
-                        isDefault: true,
+                        isRule: true,
                         isForced: true,
                         hasHint: true,
                         hintPos: sumPos,

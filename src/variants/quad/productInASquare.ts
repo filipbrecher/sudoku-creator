@@ -50,7 +50,7 @@ export const ProductInASquareVariants = {
                     {
                         levels,
                         display: ProductInASquare.display,
-                        isDefault: false,
+                        isRule: false,
                         isForced: true,
                         hasHint: true,
                     }
@@ -64,7 +64,7 @@ export const ProductInASquareVariants = {
                     {
                         levels,
                         display: ProductInASquare.display,
-                        isDefault: true,
+                        isRule: true,
                         isForced: true,
                         hasHint: true,
                         defaultHintValues: [1],

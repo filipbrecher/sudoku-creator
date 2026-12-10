@@ -25,7 +25,7 @@ export const XSkyscraperVisiblePuzzles = {
             solve: Normal.solve,
             levels: {normal: "triples"},
             display: Display.line.diagonal.display,
-            isDefault: true,
+            isRule: true,
             isForced: true,
         });
 
@@ -35,7 +35,7 @@ export const XSkyscraperVisiblePuzzles = {
         sudoku.addClues(xSkyscraperRegions, {
             solve: XSkyscraperVisible.solve,
             display: XSkyscraperVisible.display,
-            isDefault: false,
+            isRule: false,
             isForced: true,
             hasHint: true,
         });
@@ -51,7 +51,7 @@ export const XSkyscraperVisiblePuzzles = {
             solve: Normal.solve,
             levels: {normal: "triples"},
             display: Normal.display,
-            isDefault: true,
+            isRule: true,
             isForced: true,
         });
 
@@ -79,7 +79,7 @@ export const XSkyscraperVisiblePuzzles = {
             solve: Normal.solve,
             levels: {normal: "triples"},
             display: Normal.display,
-            isDefault: true,
+            isRule: true,
             isForced: true,
         });
 

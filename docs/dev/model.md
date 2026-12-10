@@ -65,22 +65,22 @@ A `Clue` (`src/model/clue.ts`) is one rule placed on the grid. Its fields come f
 | `solveFunction`      | the constraint's solve (`Sum.solve`, `Normal.solve`, …): the rule                                |
 | `displayFunction`    | how it is drawn (`Display.none` draws nothing)                                                   |
 | `levels`             | its own strategy levels (the sudoku's levels win, axis by axis)                                  |
-| `isDefault`          | part of the rules: present in every State, from the empty one on                                 |
+| `isRule`             | part of the rules: present in every State, from the empty one on (in a file: `rule`)              |
 | `isForced`           | must stay in the task (building never removes it)                                                |
-| `hasHint`            | whether it says something (a sum, a dot); a clue without a hint must be default (a row, anti-knight) |
+| `hasHint`            | whether it says something (a sum, a dot); a clue without a hint must be a rule (a row, anti-knight) |
 | `hintPos`            | if set, its hint is kept in that cell of the board (see Hint)                                    |
-| `defaultHintValues`  | a default clue's fixed hint values: the solution must fit one of them                            |
+| `defaultHintValues`  | a rule's fixed hint values: the solution must fit one of them (only a rule with a hint and no hint cell; in a file: `defaultHints`) |
 | `removePriority`     | the order building tries to remove clues in (2 unless set; lowest first, `-1` last)              |
 | `group`              | the group that made it, if any                                                                   |
 
 So there are three kinds of clue:
 
-- **Rules without a hint** (default, no hint): rows, columns, boxes (`normal`), anti-knight (`anti` on every knight's
+- **Rules without a hint** (a rule, no hint): rows, columns, boxes (`normal`), anti-knight (`anti` on every knight's
   move). Always there, never drawn with a value.
-- **Rules with a fixed hint** (default, with `defaultHintValues`, or a hint cell preset in `fullBinaries`): "these
+- **Rules with a fixed hint** (a rule, with `defaultHintValues`, or a hint cell preset in `fullBinaries`): "these
   two cells sum to 10", or "sum to 5 or 10" with two values. The solution must fit one of the values; building
   doesn't remove them.
-- **Clues of the task** (not default): killer cages, arrows, outside sums. They are not in the solution's rules; the
+- **Clues of the task** (not rules): killer cages, arrows, outside sums. They are not in the solution's rules; the
   builder works out their hints from the solution and then removes the ones the task doesn't need (unless forced).
 
 ## Hint
@@ -102,9 +102,9 @@ numbers) is the constraint's `hint` (`src/constraints/hintFormat.ts`), which the
 | moment                                      | what the Sudoku has                                                                                       |
 |---------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | made in code or read from a definition      | the definition; empty States; `hasSolution` and `hasTask` false                                          |
-| `Builder.solution.getEmptyState`            | a State with every cell at its `fullBinaries` ∩ `defaults.solution`, only the default clues present      |
-| a solution is built                         | `solution`: every cell one number, default clues' hints decided; `hasSolution`                           |
-| the task's start (`Builder.task.setState`)  | every non-default clue added to a copy of the solution, its hint worked out from the solution's numbers  |
+| `Builder.solution.getEmptyState`            | a State with every cell at its `fullBinaries` ∩ `defaults.solution`, only the rules present      |
+| a solution is built                         | `solution`: every cell one number, the rules' hints decided; `hasSolution`                           |
+| the task's start (`Builder.task.setState`)  | every clue that isn't a rule added to a copy of the solution, its hint worked out from the solution's numbers  |
 | a task is built                             | `task` with numbers and clues removed, `solutionWithTaskClues`; `hasTask`                                |
 | read from a file with a task but no solution | the hand-made task; its only solution is found (`PuzzleFiles.build`), or it fails                       |
 
@@ -180,8 +180,8 @@ again, with a new solution after `builderTries.taskPerSolution` failed tries; it
 
 **The solution** (`Builder.solution.tryToCreate`):
 
-1. Start from the empty state: `fullBinaries` ∩ `defaults.solution`, default clues present with their
-   `defaultHintValues`, and so are the clues whose hint is in a cell (`hintPos`), default or not: the solution
+1. Start from the empty state: `fullBinaries` ∩ `defaults.solution`, the rules present with their
+   `defaultHintValues`, and so are the clues whose hint is in a cell (`hintPos`), rules or not: the solution
    gives that cell a number, which must then be the clue's hint (the task can still leave such a clue out).
 2. Give up at once if the rules have no solution at all (solving with singles finds a contradiction).
 3. Solve; then, while some cell isn't solved, give the cell with the fewest numbers one of them at random and solve
@@ -189,7 +189,7 @@ again, with a new solution after `builderTries.taskPerSolution` failed tries; it
 
 **The task** (`Builder.task.tryToCreate`):
 
-1. `setState`: copy the solution, add every non-default clue, and solve once: each works out its hint from the
+1. `setState`: copy the solution, add every clue that isn't a rule, and solve once: each works out its hint from the
    solution (`GET_HINT`). A clue with no possible hint for this solution (first seen even, in a row without an even
    number) is left out. That is `solutionWithTaskClues`. Then the cells the task must not show (`defaults.task`
    0) are emptied.

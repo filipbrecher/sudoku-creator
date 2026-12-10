@@ -32,7 +32,7 @@ export class Repeats {
     public static forbiddingClues(sudoku: Sudoku): number[][] {
         const byCell: number[][] = sudoku.board.fullBinaries.map(() => []);
         sudoku.clues.forEach((clue, i) => {
-            if ( !clue.isDefault && !clue.isForced) {
+            if ( !clue.isRule && !clue.isForced) {
                 return;
             }
             const constraint = Repeats.solveOf(clue.solveFunction)?.constraint;

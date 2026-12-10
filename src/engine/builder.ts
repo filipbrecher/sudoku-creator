@@ -46,7 +46,7 @@ export class Builder {
             // must already be the clue's hint; the task can still leave the clue out)
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let clue = sudoku.clues[i];
-                if (clue.isDefault || clue.hintIsSavedInBoard) {
+                if (clue.isRule || clue.hintIsSavedInBoard) {
                     state.cluesArePresent[i] = true;
                     if (clue.hasHint) {
                         state.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
@@ -89,22 +89,22 @@ export class Builder {
             sudoku.task = sudoku.solution.deepcopy();
 
             // SET CLUES - must be before setBoard because it solves the sudoku for hints
-            // add all non-default clues
+            // add every clue that isn't a rule
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let clue = sudoku.clues[i];
-                if ( !clue.isDefault) {
+                if ( !clue.isRule) {
                     sudoku.task.cluesArePresent[i] = true;
                     if (clue.hasHint) {
                         sudoku.task.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
                     }
                 }
             }
-            // solve ALL clues (and calculate their hintValues) - non-default ones could have multiple default hintValues
+            // solve ALL clues (and calculate their hintValues from the solution)
             Solver.solveOnce(sudoku.task, {normal: "singles"});
             // leave out clues that have no hint for this solution (e.g. firstSeenEven in a row without an even digit)
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let hint = sudoku.task.hints[i];
-                if ( !sudoku.clues[i].isDefault && hint !== null && !hint.isSavedInBoard && hint.getHintValues(sudoku.task.board, null)?.length === 0) {
+                if ( !sudoku.clues[i].isRule && hint !== null && !hint.isSavedInBoard && hint.getHintValues(sudoku.task.board, null)?.length === 0) {
                     sudoku.task.cluesArePresent[i] = false;
                     sudoku.task.hints[i] = null;
                 }
@@ -252,13 +252,13 @@ export class Builder {
 
         // return [binsToRemove, cluesToRemove]
         getToRemoveByPriority(sudoku: Sudoku, optBinaries: number[], optClues: number[], priority: number): [number[], number[]] { // [bins, clues]
-            let priorityIsDefault = priority < 0;
+            let priorityIsRule = priority < 0;
 
             let binsToRemove: number[] = [];
             let boardPriorities = sudoku.board.removePriority;
             for (let i = 0; i < optBinaries.length; i++) {
                 let index = optBinaries[i];
-                if (priorityIsDefault) {
+                if (priorityIsRule) {
                     if (boardPriorities[index] < 0) {
                         binsToRemove.push(index);
                     }
@@ -272,7 +272,7 @@ export class Builder {
             let cluesToRemove: number[] = [];
             for (let i = 0; i < optClues.length; i++) {
                 let index = optClues[i];
-                if (priorityIsDefault) {
+                if (priorityIsRule) {
                     if (sudoku.clues[index].removePriority < 0) {
                         cluesToRemove.push(index);
                     }

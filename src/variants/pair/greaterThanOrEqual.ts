@@ -16,7 +16,7 @@ export const GreaterThanOrEqualVariants = {
                 solve: GreaterThanOrEqual.solve,
                 levels,
                 display: GreaterThanOrEqual.display,
-                isDefault: false,
+                isRule: false,
                 isForced: false,
                 hasHint: true,
                 removePriority,

@@ -37,7 +37,7 @@ export function nonconsecutiveSpiral(size: number): Sudoku {
         sudoku.addClues(regions, {
             solve: Normal.solve,
             levels: {normal: "triples"},
-            isDefault: true,
+            isRule: true,
             isForced: true,
         }, {display: displays});
     }
@@ -46,7 +46,7 @@ export function nonconsecutiveSpiral(size: number): Sudoku {
     for (let i = 0; i < spiral.length - 1; i++) {
         sudoku.addClue([spiral[i], spiral[i + 1]], {
             solve: Nonconsecutive.solve,
-            isDefault: true,
+            isRule: true,
             isForced: true,
         });
     }

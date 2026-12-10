@@ -78,9 +78,9 @@ function report(ok, message) {
         sudoku.updateBoardPreset("fullBinary", all, (1 << numbers) - 1);
         if (normalClues) {
             const regions = [...Shapes.getRowsForAreaByDirection(all, 4), ...Shapes.getColumnsForAreaByDirection(all, 4), ...Shapes.getRegionsForRectangle(all, 2, 2)];
-            sudoku.addClues(regions, {solve: ConstraintNames.normal.solve, isDefault: true, isForced: true});
+            sudoku.addClues(regions, {solve: ConstraintNames.normal.solve, isRule: true, isForced: true});
         }
-        sudoku.addClues(cages, {solve: ConstraintNames.killer.solveDigitsRepeat, isDefault: false, isForced: true, hasHint: true, ...cageOptions});
+        sudoku.addClues(cages, {solve: ConstraintNames.killer.solveDigitsRepeat, isRule: false, isForced: true, hasHint: true, ...cageOptions});
         const changed = Repeats.resolve(sudoku);
         return {changed, plain: sudoku.clues.slice(-cages.length).map(clue => clue.solveFunction === ConstraintNames.killer.solve)};
     }
@@ -95,14 +95,14 @@ function report(ok, message) {
     {
         const sudoku = new Sudoku(1, 2);
         sudoku.updateBoardPreset("fullBinary", [0, 1], 0b1111);
-        sudoku.addClue([0, 1], {solve: ConstraintNames.kropki.solveDigitsRepeat, isDefault: true, isForced: true, hasHint: true, defaultHintValues: [1]});
-        sudoku.addClue([0, 1], {solve: ConstraintNames.killer.solveDigitsRepeat, isDefault: false, isForced: true, hasHint: true});
+        sudoku.addClue([0, 1], {solve: ConstraintNames.kropki.solveDigitsRepeat, isRule: true, isForced: true, hasHint: true, defaultHintValues: [1]});
+        sudoku.addClue([0, 1], {solve: ConstraintNames.killer.solveDigitsRepeat, isRule: false, isForced: true, hasHint: true});
         Repeats.resolve(sudoku);
         report(sudoku.clues[0].solveFunction === ConstraintNames.kropki.solve && sudoku.clues[1].solveFunction === ConstraintNames.killer.solve,
             "resolve: a white kropki dot with a given hint makes its cells (and a cage over them) unable to repeat");
         const unknown = new Sudoku(1, 2);
         unknown.updateBoardPreset("fullBinary", [0, 1], 0b1111);
-        unknown.addClue([0, 1], {solve: ConstraintNames.kropki.solveDigitsRepeat, isDefault: false, isForced: true, hasHint: true});
+        unknown.addClue([0, 1], {solve: ConstraintNames.kropki.solveDigitsRepeat, isRule: false, isForced: true, hasHint: true});
         Repeats.resolve(unknown);
         report(unknown.clues[0].solveFunction === ConstraintNames.kropki.solveDigitsRepeat, "resolve: a kropki dot whose hint isn't known yet forbids nothing");
     }

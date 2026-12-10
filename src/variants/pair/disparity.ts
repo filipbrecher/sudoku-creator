@@ -58,7 +58,7 @@ export const DisparityVariants = {
             sudoku.addClues(regions, {
                 solve: Disparity.solve,
                 levels,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
             sudoku.updateBuilderTries(200, 1, 200);

@@ -44,7 +44,7 @@ export function splitSquares(size: 4 | 6): Sudoku {
             sudoku.addClues(rows.concat(cols, regions), {
                 solve: Normal.solve,
                 display: Display.none,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
 
@@ -99,7 +99,7 @@ export function splitSquares(size: 4 | 6): Sudoku {
             sudoku.addClues(rows.concat(cols, regions), {
                 solve: Normal.solve,
                 display: Display.none,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
 
@@ -196,7 +196,7 @@ export function splitSquaresEverywhere(size: 4 | 6): Sudoku {
     sudoku.addClues(rows.concat(cols, regions), {
         solve: Normal.solve,
         display: Display.none,
-        isDefault: true,
+        isRule: true,
         isForced: true,
     });
 

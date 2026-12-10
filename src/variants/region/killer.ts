@@ -32,7 +32,7 @@ function killerVariant(name: "killer" | "killerRepeat"): InsideVariant["add"] {
                     {
                         levels,
                         display: Killer.display,
-                        isDefault: false,
+                        isRule: false,
                         isForced: true,
                         hasHint: true,
                     }
@@ -89,7 +89,7 @@ export const KillerVariants = {
                 {
                     levels,
                     display: Display.line.littleKiller.display,
-                    isDefault: false,
+                    isRule: false,
                     isForced: areForced,
                     hasHint: true,
                     removePriority,
@@ -106,7 +106,7 @@ export const KillerVariants = {
                 solve: Killer.solve,
                 levels,
                 display: Display.line.littleKiller.display,
-                isDefault: true,
+                isRule: true,
                 isForced: areForced,
                 hasHint: true,
                 removePriority,

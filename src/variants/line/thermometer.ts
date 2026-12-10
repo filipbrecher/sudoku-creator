@@ -38,7 +38,7 @@ function thermometerVariant(name: keyof typeof constraints): InsideVariant["add"
                     solve: constraint.solve,
                     levels,
                     display: constraint.display,
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);

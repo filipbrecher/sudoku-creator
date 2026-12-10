@@ -40,7 +40,7 @@ export const ConsecutivePuzzles = {
                 Consecutive.solveDigitsRepeat,
                 pairs,
                 {
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                     hasHint: true,
                     defaultHintValues: [1],
@@ -89,7 +89,7 @@ export const ConsecutivePuzzles = {
                 Consecutive.solveDigitsRepeat,
                 pairs,
                 {
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                     hasHint: true,
                     defaultHintValues: [1],

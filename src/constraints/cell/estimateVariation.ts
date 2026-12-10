@@ -56,7 +56,7 @@ export const EstimateVariation = {
             }
             switch (solveType) {
                 case (SolveType.GET_HINT):
-                    throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "Can't use lowerUpperEstimateVariation with non-default clues");
+                    throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "Can't use lowerUpperEstimateVariation with clues that aren't rules");
                 case (SolveType.VERIFY):
                     if (hintValues!.length > 1) {
                         throw new SudokuError("InvalidArgument", "EstimateVariation.logic.solve", "hintValues.length must not be greater than 1 for lowerUpperEstimateVariation");

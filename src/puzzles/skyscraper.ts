@@ -28,7 +28,7 @@ export const SkyscraperPuzzles = {
         sudoku.addClues(skyscraperRegions, {
             solve: Skyscraper.solveDigitsRepeat,
             display: Skyscraper.displayForRecursion,
-            isDefault: true,
+            isRule: true,
             isForced: true,
             hasHint: true,
         }, {hintPos: [0, 0, 7, 7, 63, 63, 56, 56]});
@@ -44,7 +44,7 @@ export const SkyscraperPuzzles = {
                 sudoku.addClues(renbanRegions, {
                     solve: Renban.solve,
                     display: Renban.displayGreyBackground,
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                 });
                 Builder.build(sudoku);

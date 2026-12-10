@@ -22,7 +22,7 @@ function squarePrimeVariant(name: keyof typeof constraints): InsideVariant["add"
             solve,
             levels,
             display: SquarePrime.display,
-            isDefault: false,
+            isRule: false,
             isForced: true,
             hasHint: true,
         });

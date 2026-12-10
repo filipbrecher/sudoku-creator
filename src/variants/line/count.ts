@@ -47,7 +47,7 @@ function countVariant(name: keyof typeof constraints): InsideVariant["add"] {
                         {
                             levels,
                             display: CountDifferentOnes.display,
-                            isDefault: true,
+                            isRule: true,
                             isForced: true,
                             hasHint: true,
                             hintPos: sumPos,
@@ -58,7 +58,7 @@ function countVariant(name: keyof typeof constraints): InsideVariant["add"] {
                         solve: constraint.solve,
                         levels,
                         display: CountTheParityOnes.display,
-                        isDefault: true,
+                        isRule: true,
                         isForced: true,
                         hasHint: true,
                         hintPos: sumPos,

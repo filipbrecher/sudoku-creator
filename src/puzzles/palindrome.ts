@@ -26,7 +26,7 @@ export const PalindromePuzzles = {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,
                     display: Palindrome.displayNumbered,
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
@@ -58,7 +58,7 @@ export const PalindromePuzzles = {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,
                     display: Palindrome.displayNumbered,
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
@@ -90,7 +90,7 @@ export const PalindromePuzzles = {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,
                     display: Palindrome.displayNumbered,
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
@@ -121,7 +121,7 @@ export const PalindromePuzzles = {
                 sudoku.addClue(palindromeLine, {
                     solve: Palindrome.solve,
                     display: Palindrome.displayNumbered,
-                    isDefault: true,
+                    isRule: true,
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);

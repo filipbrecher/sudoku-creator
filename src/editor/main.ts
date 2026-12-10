@@ -1,4 +1,5 @@
 import { Svg } from "../rendering/svg.js";
+import { PUZZLE_VERSION } from "../storage/puzzleDefaults.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import { Board, OverlayMark } from "./board.js";
 import { ClueMode } from "./clueMode.js";
@@ -1075,7 +1076,16 @@ async function open(): Promise<Editor> {
     }
     const engine = new EngineClient();
     if (draft !== null && draft.file && draft.file.definition) {
-        return new Editor(engine, draft.file, draft.saved);
+        // (a draft of an older file version is read again, which brings it up to date)
+        let file = draft.file;
+        if (file.version !== PUZZLE_VERSION) {
+            try {
+                file = (await engine.ask({type: "read", text: JSON.stringify(file)})).file;
+            } catch (error) {
+                file = emptyFile(9, 9, 9);
+            }
+        }
+        return new Editor(engine, file, draft.saved);
     }
     let file: PuzzleFile;
     try {

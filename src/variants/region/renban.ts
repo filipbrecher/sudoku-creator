@@ -31,7 +31,7 @@ export const RenbanVariants = {
                         solve: Renban.solve,
                         levels,
                         display: Renban.displayGreyBackground,
-                        isDefault: true,
+                        isRule: true,
                         isForced: true,
                     });
                     Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);

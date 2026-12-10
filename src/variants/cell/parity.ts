@@ -30,7 +30,7 @@ function parityVariant(name: keyof typeof constraints): InsideVariant["add"] {
                 solve,
                 levels,
                 display: constraint.display,
-                isDefault: false,
+                isRule: false,
                 isForced: name === "evenOrOdd",
                 hasHint: true,
                 removePriority,

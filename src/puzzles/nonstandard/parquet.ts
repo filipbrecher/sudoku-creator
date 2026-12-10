@@ -56,7 +56,7 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             sudoku.addClues(rows.concat(columns, regions), {
                 solve: Normal.solve,
                 display: Display.none,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
 
@@ -141,7 +141,7 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             sudoku.addClues(rows.concat(columns, regions), {
                 solve: Normal.solve,
                 display: Display.none,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
 
@@ -253,7 +253,7 @@ export function parquet(size: 4 | 6 | 9, hintsInBig: boolean = false): Sudoku {
             sudoku.addClues(rows.concat(columns, regions, bigGridlines), {
                 solve: Normal.solve,
                 display: Display.none,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
 
@@ -370,7 +370,7 @@ export function parquetOther66(hintsInBig: boolean = false): Sudoku {
     sudoku.addClues(rows.concat(columns, regions), {
         solve: Normal.solve,
         display: Display.none,
-        isDefault: true,
+        isRule: true,
         isForced: true,
     });
 

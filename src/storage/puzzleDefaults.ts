@@ -1,5 +1,9 @@
 import { SudokuError } from "../errors.js";
 
+export const PUZZLE_FORMAT = "sudoku-creator/puzzle";
+// 2: a clue's "default" is called "rule" (files of version 1 are read as version 2)
+export const PUZZLE_VERSION = 2;
+
 // The values of the fields a puzzle file can leave out (see PuzzleFiles.write and PuzzleFiles.read). A file of
 // version v uses the defaults of the highest version listed here that isn't above v, so a new file version only
 // needs an entry when one of its defaults changes. Never change an existing entry: files of that version would
@@ -34,6 +38,43 @@ export const PuzzleDefaults: {[version: number]: {[field: string]: unknown}} = {
             display: "none",
             levels: {},
             default: false,
+            forced: false,
+            hasHint: false,
+            hintPos: null,
+            defaultHints: null,
+            removePriority: 2,
+            group: null,
+        },
+        display: {
+            parameters: null,
+        },
+    },
+    2: {
+        file: {
+            name: null,
+        },
+        definition: {
+            fixed: null,
+            taskCells: null,
+            removePriority: 1,
+            groups: [],
+            displays: [],
+            numberDisplays: [],
+            render: {scope: null},
+            build: {
+                levels: {},
+                require: [],
+                givens: {
+                    numbers: {min: null, max: null},
+                    clues: {min: null, max: null},
+                },
+                tries: {solution: 200, taskPerSolution: 10, task: 500},
+            },
+        },
+        clue: {
+            display: "none",
+            levels: {},
+            rule: false,
             forced: false,
             hasHint: false,
             hintPos: null,

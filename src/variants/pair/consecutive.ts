@@ -24,7 +24,7 @@ function consecutiveVariant(name: "consecutive" | "greaterThanConsecutive"): Ins
             solve,
             levels,
             display,
-            isDefault: false,
+            isRule: false,
             isForced: true,
             hasHint: true,
         });
@@ -45,7 +45,7 @@ export const ConsecutiveVariants = {
             sudoku.addClues(regions, {
                 solve,
                 levels,
-                isDefault: true,
+                isRule: true,
                 isForced: true,
             });
             return emptyClueRegions(sudoku, noGivens, regions);

@@ -32,11 +32,11 @@ export type ClueOptions = {
     solve: ClueSolve;
     levels?: Levels | null; // strategy levels of this clue (see engine/levels.ts); the sudoku's levels win
     display?: ClueDisplay | null; // default: Display.none
-    isDefault: boolean; // if the solution depends on it, then it needs to be applied to the State for creating solution
+    isRule: boolean; // if the solution depends on it, then it needs to be applied to the State for creating solution
     isForced: boolean; // task must include this clue
     hasHint?: boolean; // default: false
     hintPos?: number | null; // whether we save hintValues in Hint or on the board
-    defaultHintValues?: HintValues; // this MUST BE SET if isDefault === true && hasHint && hintPos === null
+    defaultHintValues?: HintValues; // this MUST BE SET if isRule === true && hasHint && hintPos === null
     removePriority?: number | null; // 2 by default, -1 means it will be removed last
     group?: number | null; // the index of the group (Sudoku.groups) the clue was made by, if any
 };

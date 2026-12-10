@@ -52,7 +52,7 @@ function sequenceVariant(name: keyof typeof constraints): InsideVariant["add"] {
                     {
                         levels,
                         display: Display.line.sequence.display,
-                        isDefault: true,
+                        isRule: true,
                         isForced: true,
                     }
                 );
@@ -118,7 +118,7 @@ export const SequenceVariants = {
                     pairs,
                     {
                         levels,
-                        isDefault: true,
+                        isRule: true,
                         isForced: true,
                         hasHint: true,
                         defaultHintValues: [1],

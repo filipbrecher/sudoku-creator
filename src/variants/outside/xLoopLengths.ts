@@ -17,7 +17,7 @@ export const XLoopLengthsVariants = {
                 solve: XLoopLengths.solve,
                 levels,
                 display: XLoopLengths.display,
-                isDefault: hasHintPos,
+                isRule: hasHintPos,
                 isForced: areForced,
                 hasHint: true,
             }, {hintPos});
