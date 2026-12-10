@@ -102,6 +102,8 @@ export class SolveBar {
         };
         $("build").onclick = () => this.queueBuild(false);
         $("newTask").onclick = () => this.queueBuild(true);
+        $("removeTask").onclick = () => this.remove(false);
+        $("removeSolution").onclick = () => this.remove(true);
         $("cancelJob").onclick = () => this.cancel();
         $("keep").onclick = () => this.keep();
         $("buildAgain").onclick = () => this.queueBuild(this.preview?.newTask ?? false);
@@ -400,6 +402,24 @@ export class SolveBar {
         this.host.redraw();
     }
 
+    // removes the task, or the solution with its task (a hand-made task only after asking: its givens and hints go)
+    private remove(solution: boolean): void {
+        const file = this.host.file;
+        if (file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task)
+            && !confirm("This removes the hand-made task: its givens and hints. Go on?")) {
+            return;
+        }
+        this.host.edit(file => {
+            file.task = undefined;
+            if (solution) {
+                file.solution = undefined;
+            }
+        }, null);
+        this.host.setStatus(solution ? "Removed the solution and its task." : file.solution !== undefined
+            ? "Removed the task: New task builds another for the solution." : "Removed the hand-made task.");
+        this.host.redraw();
+    }
+
     private discard(): void {
         this.preview = null;
         this.host.setStatus("");
@@ -460,6 +480,8 @@ export class SolveBar {
         $("buildIdle").hidden = previewing;
         $("buildPreview").hidden = !previewing;
         $<HTMLButtonElement>("newTask").disabled = file.solution === undefined;
+        $("removeTask").hidden = file.task === undefined || taskIsEmpty(file.task) && file.solution === undefined;
+        $("removeSolution").hidden = file.solution === undefined;
         const shown = $<HTMLSelectElement>("shown");
         shown.hidden = this.shownFile(file).solution === undefined;
         shown.value = this.shownState(file);

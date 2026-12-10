@@ -14,6 +14,22 @@ hand-made task). It searches, so it finds every solution, however hard. One solu
 - Clues whose hint isn't known yet (no hint typed) can't be checked with, so Check leaves them out; the result says
   how many.
 
+What Check uses, exactly:
+
+- **the cells and the numbers each can hold** (the Numbers tool);
+- **the givens** of the task (one number, or "one of these");
+- **the clues in the task**: every clue that is part of the rules (it always has its hint), and every other clue the
+  task has (a built task may have removed some; a hand-made task has all of them), with its hint: one value, or
+  several meaning "one of these". A hint in a hint cell counts as known once that cell has a number in the task. A
+  clue without a hint at all (a normal region, a thermometer, …) is always used.
+- Before solving, the clues whose numbers can't repeat get their stronger rule (as in building), which changes
+  nothing about the result, only the speed.
+
+What it doesn't use: **forced** (it only tells building not to remove a clue), the clues' **levels** and the puzzle's
+levels (Check guesses as much as it needs to), the numbers the solution must have and the Builder tool's
+must-be-given and remove settings (they are for building), a built solution (Check doesn't compare with it), and the
+drawings and number displays.
+
 ## Candidates
 
 **Candidates** solves the task without guessing, at the puzzle's levels or at the levels you pick (see
@@ -38,6 +54,10 @@ So the task it makes can always be solved without guessing, with the strategies 
 The result is a preview: nothing else can be done until it is kept or discarded (the board can still be zoomed and
 moved). **Keep** puts its solution and task into the puzzle (replacing a hand-made task, after asking), **Build
 again** tries again, **Discard** drops it. **New task** builds another task for the kept solution.
+
+**Remove task** removes the task (its givens and hints) and keeps the solution, so **New task** can build another;
+**Remove solution** removes the solution and its task, so the puzzle is only its definition again. Removing a
+hand-made task (one without a solution) asks first; Undo brings any of them back.
 
 A built puzzle can show its task, its solution, or the solution with the task's clues (the choice at the end of the
 bar).
