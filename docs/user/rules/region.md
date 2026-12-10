@@ -57,6 +57,16 @@ is how many of its neighbours hold a mine. Hint 0: it isn't.
 No number repeats in its cells: the rows, columns and boxes of a sudoku are normal regions, and so is an irregular
 region or a diagonal. No hint.
 
+What exactly that means depends on how many numbers its cells can hold, all of them together (every number some cell
+of it can hold), compared with how many cells it has:
+
+- **As many numbers as cells** (a row of a 9×9 sudoku with 1 to 9): every number is there exactly once.
+- **More numbers than cells** (a killer cage, or a short diagonal, with 1 to 9): no number repeats, and some numbers
+  aren't there.
+- **Fewer numbers than cells** (a row of 6 cells that can only hold 1 to 4): the numbers can't all be different, so
+  the rule becomes "every number is there at least once": 1 to 4 are all there, and the two cells left over repeat
+  some of them.
+
 ## renban
 
 The numbers in it don't repeat and, sorted, make a run of consecutive numbers (like 4 2 5 3, which is 2 3 4 5). No
