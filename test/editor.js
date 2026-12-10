@@ -274,6 +274,20 @@ check("warnings: a rule's number of cells, a drawing that doesn't fit, a hint dr
     return Clues.clueProblems(catalog, file, good).length === 0 ? true : "a fine kropki warned about";
 });
 
+check("warnings: an arrow drawn from its hint cell, without one or with one of its own cells", () => {
+    const file = copy(base); // 4x4
+    const arrow = Clues.addClues(file, [Clues.newClue(type("sumArrow"), [0, 1, 2])]);
+    if ( !/without a hint cell/.test(Clues.clueProblems(catalog, file, arrow).join(" "))) {
+        return `no hint cell: ${JSON.stringify(Clues.clueProblems(catalog, file, arrow))}`;
+    }
+    Clues.setHintPos(file, arrow, 0);
+    if ( !/Its hint cell \(r1c1\) is one of its own cells/.test(Clues.clueProblems(catalog, file, arrow).join(" "))) {
+        return `own cell: ${JSON.stringify(Clues.clueProblems(catalog, file, arrow))}`;
+    }
+    Clues.setRegion(file, arrow, [1, 2]);
+    return Clues.clueProblems(catalog, file, arrow).length === 0 ? true : `fine: ${JSON.stringify(Clues.clueProblems(catalog, file, arrow))}`;
+});
+
 check("grid size: growing and then shrinking a side gives the same puzzle back; shrinking takes the line away", () => {
     const file = copy(base);
     file.task = undefined;

@@ -234,7 +234,8 @@ export function clueProblems(catalog: Catalog, file: PuzzleFile, index: number):
     const clue = file.definition.clues[index];
     const problems: string[] = [];
     const isCell = (id: number) => (file.definition.cells[id] ?? null) !== null;
-    const shape = catalog.displays.find(display => display.name === clue.display)?.shape;
+    const entry = catalog.displays.find(display => display.name === clue.display);
+    const shape = entry?.shape;
     const drawn = shape === undefined ? null : shapeProblem(shape, clue.region, file.definition.width, isCell, clue.hintPos !== null);
     const type = typeOf(catalog, clue.solve);
     if (drawn !== null) {
@@ -246,6 +247,16 @@ export function clueProblems(catalog: Catalog, file: PuzzleFile, index: number):
     if (type !== null && !RULE_CELLS[type.shape].fits(clue.region.length)) {
         const count = clue.region.length;
         problems.push(`Its rule (${clue.solve}) needs ${RULE_CELLS[type.shape].text}; it has ${count} ${count === 1 ? "cell" : "cells"}.`);
+    }
+    if (entry?.needsHintCell && clue.hasHint) {
+        // (the circle of an arrow, ...: a cell of its own, not one of the clue's cells)
+        if (clue.hintPos === null) {
+            problems.push("It isn't drawn without a hint cell (the circle of an arrow, …): select that cell (not one of the clue's "
+                + "cells), then Hint cell → Use selected cell.");
+        } else if (clue.region.indexOf(clue.hintPos) !== -1) {
+            problems.push(`Its hint cell (${positionText(file, clue.hintPos)}) is one of its own cells, so the hint would count itself: `
+                + "take it out of the clue's cells (Change cells).");
+        }
     }
     if (shape === "outside" && clue.hasHint && clue.hintPos === null) {
         const before = placeBefore(file, clue.region);

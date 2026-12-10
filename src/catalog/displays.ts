@@ -144,6 +144,11 @@ export const DisplayShapes = {
     "pyramid.pair": "region",
 } satisfies Record<keyof typeof DisplayNames, DisplayShape>;
 
+// the displays that draw their clue from its hint cell (the circle of a sum arrow, the cell a pair points to): without
+// a hint cell they draw nothing, and the hint cell isn't one of the clue's cells
+export const HINT_CELL_DISPLAYS: readonly string[] = ["sumArrow", "meanArrow", "skyscraperArrow", "countDifferentOnes",
+    "countTheParityOnes", "japaneseArrow.bigArrow", "clue.arrow", "pair.withHintPos", "pyramid.pair"];
+
 // the problem of an outside drawing whose first cell has a cell before it (where the hint is drawn)
 export const EDGE_PROBLEM = "must start at the edge of the cells (before its first cell, where its hint is drawn, there is a cell)";
 
