@@ -450,6 +450,27 @@ export function addDisplay(file: PuzzleFile, display: string, region: number[]):
     return file.definition.displays.length - 1;
 }
 
+// THE TASK'S CLUES
+
+// whether the clue is in the task (refused for a clue of the rules, or a forced one: the task always has those)
+export function setInTask(file: PuzzleFile, index: number, on: boolean): string | null {
+    const clue = file.definition.clues[index];
+    if ( !on && clue.default) {
+        return "It is part of the rules: the task always has it.";
+    }
+    if ( !on && clue.forced) {
+        return "It is forced: the task always has it (untick Forced when editing the rules to leave it out).";
+    }
+    file.task ??= emptyTask(file);
+    file.task.clues[index] = on;
+    return null;
+}
+
+// is the clue in the task (a puzzle without a task has every clue)?
+export function inTask(file: PuzzleFile, index: number): boolean {
+    return file.task === undefined || file.task.clues[index];
+}
+
 // NUMBER DISPLAYS (how the numbers of some cells are drawn)
 
 // the texts of a mapped number display: one for each number from 1 to 31 (its parameters)

@@ -12,8 +12,8 @@ import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { whiteCellsOnly } from "./whiteCells.js";
-import { MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compactNumbers, edgeLoss, emptyFile, fileToDraw, fileToSave, isCell, maxNumber,
-    removeCells, resizeGrid, setCellNumbers } from "./puzzle.js";
+import { Editing, MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compactNumbers, edgeLoss, emptyFile, fileToDraw, fileToSave, isCell, maxNumber,
+    removeCells, resizeGrid, rulesTask, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
 // settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts), Pages mode
@@ -26,6 +26,7 @@ import { MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compac
 type Mode = "board" | "clues" | "generate" | "pages";
 const MODES: Mode[] = ["board", "clues", "generate", "pages"];
 type Tool = "cells" | NumberTool | "builder";
+const TASK_TOOLS: Tool[] = ["givens"]; // the tools for editing the task; the others edit the rules
 const MODE_HELP: Record<Mode, string> = {board: "user/board.md", clues: "user/clues.md", generate: "user/generate.md", pages: "user/pages.md"};
 
 const TEMPLATES = [
@@ -83,6 +84,8 @@ class Editor {
     private tool: Tool = "givens";
     private selection: number[] = [];
     private plainNumbers = false; // the board is drawn without the number displays (Plain numbers)
+    private editing: Editing = "rules"; // what Board and Clues mode edit
+    private rulesTool: Tool = "numbers"; // the tool to go back to when editing the rules again
     private pending: {value: number, shift: boolean, time: number, tool: Tool, selection: string, key: string} | null = null;
     private keyCount = 0;
     private drawCount = 0;
@@ -135,6 +138,7 @@ class Editor {
             setStatus: (text, error) => this.setStatus(text, error),
             redraw: () => this.scheduleDraw(),
             refresh: () => this.updateOverlay(),
+            kept: () => this.setEditing("task"),
         }, engine);
         this.generate = new GenerateMode({
             get openFile() {
@@ -170,6 +174,7 @@ class Editor {
             .catch(error => this.setStatus(`The clue types can't be loaded: ${message(error)}`, true));
         this.history.onChange(() => this.changed());
         this.wire();
+        this.setEditing(this.file.task !== undefined ? "task" : "rules");
         this.changed();
     }
 
@@ -240,8 +245,11 @@ class Editor {
             this.history.change(file => file.name = name === "" ? null : name, "name");
         };
         $<HTMLInputElement>("name").onchange = () => this.history.endRun();
-        for (const button of document.querySelectorAll<HTMLButtonElement>("#modes button")) {
+        for (const button of document.querySelectorAll<HTMLButtonElement>("#modes button[data-mode]")) {
             button.onclick = () => this.setMode(<Mode>button.dataset.mode);
+        }
+        for (const button of document.querySelectorAll<HTMLButtonElement>("#editingSwitch button")) {
+            button.onclick = () => this.setEditing(<Editing>button.dataset.editing);
         }
         for (const radio of document.querySelectorAll<HTMLInputElement>("input[name=tool]")) {
             radio.onchange = () => this.setTool(<Tool>radio.value);
@@ -336,11 +344,12 @@ class Editor {
 
     private setMode(mode: Mode): void {
         this.mode = mode;
-        for (const button of document.querySelectorAll<HTMLButtonElement>("#modes button")) {
+        for (const button of document.querySelectorAll<HTMLButtonElement>("#modes button[data-mode]")) {
             button.setAttribute("aria-selected", String(button.dataset.mode === mode));
         }
         $("boardTools").hidden = mode !== "board";
-        $("clueTools").hidden = mode !== "clues";
+        $("clueTools").hidden = mode !== "clues" || this.editing !== "rules";
+        $("clueTaskTools").hidden = mode !== "clues" || this.editing !== "task";
         $("clueSide").hidden = mode !== "clues";
         $("generateTools").hidden = mode !== "generate";
         $("generateSide").hidden = mode !== "generate";
@@ -350,7 +359,7 @@ class Editor {
         // the open puzzle's name, New, Open, Save and undo belong to Board and Clues; the other modes have a title of
         // their own
         const puzzleMode = mode === "board" || mode === "clues";
-        for (const id of ["name", "saved", "new", "open", "save", "exportImage", "undo", "redo"]) {
+        for (const id of ["name", "saved", "new", "open", "save", "exportImage", "undo", "redo", "editingSwitch"]) {
             $(id).hidden = !puzzleMode;
         }
         $("modeTitle").hidden = puzzleMode;
@@ -375,6 +384,30 @@ class Editor {
             this.generate.renderResults();
         }
         this.select(this.selection.filter(id => this.cellsTool || isCell(this.file, id)));
+    }
+
+    // what Board and Clues mode edit: the rules (cells, numbers, clues, ...) or the task (givens, its clues and hints)
+    private setEditing(editing: Editing): void {
+        this.editing = editing;
+        document.body.classList.toggle("editing-task", editing === "task");
+        for (const button of document.querySelectorAll<HTMLButtonElement>("#editingSwitch button")) {
+            button.setAttribute("aria-pressed", String(button.dataset.editing === editing));
+        }
+        for (const radio of document.querySelectorAll<HTMLInputElement>("input[name=tool]")) {
+            radio.closest("label")!.hidden = TASK_TOOLS.indexOf(<Tool>radio.value) === -1 ? editing === "task" : editing === "rules";
+        }
+        if ((TASK_TOOLS.indexOf(this.tool) !== -1) !== (editing === "task")) {
+            if (editing === "task") {
+                this.rulesTool = this.tool;
+            }
+            this.setTool(editing === "task" ? "givens" : this.rulesTool);
+        }
+        $("clueTools").hidden = this.mode !== "clues" || editing !== "rules";
+        $("clueTaskTools").hidden = this.mode !== "clues" || editing !== "task";
+        this.clues.setEditing(editing);
+        this.solve.setEditing(editing);
+        this.scheduleDraw();
+        this.updateOverlay();
     }
 
     private setTool(tool: Tool): void {
@@ -468,6 +501,10 @@ class Editor {
         const count = ++this.drawCount;
         try {
             let shown = generating ? file : this.solve.shownFile(file);
+            // editing the rules: the rules alone (every clue, the hints of those of the rules; no givens)
+            if ( !generating && !this.solve.previewing && this.editing === "rules") {
+                shown = {...shown, solution: undefined, task: rulesTask(shown)};
+            }
             const plain = $("plainNumbers");
             plain.hidden = generating || shown.definition.numberDisplays.length === 0;
             plain.classList.toggle("on", this.plainNumbers);
@@ -943,6 +980,7 @@ class Editor {
         this.selection = [];
         this.pending = null;
         this.history.reset(file, saved);
+        this.setEditing(file.task !== undefined ? "task" : "rules"); // (a puzzle with a task opens on it)
         this.setStatus("");
         return true;
     }

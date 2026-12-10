@@ -5,12 +5,12 @@ import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
 import { hintFitsCell } from "../constraints/hintFormat.js";
 import { addClues, addDisplay, addGroup, addNumberDisplay, cellBefore, clueHint, clueProblems, describeFormat, displayProblems, groupRegions,
-    hintText, letHintCellHoldAll, mappedTexts, newClue, noRepeatClue, noRepeatCompanion, numberOverlaps, parseHint, regenerateGroup,
+    hintText, inTask, letHintCellHoldAll, setInTask, mappedTexts, newClue, noRepeatClue, noRepeatCompanion, numberOverlaps, parseHint, regenerateGroup,
     removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay, setHintPos, setMappedText, setNumberDisplay, setRegion, setSolve,
     typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
 import type { VariantOptions } from "../engine/variantRequest.js";
-import { MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
+import { Editing, MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 
 // Clues mode of the editor: the palette (clue types, displays alone, or sets of clues), placing clues and groups, the list of the
 // clues, groups and custom displays, and the properties of the one selected.
@@ -51,6 +51,7 @@ const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
 export class ClueMode {
     private catalog: Catalog | null = null;
     private paletteKind: "clues" | "displays" | "sets" | "numbers" = "clues";
+    private side: Editing = "rules"; // what is edited: the rules (placing and changing clues) or the task
     private current: string | null = null; // the type (or display) to place
     private item: Item | null = null; // the selected clue, group or display
     private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
@@ -71,6 +72,19 @@ export class ClueMode {
 
     private get file(): PuzzleFile {
         return this.host.file;
+    }
+
+    // editing the rules: everything; editing the task: which clues it has and their hints (no placing or removing)
+    public setEditing(editing: Editing): void {
+        if (editing === this.side) {
+            return;
+        }
+        this.side = editing;
+        if (editing === "task" && this.item !== null && (this.item.kind === "display" || this.item.kind === "number")) {
+            this.item = null;
+        }
+        this.editing = null; // (changing a clue's cells stops)
+        this.sync();
     }
 
     public setCatalog(catalog: Catalog): void {
@@ -368,6 +382,10 @@ export class ClueMode {
 
     // places the current type on the selected cells
     private place(): void {
+        if (this.side === "task") {
+            this.host.setStatus("Clues are placed when editing the rules (Editing: Rules).", true);
+            return;
+        }
         const cells = this.host.selection.filter(id => isCell(this.file, id));
         if (this.current === null) {
             this.host.setStatus("Pick a clue type first.", true);
@@ -518,12 +536,16 @@ export class ClueMode {
         list.textContent = "";
         const definition = this.file.definition;
         const catalog = this.catalog!;
+        const task = this.side === "task";
         const row = (item: Item, label: string, detail: string, bad: boolean = false) => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "row" + (this.item?.kind === item.kind && this.item.index === item.index ? " on" : "") + (item.kind === "display" || item.kind === "number" ? " drawing" : "");
             const name = document.createElement("span");
-            name.textContent = label;
+            if (task && item.kind === "clue") {
+                name.append(this.inTaskBox(item.index));
+            }
+            name.append(label);
             if (bad) {
                 name.append(bang());
             }
@@ -552,7 +574,7 @@ export class ClueMode {
             list.append(details);
             return details;
         };
-        const bad = definition.clues.map((_, index) => clueProblems(catalog, this.file, index).length > 0);
+        const bad = definition.clues.map((_, index) => !task && clueProblems(catalog, this.file, index).length > 0);
         const clueRow = (index: number) => {
             const clue = definition.clues[index];
             const type = typeOf(catalog, clue.solve);
@@ -586,14 +608,14 @@ export class ClueMode {
             const details = part(`type:${name}`, label(catalog, name), byType.get(name)!.length, byType.get(name)!.some(index => bad[index]));
             byType.get(name)!.forEach(index => details.append(clueRow(index)));
         }
-        // custom displays
-        if (definition.displays.length > 0) {
+        // custom displays (rules only)
+        if ( !task && definition.displays.length > 0) {
             const badDrawings = definition.displays.map((_, index) => displayProblems(catalog, this.file, index).length > 0);
             const details = part("displays", "Drawings only", definition.displays.length, badDrawings.some(bad => bad));
             definition.displays.forEach((display, index) => details.append(row({kind: "display", index}, display.display, this.cellsText(display.region), badDrawings[index])));
         }
-        // number displays
-        if (definition.numberDisplays.length > 0) {
+        // number displays (rules only)
+        if ( !task && definition.numberDisplays.length > 0) {
             const badNumbers = definition.numberDisplays.map((_, index) => numberOverlaps(this.file, index).length > 0);
             const details = part("numberDisplays", "Number displays", definition.numberDisplays.length, badNumbers.some(bad => bad));
             definition.numberDisplays.forEach((display, index) => details.append(row({kind: "number", index}, display.display, this.cellsText(display.region), badNumbers[index])));
@@ -609,6 +631,15 @@ export class ClueMode {
         panel.textContent = "";
         if (this.item === null) {
             panel.append(help("Select a clue in the list, or right-click it on the board: again goes to the next one there, then the drawings there, then nothing. Shift+right-click (or Ctrl) goes the other way (drawings first). A right-click where there is no clue unselects."));
+            return;
+        }
+        if (this.side === "task") {
+            if (this.item.kind === "clue") {
+                this.taskClueProperties(panel, this.item.index);
+            } else {
+                heading(panel, "Group");
+                panel.append(help("A group belongs to the rules; tick its clues one by one to put them in the task."));
+            }
             return;
         }
         if (this.item.kind === "clue") {
@@ -647,9 +678,13 @@ export class ClueMode {
         const shape = catalog.displays.find(d => d.name === clue.display)?.shape;
         clueProblems(catalog, file, index).forEach(problem => panel.append(warning(problem)));
 
-        // hint
+        // hint: a rule's hint is part of the rules; another clue's is part of the task
         if (clue.hasHint && type !== null) {
-            panel.append(this.hintField(index, type));
+            if (clue.default) {
+                panel.append(this.hintField(index, type));
+            } else {
+                panel.append(help("Its hint is part of the task: edit it with Editing: Task."));
+            }
             panel.append(this.hintCellField(index, shape === "outside", hintFitsCell(type.hint)));
         }
 
@@ -682,6 +717,61 @@ export class ClueMode {
         advanced.append(numberField("Remove priority", clue.removePriority, -1, value => this.host.edit(file => void (file.definition.clues[index].removePriority = value), null)));
         panel.append(advanced);
         panel.append(buttonRow(button("Delete clue", () => this.deleteItem(), "danger")));
+    }
+
+    // a clue when editing the task: whether the task has it, and its hint
+    private taskClueProperties(panel: HTMLElement, index: number): void {
+        const file = this.file;
+        const catalog = this.catalog!;
+        const clue = file.definition.clues[index];
+        const type = typeOf(catalog, clue.solve);
+        heading(panel, type?.label ?? clue.solve);
+        const cells = document.createElement("div");
+        cells.className = "f";
+        cells.append(`Cells: ${this.cellsText(clue.region)}`);
+        panel.append(cells);
+        const locked = clue.default ? "It is part of the rules, so the task always has it." : clue.forced ? "It is forced, so the task always has it." : null;
+        const box = check("In the task", inTask(file, index), on => this.edit(file => setInTask(file, index, on), "task"),
+            "Whether the task has this clue (and shows it).");
+        (<HTMLInputElement>box.querySelector("input")).disabled = locked !== null;
+        panel.append(box);
+        if (locked !== null) {
+            panel.append(help(locked));
+        }
+        if (clue.hasHint && type !== null) {
+            if (clue.default) {
+                const values = clueHint(file, index);
+                const text = document.createElement("div");
+                text.className = "f";
+                text.append(`Hint: ${values === null ? "not known" : hintText(type.hint, values)} (part of the rules: changed when editing the rules)`);
+                panel.append(text);
+            } else if (inTask(file, index)) {
+                panel.append(this.hintField(index, type));
+                if (clue.hintPos !== null) {
+                    const name = this.cellsText([clue.hintPos]);
+                    panel.append(help(`The hint is ${name}'s number: type it here, or as a given in ${name} (Board mode).`));
+                }
+            }
+        }
+    }
+
+    // the box of a clue's row (editing the task): is it in the task? Clicking it changes that
+    private inTaskBox(index: number): HTMLElement {
+        const clue = this.file.definition.clues[index];
+        const on = inTask(this.file, index);
+        const locked = clue.default || clue.forced;
+        const box = document.createElement("span");
+        box.className = "row-check" + (on ? " on" : "") + (locked ? " locked" : "");
+        box.setAttribute("role", "checkbox");
+        box.setAttribute("aria-checked", String(on));
+        box.title = clue.default ? "Part of the rules: always in the task" : clue.forced ? "Forced: always in the task" : on ? "In the task (click: leave it out)" : "Not in the task (click: put it in)";
+        box.onclick = event => {
+            event.stopPropagation();
+            if ( !locked) {
+                this.edit(file => setInTask(file, index, !on), "task");
+            }
+        };
+        return box;
     }
 
     // the cell that holds the hint (instead of the drawing): the selected cell, or (outside clues) the cell before it
@@ -984,6 +1074,10 @@ export class ClueMode {
     private deleteItem(): void {
         const item = this.item;
         if (item === null) {
+            return;
+        }
+        if (this.side === "task") {
+            this.host.setStatus("Clues are removed when editing the rules; here, untick \"In the task\" to leave one out.", true);
             return;
         }
         this.item = null;

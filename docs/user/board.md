@@ -4,6 +4,19 @@ Board mode edits the grid: which cells there are, the numbers each cell can hold
 numbers the solution must have, and the builder's settings per cell. The puzzle's rules (rows, columns, boxes,
 cages, …) are clues: see [Clues mode](clues.md).
 
+**Editing** (next to the modes) says what Board and Clues mode edit:
+
+- **Rules**: the puzzle itself. Board mode has the Cells, Numbers, Solution and Builder tools (and Grid size); Clues
+  mode places and changes clues. The board shows the rules alone: every clue, the hints of those that are part of
+  the rules, no givens. **Build** and **New solution** make a solution (and a task) from them; **Check** counts the
+  solutions of the rules alone. Changing the rules removes a built solution and its task (after asking); a
+  hand-made task stays.
+- **Task**: what the solver gets. Board mode has the Givens tool; Clues mode says which clues the task has and
+  their hints. **Check** and **Candidates** work on the task; **New task**, **Remove task** and **Remove solution**
+  are here too.
+
+A new or opened puzzle starts on its task if it has one, otherwise on its rules; keeping a build goes to the task.
+
 ## Starting a puzzle
 
 **New** starts from a template (rows, columns and boxes placed), an empty grid (cells and numbers, but no rules), or

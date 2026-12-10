@@ -28,6 +28,11 @@
 <nav id="modes" role="tablist" aria-label="Mode">
   <button role="tab" data-mode="board" aria-selected="true">Board</button>
   <button role="tab" data-mode="clues" aria-selected="false">Clues</button>
+  <span id="editingSwitch" class="seg" role="group" aria-label="What Board and Clues mode edit">
+    <span class="seg-label">Editing</span>
+    <button type="button" data-editing="rules" aria-pressed="true" title="The puzzle's rules: cells, numbers, clues, drawings, build settings. Build makes a solution and a task from them.">Rules</button>
+    <button type="button" data-editing="task" aria-pressed="false" title="The task: its givens, which clues it has and their hints. Check and Candidates work on it.">Task</button>
+  </span>
   <span class="sep" aria-hidden="true"></span>
   <button role="tab" data-mode="generate" aria-selected="false">Generate</button>
   <button role="tab" data-mode="pages" aria-selected="false">Pages</button>
@@ -109,6 +114,10 @@
           <span class="inl"><input id="priority" type="number" step="1" min="-1" value="1"><button id="setPriority" class="ghost">Set</button></span>
         </label>
       </div>
+    </section>
+    <section id="clueTaskTools" hidden>
+      <h2>Task <button class="ask" data-help="user/clues.md#editing-the-task" title="Help on editing the task">?</button></h2>
+      <p class="help">Tick which clues the task has, and give the hints of the clues that aren't part of the rules. Clues that are part of the rules, or forced, are always in it. Placing, changing and removing clues is done in <strong>Rules</strong>.</p>
     </section>
     <section id="clueTools" hidden>
       <h2>Place <button class="ask" data-help="user/clues.md" title="Help on Clues mode">?</button></h2>

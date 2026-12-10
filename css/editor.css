@@ -11,6 +11,16 @@ header #name:hover,header #name:focus{border-color:var(--line);background:#fff}
 #modes button{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
 #modes button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #modes .sep{width:1px;align-self:stretch;margin:2px 8px;background:var(--line)}
+#modes .seg{display:inline-flex;align-items:center;margin-left:10px}
+#modes .seg-label{color:var(--mute);font-size:.82rem;margin-right:6px}
+#modes .seg button{border-radius:0;padding:4px 12px}
+#modes .seg button:first-of-type{border-radius:6px 0 0 6px}
+#modes .seg button:last-of-type{border-radius:0 6px 6px 0;margin-left:-1px}
+#modes .seg button[aria-pressed=true]{background:#e3efe9;border-color:var(--accent);color:var(--accent);position:relative}
+.row-check{display:inline-block;width:13px;height:13px;margin:0 7px 0 0;vertical-align:-2px;border:1.5px solid #8a9690;border-radius:3px;background:#fff;cursor:pointer;position:relative;box-sizing:border-box}
+.row-check.on{background:var(--accent);border-color:var(--accent)}
+.row-check.on::after{content:"";position:absolute;left:3px;top:0;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.row-check.locked{opacity:.45;cursor:default}
 .mode-title{font-size:1.05rem;font-weight:600;margin:0;padding:3px 0}
 #modes .hint{color:var(--mute);font-size:.82rem;margin-left:8px}
 #layout{flex:1;display:flex;min-height:0}

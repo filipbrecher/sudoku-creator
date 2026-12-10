@@ -6,7 +6,10 @@ time; a job that is running shows its time in the bottom bar, with **Cancel**.
 ## Check
 
 **Check** counts the solutions of the task on the board: a built task, or the givens and hints you entered (a
-hand-made task). It searches, so it finds every solution, however hard. One solution is what a sudoku needs.
+hand-made task). It searches, so it finds every solution, however hard. One solution is what a sudoku needs. With
+**Editing: Rules** it counts the solutions of the rules alone instead: no givens, only the clues that are part of
+the rules (whether a set of rules has any solution at all, say). The bar shows what fits: Build, New solution and
+Build settings for the rules; Candidates, New task and the remove buttons for the task.
 
 - With one, the choice next to the result can show the solution on the board.
 - With several, **if several, show** says how many of them Check brings back; the choice next to the result shows

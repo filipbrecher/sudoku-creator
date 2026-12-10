@@ -46,6 +46,19 @@ export function emptyTask(file: PuzzleFile): PuzzleState {
     return {numbers: new Array(file.definition.cells.length).fill(null), clues: clues.map(() => true), hints: clues.map(() => null)};
 }
 
+// what Board and Clues mode edit: the rules (the definition) or the task
+export type Editing = "rules" | "task";
+
+// the rules alone as a task: no givens, every clue (only those of the rules with their hints; onlyRules: only those)
+export function rulesTask(file: PuzzleFile, onlyRules: boolean = false): PuzzleState {
+    const clues = file.definition.clues;
+    return {
+        numbers: new Array(file.definition.cells.length).fill(null),
+        clues: clues.map(clue => !onlyRules || clue.default),
+        hints: clues.map(clue => clue.default && clue.hintPos === null && clue.defaultHints !== null ? <number[] | string[]>[...clue.defaultHints] : null),
+    };
+}
+
 // has the task anything entered?
 export function taskIsEmpty(task: PuzzleState): boolean {
     return task.numbers.every(number => number === null) && task.hints.every(hint => hint === null);

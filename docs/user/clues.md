@@ -2,7 +2,9 @@
 
 Clues mode places the puzzle's clues: its rules (rows, columns and boxes are clues too: "different numbers" regions)
 and the clues of the task (cages, dots, arrows, …). What each clue type means is in
-[the rules of the clues](rules/README.md).
+[the rules of the clues](rules/README.md). Placing and changing clues is done with **Editing: Rules** (next to the
+modes, see [Board mode](board.md)); **Editing: Task** says which clues the task has and gives their hints (see
+[Editing the task](#editing-the-task)).
 
 ## Placing a clue
 
@@ -127,6 +129,15 @@ rule that knows the numbers are different. **Rule (solve)** shows the version st
 `.digitsRepeat` allows repeats (and is switched as described), one without it always assumes the numbers are
 different. A new clue gets the version that allows repeats, if its type has one. A clue type's facts in
 [the rules](rules/README.md) say whether its rule can forbid repeats itself.
+
+## Editing the task
+
+With **Editing: Task**, the left panel has no palette, and the list puts a box before every clue: ticked, the task
+has the clue. A clue that is part of the rules, or forced, is always in the task (its box is greyed; untick
+**Forced** in the rules to leave such a clue out). The drawings and number displays belong to the rules, so they
+aren't listed. A clue's properties are then whether the task has it and its hint (the hint of a clue that is part of
+the rules is only shown: it belongs to the rules). With **Editing: Rules**, the hint of a clue that isn't part of the
+rules is the task's, so it isn't there; its hint cell is (where the hint goes is a rule).
 
 ## Built puzzles
 

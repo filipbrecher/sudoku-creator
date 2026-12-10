@@ -3,7 +3,7 @@ import type { Levels } from "../engine/levels.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
 import { EngineClient, EngineError } from "./engineClient.js";
-import { copyFile, emptyTask, maxNumber, taskIsEmpty } from "./puzzle.js";
+import { Editing, copyFile, emptyTask, maxNumber, rulesTask, taskIsEmpty } from "./puzzle.js";
 
 // The solve bar of the editor: checking the hand-made task, the candidates, and building.
 //
@@ -21,6 +21,7 @@ export interface SolveHost {
     setStatus(text: string, error?: boolean): void;
     redraw(): void; // the board, after the file or the state to show changed
     refresh(): void; // the overlay
+    kept(): void; // a built task was kept (the editor goes on with the task)
 }
 
 export type ShownState = "task" | "solution" | "solutionWithTaskClues";
@@ -46,6 +47,7 @@ export class SolveBar {
     private checkView = ""; // "solution": the unique solution, "differences", or a solution's index
     private candidates: CandidatesResult | null = null;
     // what a build makes: a solution and a task, a new task for the solution, or a new solution alone
+    private editing: Editing = "rules";
     private preview: {file: PuzzleFile, version: number, seconds: number, kind: BuildKind} | null = null;
     private shown: ShownState = "task";
     private queue: Job[] = [];
@@ -119,6 +121,18 @@ export class SolveBar {
 
     public get previewing(): boolean {
         return this.preview !== null;
+    }
+
+    // editing the rules: Check counts the solutions of the rules alone, and building is offered; editing the task:
+    // Check and Candidates work on the task, and New task and removing are offered
+    public setEditing(editing: Editing): void {
+        if (editing !== this.editing) {
+            this.editing = editing;
+            this.check = null;
+            this.checkView = "";
+            this.candidates = null;
+            this.render();
+        }
     }
 
     public setCatalog(catalog: Catalog): void {
@@ -305,7 +319,9 @@ export class SolveBar {
 
     private queueCheck(auto: boolean): void {
         const version = this.host.version;
-        const {file, leftOut} = solvable(this.host.file);
+        // the rules alone: no givens, only the clues of the rules
+        const current = this.host.file;
+        const {file, leftOut} = solvable(this.editing === "rules" ? {...current, solution: undefined, task: rulesTask(current, true)} : current);
         const solutions = this.options.solutions;
         this.queueJob({kind: "check", label: "Checking", auto, version, run: async () => {
             const result = await this.engine.ask({type: "validate", file, solutions});
@@ -409,6 +425,9 @@ export class SolveBar {
             file.task = built.task;
         }, null);
         this.host.setStatus(solutionOnly ? "Kept the new solution: New task builds a task for it." : "Kept the built solution and task.");
+        if ( !solutionOnly) {
+            this.host.kept(); // (the editor goes on with the task)
+        }
         // (a kept build that is the same as the puzzle doesn't change it, so nothing else redraws the bar)
         this.render();
         this.host.redraw();
@@ -496,11 +515,18 @@ export class SolveBar {
         }
         $("buildIdle").hidden = previewing;
         $("buildPreview").hidden = !previewing;
+        const rules = this.editing === "rules";
+        $("build").hidden = !rules;
+        $("newSolution").hidden = !rules;
+        $("buildSettings").hidden = !rules;
+        $("candidatesGroup").hidden = rules;
+        $("runCheck").title = rules ? "Count the solutions of the rules alone (no givens, only the clues of the rules)" : "Count the solutions of the task";
+        $("newTask").hidden = rules;
         $<HTMLButtonElement>("newTask").disabled = file.solution === undefined;
-        $("removeTask").hidden = file.task === undefined || taskIsEmpty(file.task) && file.solution === undefined;
-        $("removeSolution").hidden = file.solution === undefined;
+        $("removeTask").hidden = rules || file.task === undefined || taskIsEmpty(file.task) && file.solution === undefined;
+        $("removeSolution").hidden = rules || file.solution === undefined;
         const shown = $<HTMLSelectElement>("shown");
-        shown.hidden = this.shownFile(file).solution === undefined || this.preview?.kind === "solution";
+        shown.hidden = (rules && !previewing) || this.shownFile(file).solution === undefined || this.preview?.kind === "solution";
         shown.value = this.shownState(file);
 
         // the job
