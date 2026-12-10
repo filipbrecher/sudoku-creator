@@ -18,7 +18,8 @@ The editor (`src/editor/editor.html`, its code in `src/editor/`) only talks to t
 (`src/editor/engineClient.ts`): a quick one draws the board and reads and writes files and the catalog, a slow one
 builds, solves and generates (one job at a time, see `src/editor/solveBar.ts`).
 
-- `main.ts`: the page, Board mode, the modes and the keys
+- `main.ts`: the page, Board mode, the modes and the keys; `boardEdits.ts`: the changes Board mode's tools make
+  (numbers, two-digit numbers, revealing, cells, the grid's size, the builder's settings)
 - `clueMode.ts`, `clues.ts`: Clues mode (the palette, placing, right-clicks, changing cells), and the changes it makes
   to a puzzle file (`clues.ts` has no DOM, so `test/editor.js` can run it); `clueList.ts` and `clueProperties.ts`:
   its list and its properties panel, which see Clues mode through a `ClueView` (`clueView.ts`); `clueSets.ts`: the

@@ -12,19 +12,19 @@ import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { whiteCellsOnly } from "./whiteCells.js";
-import { EditScope, Editing, MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compactNumbers, edgeLoss, emptyFile, fileToDraw, fileToSave, isCell, maxNumber,
-    emptyTask, removeCells, resizeGrid, rulesTask, setCellNumbers } from "./puzzle.js";
+import { EditScope, Editing, MAX_NUMBER, Side, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell,
+    maxNumber, rulesTask } from "./puzzle.js";
+import { BoardEdits, Tool } from "./boardEdits.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
-// settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts), Pages mode
-// lays puzzles out on pages for a PDF (see pagesMode.ts). The puzzle is a puzzle file, changed through History; the engine
-// runs in workers (EngineClient) and draws the board.
+// settings; see boardEdits.ts), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see
+// generateMode.ts), Pages mode lays puzzles out on pages for a PDF (see pagesMode.ts). The puzzle is a puzzle file,
+// changed through History; the engine runs in workers (EngineClient) and draws the board.
 //
 // A built solution (and the task built from it) fits the rules it was built for: changing the rules removes both,
 // changing the task by hand removes the solution (after asking, see edit).
 
 type Mode = "board" | "clues" | "generate" | "pages";
-type Tool = "cells" | NumberTool | "builder";
 const TASK_TOOLS: Tool[] = ["givens"]; // the tools for editing the task; the others edit the rules
 const MODE_HELP: Record<Mode, string> = {board: "user/board.md", clues: "user/clues.md", generate: "user/generate.md", pages: "user/pages.md"};
 
@@ -36,7 +36,6 @@ const TEMPLATES = [
     {file: "9x9.json", label: "9x9 (3x3)"},
 ];
 const DRAFT_KEY = "sudokuEditorDraft";
-const COMBINE_MS = 1000; // how long after a digit the next one can make a two-digit number
 
 const TOOL_HELP: Record<Tool, string> = {
     cells: "Select places (also where there is no cell yet): Delete removes their cells, Enter adds cells. A removed cell is also taken out of its clues.",
@@ -85,8 +84,7 @@ class Editor {
     private plainNumbers = false; // the board is drawn without the number displays (Plain numbers)
     private editing: Editing = "rules"; // what Board and Clues mode edit
     private rulesTool: Tool = "numbers"; // the tool to go back to when editing the rules again
-    private pending: {value: number, shift: boolean, time: number, tool: Tool, selection: string, key: string} | null = null;
-    private keyCount = 0;
+    private readonly boardEdits: BoardEdits;
     private drawCount = 0;
     private drawTimer = 0;
 
@@ -103,6 +101,21 @@ class Editor {
             {panel: $("right"), handle: $("resizeRight"), side: "right"},
         ], () => this.scheduleDraw());
         const editor = this;
+        this.boardEdits = new BoardEdits({
+            get file() {
+                return editor.file;
+            },
+            get tool() {
+                return editor.tool;
+            },
+            get selection() {
+                return editor.selection;
+            },
+            select: cells => this.select(cells),
+            edit: (apply, scope, key) => this.edit(apply, scope, key ?? null),
+            change: apply => this.history.change(apply),
+            setStatus: (text, error) => this.setStatus(text, error),
+        });
         this.clues = new ClueMode({
             get file() {
                 return editor.file;
@@ -254,15 +267,15 @@ class Editor {
         for (const radio of document.querySelectorAll<HTMLInputElement>("input[name=tool]")) {
             radio.onchange = () => this.setTool(<Tool>radio.value);
         }
-        $("removeCells").onclick = () => this.removeSelectedCells();
+        $("removeCells").onclick = () => this.boardEdits.removeSelectedCells();
         document.querySelectorAll<HTMLButtonElement>("#gridSize button").forEach(button => {
-            button.onclick = () => this.resize(<Side>button.dataset.side, <1 | -1>Number(button.dataset.by));
+            button.onclick = () => this.boardEdits.resize(<Side>button.dataset.side, <1 | -1>Number(button.dataset.by));
         });
-        $("addCells").onclick = () => this.addSelectedCells();
-        $("mustGiven").onclick = () => this.setTaskCells("given");
-        $("mustHidden").onclick = () => this.setTaskCells("hidden");
-        $("either").onclick = () => this.setTaskCells(null);
-        $("setPriority").onclick = () => this.setPriority();
+        $("addCells").onclick = () => this.boardEdits.addSelectedCells();
+        $("mustGiven").onclick = () => this.boardEdits.setTaskCells("given");
+        $("mustHidden").onclick = () => this.boardEdits.setTaskCells("hidden");
+        $("either").onclick = () => this.boardEdits.setTaskCells(null);
+        $("setPriority").onclick = () => this.boardEdits.setPriority();
         for (const button of document.querySelectorAll<HTMLButtonElement>("button.ask[data-help]")) {
             button.onclick = event => {
                 event.preventDefault(); // (in a legend: not its label's)
@@ -412,7 +425,7 @@ class Editor {
 
     private setTool(tool: Tool): void {
         this.tool = tool;
-        this.pending = null;
+        this.boardEdits.forgetDigit();
         this.history.endRun();
         const radio = document.querySelector<HTMLInputElement>(`input[name=tool][value=${tool}]`);
         if (radio) {
@@ -434,7 +447,7 @@ class Editor {
         const before = this.selection.join(",");
         this.selection = selection;
         if (selection.join(",") !== before) {
-            this.pending = null;
+            this.boardEdits.forgetDigit();
             this.history.endRun();
         }
         this.updateOverlay();
@@ -597,7 +610,7 @@ class Editor {
             button.className = this.selection.length > 0 && count === this.selection.length ? "all" : count > 0 ? "some" : "";
             button.title = "Click sets (again: clears), Shift + click adds or removes";
             button.disabled = this.selection.length === 0;
-            button.onclick = event => this.enterNumber(number, event.shiftKey, `pad:${this.keyCount++}`);
+            button.onclick = event => this.boardEdits.padNumber(number, event.shiftKey);
             pad.append(button);
         }
     }
@@ -731,7 +744,7 @@ class Editor {
         if (digit !== null) {
             event.preventDefault();
             if (this.mode === "board" && (this.tool === "numbers" || this.tool === "givens" || this.tool === "solution")) {
-                this.typeDigit(digit.digit, digit.shift);
+                this.boardEdits.typeDigit(digit.digit, digit.shift);
             }
             return;
         }
@@ -745,187 +758,17 @@ class Editor {
         }
         if (event.key === "Delete" || event.key === "Backspace") {
             event.preventDefault();
-            this.clearSelected();
+            this.boardEdits.clearSelected();
             return;
         }
         if (this.tool === "cells" && (event.key === "Enter" || event.key === "Insert")) {
             event.preventDefault();
-            this.addSelectedCells();
+            this.boardEdits.addSelectedCells();
             return;
         }
         if (this.tool === "builder" && (event.key === "g" || event.key === "h")) {
-            this.setTaskCells(event.key === "g" ? "given" : "hidden");
+            this.boardEdits.setTaskCells(event.key === "g" ? "given" : "hidden");
         }
-    }
-
-    // a digit typed: sets (or with Shift toggles) the number; where numbers go above 9, a second digit soon after
-    // makes a two-digit number when it isn't above the highest one
-    private typeDigit(digit: number, shift: boolean): void {
-        const tool = this.tool;
-        const max = tool === "numbers" ? MAX_NUMBER : maxNumber(this.file);
-        const now = performance.now();
-        const selection = this.selection.join(",");
-        const pending = this.pending;
-        let value: number;
-        let key: string;
-        if (max >= 10 && pending !== null && now - pending.time < COMBINE_MS && pending.shift === shift && pending.tool === tool
-            && pending.selection === selection && pending.value * 10 + digit <= max) {
-            value = pending.value * 10 + digit;
-            key = pending.key;
-        } else {
-            if (digit === 0) {
-                this.pending = null;
-                return;
-            }
-            value = digit;
-            key = `digit:${this.keyCount++}`;
-        }
-        this.enterNumber(value, shift, key);
-        this.pending = max >= 10 && value * 10 <= max ? {value, shift, time: now, tool, selection, key} : null;
-    }
-
-    // sets the number in the selected cells, or clears them if it's already their only number (shift: adds or removes
-    // it); key: see History.change
-    private enterNumber(value: number, shift: boolean, key: string): void {
-        const tool = this.tool;
-        if (tool === "cells" || tool === "builder" || this.selection.length === 0) {
-            return;
-        }
-        if (tool === "givens" && this.file.solution !== undefined) {
-            this.reveal(value, key);
-            return;
-        }
-        let skipped = 0;
-        this.edit(file => {
-            skipped = 0;
-            const cells = this.selection.filter(cell => isCell(file, cell));
-            const fits = cells.filter(cell => tool === "numbers" || file.definition.cells[cell]!.indexOf(value) !== -1);
-            skipped = cells.length - fits.length;
-            const already = fits.length > 0 && fits.every(cell => cellNumbers(file, tool, cell).join(",") === String(value));
-            for (const cell of fits) {
-                const numbers = cellNumbers(file, tool, cell);
-                const at = numbers.indexOf(value);
-                setCellNumbers(file, tool, cell, shift ? (at === -1 ? [...numbers, value] : numbers.filter(number => number !== value)) : already ? [] : [value]);
-            }
-        }, scopeOf(tool), key);
-        this.setStatus(skipped > 0 ? `${value} isn't one of the numbers of ${skipped} of the cells, so they were left as they were.` : "");
-    }
-
-    private clearSelected(): void {
-        if (this.tool === "cells") {
-            this.removeSelectedCells();
-            return;
-        }
-        if (this.tool === "givens" && this.file.solution !== undefined) {
-            // (a task over a solution: the cells are hidden again)
-            this.edit(file => this.selection.filter(cell => isCell(file, cell)).forEach(cell => void (file.task!.numbers[cell] = null)), null);
-            return;
-        }
-        if (this.tool === "builder") {
-            this.setTaskCells(null);
-            return;
-        }
-        const tool = this.tool;
-        this.edit(file => {
-            for (const cell of this.selection) {
-                if (isCell(file, cell)) {
-                    setCellNumbers(file, tool, cell, []);
-                }
-            }
-        }, scopeOf(tool));
-    }
-
-    // a task over a solution: typing the solution's number of the selected cells makes them givens (again: hides them);
-    // other numbers are refused, since the task can only show the solution's numbers
-    private reveal(value: number, key: string): void {
-        const solution = this.file.solution!;
-        const cells = this.selection.filter(cell => isCell(this.file, cell));
-        const fits = cells.filter(cell => solution.numbers[cell] === value);
-        if (fits.length > 0) {
-            this.edit(file => {
-                file.task ??= emptyTask(file);
-                const task = file.task;
-                const shown = fits.every(cell => task.numbers[cell] === value);
-                fits.forEach(cell => task.numbers[cell] = shown ? null : value);
-            }, null, key);
-        }
-        const others = cells.length - fits.length;
-        this.setStatus(others === 0 ? "" : `The solution has another number in ${others === 1 ? "that cell" : `${others} of the cells`}: `
-            + "with a solution, the task can only show the solution's numbers (Remove solution to type others).", fits.length === 0);
-    }
-
-    private removeSelectedCells(): void {
-        const cells = this.selection.filter(id => isCell(this.file, id));
-        if (cells.length === 0) {
-            return;
-        }
-        let removedClues = 0;
-        if ( !this.edit(file => void (removedClues = removeCells(file, cells)), "rules")) {
-            return;
-        }
-        this.setStatus(`Removed ${cells.length} ${cells.length === 1 ? "cell" : "cells"}` + (removedClues > 0 ? `, and ${removedClues} clues that were only on them.` : "."));
-    }
-
-    // one row or column more or less on a side of the grid (taking one away asks first if anything is on it)
-    private resize(side: Side, by: 1 | -1): void {
-        if (by === -1) {
-            const loss = edgeLoss(this.file, side);
-            const lost = [
-                loss.cells > 0 ? `${loss.cells} ${loss.cells === 1 ? "cell" : "cells"}` : "",
-                loss.clues > 0 ? `${loss.clues} ${loss.clues === 1 ? "clue" : "clues"} (only on them, or with a hint cell there)` : "",
-                loss.displays > 0 ? `${loss.displays} ${loss.displays === 1 ? "drawing" : "drawings"}` : "",
-                loss.numberDisplays > 0 ? `${loss.numberDisplays} number ${loss.numberDisplays === 1 ? "display" : "displays"}` : "",
-            ].filter(text => text !== "");
-            const line = side === "top" || side === "bottom" ? "row" : "column";
-            if (lost.length > 0 && !confirm(`Taking away the ${side} ${line} also takes away ${lost.join(", ")}; the other clues on it lose those cells. Go on?`)) {
-                return;
-            }
-        }
-        let problem: string | null = null;
-        if ( !this.edit(file => void (problem = resizeGrid(file, side, by)), "rules")) {
-            if (problem !== null) {
-                this.setStatus(problem, true);
-            }
-            return;
-        }
-        this.select([]);
-        const {height, width} = this.file.definition;
-        this.setStatus(`The grid is ${height}×${width} now.`);
-    }
-
-    private addSelectedCells(): void {
-        const cells = this.selection.filter(id => !isCell(this.file, id));
-        if (cells.length > 0) {
-            if ( !this.edit(file => addCells(file, cells), "rules")) {
-                return;
-            }
-            this.setStatus(`Added ${cells.length} ${cells.length === 1 ? "cell" : "cells"}. They hold no number and belong to no clue yet: give them numbers with the Numbers tool.`);
-        }
-    }
-
-    private setTaskCells(value: "given" | "hidden" | null): void {
-        this.history.change(file => {
-            for (const cell of this.selection) {
-                if (isCell(file, cell)) {
-                    file.definition.taskCells[cell] = value;
-                }
-            }
-        });
-    }
-
-    private setPriority(): void {
-        const priority = Math.round(Number($<HTMLInputElement>("priority").value));
-        if ( !Number.isFinite(priority) || priority < -1) {
-            this.setStatus("The remove priority is a whole number, -1 or more.", true);
-            return;
-        }
-        this.history.change(file => {
-            for (const cell of this.selection) {
-                if (isCell(file, cell)) {
-                    file.definition.removePriority[cell] = priority;
-                }
-            }
-        });
     }
 
     // arrows: move to the next cell from the last selected one (Shift: add it to the selection)
@@ -1007,7 +850,7 @@ class Editor {
             return false;
         }
         this.selection = [];
-        this.pending = null;
+        this.boardEdits.forgetDigit();
         this.history.reset(file, saved);
         this.setEditing(file.task !== undefined ? "task" : "rules"); // (a puzzle with a task opens on it)
         this.setStatus("");
@@ -1036,11 +879,6 @@ class Editor {
             return false;
         }
     }
-}
-
-// what a built solution thinks of a change by a number tool
-function scopeOf(tool: NumberTool): EditScope {
-    return tool === "givens" ? "task" : "rules";
 }
 
 function message(error: unknown): string {
