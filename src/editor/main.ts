@@ -24,7 +24,6 @@ import { Editing, MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumber
 // changing the task by hand removes the solution (after asking, see edit).
 
 type Mode = "board" | "clues" | "generate" | "pages";
-const MODES: Mode[] = ["board", "clues", "generate", "pages"];
 type Tool = "cells" | NumberTool | "builder";
 const TASK_TOOLS: Tool[] = ["givens"]; // the tools for editing the task; the others edit the rules
 const MODE_HELP: Record<Mode, string> = {board: "user/board.md", clues: "user/clues.md", generate: "user/generate.md", pages: "user/pages.md"};
@@ -708,9 +707,10 @@ class Editor {
         if (ctrl || event.altKey) {
             return;
         }
-        if (event.key === "Tab") {
+        // Tab (or Shift+Tab) switches between Board and Clues mode; in the other modes it moves the focus as usual
+        if (event.key === "Tab" && puzzleMode) {
             event.preventDefault();
-            this.setMode(MODES[(MODES.indexOf(this.mode) + (event.shiftKey ? MODES.length - 1 : 1)) % MODES.length]);
+            this.setMode(this.mode === "board" ? "clues" : "board");
             return;
         }
         if (this.mode === "generate") {

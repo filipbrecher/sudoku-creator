@@ -4,9 +4,9 @@ A first puzzle: a 6×6 killer sudoku made by hand, built, and printed.
 
 1. **New** (at the top) opens the templates. Pick **6x6 (2x3 boxes)**: a grid with its rows, columns and boxes
    already in place. (An empty grid has cells but no rules; a grid without cells has neither, to add cells to.)
-2. Go to **Clues** mode (the tabs under the top bar, or Tab). Next to the modes, **Editing** says what you edit: the
-   puzzle's **Rules** (a new puzzle starts there) or its **Task**. Type `killer` into the search box and pick
-   **Killer**.
+2. Go to **Clues** mode (the tabs under the top bar, or Tab, which switches between Board and Clues). Next to the
+   modes, **Editing** says what you edit: the puzzle's **Rules** (a new puzzle starts there) or its **Task**. Type
+   `killer` into the search box and pick **Killer**.
 3. Select the cells of a cage on the board (click and drag; Shift + click adds cells) and press **Enter**: the cage
    is placed. Place a few more. The **?** next to the picked type shows its rule.
 4. Leave the cages' hints (their sums) empty: Build works them out from the solution it makes. (A hint you type

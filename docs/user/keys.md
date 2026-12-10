@@ -7,7 +7,7 @@ text or number field, or when the Help panel has the focus.
 
 | key                 | what it does                                   |
 |---------------------|------------------------------------------------|
-| Tab, Shift+Tab      | the next mode, the one before                  |
+| Tab, Shift+Tab      | Board mode ↔ Clues mode (in them)              |
 | F1                  | the help for the current mode                  |
 | Esc                 | closes the help, when it is open               |
 
