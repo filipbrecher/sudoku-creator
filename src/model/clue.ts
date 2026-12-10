@@ -161,21 +161,24 @@ export class Clue {
     }
 
     public display(frame: Frame, hint: Hint | null): void {
+        this.displayWith(frame, this.drawnHintValues(frame.state.board, hint));
+    }
+
+    // the hint values its drawing shows (null: none, or not known yet; a hint in a cell is drawn as that cell's number)
+    public drawnHintValues(board: (number | null)[], hint: Hint | null): HintValues {
+        if ( !this.hasHint || this.hintIsSavedInBoard) {
+            return null;
+        }
+        if (hint === null) {
+            throw new SudokuError("Internal", "Clue.display", "Clue object's hasHint === true but given hint is null.");
+        }
+        return hint.getHintValues(board, this.hintPos);
+    }
+
+    // draws the clue as if its hint were these values
+    public displayWith(frame: Frame, hintValues: HintValues): void {
         let region = ArrayUtils.createArrayXYFrom1d(this.region, frame.sudokuWidth);
-        let hintPos: [number, number] | null;
-        if (this.hintPos !== null) {
-            hintPos = ArrayUtils.getPosXYFromId(this.hintPos, frame.sudokuWidth);
-        } else {
-            hintPos = null;
-        }
-        let hintValues: HintValues = null;
-        if (this.hasHint && !this.hintIsSavedInBoard) {
-            if (hint === null) {
-                throw new SudokuError("Internal", "Clue.display", "Clue object's hasHint === true but given hint is null.");
-            } else {
-                hintValues = hint.getHintValues(frame.state.board, this.hintPos);
-            }
-        }
+        let hintPos: [number, number] | null = this.hintPos === null ? null : ArrayUtils.getPosXYFromId(this.hintPos, frame.sudokuWidth);
         this.displayFunction(frame, region, <(number[] & string[]) | null>hintValues, hintPos, null);
     }
 

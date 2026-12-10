@@ -183,8 +183,9 @@ hint.
   or **Must be in the task** while editing the rules). A built task has the clues building kept; ticking a box puts back
   one it removed. A puzzle without a task has every clue.
 - **A hand-made task** (without a solution): type each clue's hint in its properties, in its type's format (several
-  values separated by `|` mean "one of these"; empty: not known, and **Check** leaves the clue out). A clue with a hint
-  cell takes its hint from that cell: type it here, or as a given in the cell (Board mode, Givens tool).
+  values separated by `|` mean "one of these"; empty: not known: **Check** leaves the clue out, and the board shows a
+  [placeholder](board.md#hint-placeholders)). A clue with a hint cell takes its hint from that cell: type it here, or as
+  a given in the cell (Board mode, Givens tool).
 - **A task over a solution**: the hints are the solution's, and are only shown. A clue put in the task gets its hint
   from the solution (a clue that has no hint for the solution can't be put in); the solution stays.
 - The hint of a clue that is part of the rules is only shown: it belongs to the rules. So is where a hint goes (a clue's

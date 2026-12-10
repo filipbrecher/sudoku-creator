@@ -57,6 +57,14 @@ scene into SVG, and `CanvasScene.draw` (`src/rendering/canvas.ts`) draws it onto
 export). Grid and cage lines keep their width in px whatever the cell size, so a puzzle is drawn again for another
 size rather than scaled.
 
+A clue whose hint isn't known yet is mostly not drawn at all: the displays draw nothing without a hint. The editor
+asks for placeholders instead (the draw request's `unknownHints`, `DrawOptions.hintFormats`): `UnknownHints`
+(`src/rendering/unknownHint.ts`) draws the clue with a few sample hints of its format, each on a frame of its own,
+and takes what differs between them (or all of it, if only one sample draws anything) as the hint; the clue is then
+drawn with the first sample, with a placeholder (a box with a question mark) in each cell instead of the hint's items
+(`Frame.capture`, `remove`, `addAt`). The displays know nothing of it. A hint in a hint cell is a cell's number and
+isn't affected; pictures and PDF pages never get placeholders.
+
 A clue's line is one path through the cells' centers (`CellContent.getPolyline`, round joins), not a segment per
 cell, so it has no gaps or darker joints; a cage line is one closed path per loop of the cage's outline
 (`CellContent.getRegionOutline`), so its dashes go on around the corners. Shapes that make one drawing (a

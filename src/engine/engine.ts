@@ -10,6 +10,8 @@ import { CollectionFile, CollectionFiles } from "../storage/collectionFile.js";
 import { PuzzleFile, PuzzleFiles } from "../storage/puzzleFile.js";
 import { Recipe, Recipes } from "../storage/recipe.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
+import { Constraint, ConstraintNames } from "../storage/registry.js";
+import type { HintFormat } from "../constraints/hintFormat.js";
 import { HintValues } from "../model/types.js";
 import { Levels } from "./levels.js";
 import { Repeats } from "./repeats.js";
@@ -41,7 +43,8 @@ export type EngineRequest =
     | {id: number, type: "build", file: PuzzleFile, newTask?: boolean, solutionOnly?: boolean}
     | {id: number, type: "validate", file: PuzzleFile, solutions?: number}
     | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null}
-    | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number}
+    // (unknownHints: draw the clues whose hint isn't known with a placeholder, see UnknownHints)
+    | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number, unknownHints?: boolean}
     | {id: number, type: "generate", recipe: Recipe}
     | {id: number, type: "catalog"}
     | {id: number, type: "main"}
@@ -56,7 +59,7 @@ export type EngineResult =
     | {type: "build", file: PuzzleFile, built: boolean}
     | {type: "validate", solutionCount: number, atLeast: boolean, solution: (number | null)[] | null, solutions: (number | null)[][]}
     | {type: "candidates", numbers: (number[] | null)[]}
-    | {type: "draw", scene: Scene, grid: DrawnGrid}
+    | {type: "draw", scene: Scene, grid: DrawnGrid, unknownHints: number} // (unknownHints: how many clues have a hint not known)
     | {type: "generate", file: PuzzleFile | null}
     | {type: "catalog", catalog: Catalog}
     | {type: "main", print: {collection: string | null, files: PuzzleFile[], place: string | null, solutions: boolean} | null}
@@ -169,8 +172,11 @@ export class Engine {
                 }
                 const margin = sudoku.renderMargin ?? [0, 0, 0, 0];
                 const scope = sudoku.renderScope ?? {from: {y: 0, x: 0}, to: {y: sudoku.height - 1, x: sudoku.width - 1}};
-                return {type: "draw", scene: Renderer.draw(sudoku[request.state], request.cellSize),
-                    grid: {left: margin[3] * request.cellSize, top: margin[0] * request.cellSize, cellSize: request.cellSize, from: scope.from, to: scope.to}};
+                const state = sudoku[request.state];
+                const hintFormats = request.unknownHints ? request.file.definition.clues.map(clue => hintFormatOf(clue.solve)) : undefined;
+                return {type: "draw", scene: Renderer.draw(state, request.cellSize, null, {hintFormats}),
+                    grid: {left: margin[3] * request.cellSize, top: margin[0] * request.cellSize, cellSize: request.cellSize, from: scope.from, to: scope.to},
+                    unknownHints: Renderer.unknownHints(state).length};
             }
         }
     }
@@ -184,4 +190,10 @@ export class Engine {
     private static numbers(state: State): (number[] | null)[] {
         return state.board.map(binary => binary === null ? null : BinaryUtils.binary32ToNumbers(binary));
     }
+}
+
+// the hint format of a clue's solve (its constraint's), or null if the solve isn't known
+function hintFormatOf(solve: string): HintFormat | null {
+    const constraint: Constraint | undefined = (<Record<string, Constraint>>ConstraintNames)[solve.replace(/\.digitsRepeat$/, "")];
+    return constraint?.hint ?? null;
 }

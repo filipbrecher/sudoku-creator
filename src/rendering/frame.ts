@@ -5,6 +5,9 @@ import { Style } from "./style.js";
 
 type Edge = {width: number, style: string, color: string};
 
+// an item drawn in a cell (cell: its id)
+export type DrawnItem = {cell: number, item: SceneItem};
+
 // The drawing of one State: a grid of Squares the displays draw into, collected into a Scene.
 // Cell (y, x) of the render scope is at (x * cellWidth, y * cellHeight) after the render margin; the lines between
 // cells are centered on the cells' edges.
@@ -18,6 +21,8 @@ export class Frame {
     public readonly cellWidth: number;
 
     public readonly squares: Square[][];
+    public readonly margin: number[]; // [top, right, bottom, left], in cells
+
 
     // who the next drawn items belong to (set by the Renderer before each display)
     public owner: Owner = {kind: "grid"};
@@ -29,6 +34,7 @@ export class Frame {
     // the lines on the cells' top (horizontal[y][x]: above cell (y, x), y up to sudokuHeight) and left edges
     private readonly horizontal: (Edge | null)[][];
     private readonly vertical: (Edge | null)[][];
+    private captured: DrawnItem[] | null = null; // what is drawn while capturing (see capture)
 
     // margin: [top, right, bottom, left], in cells
     constructor(state: State, cellHeight: number, cellWidth: number, margin: number[]) {
@@ -37,6 +43,7 @@ export class Frame {
         this.sudokuWidth = state.sudoku.width;
         this.cellHeight = cellHeight;
         this.cellWidth = cellWidth;
+        this.margin = margin;
 
         let renderScope = state.sudoku.renderScope;
         this.scope = renderScope !== null ? renderScope : {from: {y: 0, x: 0}, to: {y: this.sudokuHeight - 1, x: this.sudokuWidth - 1}};
@@ -71,9 +78,37 @@ export class Frame {
     }
 
     public add(square: Square, content: CellDrawing): void {
+        const cell = square.y * this.sudokuWidth + square.x;
         for (const primitive of content.primitives) {
-            this.items[square.y * this.sudokuWidth + square.x].push({primitive: moved(primitive, square.left, square.top), owner: this.owner, layer: content.layer});
+            const item: SceneItem = {primitive: moved(primitive, square.left, square.top), owner: this.owner, layer: content.layer};
+            this.items[cell].push(item);
+            this.captured?.push({cell, item});
         }
+    }
+
+    // draws, and returns the items it drew in the cells (with absolute positions; not the lines between cells)
+    public capture(draw: () => void): DrawnItem[] {
+        const before = this.captured;
+        this.captured = [];
+        try {
+            draw();
+            return this.captured;
+        } finally {
+            this.captured = before;
+        }
+    }
+
+    // takes back an item drawn in a cell (see capture)
+    public remove({cell, item}: DrawnItem): void {
+        const at = this.items[cell].indexOf(item);
+        if (at !== -1) {
+            this.items[cell].splice(at, 1);
+        }
+    }
+
+    // draws a primitive with absolute positions in a cell's items (it belongs to the current owner)
+    public addAt(cell: number, primitive: Primitive, layer: number): void {
+        this.items[cell].push({primitive, owner: this.owner, layer});
     }
 
     public setEdge(y: number, x: number, dir: number, width: number | null, style: string | null, color: string | null): void {

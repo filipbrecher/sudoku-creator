@@ -45,9 +45,9 @@ section{margin-bottom:18px}
 main{flex:1;min-width:0;overflow:hidden;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
 main.panning{cursor:grabbing}
 main.zooming{cursor:ns-resize}
-.fit{position:absolute;right:10px;bottom:10px;font-size:.82rem;padding:4px 10px}
-.fit.plain{right:62px}
-.fit.plain.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.board-buttons{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.board-buttons button{font-size:.82rem;padding:4px 10px}
+.board-buttons .toggle.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .mapped-grid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 6px;align-items:center;margin-top:4px}
 .mapped-grid span{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 .mapped-grid input{min-width:0}
@@ -226,7 +226,7 @@ body.resizing,body.resizing *{cursor:ns-resize !important}
 details.how{font-size:.84rem;color:var(--mute)}
 details.how summary{font-weight:600;color:var(--ink);cursor:pointer}
 details.how ul{padding-left:18px;margin:6px 0}
-body.paging .fit{display:none}
+body.paging .board-buttons{display:none}
 /* Help panel: the user manual (docs/user) over the right side */
 #layout{position:relative}
 button.ask{width:1.35em;height:1.35em;padding:0;border-radius:50%;font-size:.75rem;line-height:1;font-weight:700;background:#fff;color:var(--mute);border:1px solid var(--line);vertical-align:middle;margin-left:4px}

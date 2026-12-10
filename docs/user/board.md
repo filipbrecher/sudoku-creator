@@ -84,6 +84,15 @@ one (in the Numbers tool, 31). The buttons in the panel do the same with a click
 digits are those of the number row and, with Num Lock on, of the keyboard's number pad (Shift works with both); with Num
 Lock off the number pad's keys are arrows and move the selection.
 
+## Hint placeholders
+
+A clue whose hint isn't known yet (editing the rules: every clue that isn't part of the rules; in a hand-made task, a
+clue whose hint is empty) is drawn with a box with a question mark where its hint goes: something will be there (a
+sum, a dot, a letter, …) if the clue stays in the task. A hint in a hint cell is that cell's number instead. **Hint
+placeholders** (under the board, on unless turned off; there only when some clue has one) turns them off, so such
+clues are drawn as a picture of the puzzle would show them now: mostly not at all. Only the editor draws them, never
+exported pictures or pages.
+
 ## Moving around
 
 The wheel zooms around the pointer, and so does Ctrl + middle button dragged up or down; the middle button dragged moves

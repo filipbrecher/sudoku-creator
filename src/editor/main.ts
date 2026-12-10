@@ -82,6 +82,7 @@ class Editor {
     private tool: Tool = "givens";
     private selection: number[] = [];
     private plainNumbers = false; // the board is drawn without the number displays (Plain numbers)
+    private hintPlaceholders = true; // a clue whose hint isn't known shows a placeholder where it goes (Hint placeholders)
     private editing: Editing = "rules"; // what Board and Clues mode edit
     private rulesTool: Tool = "numbers"; // the tool to go back to when editing the rules again
     private readonly boardEdits: BoardEdits;
@@ -249,6 +250,10 @@ class Editor {
         $("fit").onclick = () => this.view.fit();
         $("plainNumbers").onclick = () => {
             this.plainNumbers = !this.plainNumbers;
+            this.scheduleDraw();
+        };
+        $("hintPlaceholders").onclick = () => {
+            this.hintPlaceholders = !this.hintPlaceholders;
             this.scheduleDraw();
         };
         $("undo").onclick = () => this.history.undo();
@@ -525,10 +530,13 @@ class Editor {
                 shown = {...shown, definition: {...shown.definition, numberDisplays: []}};
             }
             const state = generating ? this.generate.shownState() : this.solve.shownState(file);
-            const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state, cellSize});
+            const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state, cellSize, unknownHints: this.hintPlaceholders});
             if (count !== this.drawCount) {
                 return; // a newer drawing is coming
             }
+            const placeholders = $("hintPlaceholders");
+            placeholders.hidden = result.unknownHints === 0;
+            placeholders.classList.toggle("on", this.hintPlaceholders);
             // places without cells: lighter than the board's background, with a line around the grid, so that its edge shows
             const scene = whiteCellsOnly(result.scene, shown, result.grid, {fill: "#f8faf9", stroke: "#a9b4ae", width: 1});
             this.board.show(Svg.toSvg(scene, true), scene, result.grid, width);

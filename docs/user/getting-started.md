@@ -23,7 +23,8 @@ shows only what fits the part you edit.
    **Rules**. Type `killer` into the search box and pick **Killer**.
 3. Select the cells of a cage on the board (click and drag; Shift + click adds cells) and press **Enter**: the cage is
    placed. Place a few more. The **?** next to the picked type shows its rule.
-4. Leave the cages' hints (their sums) empty: Build works them out from the solution it makes.
+4. Leave the cages' hints (their sums) empty: Build works them out from the solution it makes. Until then, a box with
+   a question mark shows where each sum goes (see [Hint placeholders](board.md#hint-placeholders)).
 5. **Build** (in the bar under the tabs) makes a solution, then a task: it starts from the full solution and removes
    given numbers and clues for as long as the task can still be solved. The result is a preview: **Keep** it, **Build
    again**, or **Discard** it. Keeping it switches to **Editing: Task**.

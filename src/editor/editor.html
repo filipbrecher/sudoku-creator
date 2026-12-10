@@ -204,8 +204,11 @@
       <div id="pgTop"><span id="pgStats"></span></div>
       <div id="pgPages"></div>
     </div>
-    <button id="plainNumbers" class="ghost fit plain" title="Draw every number the usual way here, without the puzzle's number displays (only in the editor: the puzzle keeps them)" hidden>Plain numbers</button>
-    <button id="fit" class="ghost fit" title="Whole board in view. Wheel zooms, middle button drags, Ctrl + middle button zooms.">Fit</button>
+    <div id="boardButtons" class="board-buttons">
+      <button id="hintPlaceholders" class="ghost toggle on" title="Draw a box with a question mark where a clue's hint goes while it isn't known (only in the editor)" hidden>Hint placeholders</button>
+      <button id="plainNumbers" class="ghost toggle" title="Draw every number the usual way here, without the puzzle's number displays (only in the editor: the puzzle keeps them)" hidden>Plain numbers</button>
+      <button id="fit" class="ghost" title="Whole board in view. Wheel zooms, middle button drags, Ctrl + middle button zooms.">Fit</button>
+    </div>
   </main>
   <div id="resizeRight" class="resizer" title="Drag to resize, double-click for the usual width"></div>
 

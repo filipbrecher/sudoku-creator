@@ -59,6 +59,62 @@ check("draw a task", {type: "draw", file: file("thermometer-6x6.json"), state: "
     result => result.scene.items.length > 0 && Math.abs(result.scene.width - 6 * 40) < 4 ? true : `scene ${result.scene.width} wide`);
 check("draw the solution with the task's clues", {type: "draw", file: file("thermometer-6x6.json"), state: "solutionWithTaskClues", cellSize: 30},
     result => result.scene.items.some(item => item.owner.kind === "clue") ? true : "no clues drawn");
+// unknown hints: a 6x6 grid whose first row and column have no cells (room for hints drawn outside), with one clue of
+// each display that draws its hint (not one drawn from its hint cell), the hint not known
+{
+    const catalog = Engine.handle({id: ++id, type: "catalog"}).result.catalog;
+    const W = 6;
+    const REGION = {region: [7, 8, 9], line: [7, 8, 9], outside: [7, 8, 9, 10], edge: [7, 8], gap: [7, 9], corner: [7, 8, 14, 13]};
+    const base = file("thermometer-6x6-definition.json");
+    const unknown = (solve, display, region) => {
+        const puzzle = JSON.parse(JSON.stringify(base));
+        for (let i = 0; i < W; i++) {
+            puzzle.definition.cells[i] = null;
+            puzzle.definition.cells[i * W] = null;
+        }
+        puzzle.definition.clues = [{solve, display, region, levels: {}, default: false, forced: true, hasHint: true, hintPos: null,
+            defaultHints: null, removePriority: 2, group: null}];
+        puzzle.definition.render.scope = null;
+        puzzle.task = {numbers: new Array(W * W).fill(null), clues: [true], hints: [null]};
+        puzzle.solution = undefined;
+        return puzzle;
+    };
+    const placeholders = items => items.filter(item => item.owner.kind === "clue" && item.primitive.kind === "group"
+        && item.primitive.items.some(inner => inner.kind === "text" && inner.text === "?"));
+    const missing = [];
+    for (const type of catalog.clueTypes.filter(type => type.hint.kind !== "none")) {
+        for (const display of type.displays) {
+            const entry = catalog.displays.find(entry => entry.name === display.name);
+            const region = display.name === "line.littleKiller" ? [8, 15, 22] : REGION[display.shape];
+            if (display.name === "none" || entry.needsHintCell || region === undefined) {
+                continue;
+            }
+            const answer = Engine.handle({id: ++id, type: "draw", file: unknown(type.constraint, display.name, region), state: "task", cellSize: 40, unknownHints: true});
+            if (answer.error || answer.result.unknownHints !== 1 || placeholders(answer.result.scene.items).length === 0) {
+                missing.push(`${type.name} (${display.name})${answer.error ? ": " + answer.error.message : ""}`);
+            }
+        }
+    }
+    // (estimateVariation: drawn only on a cell that holds one number; starProduct.stars: doesn't draw the hint)
+    const expected = ["estimateVariation", "starProduct.stars"];
+    const unexpected = missing.filter(name => !expected.some(display => name.indexOf(`(${display})`) !== -1));
+    console.log(unexpected.length === 0 ? "ok    unknown hints: every display draws a placeholder" : `FAIL  unknown hints without a placeholder: ${unexpected.join(", ")}`);
+    failed += unexpected.length === 0 ? 0 : 1;
+    check("unknown hints: without placeholders, a killer isn't drawn", {type: "draw", file: unknown("killer", "killer", [7, 8, 14]), state: "task", cellSize: 40},
+        result => result.unknownHints === 1 && !result.scene.items.some(item => item.owner.kind === "clue") ? true : "drawn");
+    check("unknown hints: a killer's cage stays, its sum is a placeholder", {type: "draw", file: unknown("killer", "killer", [7, 8, 14]), state: "task", cellSize: 40, unknownHints: true},
+        result => {
+            const items = result.scene.items.filter(item => item.owner.kind === "clue");
+            return items.some(item => item.primitive.kind === "path" && item.primitive.paint.dash === "dashed") && placeholders(items).length === 1
+                && !items.some(item => item.primitive.kind === "text") ? true : JSON.stringify(items).slice(0, 300);
+        });
+    const known = unknown("killer", "killer", [7, 8, 14]);
+    known.task.hints = [[12]];
+    check("unknown hints: a known hint is drawn as it is", {type: "draw", file: known, state: "task", cellSize: 40, unknownHints: true},
+        result => result.unknownHints === 0 && placeholders(result.scene.items).length === 0
+            && result.scene.items.some(item => item.primitive.kind === "text" && item.primitive.text === "12") ? true : "not as it is");
+}
+
 check("write and read a file", {type: "write", file: file("thermometer-6x6.json")},
     result => {
         const back = Engine.handle({id: 99, type: "read", text: result.text});
