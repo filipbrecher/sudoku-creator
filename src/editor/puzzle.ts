@@ -95,17 +95,6 @@ export function maxNumber(file: PuzzleFile): number {
     return Math.min(max, MAX_NUMBER);
 }
 
-// every number some cell can hold, in order
-export function allNumbers(file: PuzzleFile): number[] {
-    const all = new Set<number>();
-    for (const numbers of file.definition.cells) {
-        for (const number of numbers ?? []) {
-            all.add(number);
-        }
-    }
-    return [...all].sort((a, b) => a - b);
-}
-
 export function isCell(file: PuzzleFile, id: number): boolean {
     return (file.definition.cells[id] ?? null) !== null;
 }

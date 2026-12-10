@@ -223,9 +223,6 @@ body.paging #solveBar{display:none}
 .dragimg svg{width:100%;height:100%}
 body.grabbing,body.grabbing *{cursor:grabbing !important}
 body.resizing,body.resizing *{cursor:ns-resize !important}
-details.how{font-size:.84rem;color:var(--mute)}
-details.how summary{font-weight:600;color:var(--ink);cursor:pointer}
-details.how ul{padding-left:18px;margin:6px 0}
 body.paging .board-buttons{display:none}
 /* Help panel: the user manual (docs/user) over the right side */
 #layout{position:relative}

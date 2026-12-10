@@ -12,7 +12,7 @@ import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { whiteCellsOnly } from "./whiteCells.js";
-import { EditScope, Editing, MAX_NUMBER, Side, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell,
+import { EditScope, Editing, MAX_NUMBER, Side, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell,
     maxNumber, rulesTask } from "./puzzle.js";
 import { BoardEdits, Tool } from "./boardEdits.js";
 
@@ -639,16 +639,7 @@ class Editor {
     private updateInfo(): void {
         const file = this.file;
         const definition = file.definition;
-        const cellCount = definition.cells.filter(cell => cell !== null).length;
         $("gridSizeText").textContent = `${definition.height}×${definition.width}`;
-        $("puzzleInfo").innerHTML = "";
-        $("puzzleInfo").append(list([
-            ["Size", `${definition.height} x ${definition.width}`],
-            ["Cells", String(cellCount)],
-            ["Numbers", compactNumbers(allNumbers(file))],
-            ["Clues", String(definition.clues.length)],
-            ["Givens", String((file.task?.numbers ?? []).filter(number => number !== null).length)],
-        ]));
         const info = $("selectionInfo");
         info.innerHTML = "";
         if (this.selection.length === 0) {
