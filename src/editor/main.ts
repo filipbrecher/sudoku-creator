@@ -479,7 +479,8 @@ class Editor {
             if (count !== this.drawCount) {
                 return; // a newer drawing is coming
             }
-            const scene = whiteCellsOnly(result.scene, shown, result.grid); // (places without cells show the board's background)
+            // places without cells: lighter than the board's background, with a line around the grid, so that its edge shows
+            const scene = whiteCellsOnly(result.scene, shown, result.grid, {fill: "#f8faf9", stroke: "#a9b4ae", width: 1});
             this.board.show(Svg.toSvg(scene, true), scene, result.grid, width);
             this.view.drawn(cellSize);
             this.updateOverlay();

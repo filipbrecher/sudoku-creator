@@ -1,5 +1,5 @@
 import type { DrawnGrid } from "../engine/engine.js";
-import { Layer, Scene, SceneItem } from "../rendering/scene.js";
+import { Layer, Paint, Scene, SceneItem } from "../rendering/scene.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 
 // The engine draws the whole grid on a white rectangle; the editor's board and a transparent picture keep it white only
@@ -27,13 +27,20 @@ function cellRows(file: PuzzleFile, grid: DrawnGrid): {x: number, y: number, wid
     return rows;
 }
 
-// the scene with the grid's white rectangle replaced by the cells' (the file and grid it was drawn of)
-export function whiteCellsOnly(scene: Scene, file: PuzzleFile, grid: DrawnGrid): Scene {
+// the scene with the grid's white rectangle replaced by the cells' (the file and grid it was drawn of); places: how to
+// paint the whole drawn grid under them (the editor's board: so that its edge shows), or nothing
+export function whiteCellsOnly(scene: Scene, file: PuzzleFile, grid: DrawnGrid, places: Paint | null = null): Scene {
     const isGridBackground = (item: SceneItem) => item.owner.kind === "grid" && item.layer === Layer.background && item.primitive.kind === "rect";
     const white: SceneItem[] = cellRows(file, grid).map(cell => ({
         primitive: {kind: "rect" as const, ...cell, paint: {fill: "#ffffff"}},
         owner: {kind: "grid" as const},
         layer: Layer.background,
     }));
-    return {...scene, items: [...white, ...scene.items.filter(item => !isGridBackground(item))]};
+    const under: SceneItem[] = places === null ? [] : [{
+        primitive: {kind: "rect", x: grid.left, y: grid.top, width: (grid.to.x - grid.from.x + 1) * grid.cellSize,
+            height: (grid.to.y - grid.from.y + 1) * grid.cellSize, paint: places},
+        owner: {kind: "grid"},
+        layer: Layer.background,
+    }];
+    return {...scene, items: [...under, ...white, ...scene.items.filter(item => !isGridBackground(item))]};
 }
