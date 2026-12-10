@@ -61,11 +61,11 @@ function roundTrip(file) {
 const base = template("4x4.json");
 const templateClues = base.definition.clues.length;
 
-check("a placed clue: general solve, first display; with a hint not part of the rules and not forced", () => {
+check("a placed clue: general solve, first display, forced; with a hint not part of the rules", () => {
     const killer = Clues.newClue(type("killer"), [0, 1]);
     const thermometer = Clues.newClue(type("thermometer"), [0, 1]);
     const normal = Clues.newClue(type("normal"), [0, 5]);
-    if (killer.solve !== "killer.digitsRepeat" || killer.display !== "killer" || killer.default || killer.forced || !killer.hasHint) {
+    if (killer.solve !== "killer.digitsRepeat" || killer.display !== "killer" || killer.default || !killer.forced || !killer.hasHint) {
         return `killer: ${JSON.stringify(killer)}`;
     }
     if (thermometer.solve !== "thermometer" || thermometer.display !== "thermometer" || !thermometer.default || !thermometer.forced) {

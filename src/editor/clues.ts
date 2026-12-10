@@ -33,7 +33,7 @@ export function newClue(type: ClueType, region: number[], group: number | null =
         region: [...region],
         levels: {},
         default: !hasHint,
-        forced: !hasHint, // (a clue with a hint can be left out of the task: building leaves it out if the task doesn't need it)
+        forced: true,
         hasHint,
         hintPos: null,
         defaultHints: null,
