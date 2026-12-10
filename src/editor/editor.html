@@ -87,6 +87,15 @@
         <button id="removeCells" class="ghost">Remove cells</button>
         <button id="addCells" class="ghost">Add cells</button>
       </div>
+      <div id="gridSize" hidden>
+        <h3>Grid size: <span id="gridSizeText"></span></h3>
+        <div class="grid-size">
+          <span>Top</span><button class="ghost" data-side="top" data-by="1" title="A row of places without cells above the grid">+</button><button class="ghost" data-side="top" data-by="-1" title="Take away the top row (with all on it)">−</button>
+          <span>Bottom</span><button class="ghost" data-side="bottom" data-by="1" title="A row of places without cells below the grid">+</button><button class="ghost" data-side="bottom" data-by="-1" title="Take away the bottom row (with all on it)">−</button>
+          <span>Left</span><button class="ghost" data-side="left" data-by="1" title="A column of places without cells left of the grid">+</button><button class="ghost" data-side="left" data-by="-1" title="Take away the left column (with all on it)">−</button>
+          <span>Right</span><button class="ghost" data-side="right" data-by="1" title="A column of places without cells right of the grid">+</button><button class="ghost" data-side="right" data-by="-1" title="Take away the right column (with all on it)">−</button>
+        </div>
+      </div>
       <div id="builderControls" hidden>
         <div class="btns">
           <button id="mustGiven" class="ghost">Must be given</button>

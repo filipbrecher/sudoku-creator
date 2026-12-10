@@ -13,6 +13,7 @@ const {Log} = await load("log.js");
 const {Patterns} = await load("catalog/patterns.js");
 const Clues = await load("editor/clues.js");
 const sets = await load("editor/clueSets.js");
+const Puzzle = await load("editor/puzzle.js");
 const {removeCells} = await load("editor/puzzle.js");
 Log.echo = null;
 
@@ -271,6 +272,44 @@ check("warnings: a rule's number of cells, a drawing that doesn't fit, a hint dr
     }
     const good = Clues.addClues(file, [Clues.newClue(type("kropki"), [12, 13])]);
     return Clues.clueProblems(catalog, file, good).length === 0 ? true : "a fine kropki warned about";
+});
+
+check("grid size: growing and then shrinking a side gives the same puzzle back; shrinking takes the line away", () => {
+    const file = copy(base);
+    file.task = undefined;
+    const killer = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    Clues.setHintPos(file, killer, 10);
+    Clues.addGroup(file, type("kropki"), "neighbors", [12, 13, 14, 15], [[12, 13], [13, 14], [14, 15]]);
+    Clues.addDisplay(file, "parity.even", [5]);
+    Clues.addNumberDisplay(file, "default.mapped", [15]);
+    file.definition.render.scope = {from: {y: 0, x: 0}, to: {y: 3, x: 3}};
+    const built = ask({type: "build", file: {...file, task: undefined}}).file; // (as the editor builds: from the definition)
+    for (const side of ["top", "bottom", "left", "right"]) {
+        const grown = copy(built);
+        if (Puzzle.resizeGrid(grown, side, 1) !== null || grown.definition.height * grown.definition.width !== 20) {
+            return `${side}: not grown`;
+        }
+        roundTrip(grown);
+        const moved = grown.definition.clues[killer];
+        const expected = side === "top" ? [4, 5] : side === "left" ? [1, 2] : [0, 1];
+        if (moved.region.join() !== expected.join()) {
+            return `${side}: the killer is on ${moved.region}`;
+        }
+        if (Puzzle.edgeLoss(grown, side).cells !== 0 || Puzzle.resizeGrid(grown, side, -1) !== null) {
+            return `${side}: the new line isn't empty`;
+        }
+        if (JSON.stringify(grown) !== JSON.stringify(built)) {
+            return `${side}: grown and shrunk isn't the same`;
+        }
+    }
+    // the top row holds the killer's cells: taking it away takes the killer (and its kropki-free cells) with it
+    const shrunk = copy(built);
+    const loss = Puzzle.edgeLoss(shrunk, "top");
+    Puzzle.resizeGrid(shrunk, "top", -1);
+    if (loss.cells !== 4 || loss.clues < 1 || shrunk.definition.height !== 3 || shrunk.definition.clues.some(clue => clue.solve.startsWith("killer"))) {
+        return `top taken away: ${JSON.stringify(loss)}`;
+    }
+    return roundTrip(shrunk);
 });
 
 check("numbers can't repeat: the companion clue", () => {

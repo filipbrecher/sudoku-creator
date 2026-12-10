@@ -30,6 +30,10 @@ field (or the Help panel) keeps them away from it.
 - **Cells**: which places of the grid are cells. Select places (also where there is no cell yet); Delete removes
   their cells, Enter adds cells there. An added cell holds no number yet (it shows ☒): give it its numbers with the
   Numbers tool. A removed cell is also taken out of the clues it was in (a clue left without cells is removed).
+  **Grid size** (under the Cells tool) makes the grid one row or column bigger or smaller on a side. A new row or
+  column has places without cells: room for outside clues' hints, say, or for cells added there. Taking one away takes
+  everything on it too (as removing its cells does, and the drawings left without cells); if anything is on it, it
+  asks first. Everything else keeps its place.
 - **Numbers**: the numbers a cell can hold at all. A digit makes it the cell's only number (the same digit again
   leaves it none, as does Shift + digit on its last number), Shift + digit adds or removes that one number, Delete
   removes all of them (as in an added cell). Numbers go from 1 to 31, and the buttons below the tools offer all of

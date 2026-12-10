@@ -164,6 +164,116 @@ export function removeCells(file: PuzzleFile, ids: number[]): number {
     return removed;
 }
 
+// GRID SIZE
+
+export type Side = "top" | "bottom" | "left" | "right";
+
+// the places of the grid's outermost row or column on a side
+export function edgeLine(file: PuzzleFile, side: Side): number[] {
+    const {height, width} = file.definition;
+    const ids: number[] = [];
+    if (side === "top" || side === "bottom") {
+        const y = side === "top" ? 0 : height - 1;
+        for (let x = 0; x < width; x++) {
+            ids.push(y * width + x);
+        }
+    } else {
+        const x = side === "left" ? 0 : width - 1;
+        for (let y = 0; y < height; y++) {
+            ids.push(y * width + x);
+        }
+    }
+    return ids;
+}
+
+// what removing the row or column on a side takes away: its cells, and the clues, drawings and number displays left
+// without cells (or without their hint cell); nothing at all if the line is empty
+export function edgeLoss(file: PuzzleFile, side: Side): {cells: number, clues: number, displays: number, numberDisplays: number} {
+    const copy: PuzzleFile = JSON.parse(JSON.stringify(file));
+    const line = edgeLine(copy, side);
+    const cells = line.filter(id => copy.definition.cells[id] !== null).length;
+    const clues = removeCells(copy, line);
+    const displays = copy.definition.displays.filter(display => display.region.length === 0).length;
+    const numberDisplays = copy.definition.numberDisplays.filter(display => display.region.length === 0).length;
+    return {cells, clues, displays, numberDisplays};
+}
+
+// the grid one row or column bigger (by: 1, a line of places without cells) or smaller (by: -1, the line is taken away
+// with all on it, as removeCells does; drawings left without cells go too) on a side. Everything keeps its place:
+// every position (cells, clues, hint cells, groups, drawings, number displays, the task and the solution, the drawn
+// part of the grid) moves to the new grid. Returns what is wrong, or null.
+export function resizeGrid(file: PuzzleFile, side: Side, by: 1 | -1): string | null {
+    const definition = file.definition;
+    const vertical = side === "top" || side === "bottom";
+    if (by === -1 && (vertical ? definition.height : definition.width) <= 1) {
+        return "The grid can't get any smaller.";
+    }
+    if (by === 1 && definition.height * definition.width + (vertical ? definition.width : definition.height) > 10000) {
+        return "The grid can't get any bigger.";
+    }
+    if (by === -1) {
+        removeCells(file, edgeLine(file, side));
+        definition.displays = definition.displays.filter(display => display.region.length > 0);
+        definition.numberDisplays = definition.numberDisplays.filter(display => display.region.length > 0);
+    }
+    const oldWidth = definition.width, oldHeight = definition.height;
+    const height = oldHeight + (vertical ? by : 0);
+    const width = oldWidth + (vertical ? 0 : by);
+    // where an old position goes (null: taken away)
+    const dy = side === "top" ? by : 0, dx = side === "left" ? by : 0;
+    const move = (id: number): number | null => {
+        const y = Math.floor(id / oldWidth) + dy, x = id % oldWidth + dx;
+        return y < 0 || x < 0 || y >= height || x >= width ? null : y * width + x;
+    };
+    const moveList = (ids: number[]) => ids.map(move).filter((id): id is number => id !== null);
+    const movePerPlace = <T>(values: T[], empty: T): T[] => {
+        const moved: T[] = Array.from({length: height * width}, () => empty);
+        values.forEach((value, id) => {
+            const to = move(id);
+            if (to !== null) {
+                moved[to] = value;
+            }
+        });
+        return moved;
+    };
+    definition.cells = movePerPlace(definition.cells, null);
+    definition.fixed = movePerPlace(definition.fixed, null);
+    definition.taskCells = movePerPlace(definition.taskCells, null);
+    definition.removePriority = movePerPlace(definition.removePriority, 1);
+    for (const clue of definition.clues) {
+        clue.region = moveList(clue.region);
+        clue.hintPos = clue.hintPos === null ? null : move(clue.hintPos);
+    }
+    for (const group of definition.groups) {
+        group.area = moveList(group.area);
+    }
+    for (const display of [...definition.displays, ...definition.numberDisplays]) {
+        display.region = moveList(display.region);
+    }
+    for (const state of [file.task, file.solution]) {
+        if (state) {
+            state.numbers = movePerPlace(state.numbers, null);
+        }
+    }
+    // the drawn part: moves along, and takes in a new line at its edge
+    const scope = definition.render.scope;
+    if (scope !== null) {
+        const from = {y: scope.from.y + dy, x: scope.from.x + dx}, to = {y: scope.to.y + dy, x: scope.to.x + dx};
+        if (by === 1) {
+            if (side === "top" && scope.from.y === 0) { from.y = 0; }
+            if (side === "left" && scope.from.x === 0) { from.x = 0; }
+            if (side === "bottom" && scope.to.y === oldHeight - 1) { to.y = height - 1; }
+            if (side === "right" && scope.to.x === oldWidth - 1) { to.x = width - 1; }
+        }
+        from.y = Math.max(0, from.y); from.x = Math.max(0, from.x);
+        to.y = Math.min(height - 1, to.y); to.x = Math.min(width - 1, to.x);
+        definition.render.scope = from.y > to.y || from.x > to.x ? null : {from, to};
+    }
+    definition.height = height;
+    definition.width = width;
+    return null;
+}
+
 // adds cells: they hold no number yet (shown as ☒) and belong to no clue
 export function addCells(file: PuzzleFile, ids: number[]): void {
     for (const id of ids) {

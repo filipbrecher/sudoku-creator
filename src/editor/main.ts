@@ -11,7 +11,7 @@ import { History } from "./history.js";
 import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
-import { MAX_NUMBER, NumberTool, addCells, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
+import { MAX_NUMBER, NumberTool, Side, addCells, edgeLoss, resizeGrid, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
 // settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts), Pages mode
@@ -238,6 +238,9 @@ class Editor {
             radio.onchange = () => this.setTool(<Tool>radio.value);
         }
         $("removeCells").onclick = () => this.removeSelectedCells();
+        document.querySelectorAll<HTMLButtonElement>("#gridSize button").forEach(button => {
+            button.onclick = () => this.resize(<Side>button.dataset.side, <1 | -1>Number(button.dataset.by));
+        });
         $("addCells").onclick = () => this.addSelectedCells();
         $("mustGiven").onclick = () => this.setTaskCells("given");
         $("mustHidden").onclick = () => this.setTaskCells("hidden");
@@ -376,6 +379,7 @@ class Editor {
         $("toolHelp").textContent = TOOL_HELP[tool];
         $("pad").hidden = tool === "cells" || tool === "builder";
         $("cellButtons").hidden = tool !== "cells";
+        $("gridSize").hidden = tool !== "cells";
         $("builderControls").hidden = tool !== "builder";
         if ( !this.cellsTool) {
             this.select(this.selection.filter(id => isCell(this.file, id)));
@@ -567,6 +571,7 @@ class Editor {
         const file = this.file;
         const definition = file.definition;
         const cellCount = definition.cells.filter(cell => cell !== null).length;
+        $("gridSizeText").textContent = `${definition.height}×${definition.width}`;
         $("puzzleInfo").innerHTML = "";
         $("puzzleInfo").append(list([
             ["Size", `${definition.height} x ${definition.width}`],
@@ -782,6 +787,33 @@ class Editor {
             return;
         }
         this.setStatus(`Removed ${cells.length} ${cells.length === 1 ? "cell" : "cells"}` + (removedClues > 0 ? `, and ${removedClues} clues that were only on them.` : "."));
+    }
+
+    // one row or column more or less on a side of the grid (taking one away asks first if anything is on it)
+    private resize(side: Side, by: 1 | -1): void {
+        if (by === -1) {
+            const loss = edgeLoss(this.file, side);
+            const lost = [
+                loss.cells > 0 ? `${loss.cells} ${loss.cells === 1 ? "cell" : "cells"}` : "",
+                loss.clues > 0 ? `${loss.clues} ${loss.clues === 1 ? "clue" : "clues"} (only on them, or with a hint cell there)` : "",
+                loss.displays > 0 ? `${loss.displays} ${loss.displays === 1 ? "drawing" : "drawings"}` : "",
+                loss.numberDisplays > 0 ? `${loss.numberDisplays} number ${loss.numberDisplays === 1 ? "display" : "displays"}` : "",
+            ].filter(text => text !== "");
+            const line = side === "top" || side === "bottom" ? "row" : "column";
+            if (lost.length > 0 && !confirm(`Taking away the ${side} ${line} also takes away ${lost.join(", ")}; the other clues on it lose those cells. Go on?`)) {
+                return;
+            }
+        }
+        let problem: string | null = null;
+        if ( !this.edit(file => void (problem = resizeGrid(file, side, by)), "rules")) {
+            if (problem !== null) {
+                this.setStatus(problem, true);
+            }
+            return;
+        }
+        this.select([]);
+        const {height, width} = this.file.definition;
+        this.setStatus(`The grid is ${height}×${width} now.`);
     }
 
     private addSelectedCells(): void {
