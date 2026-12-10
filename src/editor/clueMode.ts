@@ -205,7 +205,7 @@ export class ClueMode {
             };
             for (const owner of owners) {
                 const match = /^(clue|display):(\d+)$/.exec(owner);
-                if (match) {
+                if (match && (match[1] === "clue" || this.side === "rules")) {
                     push({kind: <"clue" | "display">match[1], index: Number(match[2])});
                 }
             }
@@ -213,7 +213,7 @@ export class ClueMode {
                 this.cluesOn([cell]).forEach(index => push({kind: "clue", index}));
             }
             const first = items.length; // nothing drawn at the point and no clue: start at "nothing"
-            if (cell !== null) {
+            if (cell !== null && this.side === "rules") { // (editing the task: only clues)
                 this.displaysOn(cell).reverse().forEach(index => push({kind: "display", index}));
                 this.displaysOn(cell, true).reverse().forEach(index => push({kind: "number", index}));
             }
