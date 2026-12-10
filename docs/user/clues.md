@@ -118,18 +118,43 @@ typing and checking numbers; it changes only what the editor shows, not the puzz
     its hint, if you typed one), and the task always shows it.
   - **Must be in the task (forced)**: building never removes the clue from the task. Without it, building removes
     the clue if the task can be solved without it. A placed clue with a hint (a cage, a dot, …) starts without it,
-    so building keeps only the clues the task needs; tick it to keep a clue in every task.
+    so building keeps only the clues the task needs; tick it to keep a clue in every task (see
+    [When to force a clue](#when-to-force-a-clue)).
   - **Remove priority**: the order building tries to remove clues in, as for the givens (see
     [Board mode](board.md#the-tools)).
+
+## When to force a clue
+
+A clue that isn't forced may be left out of a built task, and the solver can't tell a missing clue from one that was
+never placed. That is fine when a missing clue says nothing: a killer cage that isn't there is no cage. Force a clue
+when its absence would mislead:
+
+- **Its drawing can show nothing.** A clue drawn with **none**, or a hint drawn as nothing (kropki's "no dot", hint
+  0): if building kept it, the solver couldn't see it, and if it removed it, nothing would change on the page. Make
+  such a clue forced (and say in the puzzle's rules text that it is there), or part of the rules.
+- **The rules talk about the clues that aren't there.** "All dots are given" (no dot: neither), "every row has its
+  outside sum": the solver reads something from every missing clue, so every place needs its clue and building may
+  remove none of them. Place them as a group and force all of them. (The variants that show all of their clues do
+  exactly this.)
+- **The clue must be on the page anyway**: a picture, a theme, a clue the puzzle is about.
+
+Forcing can't keep a clue that has no hint for the solution (a first seen even clue in a row without an even number):
+building leaves it out even when it is forced. If the rules promise a clue on every row, say what a missing one means.
+
+A clue that is part of the rules is always in the task, so it needs no forcing; but if its drawing shows nothing (a
+normal region drawn as **none**, an anti-knight rule), the solver only knows about it from the rules text. Forced
+clues also count, with the rules, when building and checking decide whether numbers can repeat in a clue (see
+below); clues that building may remove don't.
 
 ## Repeated numbers
 
 A clue's numbers may repeat in its cells, unless something forbids it. When other clues already do (every two of its
-cells are in the same row, column or box, say), building and checking switch the clue to a stronger version of its
-rule that knows the numbers are different. **Rule (solve)** shows the version stored in the puzzle: a name ending in
-`.digitsRepeat` allows repeats (and is switched as described), one without it always assumes the numbers are
-different. A new clue gets the version that allows repeats, if its type has one. A clue type's facts in
-[the rules](rules/README.md) say whether its rule can forbid repeats itself.
+cells are in the same row, column or box, say; only clues that are part of the rules or forced count, since building
+may remove the others), building and checking switch the clue to a stronger version of its rule that knows the
+numbers are different. **Rule (solve)** shows the version stored in the puzzle: a name ending in `.digitsRepeat`
+allows repeats (and is switched as described), one without it always assumes the numbers are different. A new clue
+gets the version that allows repeats, if its type has one. A clue type's facts in [the rules](rules/README.md) say
+whether its rule can forbid repeats itself.
 
 ## Editing the task
 
@@ -139,8 +164,8 @@ has the clue. A clue that is part of the rules, or forced, is always in the task
 aren't listed. A clue's properties are then whether the task has it and its hint (the hint of a clue that is part of
 the rules is only shown: it belongs to the rules). In a task over a solution, the hints are the solution's: a clue
 put in the task gets its hint from the solution (one the clue has none for can't be put in), and the hints are only
-shown; the solution stays. In a hand-made task you type them. With **Editing: Rules**, the hint of a clue that isn't part of the
-rules is the task's, so it isn't there; its hint cell is (where the hint goes is a rule).
+shown; the solution stays. In a hand-made task you type them. With **Editing: Rules**, the hint of a clue that isn't
+part of the rules is the task's, so it isn't there; its hint cell is (where the hint goes is a rule).
 
 ## Built puzzles
 

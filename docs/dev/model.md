@@ -83,6 +83,28 @@ So there are three kinds of clue:
 - **Clues of the task** (not rules): killer cages, arrows, outside sums. They are not in the solution's rules; the
   builder works out their hints from the solution and then removes the ones the task doesn't need (unless forced).
 
+**When a clue must be forced.** Building removes every clue it can, so a clue that isn't forced may be missing from
+the task, and the solver can't tell a removed clue from one that was never there. That is fine when a missing clue
+says nothing (a killer cage that isn't there). Force the clue when it does say something:
+
+- **its drawing can show nothing**: a clue drawn with `Display.none`, or a hint drawn as nothing (kropki's "no dot",
+  hint 0; a "none" choice). Kept but unforced, it would look exactly like a removed one, so the solver would miss a
+  rule they can't see;
+- **the puzzle's rules speak about where the clues are not** ("all dots are given": a missing dot means neither).
+  That only holds if every place has its clue and building can't remove any: the variants that show all of their
+  clues add them forced, on every place (see the "all shown" variants);
+- **its hint says something about other places** (a count of 0), when the rules tell the solver that the clue is
+  there on every row;
+- the clue must be there for any other reason (a picture, a theme).
+
+Forcing has one limit: a clue with no possible hint for the solution (first seen even in a row without an even
+number) is left out of the task by `Builder.task.setState`, forced or not. If the rules say such a clue is on every
+row, they must also say what a missing one means.
+
+A rule (`isRule`) is always present, so it needs no forcing; still, its drawing must show it, or the solver must be
+told about it in the rules text (an invisible anti-knight rule). Only rules and forced clues count when
+`Repeats` decides whether numbers can repeat, since the others may be removed.
+
 ## Hint
 
 A hint is the **list of values a clue can still have** (`HintValues`): numbers (`[15]` for a cage of 15) or texts

@@ -5,7 +5,8 @@
 `Engine.handle` (`src/engine/engine.ts`) answers requests about puzzle files: build, validate (how many solutions a
 task has, and some of them if there are several), candidates (what solving at some levels leaves), generate (run a
 recipe), draw (a scene), the catalog, reading and writing puzzle files and collections, addVariant (a variant's
-clues added on an area, for the editor's Sets of clues: `src/engine/variantRequest.ts`), and `main` (what
+clues added on an area, for the editor's Sets of clues: `src/engine/variantRequest.ts`), solutionHints (the hints of every clue of the task, from its solution, for the
+editor's reveal mode: `src/engine/solutionHints.ts`), and `main` (what
 `Main.main` returns, see [Printing while developing](printing.md)). `test/engine.js` checks what it answers.
 
 In the browser it runs as a worker (`build/engine/engineWorker.js`), so a page isn't frozen while it builds or
@@ -26,6 +27,7 @@ builds, solves and generates (one job at a time, see `src/editor/solveBar.ts`).
 - `help.ts`: the Help panel (see [The website and the docs](site.md))
 - `imageExport.ts`: Export image (Board, Clues and Generate mode): a scene as PNG (through `CanvasScene`, with the
   PDF's Liberation Mono) or SVG, with a preview of the file it saves (zoom and move)
+- `whiteCells.ts`: the board's background (the light fill of the cells and the line where the board ends)
 - `board.ts`, `view.ts`: the board's overlay (selection, marks), zooming and moving, the side panels
 - `history.ts`: undo and redo of the puzzle file
 - `puzzle.ts`: puzzle file helpers (cells, numbers, new files)
