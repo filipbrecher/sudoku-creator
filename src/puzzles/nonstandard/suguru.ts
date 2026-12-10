@@ -44,7 +44,7 @@ export function suguru(height: number, width: number, minSize: number, maxSize: 
         sudoku.addClues(regions, {
             solve: Normal.solve,
             display: Normal.display,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
         for (let i = 0; i < regions.length; i++) {

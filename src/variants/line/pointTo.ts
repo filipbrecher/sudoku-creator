@@ -25,7 +25,7 @@ function pointToVariant(name: keyof typeof constraints): InsideVariant["add"] {
             {
                 levels,
                 display: PointToSmallestBiggest.display,
-                isRule: false,
+                isDefault: false,
                 isForced: true,
                 hasHint: true,
             }

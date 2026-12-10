@@ -41,7 +41,7 @@ export const StarProductVariants = {
                     {
                         levels,
                         display: StarProduct.displayHint,
-                        isRule: false,
+                        isDefault: false,
                         isForced: true,
                         hasHint: true,
                         removePriority,

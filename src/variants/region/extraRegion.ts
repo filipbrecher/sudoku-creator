@@ -35,7 +35,7 @@ export const ExtraRegionVariants = {
                     solve: Normal.solve,
                     levels,
                     display: Display.region.extraRegion.display,
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                 })
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);

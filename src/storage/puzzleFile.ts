@@ -11,7 +11,7 @@ import { SudokuUtils } from "../model/sudokuUtils.js";
 import { BinaryDisplay, ClueDisplay, ClueGroup, ClueSolve, HintValues } from "../model/types.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
-import { PUZZLE_FORMAT, PUZZLE_VERSION, puzzleDefaults } from "./puzzleDefaults.js";
+import { puzzleDefaults } from "./puzzleDefaults.js";
 import { Recipe } from "./recipe.js";
 import { ConstraintNames, DisplayNames, NumberDisplayNames, SolveNames } from "./registry.js";
 
@@ -25,14 +25,15 @@ import { ConstraintNames, DisplayNames, NumberDisplayNames, SolveNames } from ".
 //   definition and solution: a new task can be built from the solution
 //   definition, solution and task: a finished puzzle
 
-export { PUZZLE_FORMAT, PUZZLE_VERSION } from "./puzzleDefaults.js"; // (kept there: the editor page uses them without the engine)
+export const PUZZLE_FORMAT = "sudoku-creator/puzzle";
+export const PUZZLE_VERSION = 1;
 
 export type PuzzleClue = {
     solve: string, // a name from SolveNames
     display: string, // a name from DisplayNames
     region: number[],
     levels: Levels,
-    rule: boolean, // part of the rules (see Clue.isRule); version 1 files call it "default"
+    default: boolean,
     forced: boolean,
     hasHint: boolean,
     hintPos: number | null, // the cell that holds the hint, if it's saved in the board
@@ -144,7 +145,7 @@ export class PuzzleFiles {
                 display: nameOf(displayName!, clue.displayFunction, "display"),
                 region: [...clue.region],
                 levels: {...clue.levels},
-                rule: clue.isRule,
+                default: clue.isDefault,
                 forced: clue.isForced,
                 hasHint: clue.hasHint,
                 hintPos: clue.hintPos,
@@ -222,7 +223,7 @@ export class PuzzleFiles {
                 solve: byName(SolveNames, clue.solve, "solve function"),
                 display: byName(DisplayNames, clue.display, "display"),
                 levels: clue.levels,
-                isRule: clue.rule,
+                isDefault: clue.default,
                 isForced: clue.forced,
                 hasHint: clue.hasHint,
                 hintPos: clue.hintPos,
@@ -313,7 +314,7 @@ export class PuzzleFiles {
         }
         const solution = Builder.solution.getEmptyState(sudoku);
         solution.board = ArrayUtils.deepcopy(solutions[0].board);
-        Solver.solve(solution, {normal: "doubles"}); // the hints of the rules
+        Solver.solve(solution, {normal: "doubles"}); // the hints of the default clues
         sudoku.solution = solution;
         sudoku.hasSolution = true;
         sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
@@ -363,17 +364,7 @@ export class PuzzleFiles {
         definition.fixed = expandList(definition.fixed, cellCount, true, "definition.fixed");
         definition.taskCells = expandList(definition.taskCells, cellCount, false, "definition.taskCells");
         definition.removePriority = expandList(definition.removePriority, cellCount, false, "definition.removePriority");
-        // version 1: a clue's "rule" was called "default" (renamed in place, then the defaults of version 2)
-        const renamed = (clue: any) => {
-            const result: any = {};
-            for (const key of Object.keys(clue)) {
-                result[key === "default" ? "rule" : key] = clue[key];
-            }
-            return result;
-        };
-        definition.clues = definition.clues.map((clue: any) => file.version < 2
-            ? withDefaults(renamed(clue), puzzleDefaults(2).clue) : withDefaults(clue, defaults.clue));
-        full.version = PUZZLE_VERSION;
+        definition.clues = definition.clues.map((clue: any) => withDefaults(clue, defaults.clue));
         definition.displays = definition.displays.map((display: any) => withDefaults(display, defaults.display));
         definition.numberDisplays = definition.numberDisplays.map((display: any) => withDefaults(display, defaults.display));
         const clueCount = definition.clues.length;

@@ -24,7 +24,7 @@ export function duodoku(size: number, hasRegions: boolean, subHeight: number | n
         solve: Normal.solve,
         levels: {normal: "triples"},
         display: Display.none,
-        isRule: true,
+        isDefault: true,
         isForced: true,
     })
     if (hasRegions) {
@@ -33,7 +33,7 @@ export function duodoku(size: number, hasRegions: boolean, subHeight: number | n
             solve: Normal.solve,
             levels: {normal: "triples"},
             display: Normal.displayDashedBorder,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         })
     }

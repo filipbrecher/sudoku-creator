@@ -19,7 +19,7 @@ export const MakodokuVariants = {
                 solve,
                 levels,
                 display: Makodoku.display,
-                isRule: false,
+                isDefault: false,
                 isForced: true,
                 hasHint: true,
             });

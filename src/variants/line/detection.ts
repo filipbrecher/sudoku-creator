@@ -22,7 +22,7 @@ export const DetectionVariants = {
                 {
                     levels,
                     display: Detection.display,
-                    isRule: false,
+                    isDefault: false,
                     isForced: true,
                     hasHint: true,
                 }

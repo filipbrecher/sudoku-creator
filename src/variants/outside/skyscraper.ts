@@ -19,7 +19,7 @@ function skyscraperVariant(name: keyof typeof constraints): OutsideVariant["add"
         let {sudoku, digitsRepeat, noGivens, levels, removePriority, regions, diagonalRegions, hintPos, diagonalHintPos, hasHintPos, areForced} = ctx;
         let solve: ClueSolve;
         let display: ClueDisplay | null;
-        let skyscraperIsRule = name !== "xSkyscraperVisible" && hasHintPos;
+        let skyscraperIsDefault = name !== "xSkyscraperVisible" && hasHintPos;
         hintPos = name === "xSkyscraperVisible" ? null : hintPos;
         diagonalHintPos = name === "xSkyscraperVisible" ? null : diagonalHintPos;
 
@@ -29,7 +29,7 @@ function skyscraperVariant(name: keyof typeof constraints): OutsideVariant["add"
             solve,
             levels,
             display,
-            isRule: skyscraperIsRule,
+            isDefault: skyscraperIsDefault,
             isForced: areForced,
             hasHint: true,
             removePriority,
@@ -38,7 +38,7 @@ function skyscraperVariant(name: keyof typeof constraints): OutsideVariant["add"
             solve: constraint.solveDigitsRepeat,
             levels,
             display,
-            isRule: skyscraperIsRule,
+            isDefault: skyscraperIsDefault,
             isForced: areForced,
             hasHint: true,
             removePriority,

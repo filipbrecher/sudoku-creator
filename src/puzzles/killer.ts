@@ -30,7 +30,7 @@ export const KillerPuzzles = {
                     killerRegions,
                     {
                         display: Killer.display,
-                        isRule: false,
+                        isDefault: false,
                         isForced: true,
                         hasHint: true,
                     }
@@ -67,7 +67,7 @@ export const KillerPuzzles = {
                     killerRegions,
                     {
                         display: Killer.display,
-                        isRule: false,
+                        isDefault: false,
                         isForced: true,
                         hasHint: true,
                     }
@@ -104,7 +104,7 @@ export const KillerPuzzles = {
                     killerRegions,
                     {
                         display: Killer.display,
-                        isRule: false,
+                        isDefault: false,
                         isForced: true,
                         hasHint: true,
                     }
@@ -148,7 +148,7 @@ export const KillerPuzzles = {
                     killerRegions,
                     {
                         display: Killer.display,
-                        isRule: false,
+                        isDefault: false,
                         isForced: false,
                         hasHint: true,
                     }

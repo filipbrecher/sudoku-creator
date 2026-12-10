@@ -21,7 +21,7 @@ export const NonconsecutivePuzzles = {
             lines,
             {
                 display: Display.orthogonal.displayLineNormal,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             }
         )

@@ -9,7 +9,7 @@ import { Hint } from "./hint.js";
 import { ClueDisplay, ClueOptions, ClueSolve, HintValues } from "./types.js";
 
 // One clue of a sudoku: a region of cells, its solve function (from a constraint), its display, and whether it has
-// a hint (e.g. a killer sum). A rule (isRule) is always there (like the rows of a sudoku); a forced one can't be
+// a hint (e.g. a killer sum). A default clue is always there (like the rows of a sudoku); a forced one can't be
 // removed from the task.
 export class Clue {
     // the solve of a clue that doesn't restrict anything
@@ -23,7 +23,7 @@ export class Clue {
     private lastResolvedLevels: ResolvedLevels | null = null;
     public displayFunction: ClueDisplay = Display.none;
 
-    public readonly isRule: boolean;
+    public readonly isDefault: boolean;
     public readonly isForced: boolean;
     public readonly removePriority: number;
 
@@ -37,7 +37,7 @@ export class Clue {
     public readonly group: number | null; // the group (Sudoku.groups) that made this clue, if any
 
     constructor(region: number[], options: ClueOptions) { // region: positions of the binaries
-        const {solve, levels = null, display = null, isRule, isForced, hasHint = false, hintPos = null, defaultHintValues = null, group = null} = options;
+        const {solve, levels = null, display = null, isDefault, isForced, hasHint = false, hintPos = null, defaultHintValues = null, group = null} = options;
         let removePriority = options.removePriority ?? null;
         this.solveFunction = solve;
         if (levels !== null) {
@@ -47,7 +47,7 @@ export class Clue {
             this.displayFunction = display;
         }
 
-        this.isRule = isRule;
+        this.isDefault = isDefault;
         this.isForced = isForced;
         if (removePriority === null) {
             removePriority = 2;
@@ -74,26 +74,26 @@ export class Clue {
 
         // parameter collision inspection
         if ( !this.hasHint) {
-            if ( !this.isRule) {
-                throw new SudokuError("InvalidArgument", "Clue.constructor", "A Clue without a Hint must be a rule.");
-            } else if (this.defaultHintValues !== null || this.hintPos !== null) { // && this.isRule
-                throw new SudokuError("InvalidArgument", "Clue.constructor", "A rule Clue without a Hint can not have a hintPos or defaultHintValues");
+            if ( !this.isDefault) {
+                throw new SudokuError("InvalidArgument", "Clue.constructor", "A Clue without a Hint must be default.");
+            } else if (this.defaultHintValues !== null || this.hintPos !== null) { // && this.isDefault
+                throw new SudokuError("InvalidArgument", "Clue.constructor", "A default Clue without a Hint can not have a hintPos or defaultHintValues");
             }
         } else { // this.hasHint
-            if ( !this.isRule) {
+            if ( !this.isDefault) {
                 if (this.defaultHintValues !== null) {
-                    throw new SudokuError("InvalidArgument", "Clue.constructor", "A Clue with a Hint that is not a rule can not have a defaultHintValues");
+                    throw new SudokuError("InvalidArgument", "Clue.constructor", "A non-default Clue with a Hint can not have a defaultHintValues");
                 }
-            } else { // this.isRule
+            } else { // this.isDefault
                 if (this.hintIsSavedInBoard) {
                     if (this.defaultHintValues !== null) {
-                        throw new SudokuError("InvalidArgument", "Clue.constructor", "A rule Clue with hintValues saved as binary can not have defaultHintValues." +
+                        throw new SudokuError("InvalidArgument", "Clue.constructor", "A default Clue with hintValues saved as binary can not have defaultHintValues." +
                         " To set a default value, set it in sudoku.board.fullBinary[hintPos]");
                     }
                 } else { // hintValues are not saved in the board
                     if (this.defaultHintValues === null) { // VERY IMPORTANT
-                        throw new SudokuError("InvalidArgument", "Clue.constructor", "A rule Clue with hintValues saved in Hint must have defaultHintValues." +
-                        " Because then this Clue could just be set to not a rule and work the same way.");
+                        throw new SudokuError("InvalidArgument", "Clue.constructor", "A default Clue with hintValues saved in Hint must have defaultHintValues." +
+                        " Because then this Clue could just be set to non-default and work the same way.");
                     }
                 }
             }
@@ -184,7 +184,7 @@ export class Clue {
             solve: this.solveFunction,
             levels: this.levels,
             display: this.displayFunction,
-            isRule: this.isRule,
+            isDefault: this.isDefault,
             isForced: this.isForced,
             hasHint: this.hasHint,
             hintPos: this.hintPos,

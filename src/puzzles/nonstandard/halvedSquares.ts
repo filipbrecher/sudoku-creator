@@ -42,7 +42,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addClues(rows.concat(cols, regions), {
                 solve: Normal.solve,
                 display: Display.none,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
 
@@ -50,7 +50,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addClues(pairs, {
                 solve: GreaterThanOrEqual.solve,
                 display: Display.none,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
                 hasHint: true,
                 defaultHintValues: [-1],
@@ -97,7 +97,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addClues(rows.concat(cols, regions), {
                 solve: Normal.solve,
                 display: Display.none,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
 
@@ -108,7 +108,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addClues(pairs, {
                 solve: GreaterThanOrEqual.solve,
                 display: Display.none,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
                 hasHint: true,
                 defaultHintValues: [-1],
@@ -161,7 +161,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addClues(rows.concat(cols, regions), {
                 solve: Normal.solve,
                 display: Display.none,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
 
@@ -174,7 +174,7 @@ export function halvedSquares(size: 4 | 6 | 8, hintsInHalved: boolean = false): 
             sudoku.addClues(pairs, {
                 solve: GreaterThanOrEqual.solve,
                 display: Display.none,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
                 hasHint: true,
                 defaultHintValues: [-1],

@@ -68,7 +68,7 @@ export const MashupPuzzles = {
             sudoku.addClues(regions, {
                 solve: Clone.solve,
                 display: Clone.display,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
             Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
@@ -127,7 +127,7 @@ export const MashupPuzzles = {
                     regions,
                     {
                         display: Killer.display,
-                        isRule: false,
+                        isDefault: false,
                         isForced: true,
                         hasHint: true,
                     }
@@ -176,7 +176,7 @@ export const MashupPuzzles = {
         sudoku.addClues(pairs, {
             solve: GreaterThanOrEqual.solve,
             display: GreaterThanOrEqual.displayInOneCellGap,
-            isRule: true,
+            isDefault: true,
             isForced: true,
             hasHint: true,
             defaultHintValues: [-1, 1],
@@ -187,7 +187,7 @@ export const MashupPuzzles = {
         sudoku.addClue(clone, {
             solve: Clone.solve,
             display: Clone.display,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         })
 
@@ -295,7 +295,7 @@ export const MashupPuzzles = {
                 sudoku.addClue(region, {
                     solve: hintLine[2],
                     display: hintLine[3],
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                     hasHint: true,
                     hintPos: line[j],
@@ -314,7 +314,7 @@ export const MashupPuzzles = {
         sudoku.addClues(pairs, {
             solve: Difference.solveDigitsRepeat,
             display: Difference.display,
-            isRule: false,
+            isDefault: false,
             isForced: true,
             hasHint: true,
         });
@@ -325,7 +325,7 @@ export const MashupPuzzles = {
         sudoku.addClue(clone, {
             solve: Clone.solve,
             display: Normal.displayGreyBackground,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
 
@@ -417,7 +417,7 @@ export const MashupPuzzles = {
         sudoku.addClues(pairs, {
             solve: SolveNames[pairSolve],
             display: DisplayNames[pairDisplay],
-            isRule: false,
+            isDefault: false,
             isForced: true,
             hasHint: true,
         });

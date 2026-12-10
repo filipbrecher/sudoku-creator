@@ -28,7 +28,7 @@ export function lowerUpperEstimate(size: number, regionType: NormalRegionType, s
     sudoku.updateBoardPreset("task", lastArea, 1);
     sudoku.addClue(firstArea.concat(lastArea), {
         solve: Clone.solve,
-        isRule: true,
+        isDefault: true,
         isForced: false,
         removePriority: 0,
     });
@@ -46,7 +46,7 @@ export function lowerUpperEstimate(size: number, regionType: NormalRegionType, s
             sudoku.addClue(region, {
                 solve,
                 display: EstimateVariation.display,
-                isRule: true,
+                isDefault: true,
                 isForced: false,
                 hasHint: true,
                 defaultHintValues: [hintValue],

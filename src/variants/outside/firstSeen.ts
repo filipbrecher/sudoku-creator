@@ -33,7 +33,7 @@ function firstSeenVariant(name: keyof typeof constraints): OutsideVariant["add"]
             solve,
             levels,
             display: FirstSeen.display,
-            isRule: false,
+            isDefault: false,
             isForced: areForced,
             hasHint: true,
             removePriority,

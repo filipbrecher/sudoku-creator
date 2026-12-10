@@ -52,7 +52,7 @@ function onGlueOrthogonals(solve: ClueSolve, display: ClueDisplay, isForced: boo
         sudoku.addClues(data.glueOrthogonals, {
             solve,
             display,
-            isRule: false,
+            isDefault: false,
             isForced,
             hasHint: true,
         });
@@ -64,7 +64,7 @@ function onGlueOrthogonalsWithoutHint(solve: ClueSolve): Glue {
     return ({sudoku, data}) => {
         sudoku.addClues(data.glueOrthogonals, {
             solve,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
     };
@@ -158,7 +158,7 @@ function onOutsideLines(glue: "skyscraper" | "skyscraperVisible" | "outsideSumOf
         }
         sudoku.addClues(allRegions, {
             solve,
-            isRule: true,
+            isDefault: true,
             isForced: true,
             hasHint: true,
         }, {hintPos: allHints})
@@ -176,7 +176,7 @@ export const Glues = {
         let stretchedRegions = Shapes.getRegionSudokuRegionsForRectangle(area, sudoku.width, 2, 3);
         sudoku.addClues(stretchedRegions, {
             solve: Normal.solve,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         })
         sudoku.addCustomDisplays(Display.custom.fourConnected.stretched.displayOctagonSquareOutline, [onlyRegions[0], onlyRegions[3], onlyRegions[4]]);
@@ -206,7 +206,7 @@ export const Glues = {
         let diagonalRegions = Shapes.getRegionsForRectangle(area, 2, 3);
         sudoku.addClues(rows.concat(columns, diagonalRegions), {
             solve: Normal.solve,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         })
         sudoku.updateBoardPreset("fullBinary", area, 63);
@@ -254,7 +254,7 @@ export const Glues = {
                 littleKillerLines,
                 {
                     display: Display.line.littleKiller.display,
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                     hasHint: true,
                 },

@@ -20,7 +20,7 @@ export type ClueSet = {
 const LEVELS: PuzzleClue["levels"] = {normal: "triples"}; // as the templates have them
 
 function normal(region: number[], display: string): PuzzleClue {
-    return {solve: "normal", display, region, levels: {...LEVELS}, rule: true, forced: true, hasHint: false, hintPos: null,
+    return {solve: "normal", display, region, levels: {...LEVELS}, default: true, forced: true, hasHint: false, hintPos: null,
         defaultHints: null, removePriority: 2, group: null};
 }
 

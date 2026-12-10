@@ -53,7 +53,7 @@ function pyramidVariant(name: "differencePyramid" | "sumOrDifferencePyramid" | "
                 {
                     levels,
                     display: Normal.displayPyramidPair,
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                     hasHint: true,
                 },

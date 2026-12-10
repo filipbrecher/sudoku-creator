@@ -459,7 +459,7 @@ export class SolveBar {
                 file.solution = solution;
                 const task = file.task!;
                 file.definition.clues.forEach((clue, i) => {
-                    if (task.clues[i] && clue.hasHint && !clue.rule && clue.hintPos === null && task.hints[i] === null) {
+                    if (task.clues[i] && clue.hasHint && !clue.default && clue.hintPos === null && task.hints[i] === null) {
                         const hint = hints[i];
                         if (hint !== null && hint.length === 0) {
                             task.clues[i] = false;
@@ -737,7 +737,7 @@ export function solvable(source: PuzzleFile): {file: PuzzleFile, leftOut: number
     const task = file.task;
     let leftOut = 0;
     file.definition.clues.forEach((clue, i) => {
-        if ( !clue.hasHint || clue.rule || !task.clues[i]) {
+        if ( !clue.hasHint || clue.default || !task.clues[i]) {
             return;
         }
         const known = clue.hintPos !== null ? task.numbers[clue.hintPos] !== null : task.hints[i] !== null;

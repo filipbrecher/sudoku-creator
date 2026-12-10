@@ -14,7 +14,7 @@ export const QuadroVariants = {
             sudoku.addClues(regions, {
                 solve: Quadro.solve,
                 levels,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
             return emptyClueRegions(sudoku, noGivens, regions);

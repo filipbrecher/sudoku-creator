@@ -29,7 +29,7 @@ export const PalindromeVariants = {
                         solve: Palindrome.solve,
                         levels,
                         display: regions[i].length > 8 ? Palindrome.displayNumbered : Palindrome.display,
-                        isRule: true,
+                        isDefault: true,
                         isForced: true,
                     });
                 }

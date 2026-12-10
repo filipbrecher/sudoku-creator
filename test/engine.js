@@ -77,14 +77,6 @@ check("read and write a collection with a puzzle in it", {type: "readCollection"
         const text = Engine.handle({id: 0, type: "writeCollection", collection: result.collection}).result.text;
         return text === fs.readFileSync(path.join(ROOT, "test", "files", "collection-inline.json"), "utf8") ? true : "written differently";
     });
-// version 1 called a clue's "rule" "default": such a file is read as version 2
-check("read a version 1 file", {type: "read", text: JSON.stringify({format: "sudoku-creator/puzzle", version: 1, definition: {height: 1, width: 2,
-    cells: [1, 2], clues: [{solve: "normal", region: [0, 1], default: true}, {solve: "killer", region: [0, 1], hasHint: true}]}})},
-    result => {
-        const [normal, killer] = result.file.definition.clues;
-        return result.file.version === 2 && normal.rule === true && killer.rule === false && !("default" in normal) && !("default" in killer)
-            ? true : JSON.stringify(result.file.definition.clues);
-    });
 checkError("read a text that isn't a puzzle file", {type: "read", text: "{}"}, "InvalidArgument");
 checkError("validate without a task", {type: "validate", file: file("killer-4x4-definition.json")}, "InvalidArgument");
 checkError("draw a missing solution", {type: "draw", file: file("thermometer-6x6-task.json"), state: "solution", cellSize: 30}, "InvalidArgument");

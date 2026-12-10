@@ -42,7 +42,7 @@ export function sandwichVariant(name: keyof typeof constraints): OutsideVariant[
             solve,
             levels,
             display,
-            isRule: false,
+            isDefault: false,
             isForced: areForced,
             hasHint: true,
             removePriority,

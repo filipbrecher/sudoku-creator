@@ -34,13 +34,13 @@ export function doubleSkyscraper(size: number, maxHints: number = 1): Sudoku {
             sudoku.addClues(gridlines[i], {
                 solve: Normal.solve,
                 levels: {normal: "triples"},
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
             sudoku.addClues(gridlines[i], {
                 solve: Skyscraper.solve,
                 display: Skyscraper.display,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
                 hasHint: true,
             }, {hintPos: hintPoss[i]});
@@ -57,7 +57,7 @@ export function doubleSkyscraper(size: number, maxHints: number = 1): Sudoku {
     sudoku.addClues(sumPairs, {
         solve: Sum.solveDigitsRepeat,
         display: Display.pair.displayWithHintPos,
-        isRule: true,
+        isDefault: true,
         isForced: true,
         hasHint: true,
     }, {hintPos: hintPoss[1]});

@@ -43,7 +43,7 @@ export const CloneVariants = {
                     solve: Clone.solve,
                     levels,
                     display: Clone.display,
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);

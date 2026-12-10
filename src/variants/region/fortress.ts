@@ -24,7 +24,7 @@ export const FortressVariants = {
                 sudoku.addClues(fortressPairs, {
                     solve: GreaterThanOrEqual.solve,
                     levels,
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                     hasHint: true,
                     defaultHintValues: [1],

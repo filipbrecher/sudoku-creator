@@ -46,7 +46,7 @@ export class SudokuUtils {
             solve: Normal.solve,
             levels,
             display: Display.none,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         })
 
@@ -75,7 +75,7 @@ export class SudokuUtils {
             solve: Normal.solve,
             levels,
             display: Normal.display,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         })
 
@@ -124,7 +124,7 @@ export class SudokuUtils {
                     solve: Normal.solve,
                     levels,
                     display: Normal.display,
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                 });
                 if ( !sudoku.hasSolution) {
@@ -360,7 +360,7 @@ export class SudokuUtils {
                 solve: Normal.solve,
                 levels,
                 display: Normal.display,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
 
@@ -392,7 +392,7 @@ export class SudokuUtils {
         if (digitsRepeatInNormalRegions) {
             sudoku.addClues(pairs, {
                 solve,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
         } else if (normalRegions === null) {
@@ -414,7 +414,7 @@ export class SudokuUtils {
                 if ( !isInRegion) {
                     sudoku.addClue(pair, {
                         solve,
-                        isRule: true,
+                        isDefault: true,
                         isForced: true,
                     });
                 }
@@ -428,7 +428,7 @@ export class SudokuUtils {
     // Adds clues of a constraint that has a general solve (solveDigitsRepeat: numbers may repeat in the clue) and a
     // stronger one (solve: they don't). A clue gets solve where its numbers can't repeat anyway (every two of its cells
     // share a clue that forbids repeats, see Repeats), otherwise solveDigitsRepeat if digitsRepeat, or solve and a
-    // normal clue on the same cells that forbids the repeats (unless the clue is a rule).
+    // normal clue on the same cells that forbids the repeats (unless the clue is default).
     // This is mainly useful for: diagonal_orthogonal, killer
     // options and perClue are as in Sudoku.addClues, without solve: each clue gets solve or solveDigitsRepeat
     public static addOptimisedCluesWithRepeatableDigits(
@@ -445,9 +445,9 @@ export class SudokuUtils {
         for (let i = 0; i < regions.length; i++) {
             let cannotRepeat = Repeats.cannotRepeat(regions[i], forbidding);
             solves.push((digitsRepeat && !cannotRepeat) ? solveDigitsRepeat : solve);
-            let isRule = perClue.isRule ? perClue.isRule[i] : options.isRule;
-            if ( !digitsRepeat && !cannotRepeat && !isRule) {
-                sudoku.addClue(regions[i], {solve: Normal.solve, isRule: true, isForced: true});
+            let isDefault = perClue.isDefault ? perClue.isDefault[i] : options.isDefault;
+            if ( !digitsRepeat && !cannotRepeat && !isDefault) {
+                sudoku.addClue(regions[i], {solve: Normal.solve, isDefault: true, isForced: true});
             }
         }
         sudoku.addClues(regions, options, {...perClue, solve: solves});

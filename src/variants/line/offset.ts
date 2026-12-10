@@ -28,7 +28,7 @@ export const OffsetVariants = {
                     solve: Offset.solve,
                     levels,
                     display: Offset.display,
-                    isRule: true,
+                    isDefault: true,
                     isForced: true,
                 });
                 Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);

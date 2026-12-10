@@ -22,7 +22,7 @@ export const MinesVariants = {
                 {
                     levels,
                     display: Mines.display,
-                    isRule: false,
+                    isDefault: false,
                     isForced: true,
                     hasHint: true,
                 }

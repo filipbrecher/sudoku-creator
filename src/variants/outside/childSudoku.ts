@@ -29,7 +29,7 @@ export function neighborsVariant(name: keyof typeof constraints): OutsideVariant
             {
                 levels,
                 display: Display.line.displayIncreaseMargin,
-                isRule: false,
+                isDefault: false,
                 isForced: areForced,
                 hasHint: true,
                 removePriority,
@@ -44,7 +44,7 @@ export function neighborsVariant(name: keyof typeof constraints): OutsideVariant
             {
                 levels,
                 display: Display.line.displayIncreaseMargin,
-                isRule: false,
+                isDefault: false,
                 isForced: areForced,
                 hasHint: true,
                 removePriority,

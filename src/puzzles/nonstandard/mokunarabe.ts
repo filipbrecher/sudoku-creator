@@ -32,7 +32,7 @@ export function mokunarabe(height: number, width: number, type: "sanmoku" | "yon
         let orthogonals = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_4);
         sudoku.addClues(orthogonals, {
             solve: Mokunarabe[type].solve,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
     }
@@ -40,7 +40,7 @@ export function mokunarabe(height: number, width: number, type: "sanmoku" | "yon
         let diagonals = Shapes.getGridlinesForArea(area, sudoku.width, Directions.ALL_DIRS_DIAGONAL);
         sudoku.addClues(diagonals, {
             solve: Mokunarabe[type].solve,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
     }

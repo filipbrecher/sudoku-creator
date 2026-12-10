@@ -83,7 +83,7 @@ export const NormalPuzzles = {
             copy2.addClues(regions, {
                 solve: Normal.solve,
                 display: Normal.display,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
             copy2.updateBoardPreset("solution", regions[0], defaultValues);

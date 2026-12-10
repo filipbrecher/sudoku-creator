@@ -33,7 +33,7 @@ export function japaneseArrows(height: number, width: number, tries: number, max
             sudoku.addClue(regions[i], {
                 solve: CountDifferentOnes.solveDigitsRepeat,
                 display: JapaneseArrow.displayBigArrow,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
                 hasHint: true,
                 hintPos,

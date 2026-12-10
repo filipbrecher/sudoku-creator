@@ -22,7 +22,7 @@ export const GroupSumVariants = {
                 {
                     levels,
                     display: GroupSum.display,
-                    isRule: false,
+                    isDefault: false,
                     isForced: false,
                     hasHint: true,
                     removePriority,

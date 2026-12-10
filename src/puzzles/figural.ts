@@ -40,13 +40,13 @@ export const FiguralPuzzles = {
             solve: Normal.solve,
             levels: {normal: "doubles"},
             display: Normal.display,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
         sudoku.addClues(pairs, {
             solve: Anti.solve,
             display: Display.none,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
         sudoku.addCustomDisplay(Display.border.displayArea, area);

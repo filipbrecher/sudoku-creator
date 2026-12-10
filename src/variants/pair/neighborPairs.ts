@@ -18,7 +18,7 @@ export function onEveryNeighborPair(constraint: PairConstraint): InsideVariant["
             solve,
             levels,
             display: constraint.display,
-            isRule: false,
+            isDefault: false,
             isForced: true,
             hasHint: true,
         });
@@ -38,7 +38,7 @@ export function onNeighborPairsOptional(constraint: PairConstraint): InsideVaria
             solve,
             levels,
             display: constraint.display,
-            isRule: false,
+            isDefault: false,
             isForced: false,
             hasHint: true,
             removePriority,

@@ -1,4 +1,3 @@
-import { PUZZLE_VERSION } from "../storage/puzzleDefaults.js";
 import type { PuzzleFile, PuzzleState } from "../storage/puzzleFile.js";
 
 // Helpers for changing a puzzle file in the editor (plain data, no engine). Cells are ids, row by row.
@@ -17,7 +16,7 @@ export function emptyFile(height: number, width: number, numbers: number, withCe
     const all = Array.from({length: numbers}, (_, i) => i + 1);
     return {
         format: "sudoku-creator/puzzle",
-        version: PUZZLE_VERSION,
+        version: 1,
         name: null,
         definition: {
             height,
@@ -55,8 +54,8 @@ export function rulesTask(file: PuzzleFile, onlyRules: boolean = false): PuzzleS
     const clues = file.definition.clues;
     return {
         numbers: new Array(file.definition.cells.length).fill(null),
-        clues: clues.map(clue => !onlyRules || clue.rule),
-        hints: clues.map(clue => clue.rule && clue.hintPos === null && clue.defaultHints !== null ? <number[] | string[]>[...clue.defaultHints] : null),
+        clues: clues.map(clue => !onlyRules || clue.default),
+        hints: clues.map(clue => clue.default && clue.hintPos === null && clue.defaultHints !== null ? <number[] | string[]>[...clue.defaultHints] : null),
     };
 }
 

@@ -30,7 +30,7 @@ export function disjointGroups(size: 4 | 6 | 8 | 9): Sudoku {
     }
     sudoku.addClues(disjointRegions, {
         solve: Normal.solve,
-        isRule: true,
+        isDefault: true,
         isForced: true,
     })
 

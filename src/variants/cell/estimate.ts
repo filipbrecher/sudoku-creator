@@ -11,7 +11,7 @@ function estimateVariant(constraint: typeof Estimate.lowerEstimate | typeof Esti
                 solve: constraint.solve,
                 levels,
                 display: Estimate.display,
-                isRule: false,
+                isDefault: false,
                 isForced: false,
                 hasHint: true,
                 removePriority,

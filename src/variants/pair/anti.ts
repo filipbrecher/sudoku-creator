@@ -109,7 +109,7 @@ export const AntiVariants = {
             sudoku.addClues(regions, {
                 solve: AntiAnti.solve,
                 levels,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
             return emptyClueRegions(sudoku, noGivens, regions);

@@ -31,7 +31,7 @@ export function shifted(size: 4 | 6 | 8 | 9): Sudoku {
         sudoku.addClue(region, {
             solve: Normal.solve,
             display: Normal.display,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
         area = area.concat(region);
@@ -39,7 +39,7 @@ export function shifted(size: 4 | 6 | 8 | 9): Sudoku {
     let gridlines = Shapes.getGridlinesForArea(area, sudoku.width);
     sudoku.addClues(gridlines, {
         solve: Normal.solve,
-        isRule: true,
+        isDefault: true,
         isForced: true,
     })
     sudoku.updateBoardPreset("fullBinary", area, (1 << size) - 1);

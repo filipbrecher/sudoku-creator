@@ -15,7 +15,7 @@ export const FullOrHalfVariants = {
                 solve: FullOrHalf.solve,
                 levels,
                 display: FullOrHalf.display,
-                isRule: false,
+                isDefault: false,
                 isForced: true,
                 hasHint: true,
             });

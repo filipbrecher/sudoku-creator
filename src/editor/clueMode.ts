@@ -6,7 +6,7 @@ import type { OverlayMark } from "./board.js";
 import { hintFitsCell } from "../constraints/hintFormat.js";
 import { addClues, addDisplay, addGroup, addNumberDisplay, cellBefore, clueHint, clueProblems, describeFormat, displayProblems, groupRegions,
     hintText, inTask, letHintCellHoldAll, setInTask, mappedTexts, newClue, noRepeatClue, noRepeatCompanion, numberOverlaps, parseHint, regenerateGroup,
-    removeClues, removeGroup, setClueHint, setRule, setGroupDisplay, setHintPos, setMappedText, setNumberDisplay, setRegion, setSolve,
+    removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay, setHintPos, setMappedText, setNumberDisplay, setRegion, setSolve,
     typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
 import type { VariantOptions } from "../engine/variantRequest.js";
@@ -683,7 +683,7 @@ export class ClueMode {
 
         // hint: a rule's hint is part of the rules; another clue's is part of the task
         if (clue.hasHint && type !== null) {
-            if (clue.rule) {
+            if (clue.default) {
                 panel.append(this.hintField(index, type));
             } else {
                 panel.append(help("Its hint is part of the task: edit it with Editing: Task."));
@@ -712,7 +712,7 @@ export class ClueMode {
             }, "rules"), "Adds a normal clue on the same cells. Without it, numbers can repeat unless other clues forbid it."));
         }
         if (clue.hasHint) {
-            advanced.append(check("Part of the rules", clue.rule, on => this.edit(file => setRule(file, index, on), "rules"),
+            advanced.append(check("Part of the rules (default)", clue.default, on => this.edit(file => setDefault(file, index, on), "rules"),
                 "A rule of the puzzle, like the rows: the solution must obey it (and its hint, if typed), and the task always shows it."));
         }
         advanced.append(check("Must be in the task (forced)", clue.forced, on => this.host.edit(file => void (file.definition.clues[index].forced = on), null),
@@ -733,7 +733,7 @@ export class ClueMode {
         cells.className = "f";
         cells.append(`Cells: ${this.cellsText(clue.region)}`);
         panel.append(cells);
-        const locked = clue.rule ? "It is part of the rules, so the task always has it." : clue.forced ? "It is forced, so the task always has it." : null;
+        const locked = clue.default ? "It is part of the rules, so the task always has it." : clue.forced ? "It is forced, so the task always has it." : null;
         const box = check("In the task", inTask(file, index), on => void this.toggleInTask(index, on),
             "Whether the task has this clue (and shows it).");
         (<HTMLInputElement>box.querySelector("input")).disabled = locked !== null;
@@ -742,7 +742,7 @@ export class ClueMode {
             panel.append(help(locked));
         }
         if (clue.hasHint && type !== null) {
-            if (clue.rule) {
+            if (clue.default) {
                 const values = clueHint(file, index);
                 const text = document.createElement("div");
                 text.className = "f";
@@ -775,7 +775,7 @@ export class ClueMode {
         }
         const clue = file.definition.clues[index];
         let hint: HintValues = null;
-        if (on && clue.hasHint && clue.hintPos === null && !clue.rule) {
+        if (on && clue.hasHint && clue.hintPos === null && !clue.default) {
             const version = this.host.version;
             let hints: HintValues[];
             try {
@@ -806,12 +806,12 @@ export class ClueMode {
     private inTaskBox(index: number): HTMLElement {
         const clue = this.file.definition.clues[index];
         const on = inTask(this.file, index);
-        const locked = clue.rule || clue.forced;
+        const locked = clue.default || clue.forced;
         const box = document.createElement("span");
         box.className = "row-check" + (on ? " on" : "") + (locked ? " locked" : "");
         box.setAttribute("role", "checkbox");
         box.setAttribute("aria-checked", String(on));
-        box.title = clue.rule ? "Part of the rules: always in the task" : clue.forced ? "Forced: always in the task" : on ? "In the task (click: leave it out)" : "Not in the task (click: put it in)";
+        box.title = clue.default ? "Part of the rules: always in the task" : clue.forced ? "Forced: always in the task" : on ? "In the task (click: leave it out)" : "Not in the task (click: put it in)";
         box.onclick = event => {
             event.stopPropagation();
             if ( !locked) {
@@ -826,7 +826,7 @@ export class ClueMode {
     private hintCellField(index: number, outside: boolean, fits: boolean): HTMLElement {
         const file = this.file;
         const clue = file.definition.clues[index];
-        const scope = clue.rule ? "rules" : "task";
+        const scope = clue.default ? "rules" : "task";
         const wrap = document.createElement("div");
         wrap.className = "f";
         wrap.append(`Hint cell: ${clue.hintPos === null ? "none (the drawing shows the hint)" : this.cellsText([clue.hintPos])}`);
@@ -835,7 +835,7 @@ export class ClueMode {
             return wrap;
         }
         const buttons: HTMLButtonElement[] = [];
-        if ( !clue.rule) {
+        if ( !clue.default) {
             buttons.push(button("Use selected cell", () => {
                 const cell = this.host.selection[this.host.selection.length - 1];
                 if (cell === undefined) {
@@ -857,10 +857,10 @@ export class ClueMode {
             const cell = clue.hintPos;
             const holds = file.definition.cells[cell] ?? [];
             const name = this.cellsText([cell]);
-            wrap.append(help(`The hint is ${name}'s number: type it here, or in ${name} in Board mode (${clue.rule ? "Numbers" : "Givens"} tool). `
+            wrap.append(help(`The hint is ${name}'s number: type it here, or in ${name} in Board mode (${clue.default ? "Numbers" : "Givens"} tool). `
                 + `${name} can hold ${holds.length === 0 ? "no number" : compactNumbers(holds)}; a cell holds 1 to ${MAX_NUMBER} at most, so a larger hint can't be in a cell.`));
             const inOthers = file.definition.clues.some((other, i) => i !== index && other.region.indexOf(cell) !== -1);
-            if ( !clue.rule && !inOthers && holds.length < MAX_NUMBER) {
+            if ( !clue.default && !inOthers && holds.length < MAX_NUMBER) {
                 wrap.append(buttonRow(button(`Let ${name} hold 1-${MAX_NUMBER}`, () => this.host.edit(file => letHintCellHoldAll(file, index), "rules"))));
             }
         }
@@ -879,10 +879,10 @@ export class ClueMode {
     private hintField(index: number, type: ClueType): HTMLElement {
         const clue = this.file.definition.clues[index];
         const values = clueHint(this.file, index);
-        const scope = clue.rule ? "rules" : "task";
+        const scope = clue.default ? "rules" : "task";
         const wrap = document.createElement("label");
         wrap.className = "f";
-        wrap.append(clue.rule ? "Hint (part of the rules)" : "Hint");
+        wrap.append(clue.default ? "Hint (part of the rules)" : "Hint");
         if (type.hint.kind === "choice" && (values === null || values.length <= 1)) {
             const choices = type.hint.values;
             const input = document.createElement("select");

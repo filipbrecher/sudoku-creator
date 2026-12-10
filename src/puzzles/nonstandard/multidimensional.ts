@@ -69,7 +69,7 @@ export function multidimensional(size: number, dimensions: 3 | 4, diagonal: bool
                 solve: Normal.solve,
                 levels: clueLevels,
                 display: Display.none,
-                isRule: true,
+                isDefault: true,
                 isForced: true,
             });
         }
@@ -87,7 +87,7 @@ export function multidimensional(size: number, dimensions: 3 | 4, diagonal: bool
             solve: Normal.solve,
             levels: clueLevels,
             display: Normal.displayGreyBackground,
-            isRule: true,
+            isDefault: true,
             isForced: true,
         });
     }

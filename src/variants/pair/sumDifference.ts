@@ -68,7 +68,7 @@ export const SumDifferenceVariants = {
                 {
                     levels,
                     display: PlusMinusLine.displayPlus,
-                    isRule: false,
+                    isDefault: false,
                     isForced: true,
                     hasHint: true,
                 }
@@ -82,7 +82,7 @@ export const SumDifferenceVariants = {
                 {
                     levels,
                     display: PlusMinusLine.displayMinus,
-                    isRule: false,
+                    isDefault: false,
                     isForced: true,
                     hasHint: true,
                 }

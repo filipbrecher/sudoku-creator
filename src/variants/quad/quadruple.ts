@@ -16,7 +16,7 @@ export const QuadrupleVariants = {
                 solve: Quadruple.solve,
                 levels,
                 display: Quadruple.display,
-                isRule: false,
+                isDefault: false,
                 isForced: false,
                 hasHint: true,
                 removePriority,

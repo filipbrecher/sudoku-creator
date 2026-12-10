@@ -19,7 +19,7 @@ export function onEveryQuad(constraint: typeof QuadSum | typeof Clockface): Insi
             {
                 levels,
                 display: constraint.display,
-                isRule: false,
+                isDefault: false,
                 isForced: true,
                 hasHint: true,
             }

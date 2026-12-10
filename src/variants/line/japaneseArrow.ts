@@ -23,7 +23,7 @@ function japaneseArrowVariant(name: "japaneseArrowDiagonal" | "japaneseArrowAllD
             {
                 levels,
                 display: JapaneseArrow.displaySmallArrow,
-                isRule: false,
+                isDefault: false,
                 isForced: true,
                 hasHint: true,
             }

@@ -114,7 +114,7 @@ typing and checking numbers; it changes only what the editor shows, not the puzz
 - **Advanced**:
   - **Rule (solve)**: the rule it is solved with (see [Repeated numbers](#repeated-numbers)).
   - **Numbers can't repeat in its cells**: adds a normal ("different numbers") clue on the same cells.
-  - **Part of the rules**: the clue is a rule of the puzzle, like the rows: the solution must obey it (and
+  - **Part of the rules (default)**: the clue is a rule of the puzzle, like the rows: the solution must obey it (and
     its hint, if you typed one), and the task always shows it.
   - **Must be in the task (forced)**: building never removes the clue from the task. Without it, building removes
     the clue if the task can be solved without it. A placed clue with a hint (a cage, a dot, …) starts without it,
