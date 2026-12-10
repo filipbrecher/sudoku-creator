@@ -4,7 +4,8 @@ A variant is a ready-made way to put a kind of clue into a sudoku: it chooses th
 random lines, random cages, the edges of the rows and columns, …) and places the clues there. Variants are what the
 `variants` argument of the generators takes, mostly in **Sudoku with variants** (`basic`, see
 [Generate mode](generate.md)); a few other generators use one or two of them (diagonal, skyscraper, the mashups). In
-Clues mode you place clue types yourself, so variants don't come up there.
+Clues mode they are at the end of **Sets of clues** (see [Clues mode](clues.md#placing-a-clue)): a variant puts its
+clues on the selected cells.
 
 Each variant has a heading by its name, as the generator form shows it in brackets; the Help panel shows its label
 and whether it goes inside the grid or outside it. The text says what the solver of the finished puzzle is told. What

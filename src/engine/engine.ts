@@ -13,6 +13,7 @@ import { BinaryUtils } from "../utils/binaryUtils.js";
 import { Levels } from "./levels.js";
 import { Repeats } from "./repeats.js";
 import { Solver } from "./solver.js";
+import { VariantOptions, addVariantToFile } from "./variantRequest.js";
 
 // What the engine is asked (by a page, through engineWorker.ts): puzzles go in and out as puzzle files.
 // Before building or solving, the clues whose numbers can't repeat get their stronger solve (see Repeats), so a page
@@ -30,6 +31,8 @@ import { Solver } from "./solver.js";
 //   main: what Main.main says to print (its sudokus as puzzle files), or null
 //   read: the puzzle file of a text (checked by loading it); write: the text of a puzzle file
 //   readCollection, writeCollection: the same for a collection (the puzzle files in it are read as such)
+//   addVariant: the file with a variant's clues added on an area (see variantRequest.ts): how many it added, or what
+//     went wrong (then the file is unchanged)
 export type EngineRequest =
     | {id: number, type: "build", file: PuzzleFile, newTask?: boolean}
     | {id: number, type: "validate", file: PuzzleFile, solutions?: number}
@@ -41,7 +44,8 @@ export type EngineRequest =
     | {id: number, type: "read", text: string}
     | {id: number, type: "write", file: PuzzleFile}
     | {id: number, type: "readCollection", text: string}
-    | {id: number, type: "writeCollection", collection: CollectionFile};
+    | {id: number, type: "writeCollection", collection: CollectionFile}
+    | {id: number, type: "addVariant", file: PuzzleFile, variant: string, area: number[], options: VariantOptions};
 
 export type EngineResult =
     | {type: "build", file: PuzzleFile, built: boolean}
@@ -53,6 +57,7 @@ export type EngineResult =
     | {type: "main", print: {collection: string | null, files: PuzzleFile[], place: string | null, solutions: boolean} | null}
     | {type: "read", file: PuzzleFile}
     | {type: "write", text: string}
+    | {type: "addVariant", file: PuzzleFile, added: number, problem: string | null}
     | {type: "readCollection", collection: CollectionFile}
     | {type: "writeCollection", text: string};
 
@@ -141,6 +146,8 @@ export class Engine {
             }
             case "write":
                 return {type: "write", text: PuzzleFiles.write(request.file)};
+            case "addVariant":
+                return {type: "addVariant", ...addVariantToFile(request.file, request.variant, request.area, request.options)};
             case "readCollection":
                 return {type: "readCollection", collection: CollectionFiles.read(request.text)};
             case "writeCollection":

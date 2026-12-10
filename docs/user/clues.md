@@ -31,6 +31,15 @@ without a rule, for decorations and marks.
 They are ordinary clues afterwards, changed or removed one by one. Placing says when the square's cells don't hold
 the numbers 1 to its size.
 
+Below them are the **variants** of the generators ([Variants](variants.md)): a variant puts its clues on the
+selected cells (any cells; a few want a whole rectangle, the diagonal a square) the way a generator adds them, so
+random ones (cages, lines, …) come out differently each time: undo and place again for others. The rows, columns and
+boxes inside the selection are its regions. **Tries** says how many times to try until it adds at least one clue (some
+fail now and then); **No givens in its cells** (for the variants that allow it) makes their cells hidden in the task;
+**Clues on the diagonals too** is for outside variants. Outside variants put their hints in a row or column around the
+selected cells, so leave one free (Grid size, in Board mode). The clues come without hints, and building works them
+out; a hand-made task stays as it is.
+
 ## Groups of clues
 
 **Add as group** puts a clue of the picked type on every place of a pattern in the selected cells, or in the whole

@@ -15,7 +15,7 @@ export type Catalog = {
     numberDisplays: string[];
     patterns: {name: string, label: string, shape: PatternShape}[];
     generators: {name: string, label: string, params: Param[]}[];
-    variants: {name: string, label: string, placement: "inside" | "outside"}[];
+    variants: {name: string, label: string, placement: "inside" | "outside", canHaveNoGivens: boolean}[];
     solves: string[]; // every solve's name (a clue type's name, or that + ".digitsRepeat")
     levels: {axis: string, order: string[], default: string}[]; // each axis: its levels, easiest first
 };
@@ -29,7 +29,7 @@ export function catalog(): Catalog {
         generators: Object.keys(GeneratorDescriptions).map(name => ({name, ...GeneratorDescriptions[<keyof typeof GeneratorDescriptions>name]})),
         variants: Object.keys(Variants.all).map(name => {
             const variant = Variants.all[<keyof typeof Variants.all>name];
-            return {name, label: variant.names.en, placement: variant.placement};
+            return {name, label: variant.names.en, placement: variant.placement, canHaveNoGivens: Variants.canHaveNoGivens(name)};
         }),
         solves: Object.keys(SolveNames),
         levels: Object.keys(LevelAxes).map(axis => {

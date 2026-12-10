@@ -9,6 +9,7 @@ import { addClues, addDisplay, addGroup, addNumberDisplay, cellBefore, clueHint,
     removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay, setHintPos, setMappedText, setNumberDisplay, setRegion, setSolve,
     typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
+import type { VariantOptions } from "../engine/variantRequest.js";
 import { MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 
 // Clues mode of the editor: the palette (clue types, displays alone, or sets of clues), placing clues and groups, the list of the
@@ -21,6 +22,7 @@ import { MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 // what the editor lets Clues mode do
 export interface ClueHost {
     readonly file: PuzzleFile;
+    readonly version: number; // changes with every change of the file
     readonly selection: number[];
     select(cells: number[]): void;
     // changes the file; scope says what a built solution thinks of it (rules: the solution and its task go, task:
@@ -29,7 +31,11 @@ export interface ClueHost {
     edit(apply: (file: PuzzleFile) => string | null | void, scope: "rules" | "task" | null, key?: string): boolean;
     setStatus(text: string, error?: boolean): void;
     refresh(): void; // the overlay and the info panels
+    // the file with a variant's clues added on an area (by the engine), or what went wrong
+    addVariant(file: PuzzleFile, variant: string, area: number[], options: VariantOptions): Promise<{file: PuzzleFile, added: number, problem: string | null}>;
 }
+
+const VARIANT = "variant:"; // the palette names of the variants (in Sets of clues)
 
 type Item = {kind: "clue" | "group" | "display" | "number", index: number}; // number: a number display
 
@@ -273,6 +279,19 @@ export class ClueMode {
             for (const set of CLUE_SETS.filter(set => fits(set.label) || fits(set.name))) {
                 palette.append(entry(set.name, set.label, set.help));
             }
+            // the variants of the generators: their clues on the selected cells, as a generator adds them
+            for (const placement of <("inside" | "outside")[]>["inside", "outside"]) {
+                const variants = this.catalog.variants.filter(variant => variant.placement === placement && (fits(variant.label) || fits(variant.name)));
+                if (variants.length === 0) {
+                    continue;
+                }
+                const heading = document.createElement("h3");
+                heading.textContent = placement === "inside" ? "Variants" : "Variants outside (a free row or column around)";
+                palette.append(heading);
+                for (const variant of variants) {
+                    palette.append(entry(VARIANT + variant.name, variant.label, `The ${variant.label} variant of the generators: its clues on the selected cells (${variant.name}).`));
+                }
+            }
         } else {
             for (const display of this.catalog.displays.filter(display => fits(display.name))) {
                 palette.append(entry(display.name, display.name, `Draws only (no rule). Cells: ${display.shape}`));
@@ -282,6 +301,12 @@ export class ClueMode {
             palette.textContent = "Nothing matches.";
         }
         this.updatePlace();
+    }
+
+    // the variant to place (null: none, or not a variant)
+    private currentVariant() {
+        return this.paletteKind !== "sets" || this.current === null || !this.current.startsWith(VARIANT) || this.catalog === null ? null
+            : this.catalog.variants.find(variant => variant.name === this.current!.slice(VARIANT.length)) ?? null;
     }
 
     // the set of clues to place (null: none, or not a set)
@@ -306,8 +331,13 @@ export class ClueMode {
     private updatePlace(): void {
         const type = this.currentType();
         const set = this.currentSet();
+        const variant = this.currentVariant();
         $("currentType").textContent = this.current === null ? "Pick a clue type." : this.paletteKind === "clues" ? type?.label ?? this.current
-            : set !== null ? set.label : this.paletteKind === "numbers" ? `Number display ${this.current}` : `Display ${this.current}`;
+            : set !== null ? set.label : variant !== null ? `Variant: ${variant.label}`
+            : this.paletteKind === "numbers" ? `Number display ${this.current}` : `Display ${this.current}`;
+        $("variantControls").hidden = variant === null;
+        $("variantNoGivensLabel").hidden = variant === null || !variant.canHaveNoGivens;
+        $("variantDiagonalsLabel").hidden = variant === null || variant.placement !== "outside";
         // a set: its choices for the selected square
         const square = set === null ? null : squareOf(this.file, this.host.selection);
         const setOptions = set === null || square === null || "error" in square ? [] : set.options(square.size);
@@ -341,6 +371,11 @@ export class ClueMode {
         const cells = this.host.selection.filter(id => isCell(this.file, id));
         if (this.current === null) {
             this.host.setStatus("Pick a clue type first.", true);
+            return;
+        }
+        const variant = this.currentVariant();
+        if (variant !== null) {
+            void this.placeVariant(variant.name, variant.label, cells);
             return;
         }
         if (cells.length === 0) {
@@ -848,6 +883,47 @@ export class ClueMode {
             panel.append(field);
         }
         panel.append(buttonRow(button("Delete number display", () => this.deleteItem(), "danger")));
+    }
+
+    // a variant's clues on the cells (the engine adds them; it may take a while): kept unless the puzzle changed meanwhile
+    private async placeVariant(name: string, label: string, cells: number[]): Promise<void> {
+        if (cells.length === 0) {
+            this.host.setStatus("Select the cells of the variant's area first, then press Enter.", true);
+            return;
+        }
+        const tries = Math.max(1, Math.min(50, Math.round(Number($<HTMLInputElement>("variantTries").value)) || 1));
+        const options: VariantOptions = {
+            tries,
+            noGivens: $<HTMLInputElement>("variantNoGivens").checked,
+            diagonals: $<HTMLInputElement>("variantDiagonals").checked,
+        };
+        const sent = this.file;
+        const version = this.host.version;
+        this.host.setStatus(`Adding ${label}…`);
+        let answer: {file: PuzzleFile, added: number, problem: string | null};
+        try {
+            answer = await this.host.addVariant(sent, name, cells, options);
+        } catch (error) {
+            this.host.setStatus(`Adding ${label} failed: ${error instanceof Error ? error.message : String(error)}`, true);
+            return;
+        }
+        if (answer.problem !== null) {
+            this.host.setStatus(answer.problem, true);
+            return;
+        }
+        if (this.host.version !== version) {
+            this.host.setStatus(`The puzzle changed while ${label} was being added: place it again.`, true);
+            return;
+        }
+        const first = this.file.definition.clues.length;
+        if (this.host.edit(file => {
+            file.definition = answer.file.definition;
+            file.task = answer.file.task;
+            file.solution = answer.file.solution;
+        }, "rules")) {
+            this.host.setStatus(`Added ${label}: ${answer.added} ${answer.added === 1 ? "clue" : "clues"}. Building works their hints out; undo and place again for others.`);
+            this.selectItem({kind: "clue", index: first});
+        }
     }
 
     // the cells of an item, and changing them

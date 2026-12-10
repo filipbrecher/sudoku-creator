@@ -103,6 +103,9 @@ class Editor {
             get file() {
                 return editor.file;
             },
+            get version() {
+                return editor.version;
+            },
             get selection() {
                 return editor.selection;
             },
@@ -112,6 +115,10 @@ class Editor {
             refresh: () => {
                 this.updateOverlay();
                 this.updateInfo();
+            },
+            addVariant: async (file, variant, area, options) => {
+                const result = await engine.ask({type: "addVariant", file, variant, area, options}); // (the worker gets a copy)
+                return {file: result.file, added: result.added, problem: result.problem};
             },
         });
         this.imageExport = new ImageExport(engine, (text, error) => this.setStatus(text, error));

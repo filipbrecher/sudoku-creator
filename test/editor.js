@@ -312,6 +312,35 @@ check("grid size: growing and then shrinking a side gives the same puzzle back; 
     return roundTrip(shrunk);
 });
 
+check("variants (Sets of clues): their clues on an area, a hand-made task kept, outside ones with room", () => {
+    const file = copy(base); // 4x4 with a hand-made task
+    file.task = {numbers: file.definition.cells.map((_, id) => id === 0 ? 1 : null), clues: file.definition.clues.map(() => true), hints: file.definition.clues.map(() => null)};
+    const all = file.definition.cells.map((_, id) => id);
+    const clues = file.definition.clues.length;
+    const kropki = ask({type: "addVariant", file, variant: "kropki", area: all, options: {tries: 1}});
+    if (kropki.problem !== null || kropki.added !== 24 || kropki.file.definition.clues.length !== clues + 24) {
+        return `kropki: ${kropki.problem} ${kropki.added}`;
+    }
+    if (kropki.file.task.numbers[0] !== 1 || kropki.file.task.clues.length !== clues + 24 || roundTrip(kropki.file) !== true) {
+        return "kropki: the hand-made task isn't kept";
+    }
+    const diagonal = ask({type: "addVariant", file, variant: "diagonal", area: [0, 1, 4], options: {}});
+    if (diagonal.problem === null || !/rectangle/.test(diagonal.problem)) {
+        return `diagonal on three cells: ${diagonal.problem}`;
+    }
+    const roomy = copy(base);
+    for (const side of ["top", "bottom", "left", "right"]) {
+        Puzzle.resizeGrid(roomy, side, 1);
+    }
+    const cells = roomy.definition.cells.map((cell, id) => cell === null ? null : id).filter(id => id !== null);
+    const sandwich = ask({type: "addVariant", file: roomy, variant: "sandwich", area: cells, options: {tries: 3}});
+    const warned = sandwich.file.definition.clues.filter((_, index) => Clues.clueProblems(catalog, sandwich.file, index).length > 0);
+    if (sandwich.problem !== null || sandwich.added === 0 || warned.length > 0) {
+        return `sandwich: ${sandwich.problem} ${sandwich.added} ${warned.length} with warnings`;
+    }
+    return ask({type: "build", file: {...sandwich.file, task: undefined}}).built ? true : "the sandwich puzzle didn't build";
+});
+
 check("numbers can't repeat: the companion clue", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);

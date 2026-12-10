@@ -121,6 +121,12 @@
       </div>
       <div id="palette" class="palette"></div>
       <p class="current"><span id="currentType"></span> <button id="currentTypeHelp" class="ask" title="Its rule" hidden>?</button></p>
+      <div id="variantControls" hidden>
+        <label class="f">Tries (until it adds a clue)<input id="variantTries" type="number" min="1" max="50" step="1" value="3"></label>
+        <label id="variantNoGivensLabel" class="chk"><input id="variantNoGivens" type="checkbox"> No givens in its cells</label>
+        <label id="variantDiagonalsLabel" class="chk"><input id="variantDiagonals" type="checkbox"> Clues on the diagonals too</label>
+        <p class="help">Its clues go on the selected cells as a generator adds them (random ones differ each time); they are ordinary clues afterwards.</p>
+      </div>
       <div id="setControls" hidden>
         <label id="setOptionsLabel" class="f">Choice<select id="setOptions"></select></label>
         <p id="setHelp" class="help"></p>
