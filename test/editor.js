@@ -256,6 +256,19 @@ check("warnings: a rule's number of cells, a drawing that doesn't fit, a hint dr
     if (Clues.clueProblems(catalog, file, xsum).length !== 0) {
         return `xsum with a hint cell: ${JSON.stringify(Clues.clueProblems(catalog, file, xsum))}`;
     }
+    // a cell before the first: the warning offers it as the hint cell, but only for a hint that fits a cell
+    const inner = copy(base);
+    const sandwich = Clues.addClues(inner, [Clues.newClue(type("sandwich"), [5, 6, 7])]);
+    if ( !/edge of the cells.*Use r2c1 \(before it\)/.test(Clues.clueProblems(catalog, inner, sandwich).join(" "))) {
+        return `sandwich: ${JSON.stringify(Clues.clueProblems(catalog, inner, sandwich))}`;
+    }
+    const oddEven = catalog.clueTypes.find(t => t.hint.kind === "numbers" && t.shape === "outside");
+    if (oddEven !== undefined) {
+        const pair = Clues.addClues(inner, [Clues.newClue(oddEven, [9, 10, 11])]);
+        if (/Use r3c1/.test(Clues.clueProblems(catalog, inner, pair).join(" "))) {
+            return `${oddEven.name}: its hint can't be in a cell, yet the warning offers one`;
+        }
+    }
     const good = Clues.addClues(file, [Clues.newClue(type("kropki"), [12, 13])]);
     return Clues.clueProblems(catalog, file, good).length === 0 ? true : "a fine kropki warned about";
 });

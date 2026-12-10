@@ -3,9 +3,11 @@ import type { ClueShape, ClueType } from "../catalog/clueTypes.js";
 import { Patterns, PatternName } from "../catalog/patterns.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
-import { addClues, addDisplay, addGroup, addNumberDisplay, clueProblems, displayProblems, mappedTexts, numberOverlaps, setMappedText, setNumberDisplay, cellBefore, clueHint, describeFormat, groupRegions, hintText, letHintCellHoldAll, newClue,
-    noRepeatClue, noRepeatCompanion, parseHint, regenerateGroup, removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay,
-    setHintPos, setRegion, setSolve, typeName, typeOf } from "./clues.js";
+import { hintFitsCell } from "../constraints/hintFormat.js";
+import { addClues, addDisplay, addGroup, addNumberDisplay, cellBefore, clueHint, clueProblems, describeFormat, displayProblems, groupRegions,
+    hintText, letHintCellHoldAll, mappedTexts, newClue, noRepeatClue, noRepeatCompanion, numberOverlaps, parseHint, regenerateGroup,
+    removeClues, removeGroup, setClueHint, setDefault, setGroupDisplay, setHintPos, setMappedText, setNumberDisplay, setRegion, setSolve,
+    typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
 import { MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 
@@ -397,11 +399,8 @@ export class ClueMode {
         let index = -1;
         const clues = [newClue(type, cells), ...(type.noRepeats ? [noRepeatCompanion(cells)] : [])];
         if (this.host.edit(file => void (index = addClues(file, clues)), "rules")) {
-            const shape = type.displays[0].shape;
             const problems = clueProblems(this.catalog!, this.file, index);
-            const before = shape === "outside" && type.hint.kind !== "none" ? cellBefore(this.file, cells) : null;
-            this.afterPlacing({kind: "clue", index}, problems.length === 0 ? null : `Placed, but: ${problems.join(" ")}`
-                + (before === null ? "" : ` Its hint can go in the cell before it (Hint cell: Use ${this.cellsText([before])}).`));
+            this.afterPlacing({kind: "clue", index}, problems.length === 0 ? null : `Placed, but: ${problems.join(" ")}`);
             if (type.hint.kind !== "none") {
                 const input = document.querySelector<HTMLInputElement | HTMLSelectElement>("#properties .hint-input");
                 input?.focus();
@@ -616,7 +615,7 @@ export class ClueMode {
         // hint
         if (clue.hasHint && type !== null) {
             panel.append(this.hintField(index, type));
-            panel.append(this.hintCellField(index, shape === "outside"));
+            panel.append(this.hintCellField(index, shape === "outside", hintFitsCell(type.hint)));
         }
 
         // advanced
@@ -651,13 +650,18 @@ export class ClueMode {
     }
 
     // the cell that holds the hint (instead of the drawing): the selected cell, or (outside clues) the cell before it
-    private hintCellField(index: number, outside: boolean): HTMLElement {
+    // (fits: the hint can be a cell's number at all)
+    private hintCellField(index: number, outside: boolean, fits: boolean): HTMLElement {
         const file = this.file;
         const clue = file.definition.clues[index];
         const scope = clue.default ? "rules" : "task";
         const wrap = document.createElement("div");
         wrap.className = "f";
         wrap.append(`Hint cell: ${clue.hintPos === null ? "none (the drawing shows the hint)" : this.cellsText([clue.hintPos])}`);
+        if ( !fits && clue.hintPos === null) {
+            wrap.append(help("This clue's hint can't be in a cell: a cell holds one number from 1 to 31."));
+            return wrap;
+        }
         const buttons: HTMLButtonElement[] = [];
         if ( !clue.default) {
             buttons.push(button("Use selected cell", () => {

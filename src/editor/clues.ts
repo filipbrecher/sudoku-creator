@@ -1,7 +1,7 @@
 import type { Catalog } from "../catalog/catalog.js";
 import type { ClueShape, ClueType } from "../catalog/clueTypes.js";
-import { shapeProblem } from "../catalog/displays.js";
-import { HintFormat, hintNumbers, hintValue } from "../constraints/hintFormat.js";
+import { EDGE_PROBLEM, shapeProblem } from "../catalog/displays.js";
+import { HintFormat, hintFitsCell, hintNumbers, hintValue } from "../constraints/hintFormat.js";
 import type { PuzzleClue, PuzzleFile } from "../storage/puzzleFile.js";
 import { MAX_NUMBER, compactNumbers, emptyTask } from "./puzzle.js";
 
@@ -212,6 +212,12 @@ function placeBefore(file: PuzzleFile, cells: number[]): {y: number, x: number, 
 
 // WARNINGS
 
+// a cell's position as the editor writes it (r1c1 is the top left)
+function positionText(file: PuzzleFile, id: number): string {
+    const width = file.definition.width;
+    return `r${Math.floor(id / width) + 1}c${id % width + 1}`;
+}
+
 // how many cells a rule of each shape needs
 const RULE_CELLS: Record<ClueShape, {fits: (count: number) => boolean, text: string}> = {
     cell: {fits: count => count === 1, text: "one cell"},
@@ -230,10 +236,13 @@ export function clueProblems(catalog: Catalog, file: PuzzleFile, index: number):
     const isCell = (id: number) => (file.definition.cells[id] ?? null) !== null;
     const shape = catalog.displays.find(display => display.name === clue.display)?.shape;
     const drawn = shape === undefined ? null : shapeProblem(shape, clue.region, file.definition.width, isCell, clue.hintPos !== null);
-    if (drawn !== null) {
-        problems.push(`It can't be drawn well: ${drawn}.`);
-    }
     const type = typeOf(catalog, clue.solve);
+    if (drawn !== null) {
+        // (the cell in the way can hold the hint instead, if the hint fits a cell)
+        const before = drawn === EDGE_PROBLEM && clue.hasHint && !clue.default && type !== null && hintFitsCell(type.hint) ? cellBefore(file, clue.region) : null;
+        problems.push(`It can't be drawn well: ${drawn}.`
+            + (before === null ? "" : ` Its hint can go in that cell instead: Hint cell → Use ${positionText(file, before)} (before it).`));
+    }
     if (type !== null && !RULE_CELLS[type.shape].fits(clue.region.length)) {
         const count = clue.region.length;
         problems.push(`Its rule (${clue.solve}) needs ${RULE_CELLS[type.shape].text}; it has ${count} ${count === 1 ? "cell" : "cells"}.`);

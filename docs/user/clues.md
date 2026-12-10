@@ -79,12 +79,13 @@ typing and checking numbers; it changes only what the editor shows, not the puzz
 ## A clue's properties
 
 - **Display**: how it is drawn.
-- **Warnings** (also a red **!** after the clue in the list, and after its type or group there): its cells don't
-  fit the drawing (a dot needs two neighbors, …); its rule needs another number of cells (one for a cell clue, two
-  for a two-cell clue, four for a 2×2 clue, at least two for a line); or its hint would be drawn outside the grid
-  (an outside clue whose first cell is at the edge of the whole grid: there is no room for the hint, so put it in a
-  cell, or use a grid with a free row or column there). A drawing (a display without a rule) gets the warning about
-  its cells too, and a number display the one about overlapping another.
+- **Warnings** (also a red **!** after the clue in the list, and after its type or group there): its cells don't fit
+  the drawing (a dot needs two neighbors, an outside clue must start at the edge of the cells, …); its rule needs
+  another number of cells (one for a cell clue, two for a two-cell clue, four for a 2×2 clue, at least two for a
+  line); or its hint would be drawn outside the grid (an outside clue whose first cell is at the edge of the whole
+  grid: there is no room for the hint, so put it in a cell, or use a grid with a free row or column there). A drawing
+  (a display without a rule) gets the warning about its cells too, and a number display the one about overlapping
+  another.
 - **Hint**: what the clue says, in its type's format (a number, a choice, a few numbers). Several values separated
   by `|` mean "one of these". Empty: not known; building works it out.
 - **Hint cell** (**Use selected cell**, **None**): the hint becomes the number of a cell, like the circle of a sum
@@ -94,8 +95,9 @@ typing and checking numbers; it changes only what the editor shows, not the puzz
   the ones it can hold (**Let … hold 1-31** widens them, when the cell is in no other clue), so a larger hint (a long
   sum, say) can't be in a cell. Without a hint cell (**none**), the drawing shows the hint. For an outside clue whose
   first cell has a cell before it, **Use … (before it)** puts the hint there; the drawing then no longer needs the
-  clue to start at the edge of the grid. Only for hints that are numbers, and not for a clue that is part of the
-  rules.
+  clue to start at the edge of the cells (its warning about that suggests it too). Only for hints that can be one
+  number from 1 to 31 (a sum, a count, …; not, say, a first seen odd and even pair), and not for a clue that is
+  part of the rules.
 - **Cells**: change its cells. The selection starts as its cells; change it (Shift adds or removes), then Enter
   applies and Escape cancels.
 - **Advanced**:

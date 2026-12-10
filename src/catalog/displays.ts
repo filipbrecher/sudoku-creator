@@ -6,7 +6,7 @@ import type { DisplayNames } from "../storage/registry.js";
 //   gap: two cells in a row or column with one cell between them (drawn in that cell)
 //   corner: a 2x2 square, in the order top left, top right, bottom right, bottom left (drawn on its middle corner)
 //   line: a chain of cells, each a neighbor of the next, also diagonally
-//   outside: a straight line from the edge of the grid inwards (the hint is drawn outside, before its first cell)
+//   outside: a straight line from the edge of the cells inwards (the hint is drawn outside, before its first cell)
 //   region: any cells
 //   any: draws what it is told (custom displays), or nothing
 export type DisplayShape = "edge" | "gap" | "corner" | "line" | "outside" | "region" | "any";
@@ -144,6 +144,9 @@ export const DisplayShapes = {
     "pyramid.pair": "region",
 } satisfies Record<keyof typeof DisplayNames, DisplayShape>;
 
+// the problem of an outside drawing whose first cell has a cell before it (where the hint is drawn)
+export const EDGE_PROBLEM = "must start at the edge of the cells (before its first cell, where its hint is drawn, there is a cell)";
+
 // what is wrong with drawing a clue on these cells with a display that needs this shape, or null if nothing is
 // (cells: ids, row by row on a grid this wide; isCell: is there a cell at this id?; hasHintPos: the hint is drawn in a
 // cell of its own, so an outside clue needn't start at the edge)
@@ -197,7 +200,7 @@ export function shapeProblem(shape: DisplayShape, cells: number[], width: number
                 const beforeY = y(cells[0]) - dy;
                 const beforeX = x(cells[0]) - dx;
                 if (beforeX >= 0 && beforeX < width && beforeY >= 0 && isCell(beforeY * width + beforeX)) {
-                    return "must start at the edge of the grid";
+                    return EDGE_PROBLEM;
                 }
             }
             return null;

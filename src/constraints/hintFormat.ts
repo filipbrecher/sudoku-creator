@@ -77,6 +77,13 @@ export const HintFormats = {
     choice: (...values: [number, string][]): HintFormat => ({kind: "choice", values: values.map(([value, label]) => ({value, label}))}),
 } as const satisfies Record<string, HintFormat | ((...args: any[]) => HintFormat)>;
 
+// can a hint of this format be a cell's number (a hint cell)? A cell holds one number from 1 to 31, so only a number,
+// or a choice whose values are all such numbers
+export function hintFitsCell(format: HintFormat): boolean {
+    return format.kind === "number"
+        || (format.kind === "choice" && format.values.every(choice => Number.isInteger(choice.value) && choice.value >= 1 && choice.value <= 31));
+}
+
 // do all the possible hint values of a clue pass the test (and is there at least one)? null: the hint isn't known
 export function hintsAre(hintValues: (number | string)[] | null, test: (value: number) => boolean): boolean {
     return hintValues !== null && hintValues.length > 0 && hintValues.every(value => test(Number(value)));
