@@ -58,8 +58,10 @@ builds a solution alone (step 1), shown as a preview the same way; keeping it re
 solution's), and **New task** then builds one for it.
 
 **Remove task** removes the task (its givens and hints) and keeps the solution, so **New task** can build another;
-**Remove solution** removes the solution and its task, so the puzzle is only its definition again. Removing a
-hand-made task (one without a solution) asks first; Undo brings any of them back.
+**Remove solution** removes the solution and keeps the task, which becomes a hand-made task (without a task, the
+puzzle is only its definition again). Removing a hand-made task (one without a solution) asks first; Undo brings any
+of them back. Keeping a **Build** or a **New solution** when the puzzle has a task (built or hand-made) asks first, as
+the task goes.
 
 A built puzzle can show its task, its solution, or the solution with the task's clues (the choice at the end of the
 bar).

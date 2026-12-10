@@ -396,8 +396,9 @@ export class SolveBar {
             this.host.setStatus("The built puzzle doesn't fit the clues any more.", true);
             return;
         }
-        if (file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task)
-            && !confirm(`Keeping the ${solutionOnly ? "solution removes" : "build replaces"} the hand-made task (its givens and hints). Go on?`)) {
+        // a solution built from the definition takes the place of any task (a built one too)
+        if (file.task !== undefined && !taskIsEmpty(file.task) && preview.kind !== "task"
+            && !confirm(`Keeping the ${solutionOnly ? "solution removes" : "build replaces"} the puzzle's task (its givens and hints${file.solution === undefined ? ", entered by hand" : ""}). Go on?`)) {
             return;
         }
         this.preview = null;
@@ -414,20 +415,24 @@ export class SolveBar {
     }
 
     // removes the task, or the solution with its task (a hand-made task only after asking: its givens and hints go)
+    // removes the task (the solution stays), or the solution (the task stays, as a hand-made task); a hand-made task
+    // only after asking: its givens and hints go
     private remove(solution: boolean): void {
         const file = this.host.file;
-        if (file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task)
+        if ( !solution && file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task)
             && !confirm("This removes the hand-made task: its givens and hints. Go on?")) {
             return;
         }
+        const hadTask = file.task !== undefined;
         this.host.edit(file => {
-            file.task = undefined;
             if (solution) {
                 file.solution = undefined;
+            } else {
+                file.task = undefined;
             }
         }, null);
-        this.host.setStatus(solution ? "Removed the solution and its task." : file.solution !== undefined
-            ? "Removed the task: New task builds another for the solution." : "Removed the hand-made task.");
+        this.host.setStatus(solution ? (hadTask ? "Removed the solution: the task stays, as a hand-made task." : "Removed the solution.")
+            : file.solution !== undefined ? "Removed the task: New task builds another for the solution." : "Removed the hand-made task.");
         this.render();
         this.host.redraw();
     }
