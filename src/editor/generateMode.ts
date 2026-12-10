@@ -5,6 +5,7 @@ import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { Recipe } from "../storage/recipe.js";
 import type { EngineClient } from "./engineClient.js";
 import type { ShownState } from "./solveBar.js";
+import { option, help } from "./panelParts.js";
 
 // Generate mode of the editor: runs a generator (a recipe: the generator and its arguments) one or more times and
 // shows what it made. The arguments are filled in a form made from the generator's description in the catalog
@@ -600,13 +601,6 @@ function selectOf(options: string[][]): HTMLSelectElement {
     return select;
 }
 
-function option(value: string, text: string): HTMLOptionElement {
-    const element = document.createElement("option");
-    element.value = value;
-    element.textContent = text;
-    return element;
-}
-
 function box(text: string): {label: HTMLLabelElement, input: HTMLInputElement} {
     const label = document.createElement("label");
     label.className = "chk";
@@ -614,11 +608,4 @@ function box(text: string): {label: HTMLLabelElement, input: HTMLInputElement} {
     input.type = "checkbox";
     label.append(input, text);
     return {label, input};
-}
-
-function help(text: string): HTMLElement {
-    const element = document.createElement("p");
-    element.className = "help";
-    element.textContent = text;
-    return element;
 }

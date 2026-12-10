@@ -19,9 +19,11 @@ The editor (`src/editor/editor.html`, its code in `src/editor/`) only talks to t
 builds, solves and generates (one job at a time, see `src/editor/solveBar.ts`).
 
 - `main.ts`: the page, Board mode, the modes and the keys
-- `clueMode.ts`, `clues.ts`: Clues mode, and the changes it makes to a puzzle file (`clues.ts` has no DOM, so
-  `test/editor.js` can run it); `clueSets.ts`: the sets of clues (rows, columns and boxes of a square, ...), made
-  by the editor alone
+- `clueMode.ts`, `clues.ts`: Clues mode (the palette, placing, right-clicks, changing cells), and the changes it makes
+  to a puzzle file (`clues.ts` has no DOM, so `test/editor.js` can run it); `clueList.ts` and `clueProperties.ts`:
+  its list and its properties panel, which see Clues mode through a `ClueView` (`clueView.ts`); `clueSets.ts`: the
+  sets of clues (rows, columns and boxes of a square, ...), made by the editor alone
+- `panelParts.ts`: small DOM helpers for the panels (fields, buttons, help texts)
 - `solveBar.ts`: Check, Candidates, Build and the job queue
 - `generateMode.ts`, `pagesMode.ts`: Generate and Pages mode
 - `help.ts`: the Help panel (see [The website and the docs](site.md))

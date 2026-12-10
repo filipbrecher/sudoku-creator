@@ -4,6 +4,7 @@ import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { Editing, copyFile, emptyTask, maxNumber, rulesTask, taskIsEmpty } from "./puzzle.js";
+import { option } from "./panelParts.js";
 
 // The solve bar of the editor: checking the hand-made task, the candidates, and building.
 //
@@ -750,13 +751,6 @@ export function solvable(source: PuzzleFile): {file: PuzzleFile, leftOut: number
 }
 
 type BuildKind = "all" | "task" | "solution";
-
-function option(value: string, text: string): HTMLOptionElement {
-    const element = document.createElement("option");
-    element.value = value;
-    element.textContent = text;
-    return element;
-}
 
 function field(text: string, input: HTMLElement): HTMLElement {
     const label = document.createElement("label");
