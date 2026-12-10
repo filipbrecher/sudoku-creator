@@ -399,6 +399,8 @@ export class SolveBar {
             file.task = built.task;
         }, null);
         this.host.setStatus("Kept the built solution and task.");
+        // (a kept build that is the same as the puzzle doesn't change it, so nothing else redraws the bar)
+        this.render();
         this.host.redraw();
     }
 
@@ -417,6 +419,7 @@ export class SolveBar {
         }, null);
         this.host.setStatus(solution ? "Removed the solution and its task." : file.solution !== undefined
             ? "Removed the task: New task builds another for the solution." : "Removed the hand-made task.");
+        this.render();
         this.host.redraw();
     }
 
