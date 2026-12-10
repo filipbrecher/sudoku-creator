@@ -18,7 +18,8 @@ import { VariantOptions, addVariantToFile } from "./variantRequest.js";
 // What the engine is asked (by a page, through engineWorker.ts): puzzles go in and out as puzzle files.
 // Before building or solving, the clues whose numbers can't repeat get their stronger solve (see Repeats), so a page
 // can always send the general solve (".digitsRepeat").
-//   build: builds what the file doesn't have yet (see PuzzleFiles.build); newTask: a new task for its solution
+//   build: builds what the file doesn't have yet (see PuzzleFiles.build); newTask: a new task for its solution;
+//     solutionOnly: only a solution (built: whether there is one)
 //   validate: how many solutions the file's task has, and the solution if it is one. It looks for one more solution
 //     than it returns, at least two: solutionCount is how many it found (atLeast: it stopped looking, there may be
 //     more). solutions: how many of them to return when there is more than one (default none).
@@ -34,7 +35,7 @@ import { VariantOptions, addVariantToFile } from "./variantRequest.js";
 //   addVariant: the file with a variant's clues added on an area (see variantRequest.ts): how many it added, or what
 //     went wrong (then the file is unchanged)
 export type EngineRequest =
-    | {id: number, type: "build", file: PuzzleFile, newTask?: boolean}
+    | {id: number, type: "build", file: PuzzleFile, newTask?: boolean, solutionOnly?: boolean}
     | {id: number, type: "validate", file: PuzzleFile, solutions?: number}
     | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null}
     | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number}
@@ -96,8 +97,9 @@ export class Engine {
     private static run(request: EngineRequest): EngineResult {
         switch (request.type) {
             case "build": {
-                const sudoku = PuzzleFiles.build(request.file, request.newTask ?? false, true);
-                return {type: "build", file: PuzzleFiles.save(sudoku, request.file.recipe ?? null), built: sudoku.hasTask};
+                const solutionOnly = request.solutionOnly ?? false;
+                const sudoku = PuzzleFiles.build(request.file, request.newTask ?? false, true, solutionOnly);
+                return {type: "build", file: PuzzleFiles.save(sudoku, request.file.recipe ?? null), built: solutionOnly ? sudoku.hasSolution : sudoku.hasTask};
             }
             case "validate": {
                 const sudoku = PuzzleFiles.load(request.file);

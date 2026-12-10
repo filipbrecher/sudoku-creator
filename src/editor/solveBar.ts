@@ -45,7 +45,8 @@ export class SolveBar {
     private check: CheckResult | null = null;
     private checkView = ""; // "solution": the unique solution, "differences", or a solution's index
     private candidates: CandidatesResult | null = null;
-    private preview: {file: PuzzleFile, version: number, seconds: number, newTask: boolean} | null = null;
+    // what a build makes: a solution and a task, a new task for the solution, or a new solution alone
+    private preview: {file: PuzzleFile, version: number, seconds: number, kind: BuildKind} | null = null;
     private shown: ShownState = "task";
     private queue: Job[] = [];
     private running: (Job & {start: number}) | null = null;
@@ -100,13 +101,14 @@ export class SolveBar {
             this.checkView = (<HTMLSelectElement>event.target).value;
             this.setOption("checkView", this.checkView);
         };
-        $("build").onclick = () => this.queueBuild(false);
-        $("newTask").onclick = () => this.queueBuild(true);
+        $("build").onclick = () => this.queueBuild("all");
+        $("newSolution").onclick = () => this.queueBuild("solution");
+        $("newTask").onclick = () => this.queueBuild("task");
         $("removeTask").onclick = () => this.remove(false);
         $("removeSolution").onclick = () => this.remove(true);
         $("cancelJob").onclick = () => this.cancel();
         $("keep").onclick = () => this.keep();
-        $("buildAgain").onclick = () => this.queueBuild(this.preview?.newTask ?? false);
+        $("buildAgain").onclick = () => this.queueBuild(this.preview?.kind ?? "all");
         $("discard").onclick = () => this.discard();
         $<HTMLSelectElement>("shown").onchange = event => {
             this.shown = <ShownState>(<HTMLSelectElement>event.target).value;
@@ -154,6 +156,9 @@ export class SolveBar {
     }
 
     public shownState(file: PuzzleFile): ShownState {
+        if (this.preview?.kind === "solution") {
+            return "solution"; // (a new solution has no task yet)
+        }
         return this.shownFile(file).solution === undefined ? "task" : this.shown;
     }
 
@@ -344,7 +349,8 @@ export class SolveBar {
         return <Levels>{...file.definition.build.levels, [axis]: level};
     }
 
-    private queueBuild(newTask: boolean): void {
+    private queueBuild(kind: BuildKind): void {
+        const newTask = kind === "task";
         const current = this.host.file;
         if (newTask && current.solution === undefined) {
             this.host.setStatus("A new task needs a solution: build first.", true);
@@ -359,19 +365,20 @@ export class SolveBar {
         if (newTask) {
             file.solution = current.solution;
         }
-        this.queueJob({kind: "build", label: newTask ? "Building a new task" : "Building", auto: false, version, run: async () => {
+        const label = kind === "task" ? "Building a new task" : kind === "solution" ? "Building a new solution" : "Building";
+        this.queueJob({kind: "build", label, auto: false, version, run: async () => {
             const start = performance.now();
-            const result = await this.engine.ask({type: "build", file: copyFile(file), newTask});
+            const result = await this.engine.ask({type: "build", file: copyFile(file), newTask, solutionOnly: kind === "solution"});
             const seconds = (performance.now() - start) / 1000;
             if (this.host.version !== version) {
                 this.host.setStatus("The build was dropped: the puzzle changed while building.", true);
                 return;
             }
             if ( !result.built) {
-                this.host.setStatus(`No task was found within the tries (${seconds.toFixed(1)} s). Build again, or change the build settings.`, true);
+                this.host.setStatus(`No ${kind === "solution" ? "solution" : "task"} was found within the tries (${seconds.toFixed(1)} s). Build again, or change the build settings.`, true);
                 return;
             }
-            this.preview = {file: result.file, version, seconds, newTask};
+            this.preview = {file: result.file, version, seconds, kind};
             this.host.setStatus(`Built in ${seconds.toFixed(1)} s. Keep it, build again, or discard it.`);
             this.host.redraw();
         }});
@@ -384,21 +391,23 @@ export class SolveBar {
         }
         const file = this.host.file;
         const built = preview.file;
-        if (built.solution === undefined || built.task === undefined || built.task.clues.length !== file.definition.clues.length) {
+        const solutionOnly = preview.kind === "solution";
+        if (built.solution === undefined || (built.task === undefined && !solutionOnly) || built.solution.clues.length !== file.definition.clues.length) {
             this.host.setStatus("The built puzzle doesn't fit the clues any more.", true);
             return;
         }
         if (file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task)
-            && !confirm("Keeping the build replaces the hand-made task (its givens and hints). Go on?")) {
+            && !confirm(`Keeping the ${solutionOnly ? "solution removes" : "build replaces"} the hand-made task (its givens and hints). Go on?`)) {
             return;
         }
         this.preview = null;
-        // the clues stay as they are (with their general solves); the solution and the task come from the build
+        // the clues stay as they are (with their general solves); the solution and the task come from the build (a new
+        // solution alone has no task: the old one was another solution's)
         this.host.edit(file => {
             file.solution = built.solution;
             file.task = built.task;
         }, null);
-        this.host.setStatus("Kept the built solution and task.");
+        this.host.setStatus(solutionOnly ? "Kept the new solution: New task builds a task for it." : "Kept the built solution and task.");
         // (a kept build that is the same as the puzzle doesn't change it, so nothing else redraws the bar)
         this.render();
         this.host.redraw();
@@ -486,7 +495,7 @@ export class SolveBar {
         $("removeTask").hidden = file.task === undefined || taskIsEmpty(file.task) && file.solution === undefined;
         $("removeSolution").hidden = file.solution === undefined;
         const shown = $<HTMLSelectElement>("shown");
-        shown.hidden = this.shownFile(file).solution === undefined;
+        shown.hidden = this.shownFile(file).solution === undefined || this.preview?.kind === "solution";
         shown.value = this.shownState(file);
 
         // the job
@@ -664,6 +673,8 @@ export function solvable(source: PuzzleFile): {file: PuzzleFile, leftOut: number
     });
     return {file, leftOut};
 }
+
+type BuildKind = "all" | "task" | "solution";
 
 function option(value: string, text: string): HTMLOptionElement {
     const element = document.createElement("option");

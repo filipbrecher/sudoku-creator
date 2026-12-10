@@ -53,7 +53,9 @@ So the task it makes can always be solved without guessing, with the strategies 
 
 The result is a preview: nothing else can be done until it is kept or discarded (the board can still be zoomed and
 moved). **Keep** puts its solution and task into the puzzle (replacing a hand-made task, after asking), **Build
-again** tries again, **Discard** drops it. **New task** builds another task for the kept solution.
+again** tries again, **Discard** drops it. **New task** builds another task for the kept solution. **New solution**
+builds a solution alone (step 1), shown as a preview the same way; keeping it removes the task (it was another
+solution's), and **New task** then builds one for it.
 
 **Remove task** removes the task (its givens and hints) and keeps the solution, so **New task** can build another;
 **Remove solution** removes the solution and its task, so the puzzle is only its definition again. Removing a

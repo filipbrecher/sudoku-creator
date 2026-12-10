@@ -280,12 +280,17 @@ export class PuzzleFiles {
     //   a definition and a task without a solution (a hand-made task): the solution is found, and the task must have
     //     exactly one solution
     //   a definition, a solution and a task: nothing is built
-    // If building doesn't succeed (within the builder tries), the sudoku has no task.
+    //   solutionOnly: only a solution is built, from the definition (any solution or task of the file is left out)
+    // If building doesn't succeed (within the builder tries), the sudoku has no task (with solutionOnly: no solution).
     // resolveRepeats: first switch the clues whose numbers can't repeat to their stronger solve (see Repeats)
-    public static build(file: PuzzleFile, newTask: boolean = false, resolveRepeats: boolean = false): Sudoku {
-        const sudoku = PuzzleFiles.load(file);
+    public static build(file: PuzzleFile, newTask: boolean = false, resolveRepeats: boolean = false, solutionOnly: boolean = false): Sudoku {
+        const sudoku = PuzzleFiles.load(solutionOnly ? {...file, solution: undefined, task: undefined} : file);
         if (resolveRepeats) {
             Repeats.resolve(sudoku);
+        }
+        if (solutionOnly) {
+            Builder.build(sudoku, Builder.flags.BUILD_ONLY_SOLUTION);
+            return sudoku;
         }
         if ( !sudoku.hasSolution && !sudoku.hasTask) {
             Builder.build(sudoku);
