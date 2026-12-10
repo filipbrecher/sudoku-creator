@@ -15,6 +15,7 @@ const Clues = await load("editor/clues.js");
 const sets = await load("editor/clueSets.js");
 const Puzzle = await load("editor/puzzle.js");
 const {removeCells} = await load("editor/puzzle.js");
+const {solvable} = await load("editor/solveBar.js");
 Log.echo = null;
 
 let failed = 0;
@@ -272,6 +273,17 @@ check("warnings: a rule's number of cells, a drawing that doesn't fit, a hint dr
     }
     const good = Clues.addClues(file, [Clues.newClue(type("kropki"), [12, 13])]);
     return Clues.clueProblems(catalog, file, good).length === 0 ? true : "a fine kropki warned about";
+});
+
+check("check: a clue with a hint cell counts, given or not; one with an unknown hint is left out", () => {
+    const file = copy(base); // 4x4
+    const arrow = Clues.addClues(file, [Clues.newClue(type("sumArrow"), [1, 2])]);
+    Clues.setHintPos(file, arrow, 0);
+    const killer = Clues.addClues(file, [Clues.newClue(type("killer"), [8, 9])]);
+    file.task = Puzzle.emptyTask(file);
+    const {file: checked, leftOut} = solvable(file);
+    return checked.task.clues[arrow] && !checked.task.clues[killer] && leftOut === 1 ? true
+        : `arrow ${checked.task.clues[arrow]}, killer ${checked.task.clues[killer]}, ${leftOut} left out`;
 });
 
 check("warnings: an arrow drawn from its hint cell, without one or with one of its own cells", () => {

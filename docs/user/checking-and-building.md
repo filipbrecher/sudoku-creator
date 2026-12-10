@@ -75,8 +75,9 @@ What Check uses, exactly:
 - **the givens** of the task (one number, or "one of these");
 - **the clues in the task**: every clue that is part of the rules (it always has its hint), and every other clue the
   task has (a built task may have removed some; a hand-made task has all of them, unless you untick them), with its
-  hint: one value, or several meaning "one of these". A hint in a hint cell counts as known once that cell has a number
-  in the task. A clue without a hint at all (a normal region, a thermometer, …) is always used.
+  hint: one value, or several meaning "one of these". A clue with a hint cell always counts: its hint is that cell's
+  number, solved like the others (given in the task or not). A clue without a hint at all (a normal region, a
+  thermometer, …) is always used.
 - Before solving, the clues whose numbers can't repeat get their stronger rule (as in building), which changes nothing
   about the result, only the speed.
 

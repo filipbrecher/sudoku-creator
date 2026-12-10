@@ -741,8 +741,8 @@ export function solvable(source: PuzzleFile): {file: PuzzleFile, leftOut: number
         if ( !clue.hasHint || clue.default || !task.clues[i]) {
             return;
         }
-        const known = clue.hintPos !== null ? task.numbers[clue.hintPos] !== null : task.hints[i] !== null;
-        if ( !known) {
+        // (a hint in a hint cell is that cell's number, solved like the others: known or not, the clue counts)
+        if (clue.hintPos === null && task.hints[i] === null) {
             task.clues[i] = false;
             leftOut++;
         }
