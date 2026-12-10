@@ -32,8 +32,8 @@ field (or the Help panel) keeps them away from it.
   Numbers tool. A removed cell is also taken out of the clues it was in (a clue left without cells is removed).
 - **Numbers**: the numbers a cell can hold at all. A digit makes it the cell's only number (the same digit again
   leaves it none, as does Shift + digit on its last number), Shift + digit adds or removes that one number, Delete
-  gives back every number of the puzzle (every number some cell holds). Numbers go from 1 to 31, and the buttons
-  below the tools offer all of them. A cell with no number has no solution; it shows ☒.
+  removes all of them (as in an added cell). Numbers go from 1 to 31, and the buttons below the tools offer all of
+  them. A cell with no number has no solution; it shows ☒.
 - **Givens**: the numbers a hand-made task shows. A digit makes it the cell's given (the same digit again clears
   it), Shift + digit adds or removes one more (a given with several numbers says the cell is one of them), Delete
   clears.
