@@ -12,7 +12,7 @@ import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { whiteCellsOnly } from "./whiteCells.js";
-import { Editing, MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compactNumbers, edgeLoss, emptyFile, fileToDraw, fileToSave, isCell, maxNumber,
+import { EditScope, Editing, MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compactNumbers, edgeLoss, emptyFile, fileToDraw, fileToSave, isCell, maxNumber,
     emptyTask, removeCells, resizeGrid, rulesTask, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
@@ -188,7 +188,7 @@ class Editor {
     }
 
     // changes the file (see ClueHost.edit); returns whether it changed
-    private edit(apply: (file: PuzzleFile) => string | null | void, scope: "rules" | "task" | null, key: string | null = null): boolean {
+    private edit(apply: (file: PuzzleFile) => string | null | void, scope: EditScope, key: string | null = null): boolean {
         if (scope !== null && this.file.solution !== undefined) {
             const text = scope === "rules"
                 ? "The puzzle has a built solution. Changing the rules removes the solution and the task built from it."
@@ -1039,7 +1039,7 @@ class Editor {
 }
 
 // what a built solution thinks of a change by a number tool
-function scopeOf(tool: NumberTool): "rules" | "task" {
+function scopeOf(tool: NumberTool): EditScope {
     return tool === "givens" ? "task" : "rules";
 }
 

@@ -49,14 +49,20 @@ export function emptyTask(file: PuzzleFile): PuzzleState {
 // what Board and Clues mode edit: the rules (the definition) or the task
 export type Editing = "rules" | "task";
 
+// what a change touches, for a built solution (see ClueHost.edit): the rules (the solution and its task go), the task
+// (the solution goes), or null (only how the puzzle looks: they stay)
+export type EditScope = Editing | null;
+
 // the rules alone as a task: no givens, every clue (only those of the rules with their hints; onlyRules: only those)
 export function rulesTask(file: PuzzleFile, onlyRules: boolean = false): PuzzleState {
-    const clues = file.definition.clues;
-    return {
-        numbers: new Array(file.definition.cells.length).fill(null),
-        clues: clues.map(clue => !onlyRules || clue.default),
-        hints: clues.map(clue => clue.default && clue.hintPos === null && clue.defaultHints !== null ? <number[] | string[]>[...clue.defaultHints] : null),
-    };
+    const task = emptyTask(file);
+    file.definition.clues.forEach((clue, i) => {
+        task.clues[i] = !onlyRules || clue.default;
+        if (clue.default && clue.hintPos === null && clue.defaultHints !== null) {
+            task.hints[i] = <number[] | string[]>[...clue.defaultHints];
+        }
+    });
+    return task;
 }
 
 // has the task anything entered?

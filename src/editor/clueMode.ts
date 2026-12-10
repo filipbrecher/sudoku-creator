@@ -11,7 +11,7 @@ import { addClues, addDisplay, addGroup, addNumberDisplay, cellBefore, clueHint,
 import { CLUE_SETS, squareOf } from "./clueSets.js";
 import type { VariantOptions } from "../engine/variantRequest.js";
 import type { HintValues } from "../model/types.js";
-import { Editing, MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
+import { EditScope, Editing, MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 
 // Clues mode of the editor: the palette (clue types, displays alone, or sets of clues), placing clues and groups, the list of the
 // clues, groups and custom displays, and the properties of the one selected.
@@ -26,10 +26,9 @@ export interface ClueHost {
     readonly version: number; // changes with every change of the file
     readonly selection: number[];
     select(cells: number[]): void;
-    // changes the file; scope says what a built solution thinks of it (rules: the solution and its task go, task:
-    // the solution goes, null: they stay); apply returns what is wrong, if it can't change it. Returns whether the
-    // file changed.
-    edit(apply: (file: PuzzleFile) => string | null | void, scope: "rules" | "task" | null, key?: string): boolean;
+    // changes the file; scope says what it touches (see EditScope: what goes of a built solution); apply returns
+    // what is wrong, if it can't change it. Returns whether the file changed.
+    edit(apply: (file: PuzzleFile) => string | null | void, scope: EditScope, key?: string): boolean;
     setStatus(text: string, error?: boolean): void;
     refresh(): void; // the overlay and the info panels
     // the hint of every clue for the file's solution (by the engine; see engine/solutionHints.ts)
@@ -826,7 +825,7 @@ export class ClueMode {
     private hintCellField(index: number, outside: boolean, fits: boolean): HTMLElement {
         const file = this.file;
         const clue = file.definition.clues[index];
-        const scope = clue.default ? "rules" : "task";
+        const scope: EditScope = clue.default ? "rules" : "task";
         const wrap = document.createElement("div");
         wrap.className = "f";
         wrap.append(`Hint cell: ${clue.hintPos === null ? "none (the drawing shows the hint)" : this.cellsText([clue.hintPos])}`);
@@ -879,7 +878,7 @@ export class ClueMode {
     private hintField(index: number, type: ClueType): HTMLElement {
         const clue = this.file.definition.clues[index];
         const values = clueHint(this.file, index);
-        const scope = clue.default ? "rules" : "task";
+        const scope: EditScope = clue.default ? "rules" : "task";
         const wrap = document.createElement("label");
         wrap.className = "f";
         wrap.append(clue.default ? "Hint (part of the rules)" : "Hint");
@@ -1142,7 +1141,7 @@ export class ClueMode {
     }
 
     // an edit whose problem is shown
-    private edit(apply: (file: PuzzleFile) => string | null, scope: "rules" | "task" | null): void {
+    private edit(apply: (file: PuzzleFile) => string | null, scope: EditScope): void {
         let problem: string | null = null;
         this.host.edit(file => {
             problem = apply(file);
