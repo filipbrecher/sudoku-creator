@@ -9,7 +9,6 @@ import { Repeats } from "../engine/repeats.js";
 import { Shapes } from "../regions/shapes.js";
 import { Display } from "../rendering/display.js";
 import { ArrayUtils } from "../utils/arrayUtils.js";
-import { BinaryUtils } from "../utils/binaryUtils.js";
 import { VariantName, Variants } from "../variants/index.js";
 import { RegionCreator } from "../vendor/region-creator/regionCreator.js";
 import { Clue } from "./clue.js";
@@ -195,32 +194,8 @@ export class SudokuUtils {
                 }
                 let hintValues = <NullFreeHintValues>knownValues;
 
-                let numbers: number[];
-                if (typeof hintValues[0] === "string") {
-                    numbers = [];
-                    let split = hintValues[0].split(" ");
-                    for (let i = 0; i < split.length; i++) {
-                        numbers.push(parseInt(split[i]));
-                    }
-                } else {
-                    numbers = [];
-                    let hintValue = hintValues[0];
-                    while (hintValue > 0) {
-                        numbers.push(hintValue % 100);
-                        hintValue = Math.floor(hintValue / 100);
-                    }
-                }
-                let areBelowTen = true;
-                for (let j = 0; j < clue.region.length; j++) {
-                    let fullBinary = sudoku.board.fullBinaries[clue.region[j]];
-                    if (fullBinary === null) {
-                        continue;
-                    }
-                    let biggestNumber = BinaryUtils.getLastBitShift(fullBinary) + 1;
-                    if (biggestNumber > 9) {
-                        areBelowTen = false;
-                    }
-                }
+                let numbers = Display.lineHintNumbers(hintValues[0]);
+                let areBelowTen = Display.areBelowTen(clue.region.map(cell => sudoku.board.fullBinaries[cell]));
 
                 let hintLength = 0;
                 if (areBelowTen) {

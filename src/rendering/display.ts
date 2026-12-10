@@ -20,6 +20,34 @@ export class Display {
     //      (frame: Frame, region: [number, number][], hintValues: (number[] & string[]) | null, hintPos: [number, number] | null) => void;
     
     
+    // the numbers of a hint drawn by Display.line.displayIncreaseMargin, in order: a text ("12 3 4") or a number with
+    // two digits for each of them (120304)
+    public static lineHintNumbers(hintValue: string | number): number[] {
+        let numbers: number[] = [];
+        if (typeof hintValue === "string") {
+            for (const part of hintValue.split(" ")) {
+                numbers.push(parseInt(part));
+            }
+        } else {
+            while (hintValue > 0) {
+                numbers.unshift(hintValue % 100);
+                hintValue = Math.floor(hintValue / 100);
+            }
+        }
+        return numbers;
+    }
+
+    // whether no cell can hold a number above 9 (cells without numbers don't count); such numbers are written
+    // without spaces between them
+    public static areBelowTen(fullBinaries: (number | null)[]): boolean {
+        for (const fullBinary of fullBinaries) {
+            if (fullBinary !== null && BinaryUtils.getLastBitShift(fullBinary) + 1 > 9) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static none(frame: Frame, region: [number, number][], hintValues: number[] | null, hintPos: [number, number] | null): void {
         return;
     }
@@ -600,31 +628,8 @@ export class Display {
             if (hintValues.length > 1) {
                 text = "? ";
             } else {
-                let numbers = [];
-                if (typeof hintValues[0] === "string") {
-                    let split = hintValues[0].split(" ");
-                    for (let i = 0; i < split.length; i++) {
-                        numbers.push(parseInt(split[i]));
-                    }
-                } else {
-                    let hintValue = hintValues[0];
-                    while (hintValue !== 0) {
-                        numbers.unshift(hintValue % 100);
-                        hintValue = Math.floor(hintValue / 100);
-                    }
-                }
-
-                let areBelowTen = true;
-                for (let i = 0; i < region.length; i++) {
-                    let square = frame.squares[region[i][0]][region[i][1]];
-                    if (square.fullBinary === null) {
-                        continue;
-                    }
-                    let biggestNumber = BinaryUtils.getLastBitShift(square.fullBinary) + 1;
-                    if (biggestNumber > 9) {
-                        areBelowTen = false;
-                    }
-                }
+                let numbers = Display.lineHintNumbers(hintValues[0]);
+                let areBelowTen = Display.areBelowTen(region.map(([row, col]) => frame.squares[row][col].fullBinary));
                 let isInOppositeDir = (dir === Style.RIGHT || dir === Style.BOTTOM_RIGHT || dir === Style.TOP_RIGHT);
                 text = "";
                 if (isInOppositeDir) {
