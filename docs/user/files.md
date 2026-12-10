@@ -20,7 +20,8 @@ as a picture:
 - **Margin**: the room around the grid, in px.
 - **Resolution** (PNG): 2× makes a picture with twice the pixels each way and the same look: sharper when printed
   or on a fine screen.
-- **transparent around the grid**: the margin has no background; the grid's rectangle stays white.
+- **transparent but the cells**: only the cells get a white background; the margin and the places without cells
+  (outside the grid, or holes in it) are transparent. What is drawn there, such as the hints of outside clues, stays.
 
 The preview next to the settings shows the very file that **Export** saves, made again shortly after a setting
 changes. The wheel zooms it around the pointer and dragging moves it; **Fit** shows all of it, **100%** puts one
