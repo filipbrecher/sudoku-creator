@@ -341,6 +341,14 @@ check("variants (Sets of clues): their clues on an area, a hand-made task kept, 
     return ask({type: "build", file: {...sandwich.file, task: undefined}}).built ? true : "the sandwich puzzle didn't build";
 });
 
+check("a clue drawn further out (increaseMargin) draws without a hint too", () => {
+    const file = copy(base);
+    Puzzle.resizeGrid(file, "left", 1);
+    Clues.addClues(file, [Clues.newClue(type("childSudoku"), [1, 2, 3, 4])]);
+    ask({type: "draw", file: Puzzle.fileToDraw(file), state: "task", cellSize: 30});
+    return true;
+});
+
 check("numbers can't repeat: the companion clue", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);

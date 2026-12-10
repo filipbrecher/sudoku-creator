@@ -187,8 +187,13 @@ export class SudokuUtils {
                         throw new SudokuError("InvalidArgument", "SudokuUtils.getRenderMargins", "A clue has a region whose first two cells are not neighboring (in 8 dirs).");
                 }
                 let isDiagonal = dirs.length === 2;
-                let hint = <Hint>sudoku.task.hints[i];
-                let hintValues = <NullFreeHintValues>hint.getHintValues(sudoku.task.board, clue.hintPos);
+                // a hint that isn't known yet (a clue placed in the editor, before building) takes no extra margin
+                let hint = <Hint | null>sudoku.task.hints[i];
+                let knownValues = hint === null ? null : hint.getHintValues(sudoku.task.board, clue.hintPos);
+                if (knownValues === null || knownValues.length === 0) {
+                    continue;
+                }
+                let hintValues = <NullFreeHintValues>knownValues;
 
                 let numbers: number[];
                 if (typeof hintValues[0] === "string") {
