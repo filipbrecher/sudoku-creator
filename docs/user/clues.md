@@ -117,7 +117,8 @@ typing and checking numbers; it changes only what the editor shows, not the puzz
   - **Part of the rules (default)**: the clue is a rule of the puzzle, like the rows: the solution must obey it (and
     its hint, if you typed one), and the task always shows it.
   - **Must be in the task (forced)**: building never removes the clue from the task. Without it, building removes
-    the clue if the task can be solved without it.
+    the clue if the task can be solved without it. A placed clue with a hint (a cage, a dot, …) starts without it,
+    so building keeps only the clues the task needs; tick it to keep a clue in every task.
   - **Remove priority**: the order building tries to remove clues in, as for the givens (see
     [Board mode](board.md#the-tools)).
 
