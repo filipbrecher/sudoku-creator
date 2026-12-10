@@ -66,6 +66,12 @@ puzzle is only its definition again). Removing a hand-made task (one without a s
 of them back. Keeping a **Build** or a **New solution** when the puzzle has a task (built or hand-made) asks first, as
 the task goes.
 
+**Solve task** (Editing: Task, for a hand-made task without a solution) finds the task's solution, which must be
+the only one, and keeps it with the task: the task's unknown hints are filled in from it (a clue with no hint for it
+leaves the task), and from then on the task only reveals or hides the solution's numbers. A task with no solution, or
+several, says so and stays as it was. So a hand-made task is one without a solution, whether it was typed in, or
+built and its solution removed; with a solution, a task is edited by revealing and hiding.
+
 A built puzzle can show its task, its solution, or the solution with the task's clues (the choice at the end of the
 bar).
 

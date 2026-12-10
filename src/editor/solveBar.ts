@@ -107,6 +107,7 @@ export class SolveBar {
         $("newSolution").onclick = () => this.queueBuild("solution");
         $("newTask").onclick = () => this.queueBuild("task");
         $("removeTask").onclick = () => this.remove(false);
+        $("solveTask").onclick = () => this.solveTask();
         $("removeSolution").onclick = () => this.remove(true);
         $("cancelJob").onclick = () => this.cancel();
         $("keep").onclick = () => this.keep();
@@ -434,6 +435,48 @@ export class SolveBar {
     }
 
     // removes the task, or the solution with its task (a hand-made task only after asking: its givens and hints go)
+    // a hand-made task's solution (it must have exactly one), kept with the task: the task's unknown hints come from it
+    // (a clue with no hint for it leaves the task)
+    private solveTask(): void {
+        const version = this.host.version;
+        const current = this.host.file;
+        const {file} = solvable(current);
+        this.queueJob({kind: "build", label: "Solving the task", auto: false, version, run: async () => {
+            const solved = await this.engine.ask({type: "build", file: copyFile({format: file.format, version: file.version, name: file.name, definition: file.definition, task: file.task})});
+            const solution = solved.file.solution;
+            if (solution === undefined) {
+                this.host.setStatus("The task has no solution.", true);
+                return;
+            }
+            const hints = (await this.engine.ask({type: "solutionHints", file: {...file, solution}})).hints;
+            if (this.host.version !== version) {
+                this.host.setStatus("Solving was dropped: the puzzle changed meanwhile.", true);
+                return;
+            }
+            let filled = 0;
+            let left = 0;
+            this.host.edit(file => {
+                file.solution = solution;
+                const task = file.task!;
+                file.definition.clues.forEach((clue, i) => {
+                    if (task.clues[i] && clue.hasHint && !clue.default && clue.hintPos === null && task.hints[i] === null) {
+                        const hint = hints[i];
+                        if (hint !== null && hint.length === 0) {
+                            task.clues[i] = false;
+                            left++;
+                        } else {
+                            task.hints[i] = hint;
+                            filled++;
+                        }
+                    }
+                });
+            }, null);
+            this.host.setStatus("Solved: the task has one solution, kept with it (the task now only reveals or hides its numbers)."
+                + (filled > 0 ? ` ${filled} unknown ${filled === 1 ? "hint was" : "hints were"} filled in from it.` : "")
+                + (left > 0 ? ` ${left} ${left === 1 ? "clue has" : "clues have"} no hint for it and left the task.` : ""));
+        }});
+    }
+
     // removes the task (the solution stays), or the solution (the task stays, as a hand-made task); a hand-made task
     // only after asking: its givens and hints go
     private remove(solution: boolean): void {
@@ -521,7 +564,8 @@ export class SolveBar {
         $("buildSettings").hidden = !rules;
         $("candidatesGroup").hidden = rules;
         $("runCheck").title = rules ? "Count the solutions of the rules alone (no givens, only the clues of the rules)" : "Count the solutions of the task";
-        $("newTask").hidden = rules;
+        $("newTask").hidden = rules || file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task);
+        $("solveTask").hidden = rules || file.solution !== undefined || file.task === undefined || taskIsEmpty(file.task);
         $<HTMLButtonElement>("newTask").disabled = file.solution === undefined;
         $("removeTask").hidden = rules || file.task === undefined || taskIsEmpty(file.task) && file.solution === undefined;
         $("removeSolution").hidden = rules || file.solution === undefined;
