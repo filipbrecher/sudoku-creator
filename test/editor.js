@@ -349,6 +349,20 @@ check("a clue drawn further out (increaseMargin) draws without a hint too", () =
     return true;
 });
 
+check("solutionHints: the hint of every clue for the solution, as building works it out", () => {
+    const file = copy(base);
+    file.task = undefined;
+    const killer = Clues.addClues(file, [Clues.newClue(type("killerRepeat"), [0, 1, 2])]);
+    const built = ask({type: "build", file}).file;
+    const hints = ask({type: "solutionHints", file: built}).hints;
+    const numbers = built.solution.numbers;
+    const sum = numbers[0] + numbers[1] + numbers[2];
+    if (JSON.stringify(hints[killer]) !== JSON.stringify([sum]) || hints.some((hint, i) => !built.definition.clues[i].hasHint && hint !== null)) {
+        return `killer ${JSON.stringify(hints[killer])}, sum ${sum}`;
+    }
+    return true;
+});
+
 check("numbers can't repeat: the companion clue", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 5])]);

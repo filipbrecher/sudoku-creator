@@ -10,6 +10,7 @@ import { addClues, addDisplay, addGroup, addNumberDisplay, cellBefore, clueHint,
     typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
 import type { VariantOptions } from "../engine/variantRequest.js";
+import type { HintValues } from "../model/types.js";
 import { Editing, MAX_NUMBER, compactNumbers, isCell } from "./puzzle.js";
 
 // Clues mode of the editor: the palette (clue types, displays alone, or sets of clues), placing clues and groups, the list of the
@@ -31,6 +32,8 @@ export interface ClueHost {
     edit(apply: (file: PuzzleFile) => string | null | void, scope: "rules" | "task" | null, key?: string): boolean;
     setStatus(text: string, error?: boolean): void;
     refresh(): void; // the overlay and the info panels
+    // the hint of every clue for the file's solution (by the engine; see engine/solutionHints.ts)
+    solutionHints(file: PuzzleFile): Promise<HintValues[]>;
     // the file with a variant's clues added on an area (by the engine), or what went wrong
     addVariant(file: PuzzleFile, variant: string, area: number[], options: VariantOptions): Promise<{file: PuzzleFile, added: number, problem: string | null}>;
 }
@@ -731,7 +734,7 @@ export class ClueMode {
         cells.append(`Cells: ${this.cellsText(clue.region)}`);
         panel.append(cells);
         const locked = clue.default ? "It is part of the rules, so the task always has it." : clue.forced ? "It is forced, so the task always has it." : null;
-        const box = check("In the task", inTask(file, index), on => this.edit(file => setInTask(file, index, on), "task"),
+        const box = check("In the task", inTask(file, index), on => void this.toggleInTask(index, on),
             "Whether the task has this clue (and shows it).");
         (<HTMLInputElement>box.querySelector("input")).disabled = locked !== null;
         panel.append(box);
@@ -745,6 +748,13 @@ export class ClueMode {
                 text.className = "f";
                 text.append(`Hint: ${values === null ? "not known" : hintText(type.hint, values)} (part of the rules: changed when editing the rules)`);
                 panel.append(text);
+            } else if (inTask(file, index) && file.solution !== undefined) {
+                // a task over a solution: the hint is the solution's
+                const values = clueHint(file, index);
+                const text = document.createElement("div");
+                text.className = "f";
+                text.append(`Hint: ${values === null ? "not known" : hintText(type.hint, values)} (from the solution)`);
+                panel.append(text);
             } else if (inTask(file, index)) {
                 panel.append(this.hintField(index, type));
                 if (clue.hintPos !== null) {
@@ -753,6 +763,43 @@ export class ClueMode {
                 }
             }
         }
+    }
+
+    // puts a clue in the task or leaves it out. A task over a solution keeps it: a clue put in gets its hint from the
+    // solution (worked out by the engine)
+    private async toggleInTask(index: number, on: boolean): Promise<void> {
+        const file = this.file;
+        if (file.solution === undefined) {
+            this.edit(file => setInTask(file, index, on), "task");
+            return;
+        }
+        const clue = file.definition.clues[index];
+        let hint: HintValues = null;
+        if (on && clue.hasHint && clue.hintPos === null && !clue.default) {
+            const version = this.host.version;
+            let hints: HintValues[];
+            try {
+                hints = await this.host.solutionHints(file);
+            } catch (error) {
+                this.host.setStatus(`The clue's hint can't be worked out: ${error instanceof Error ? error.message : String(error)}`, true);
+                return;
+            }
+            if (this.host.version !== version) {
+                return;
+            }
+            hint = hints[index];
+            if (hint !== null && hint.length === 0) {
+                this.host.setStatus("This clue has no hint for the solution, so the task can't have it.", true);
+                return;
+            }
+        }
+        this.edit(file => {
+            const problem = setInTask(file, index, on);
+            if (problem === null) {
+                file.task!.hints[index] = on ? hint : null;
+            }
+            return problem;
+        }, null);
     }
 
     // the box of a clue's row (editing the task): is it in the task? Clicking it changes that
@@ -768,7 +815,7 @@ export class ClueMode {
         box.onclick = event => {
             event.stopPropagation();
             if ( !locked) {
-                this.edit(file => setInTask(file, index, !on), "task");
+                void this.toggleInTask(index, !on);
             }
         };
         return box;

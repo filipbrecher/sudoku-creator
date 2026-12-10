@@ -136,7 +136,9 @@ With **Editing: Task**, the left panel has no palette, and the list puts a box b
 has the clue. A clue that is part of the rules, or forced, is always in the task (its box is greyed; untick
 **Forced** in the rules to leave such a clue out). The drawings and number displays belong to the rules, so they
 aren't listed. A clue's properties are then whether the task has it and its hint (the hint of a clue that is part of
-the rules is only shown: it belongs to the rules). With **Editing: Rules**, the hint of a clue that isn't part of the
+the rules is only shown: it belongs to the rules). In a task over a solution, the hints are the solution's: a clue
+put in the task gets its hint from the solution (one the clue has none for can't be put in), and the hints are only
+shown; the solution stays. In a hand-made task you type them. With **Editing: Rules**, the hint of a clue that isn't part of the
 rules is the task's, so it isn't there; its hint cell is (where the hint goes is a rule).
 
 ## Built puzzles

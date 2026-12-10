@@ -13,7 +13,7 @@ import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { whiteCellsOnly } from "./whiteCells.js";
 import { Editing, MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compactNumbers, edgeLoss, emptyFile, fileToDraw, fileToSave, isCell, maxNumber,
-    removeCells, resizeGrid, rulesTask, setCellNumbers } from "./puzzle.js";
+    emptyTask, removeCells, resizeGrid, rulesTask, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
 // settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts), Pages mode
@@ -121,6 +121,7 @@ class Editor {
                 this.updateOverlay();
                 this.updateInfo();
             },
+            solutionHints: async file => (await engine.ask({type: "solutionHints", file})).hints,
             addVariant: async (file, variant, area, options) => {
                 const result = await engine.ask({type: "addVariant", file, variant, area, options}); // (the worker gets a copy)
                 return {file: result.file, added: result.added, problem: result.problem};
@@ -790,6 +791,10 @@ class Editor {
         if (tool === "cells" || tool === "builder" || this.selection.length === 0) {
             return;
         }
+        if (tool === "givens" && this.file.solution !== undefined) {
+            this.reveal(value, key);
+            return;
+        }
         let skipped = 0;
         this.edit(file => {
             skipped = 0;
@@ -811,6 +816,11 @@ class Editor {
             this.removeSelectedCells();
             return;
         }
+        if (this.tool === "givens" && this.file.solution !== undefined) {
+            // (a task over a solution: the cells are hidden again)
+            this.edit(file => this.selection.filter(cell => isCell(file, cell)).forEach(cell => void (file.task!.numbers[cell] = null)), null);
+            return;
+        }
         if (this.tool === "builder") {
             this.setTaskCells(null);
             return;
@@ -823,6 +833,25 @@ class Editor {
                 }
             }
         }, scopeOf(tool));
+    }
+
+    // a task over a solution: typing the solution's number of the selected cells makes them givens (again: hides them);
+    // other numbers are refused, since the task can only show the solution's numbers
+    private reveal(value: number, key: string): void {
+        const solution = this.file.solution!;
+        const cells = this.selection.filter(cell => isCell(this.file, cell));
+        const fits = cells.filter(cell => solution.numbers[cell] === value);
+        if (fits.length > 0) {
+            this.edit(file => {
+                file.task ??= emptyTask(file);
+                const task = file.task;
+                const shown = fits.every(cell => task.numbers[cell] === value);
+                fits.forEach(cell => task.numbers[cell] = shown ? null : value);
+            }, null, key);
+        }
+        const others = cells.length - fits.length;
+        this.setStatus(others === 0 ? "" : `The solution has another number in ${others === 1 ? "that cell" : `${others} of the cells`}: `
+            + "with a solution, the task can only show the solution's numbers (Remove solution to type others).", fits.length === 0);
     }
 
     private removeSelectedCells(): void {

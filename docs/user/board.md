@@ -51,9 +51,12 @@ field (or the Help panel) keeps them away from it.
   leaves it none, as does Shift + digit on its last number), Shift + digit adds or removes that one number, Delete
   removes all of them (as in an added cell). Numbers go from 1 to 31, and the buttons below the tools offer all of
   them. A cell with no number has no solution; it shows ☒.
-- **Givens**: the numbers a hand-made task shows. A digit makes it the cell's given (the same digit again clears
-  it), Shift + digit adds or removes one more (a given with several numbers says the cell is one of them), Delete
-  clears.
+- **Givens** (Editing: Task): the numbers the task shows. In a hand-made task (one without a solution), a digit
+  makes it the cell's given (the same digit again clears it), Shift + digit adds or removes one more (a given with
+  several numbers says the cell is one of them), Delete clears. In a task over a solution (a built one, say), the
+  task can only show the solution's numbers: typing a cell's number in the solution reveals it as a given (again:
+  hides it), Delete hides it, and other numbers are refused. To type others, **Remove solution**: the task stays,
+  as a hand-made one.
 - **Solution**: numbers the solution must have in a cell; building makes a solution that uses them. A digit sets
   one (the same digit again clears it), Shift + digit adds or removes one (the cell must be one of them), Delete
   clears.

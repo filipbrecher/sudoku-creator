@@ -10,9 +10,11 @@ import { CollectionFile, CollectionFiles } from "../storage/collectionFile.js";
 import { PuzzleFile, PuzzleFiles } from "../storage/puzzleFile.js";
 import { Recipe, Recipes } from "../storage/recipe.js";
 import { BinaryUtils } from "../utils/binaryUtils.js";
+import { HintValues } from "../model/types.js";
 import { Levels } from "./levels.js";
 import { Repeats } from "./repeats.js";
 import { Solver } from "./solver.js";
+import { solutionHints } from "./solutionHints.js";
 import { VariantOptions, addVariantToFile } from "./variantRequest.js";
 
 // What the engine is asked (by a page, through engineWorker.ts): puzzles go in and out as puzzle files.
@@ -32,6 +34,7 @@ import { VariantOptions, addVariantToFile } from "./variantRequest.js";
 //   main: what Main.main says to print (its sudokus as puzzle files), or null
 //   read: the puzzle file of a text (checked by loading it); write: the text of a puzzle file
 //   readCollection, writeCollection: the same for a collection (the puzzle files in it are read as such)
+//   solutionHints: the hint of every clue for the file's solution (see solutionHints.ts)
 //   addVariant: the file with a variant's clues added on an area (see variantRequest.ts): how many it added, or what
 //     went wrong (then the file is unchanged)
 export type EngineRequest =
@@ -46,7 +49,8 @@ export type EngineRequest =
     | {id: number, type: "write", file: PuzzleFile}
     | {id: number, type: "readCollection", text: string}
     | {id: number, type: "writeCollection", collection: CollectionFile}
-    | {id: number, type: "addVariant", file: PuzzleFile, variant: string, area: number[], options: VariantOptions};
+    | {id: number, type: "addVariant", file: PuzzleFile, variant: string, area: number[], options: VariantOptions}
+    | {id: number, type: "solutionHints", file: PuzzleFile};
 
 export type EngineResult =
     | {type: "build", file: PuzzleFile, built: boolean}
@@ -59,6 +63,7 @@ export type EngineResult =
     | {type: "read", file: PuzzleFile}
     | {type: "write", text: string}
     | {type: "addVariant", file: PuzzleFile, added: number, problem: string | null}
+    | {type: "solutionHints", hints: HintValues[]}
     | {type: "readCollection", collection: CollectionFile}
     | {type: "writeCollection", text: string};
 
@@ -148,6 +153,8 @@ export class Engine {
             }
             case "write":
                 return {type: "write", text: PuzzleFiles.write(request.file)};
+            case "solutionHints":
+                return {type: "solutionHints", hints: solutionHints(request.file)};
             case "addVariant":
                 return {type: "addVariant", ...addVariantToFile(request.file, request.variant, request.area, request.options)};
             case "readCollection":
