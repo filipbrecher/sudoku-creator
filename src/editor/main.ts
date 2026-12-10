@@ -11,7 +11,9 @@ import { History } from "./history.js";
 import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
-import { MAX_NUMBER, NumberTool, Side, addCells, edgeLoss, resizeGrid, allNumbers, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell, maxNumber, removeCells, setCellNumbers } from "./puzzle.js";
+import { whiteCellsOnly } from "./whiteCells.js";
+import { MAX_NUMBER, NumberTool, Side, addCells, allNumbers, cellNumbers, compactNumbers, edgeLoss, emptyFile, fileToDraw, fileToSave, isCell, maxNumber,
+    removeCells, resizeGrid, setCellNumbers } from "./puzzle.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
 // settings), Clues mode the clues (see clueMode.ts), Generate mode runs the generators (see generateMode.ts), Pages mode
@@ -477,7 +479,8 @@ class Editor {
             if (count !== this.drawCount) {
                 return; // a newer drawing is coming
             }
-            this.board.show(Svg.toSvg(result.scene, true), result.scene, result.grid, width);
+            const scene = whiteCellsOnly(result.scene, shown, result.grid); // (places without cells show the board's background)
+            this.board.show(Svg.toSvg(scene, true), scene, result.grid, width);
             this.view.drawn(cellSize);
             this.updateOverlay();
         } catch (error) {

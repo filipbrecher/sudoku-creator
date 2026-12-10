@@ -1,9 +1,10 @@
-import { CanvasScene } from "../rendering/canvas.js";
-import { Layer, Scene, SceneItem } from "../rendering/scene.js";
 import type { DrawnGrid } from "../engine/engine.js";
+import { CanvasScene } from "../rendering/canvas.js";
+import { Layer, Scene } from "../rendering/scene.js";
 import { Svg } from "../rendering/svg.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import { EngineClient } from "./engineClient.js";
+import { whiteCellsOnly } from "./whiteCells.js";
 import type { ShownState } from "./solveBar.js";
 
 // Export image: a puzzle's task, solution, or solution with the task's clues as a PNG or SVG file. The scene is drawn
@@ -165,7 +166,7 @@ export class ImageExport {
     // the picture of the settings: the file it would save
     private async make(settings: Settings): Promise<Picture> {
         const drawn = await this.engine.ask({type: "draw", file: this.file!, state: settings.state, cellSize: settings.cellSize});
-        const scene = framed(drawn.scene, settings.margin, settings.transparent ? cellRows(this.file!, drawn.grid) : null);
+        const scene = framed(drawn.scene, settings.margin, settings.transparent, this.file!, drawn.grid);
         const fileName = `${this.name}-${STATE_FILE[settings.state]}.${settings.format}`;
         let blob: Blob;
         let width: number;
@@ -243,50 +244,21 @@ export class ImageExport {
     }
 }
 
-// the cells of a drawn grid as white rectangles, one for each run of cells in a row (a bit bigger, so that no seam
-// shows between them; the grid's lines cover that)
-function cellRows(file: PuzzleFile, grid: DrawnGrid): {x: number, y: number, width: number, height: number}[] {
-    const rows: {x: number, y: number, width: number, height: number}[] = [];
-    const {width} = file.definition;
-    const size = grid.cellSize;
-    for (let y = grid.from.y; y <= grid.to.y; y++) {
-        let start: number | null = null;
-        for (let x = grid.from.x; x <= grid.to.x + 1; x++) {
-            const isCell = x <= grid.to.x && (file.definition.cells[y * width + x] ?? null) !== null;
-            if (isCell && start === null) {
-                start = x;
-            } else if ( !isCell && start !== null) {
-                rows.push({x: grid.left + (start - grid.from.x) * size - 0.5, y: grid.top + (y - grid.from.y) * size - 0.5,
-                    width: (x - start) * size + 1, height: size + 1});
-                start = null;
-            }
-        }
-    }
-    return rows;
-}
-
-// the scene with a margin around it, on a white background; with cells: transparent but for those (the places
+// the scene with a margin around it, on a white background; transparent: only the cells stay white (the places
 // without cells and the margin have no background: what is drawn there, such as hints, stays)
-function framed(scene: Scene, margin: number, cells: {x: number, y: number, width: number, height: number}[] | null): Scene {
+function framed(scene: Scene, margin: number, transparent: boolean, file: PuzzleFile, grid: DrawnGrid): Scene {
     const left = scene.left - margin;
     const top = scene.top - margin;
     const width = scene.width + 2 * margin;
     const height = scene.height + 2 * margin;
-    if (cells === null) {
-        return {left, top, width, height, items: [{
-            primitive: {kind: "rect" as const, x: left, y: top, width, height, paint: {fill: "#ffffff"}},
-            owner: {kind: "grid" as const},
-            layer: Layer.background - 1,
-        }, ...scene.items]};
+    if (transparent) {
+        return {...whiteCellsOnly(scene, file, grid), left, top, width, height};
     }
-    // the grid's white rectangle gives way to the cells
-    const isGridBackground = (item: SceneItem) => item.owner.kind === "grid" && item.layer === Layer.background && item.primitive.kind === "rect";
-    const white: SceneItem[] = cells.map(cell => ({
-        primitive: {kind: "rect" as const, ...cell, paint: {fill: "#ffffff"}},
+    return {left, top, width, height, items: [{
+        primitive: {kind: "rect" as const, x: left, y: top, width, height, paint: {fill: "#ffffff"}},
         owner: {kind: "grid" as const},
-        layer: Layer.background,
-    }));
-    return {left, top, width, height, items: [...white, ...scene.items.filter(item => !isGridBackground(item))]};
+        layer: Layer.background - 1,
+    }, ...scene.items]};
 }
 
 async function png(scene: Scene, scale: number): Promise<[Blob, number, number]> {
