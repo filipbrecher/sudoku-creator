@@ -41,7 +41,7 @@
 
 <div id="solveBar">
   <div id="checkGroup" class="grp">
-    <button id="runCheck" class="ghost" title="Count the solutions of the task">Check</button>
+    <button id="runCheck" class="ghost" title="Count the solutions of the task (there is none without a task: build one, or enter givens or hints)">Check</button>
     <label class="chk" title="Check again after every change"><input id="autoCheck" type="checkbox"> auto</label>
     <span id="checkText" class="result"></span>
     <select id="checkView" aria-label="Show solutions" hidden></select>
@@ -57,7 +57,7 @@
   <div class="grp">
     <span id="buildIdle" class="inl">
       <button id="build" title="Build a solution and a task from the definition">Build</button>
-      <button id="newSolution" class="ghost" title="Build a solution alone (another one, if there is one): its task is built with New task">New solution</button>
+      <button id="newSolution" title="Build a solution alone (another one, if there is one), without a task: New task (Editing: Task) builds one for it">Build only solution</button>
       <button id="newTask" class="ghost" title="Build another task for the solution">New task</button>
       <button id="solveTask" class="ghost" title="Find the solution of the hand-made task (it must have exactly one) and keep it with the task" hidden>Solve task</button>
       <button id="removeTask" class="ghost" title="Remove the task (its givens and hints); the solution stays, and New task builds another" hidden>Remove task</button>

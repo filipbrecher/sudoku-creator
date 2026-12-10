@@ -55,8 +55,8 @@ rules removes a built solution and its task (after asking); a hand-made task sta
   order of their priority, the lowest first, and -1 after all the others. A cell has 1 and a clue 2 unless changed (a
   clue's is in its properties).
 
-In the bar under the modes, **Check** counts the solutions of the rules alone, and **Build** and **New solution** make a
-solution (and a task) from them: see [Checking and building](checking-and-building.md#editing-the-rules).
+In the bar under the modes, **Build** and **Build only solution** make a solution (and a task) from the rules: see
+[Checking and building](checking-and-building.md#editing-the-rules).
 
 ## Editing the task
 

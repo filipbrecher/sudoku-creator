@@ -3,8 +3,7 @@
 The bar under the modes (in Board and Clues mode) checks the puzzle and builds it. What it offers depends on **Editing**
 (see [Rules and task](getting-started.md#rules-and-task)):
 
-- [Editing the rules](#editing-the-rules): **Check** (the rules alone), **Build**, **New solution** and **Build
-  settings**;
+- [Editing the rules](#editing-the-rules): **Build**, **Build only solution** and **Build settings**;
 - [Editing the task](#editing-the-task): **Check** (the task), **Candidates**, **New task**, **Solve task**, **Remove
   task**, **Remove solution**, and what the board shows.
 
@@ -12,11 +11,6 @@ Jobs run one at a time; a job that is running shows its time in the bottom bar, 
 (and Candidates) run again by themselves after every change; without it, a result disappears when the puzzle changes.
 
 ## Editing the rules
-
-### Check the rules
-
-**Check** counts the solutions of the rules alone: no givens, only the clues that are part of the rules (whether a set
-of rules has any solution at all, say). It works as checking a task does (see [Check](#check)).
 
 ### Build
 
@@ -37,10 +31,10 @@ moved). **Keep** puts its solution and task into the puzzle and switches to edit
 again, **Discard** drops it. When the puzzle already has a task (built or hand-made), keeping asks first, as the task
 goes.
 
-### New solution
+### Build only solution
 
-**New solution** builds a solution alone (step 1), shown as a preview the same way. Keeping it removes the task (it was
-another solution's, or hand-made: keeping asks first); **New task** then builds one for it.
+**Build only solution** builds a solution alone (step 1), shown as a preview the same way. Keeping it removes the task
+(it was another solution's, or hand-made: keeping asks first); **New task** then builds one for it.
 
 ### Build settings
 
@@ -61,7 +55,8 @@ edited only by revealing and hiding the solution's numbers and clues (see [Board
 ### Check
 
 **Check** counts the solutions of the task on the board: a built task, or the givens and hints you entered (a hand-made
-task). It searches, so it finds every solution, however hard. One solution is what a sudoku needs.
+task). It searches, so it finds every solution, however hard. One solution is what a sudoku needs. Without a task
+(nothing built, and no givens or hints entered) there is nothing to check, and Check is off.
 
 - With one, the choice next to the result can show the solution on the board.
 - With several, **if several, show** says how many of them Check brings back; the choice next to the result shows one of

@@ -3,7 +3,7 @@ import type { Levels } from "../engine/levels.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
 import { EngineClient, EngineError } from "./engineClient.js";
-import { Editing, copyFile, emptyTask, maxNumber, rulesTask, taskIsEmpty } from "./puzzle.js";
+import { Editing, copyFile, emptyTask, maxNumber, taskIsEmpty } from "./puzzle.js";
 import { option } from "./panelParts.js";
 
 // The solve bar of the editor: checking the hand-made task, the candidates, and building.
@@ -321,9 +321,12 @@ export class SolveBar {
 
     private queueCheck(auto: boolean): void {
         const version = this.host.version;
-        // the rules alone: no givens, only the clues of the rules
-        const current = this.host.file;
-        const {file, leftOut} = solvable(this.editing === "rules" ? {...current, solution: undefined, task: rulesTask(current, true)} : current);
+        if ( !hasTask(this.host.file)) {
+            this.check = null;
+            this.render();
+            return; // (nothing to check)
+        }
+        const {file, leftOut} = solvable(this.host.file);
         const solutions = this.options.solutions;
         this.queueJob({kind: "check", label: "Checking", auto, version, run: async () => {
             const result = await this.engine.ask({type: "validate", file, solutions});
@@ -523,6 +526,8 @@ export class SolveBar {
         let text = "";
         if (this.running?.kind === "check" || this.queue.some(job => job.kind === "check")) {
             text = "checking…";
+        } else if ( !hasTask(file)) {
+            text = "no task to check yet";
         } else if (check === null) {
             text = "not checked since the last change";
         } else {
@@ -563,8 +568,9 @@ export class SolveBar {
         $("build").hidden = !rules;
         $("newSolution").hidden = !rules;
         $("buildSettings").hidden = !rules;
+        $("checkGroup").hidden = rules;
         $("candidatesGroup").hidden = rules;
-        $("runCheck").title = rules ? "Count the solutions of the rules alone (no givens, only the clues of the rules)" : "Count the solutions of the task";
+        $<HTMLButtonElement>("runCheck").disabled = !hasTask(file);
         $("newTask").hidden = rules || file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task);
         $("solveTask").hidden = rules || file.solution !== undefined || file.task === undefined || taskIsEmpty(file.task);
         $<HTMLButtonElement>("newTask").disabled = file.solution === undefined;
@@ -732,6 +738,11 @@ export class SolveBar {
 
 // the file to check or solve: with a task (an empty one if there is none), and the clues whose hint isn't known left
 // out of it (they can't be solved with)
+// whether the puzzle has a task to check: a built one, or a hand-made one with givens or hints
+function hasTask(file: PuzzleFile): boolean {
+    return file.task !== undefined && (file.solution !== undefined || !taskIsEmpty(file.task));
+}
+
 export function solvable(source: PuzzleFile): {file: PuzzleFile, leftOut: number} {
     const file = copyFile(source);
     file.task ??= emptyTask(file);
