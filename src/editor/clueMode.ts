@@ -1060,7 +1060,7 @@ function help(text: string): HTMLElement {
     return element;
 }
 
-// the mark of something with a warning (in the list): a red triangle with rounded corners and a white question mark
+// the mark of something with a warning (in the list): a red triangle with rounded corners and a white exclamation mark
 function bang(): HTMLElement {
     const element = document.createElement("span");
     element.className = "bang";
@@ -1069,7 +1069,7 @@ function bang(): HTMLElement {
     element.setAttribute("aria-label", "warning");
     element.innerHTML = '<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M8 1.6 15 12.6H1Z" fill="currentColor" stroke="currentColor"'
         + ' stroke-width="2.4" stroke-linejoin="round"/><text x="8" y="11.9" text-anchor="middle" font-size="9.5" font-weight="700"'
-        + ' font-family="system-ui, sans-serif" fill="#fff">?</text></svg>';
+        + ' font-family="system-ui, sans-serif" fill="#fff">!</text></svg>';
     return element;
 }
 
