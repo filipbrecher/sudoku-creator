@@ -46,8 +46,8 @@ export class Board {
         this.overlay.addEventListener("pointermove", event => this.pointerMove(event));
         this.overlay.addEventListener("pointerup", event => this.pointerUp(event));
         this.overlay.addEventListener("pointercancel", () => this.drag = null);
-        // a right click is handled when the button goes down: Firefox sends no contextmenu event for Shift+right-click
-        // (and always shows its menu then). With Shift or Ctrl held it goes backwards. A context menu without a right
+        // a right click is handled when the button goes down (some browsers send no contextmenu event for
+        // Shift+right-click). With Shift or Ctrl held it goes backwards. A context menu without a right
         // button press (e.g. Ctrl+click on a Mac) is handled as a plain right click.
         let pressed = false;
         this.overlay.addEventListener("pointerdown", event => {
