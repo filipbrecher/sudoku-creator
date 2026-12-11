@@ -4,35 +4,23 @@ Clues mode edits the puzzle's clues: its rules (rows, columns and boxes are clue
 the clues of the task (cages, dots, arrows, …). What each clue type means is in
 [the rules of the clues](rules/README.md).
 
-**Editing** (next to the modes, see [Rules and task](getting-started.md#rules-and-task)) decides what Clues mode does:
+**Editing** (in the mode bar, see [Words](README.md#words)) decides what Clues mode does:
 
 - [Editing the rules](#editing-the-rules): placing clues, groups and drawings, changing them, removing them;
 - [Editing the task](#editing-the-task): which clues the task has, and their hints.
 
 ## Selecting a clue
 
-Select a clue in the **Clues** list (on the right), or right-click it on the board. Right-clicks on the same place go
-through what is there, and then to nothing (unselected):
-
-1. what is drawn at that point (a clue's line, a dot between two cells, …);
-2. the clues on the cell, the smallest first;
-3. the drawings (displays without a rule) on the cell, the largest first; the border of the grid is one of them;
-4. the number displays on the cell, the largest first.
-
-So a right-click where there is no clue (or beside the board) unselects, and another one selects the drawings there.
-Shift+right-click (or Ctrl+right-click) goes the other way: it reaches the smallest number display or drawing on the
-cell first. Right clicks don't change the selected cells, and neither does a click in the **Clues** list.
-
-The selected clue's type is written above it on the board, in orange; a drawing or a number display is marked in
-orange-red. A click on the selected clue (or group) in the list unselects it. Delete removes the selected clue (only
-when editing the rules). Editing the task, right-clicks go through the clues alone: the drawings and number displays
-belong to the rules.
+Select a clue in the clue list (**Clues**, in the right panel), or right-click it on the board: right-clicks on the same
+place go through the clues, drawings and number displays there (see
+[Controls](controls.md#selecting-clues-on-the-board)). The selected clue's type is written above it on the board, in
+orange; a drawing or a number display is marked in orange-red. Its properties are below the list.
 
 ## Editing the rules
 
-The palette (on the left) places clues; the list (on the right) has every clue, group, drawing and number display, and
-the selected one's properties are below it. A built solution fits the rules it was built for: changing the rules
-(placing, changing or removing a clue that is part of them) removes the solution and the task built from it, after
+The palette (the left panel) places clues; the clue list (the right panel) has every clue, group, drawing and number
+display, and the selected one's properties are below it. A built solution fits the rules it was built for: changing the
+rules (placing, changing or removing a clue that is part of them) removes the solution and the task built from it, after
 asking; a hand-made task stays.
 
 ### Placing a clue
@@ -43,8 +31,8 @@ asking; a hand-made task stays.
    - a 2×2 clue: top left, top right, bottom right, bottom left;
    - a two-cell clue: some rules speak of the first and the second number.
 2. Pick a clue type in the list (search by its name). The two steps can come in either order.
-3. **Enter** (or **Place on selection**) places the clue. The type stays picked, so you can select the next cells and
-   press Enter again; a click on the picked type unpicks it.
+3. **Place on selection** (Enter) places the clue. The type stays picked, so you can select the next cells and place
+   again.
 
 A clue is placed with its type's first display (change it in its properties). **Killer** is placed with **Numbers can't
 repeat in its cells** ticked, **Killer (numbers may repeat)** without it.
@@ -126,8 +114,8 @@ for typing and checking numbers; it changes only what the editor shows, not the 
   drawing then no longer needs the clue to start at the edge of the cells (its warning about that suggests it too). Only
   for hints that can be one number from 1 to 31 (a sum, a count, …; not, say, a first seen odd and even pair), and not
   for a clue that is part of the rules.
-- **Cells**: change its cells. The selection starts as its cells; change it (Shift adds or removes), then Enter applies
-  and Escape cancels.
+- **Cells**: **Change cells** changes its cells: the selection starts as its cells; change it, then **Apply** (or
+  **Cancel**).
 - **Advanced**:
   - **Rule (solve)**: the rule it is solved with (see [Repeated numbers](#repeated-numbers)).
   - **Numbers can't repeat in its cells**: adds a normal ("different numbers") clue on the same cells.
@@ -174,9 +162,9 @@ repeats itself.
 
 ## Editing the task
 
-The left panel has no palette, and the list puts a box before every clue: ticked, the task has the clue. The drawings
-and number displays belong to the rules, so they aren't listed. A clue's properties are whether the task has it, and its
-hint.
+The left panel has no palette, and the clue list puts a box before every clue: ticked, the task has the clue. The
+drawings and number displays belong to the rules, so they aren't listed. A clue's properties are whether the task has
+it, and its hint.
 
 - **Which clues the task has**: tick or untick a clue's box (in the list or in its properties). A clue that is part of
   the rules, or forced, is always in the task: its box is greyed (to leave such a clue out, untick **Part of the rules**

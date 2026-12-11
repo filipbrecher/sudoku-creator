@@ -1,13 +1,13 @@
 # Checking and building
 
-The bar under the modes (in Board and Clues mode) checks the puzzle and builds it. What it offers depends on **Editing**
-(see [Rules and task](getting-started.md#rules-and-task)):
+The solve bar (under the mode bar, in Board and Clues mode) builds the puzzle and checks it. What it offers depends on
+**Editing** (see [Words](README.md#words)):
 
 - [Editing the rules](#editing-the-rules): **Build**, **Build only solution** and **Build settings**;
 - [Editing the task](#editing-the-task): **Check** (the task), **Candidates**, **New task**, **Solve task**, **Remove
   task**, **Remove solution**, and what the board shows.
 
-Jobs run one at a time; a job that is running shows its time in the bottom bar, with **Cancel**. With **auto**, Check
+Jobs run one at a time; a job that is running shows its time in the status bar, with **Cancel**. With **auto**, Check
 (and Candidates) run again by themselves after every change; without it, a result disappears when the puzzle changes.
 
 ## Editing the rules
@@ -15,9 +15,13 @@ Jobs run one at a time; a job that is running shows its time in the bottom bar, 
 ### Build
 
 **Build** makes a solution and a task from the rules: the cells and their numbers, the clues, the numbers the solution
-must have and the builder's settings. It doesn't use the givens or the hints of a hand-made task.
+must have and the builder's settings. It doesn't use the givens or the hints of a hand-made task. (The numbers the
+solution must have and the Builder tool's settings only guide building: see
+[Guides for the builder](board.md#guides-for-the-builder).)
 
-1. It makes a solution that obeys the rules (picking numbers at random where the rules leave a choice).
+1. It makes a solution that obeys the rules (picking numbers at random where the rules leave a choice). Clues that
+   aren't part of the rules don't take part, except those with a hint cell (their hint is a cell's number, so the
+   solution obeys them too).
 2. It works out every clue's hint from that solution.
 3. It starts the task as the full solution with all the clues, and removes given numbers and clues one at a time,
    putting each back if the task can't be solved without it at the puzzle's levels. It never removes a forced clue (see
@@ -83,9 +87,15 @@ number displays.
 
 ### Candidates
 
-**Candidates** solves the task without guessing, at the puzzle's levels or at the levels you pick (see
-[Levels](#levels)), and shows the numbers each cell can still be: what a solver who knows those strategies can work out.
-Numbers the engine found are drawn in purple.
+**Candidates** shows the numbers each cell can still be, in purple. The choice next to it says how they are found:
+
+- **the puzzle's levels**, or one axis set to another level (see [Levels](#levels)): the task is solved without
+  guessing, with those strategies: what a solver who knows them can work out. A number they leave may still be in no
+  solution, but a number they rule out is in none.
+- **bruteforce**: exactly the numbers some solution has. The solver guesses as much as it takes, so this can be slow on
+  a task with many solutions or a hard one.
+
+With **auto** (off unless you tick it; the browser remembers it), they are found again after every change.
 
 ### New task, Remove task, Remove solution
 
@@ -106,7 +116,9 @@ only reveals or hides the solution's numbers. A task with no solution, or severa
 ### What the board shows
 
 A task with a solution can show the task, the solution, or the solution with the task's clues (the choice at the end of
-the bar). A build's preview has the same choice, editing the rules too.
+the solve bar). The solution shows only the clues of the rules (and those with a hint cell); the solution with the
+task's clues shows the task, solved. A build's preview has the same choice. Editing the rules, the board shows the rules
+alone, whatever the choice says.
 
 ## Levels
 

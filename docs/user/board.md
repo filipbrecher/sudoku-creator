@@ -4,31 +4,18 @@ Board mode edits the grid: which cells there are, the numbers each cell can hold
 solution must have, and the builder's settings per cell. The puzzle's rules (rows, columns, boxes, cages, …) are clues:
 see [Clues mode](clues.md).
 
-**Editing** (next to the modes) says what Board and Clues mode edit: the puzzle's **Rules** or its **Task** (see
-[Rules and task](getting-started.md#rules-and-task)). Board mode has different tools for each:
-[Editing the rules](#editing-the-rules) and [Editing the task](#editing-the-task) below. A new puzzle starts on its
-rules, an opened puzzle with a task on its task; keeping a build goes to the task.
+**Editing** (in the mode bar) says what Board and Clues mode edit: the puzzle's **Rules** or its **Task** (see
+[Words](README.md#words)). Board mode has different tools for each: [Editing the rules](#editing-the-rules) and
+[Editing the task](#editing-the-task) below. A new puzzle starts on its rules, an opened puzzle with a task on its task;
+keeping a build goes to the task. How to select cells, type numbers and move the board is in [Controls](controls.md).
 
 ## Starting a puzzle
 
-**New** starts from a template (rows, columns and boxes placed), an empty grid (cells and numbers, but no rules), or a
-grid without cells (to add cells to, for puzzles that aren't rectangles). **Open** reads a puzzle file, also one dropped
-on the page; **Save** downloads it. **Export image** saves the task, the solution, or the solution with the task's clues
-as a picture (see [Files](files.md#pictures)). The browser also keeps the open puzzle, saved or not, and opens it again
-the next time. The name at the top is the puzzle's name.
-
-## Selecting
-
-- Click a cell, or drag over cells, to select them instead of what was selected.
-- Shift + click or drag changes the selection: if the first cell you press on wasn't selected, the cells are added; if
-  it was, they are removed.
-- A click on the only selected cell unselects it; a click on a place that can't be selected unselects everything.
-- The order the cells were selected in is kept: clues use it (see [Clues mode](clues.md)).
-- The arrows move the selection to the next cell, Shift + arrow adds the next cell, Escape clears the selection, Ctrl+A
-  selects every place the tool can select.
-
-The keys always act on the board, also after you click a button in a side panel; only typing into a text or number field
-(or the Help panel) keeps them away from it.
+**New** (in the top bar) starts from a template (rows, columns and boxes placed), an empty grid (cells and numbers, but
+no rules), or a grid without cells (to add cells to, for puzzles that aren't rectangles). **Open** reads a puzzle file,
+also one dropped on the page; **Save** downloads it. **Export image** saves the task, the solution, or the solution with
+the task's clues as a picture (see [Files](files.md#pictures)). The browser also keeps the open puzzle, saved or not,
+and opens it again the next time. The name in the top bar is the puzzle's name.
 
 ## Editing the rules
 
@@ -50,13 +37,26 @@ rules removes a built solution and its task (after asking); a hand-made task sta
   no number has no solution; it shows ☒.
 - **Solution**: numbers the solution must have in a cell; building makes a solution that uses them. A digit sets one
   (the same digit again clears it), Shift + digit adds or removes one (the cell must be one of them), Delete clears.
+  These numbers only guide building (see [Guides for the builder](#guides-for-the-builder)).
 - **Builder**: settings for building, per cell. G: the task must show the cell's number; H: the task must not show it;
   Delete: building decides. And the cell's **remove priority**: building tries to remove the givens and clues in the
   order of their priority, the lowest first, and -1 after all the others. A cell has 1 and a clue 2 unless changed (a
   clue's is in its properties).
 
-In the bar under the modes, **Build** and **Build only solution** make a solution (and a task) from the rules: see
+In the solve bar, **Build** and **Build only solution** make a solution (and a task) from the rules: see
 [Checking and building](checking-and-building.md#editing-the-rules).
+
+### Guides for the builder
+
+The Solution tool's numbers and the Builder tool's settings are only for building: **Build**, **Build only solution**
+and **New task** follow them. Nothing else does:
+
+- a hand-made task may give a cell another number than the Solution tool asks for, and **Check** and **Solve task** find
+  its solution all the same;
+- a solution kept with a task (after **Solve task**) may differ from them, and **New task** still builds a task for it;
+- without a solution, changing them changes nothing about the task.
+
+The cells' numbers (the Numbers tool) and the clues are different: they are the puzzle, and everything obeys them.
 
 ## Editing the task
 
@@ -72,17 +72,10 @@ The only tool here: the numbers the task shows.
   hint cell takes the clue's hint this way too.
 - **In a task over a solution**, the task can only show the solution's numbers: typing a cell's number in the solution
   reveals it as a given (again: hides it), Delete hides it, and other numbers are refused. To type others, **Remove
-  solution** (in the bar under the modes): the task stays, as a hand-made one.
+  solution** (in the solve bar): the task stays, as a hand-made one.
 
-In the bar, **Check** and **Candidates** work on the task, and **New task**, **Solve task**, **Remove task** and
+In the solve bar, **Check** and **Candidates** work on the task, and **New task**, **Solve task**, **Remove task** and
 **Remove solution** are there: see [Checking and building](checking-and-building.md#editing-the-task).
-
-## Typing numbers
-
-With numbers above 9, a second digit typed soon after the first makes a two-digit number, if it isn't above the highest
-one (in the Numbers tool, 31). The buttons in the panel do the same with a click (Shift + click adds or removes). The
-digits are those of the number row and, with Num Lock on, of the keyboard's number pad (Shift works with both); with Num
-Lock off the number pad's keys are arrows and move the selection.
 
 ## Hint placeholders
 
@@ -93,13 +86,7 @@ placeholders** (under the board, on unless turned off; there only when some clue
 are drawn as a picture of the puzzle would show them now: mostly not at all. Only the editor draws them, never exported
 pictures or pages.
 
-## Moving around
-
-The wheel zooms around the pointer, and so does Ctrl + middle button dragged up or down; the middle button dragged moves
-the board. **Fit** shows the whole board again. The side panels get wider or narrower by dragging their inner edge (a
-double click there gives the usual width).
-
-## The side panel
+## The right panel
 
 **Selected** says what the selected cell holds (its numbers, given, solution numbers, builder settings and how many
 clues it is in).
