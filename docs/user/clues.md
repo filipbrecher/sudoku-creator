@@ -104,9 +104,10 @@ for typing and checking numbers; it changes only what the editor shows, not the 
 - **Hint cell** (**Use selected cell**, **None**): where the hint is.
   - **None**: the clue's drawing shows the hint (a cage's sum in its corner, an outside clue's number beside the grid).
   - **A hint cell**: the hint is that cell's number instead: the circle of a sum arrow, a cell added beside the grid
-    (with the Cells tool) for an outside clue such as a sandwich, or any other cell. The cell is solved like the others,
-    and building can give or hide it like any given; in a hand-made task you type it while editing the task, in the
-    clue's properties or in the cell (Board mode, Givens tool).
+    (with the Cells tool), or any other cell. For example, a **Sum** clue on two cells with one cell between them, drawn
+    with `sum.inOneCellGap`, with that middle cell as its hint cell: the middle number is the sum of the other two. The
+    cell is solved like the others, and building can give or hide it like any given; in a hand-made task you type it
+    while editing the task, in the clue's properties or in the cell (Board mode, Givens tool).
   - **The hint must be a number the cell can hold** (the Numbers tool; at most 1 to 31). A clue whose hint can be larger
     (an x-sum on a 9×9 can be up to 45) doesn't work right with its hint in a cell: its larger hints become impossible,
     unless that is what you want. A cell that is in no other clue (one added just for the hint, which holds no number at

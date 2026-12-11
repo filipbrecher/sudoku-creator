@@ -70,8 +70,8 @@ Now make the sum part of the rules:
 6. Switch to **Editing: Rules** and select the cage (right-click it on the board, or click it in the clue list).
 7. Under **Advanced**, tick **Part of the rules**. It takes the cage's current sum (and asks to remove the built
    solution). A **Hint** field appears above.
-8. Type two sums into it, such as `10|11` (`|` means "one of these"). Every solution built from now on gives the cage
-   one of these sums.
+8. Type multiple sums into it, such as `9|10|11` (`|` means "one of these"). Every solution built from now on gives the
+   cage one of these sums.
 
 A clue that is part of the rules is always in the task. For the other clues, unticking **Must be in the task** lets
 building remove them when the task doesn't need them (part 6 does that).
@@ -170,7 +170,8 @@ when the rules change.
 
 ## 10. Saving and pictures
 
-1. **Save** (top bar) downloads the puzzle as a file.
+1. Click **Save** in the top bar to download the puzzle as a file. Do save it: step 3 replaces the open puzzle with a
+   new one.
 2. Reload the page (Ctrl+R): the puzzle is still there, since the browser keeps the open puzzle.
 3. Click **New** and pick any template, then **Open** and choose the file you saved: your puzzle is back.
 4. **Export image** saves its task, its solution, or the solution with the task's clues as a PNG or SVG picture. Tick
