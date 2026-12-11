@@ -12,6 +12,7 @@ import { ClueHost, ClueView, Item, cellsText, label } from "./clueView.js";
 import { ClueList } from "./clueList.js";
 import { ClueProperties } from "./clueProperties.js";
 import { $, option } from "./panelParts.js";
+import { ruleTarget, variantTarget } from "./help.js";
 
 // Clues mode of the editor: the palette (clue types, displays alone, or sets of clues), placing clues and groups, the
 // list of the clues, groups and custom displays, and the properties of the one selected.
@@ -342,6 +343,13 @@ export class ClueMode {
         }
     }
 
+    // the page of the manual about what is picked (a clue type's rule, a variant), or null
+    public helpTarget(): string | null {
+        const type = this.currentType();
+        const variant = this.currentVariant();
+        return type !== null ? ruleTarget(type) : variant !== null ? variantTarget(variant.name) : null;
+    }
+
     // the clue type to place (null: none, or a display)
     public currentType(): ClueType | null {
         return this.catalog === null || this.paletteKind !== "clues" || this.current === null ? null
@@ -373,7 +381,7 @@ export class ClueMode {
         }
         $("setHelp").textContent = set === null ? "" : square === null || "error" in square ? (square?.error ?? "") : `${square.size}x${square.size} square selected.`;
         $<HTMLButtonElement>("placeClue").disabled = this.current === null || (set !== null && (square === null || "error" in square));
-        $("currentTypeHelp").hidden = type === null;
+        $("currentTypeHelp").hidden = this.helpTarget() === null;
         const patterns = type?.patterns ?? [];
         $("groupControls").hidden = patterns.length === 0;
         const select = $<HTMLSelectElement>("groupPattern");

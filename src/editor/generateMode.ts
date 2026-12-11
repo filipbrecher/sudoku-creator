@@ -6,6 +6,7 @@ import type { Recipe } from "../storage/recipe.js";
 import type { EngineClient } from "./engineClient.js";
 import type { ShownState } from "./solveBar.js";
 import { option, help } from "./panelParts.js";
+import { variantTarget } from "./help.js";
 
 // Generate mode of the editor: runs a generator (a recipe: the generator and its arguments) one or more times and
 // shows what it made. The arguments are filled in a form made from the generator's description in the catalog
@@ -571,13 +572,21 @@ function variantList(catalog: Catalog): Input {
         row.className = "inl gen-row";
         const select = selectOf(catalog.variants.map(variant => [variant.name, `${variant.label} (${variant.name})`]));
         select.value = value;
+        const ask = document.createElement("button");
+        ask.type = "button";
+        ask.className = "ask";
+        ask.textContent = "?";
+        ask.title = "What this variant puts into the puzzle";
+        const target = () => ask.dataset.help = variantTarget(select.value);
+        select.addEventListener("change", target);
+        target();
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "ghost small";
         remove.textContent = "×";
         remove.title = "Remove";
         remove.onclick = () => row.remove();
-        row.append(select, remove);
+        row.append(select, ask, remove);
         rows.append(row);
     };
     add.onclick = () => addRow(catalog.variants[0].name);

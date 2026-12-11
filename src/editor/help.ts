@@ -36,6 +36,10 @@ export function generatorTarget(name: string): string {
     return `user/generate.md#${slug(name)}`;
 }
 
+export function variantTarget(name: string): string {
+    return `user/variants.md#${slug(name)}`;
+}
+
 const SIDE_KEY = "sudokuEditorHelpSide";
 
 export class Help {

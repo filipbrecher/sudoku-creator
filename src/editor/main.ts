@@ -6,7 +6,7 @@ import { GenerateMode } from "./generateMode.js";
 import { PagesMode } from "./pagesMode.js";
 import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
-import { Help, generatorTarget, ruleTarget } from "./help.js";
+import { Help, generatorTarget } from "./help.js";
 import { History } from "./history.js";
 import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
@@ -281,16 +281,18 @@ class Editor {
         $("mustHidden").onclick = () => this.boardEdits.setTaskCells("hidden");
         $("either").onclick = () => this.boardEdits.setTaskCells(null);
         $("setPriority").onclick = () => this.boardEdits.setPriority();
-        for (const button of document.querySelectorAll<HTMLButtonElement>("button.ask[data-help]")) {
-            button.onclick = event => {
+        // the ? buttons with a fixed page, also those made later (a variant's in the generator form)
+        document.addEventListener("click", event => {
+            const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button.ask[data-help]") : null;
+            if (button !== null) {
                 event.preventDefault(); // (in a legend: not its label's)
                 this.help.open(button.dataset.help!);
-            };
-        }
+            }
+        });
         $("currentTypeHelp").onclick = () => {
-            const type = this.clues.currentType();
-            if (type !== null) {
-                this.help.open(ruleTarget(type));
+            const target = this.clues.helpTarget();
+            if (target !== null) {
+                this.help.open(target);
             }
         };
         $("generatorHelp").onclick = () => this.help.open(generatorTarget(this.generate.generatorName));
