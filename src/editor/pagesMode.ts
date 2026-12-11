@@ -217,7 +217,7 @@ export class PagesMode {
                 }
             }
             if (collection !== null) {
-                const response = await fetch(collection);
+                const response = await fetch(collection, {cache: "no-cache"});
                 if ( !response.ok) {
                     this.host.setStatus(`${collection} can't be read (${response.status}).`, true);
                     return;
@@ -385,7 +385,7 @@ export class PagesMode {
             try {
                 if ("file" in entry) {
                     name = entry.file.replace(/^.*\//, "").replace(/\.json$/i, "");
-                    const response = await fetch(entry.file);
+                    const response = await fetch(entry.file, {cache: "no-cache"});
                     if ( !response.ok) {
                         throw new Error(`${entry.file} can't be read (${response.status})`);
                     }

@@ -93,7 +93,7 @@ export class GenerateMode {
         this.examples = new Map();
         const collections = await Promise.all(EXAMPLES.map(async name => {
             try {
-                return await (await fetch(`data/collections/${name}.json`)).json();
+                return await (await fetch(`data/collections/${name}.json`, {cache: "no-cache"})).json();
             } catch (error) {
                 return null; // no examples from this one
             }

@@ -163,7 +163,9 @@ export class Help {
     private text(file: string): Promise<string> {
         let text = this.texts.get(file);
         if (text === undefined) {
-            text = fetch(ROOT + file).then(response => {
+            // (no-cache: asks the server whether the page changed, so a new version of the site shows at once, not after
+            // the browser's cached copy expires; Ctrl+Shift+R doesn't reach fetches made after the page loaded)
+            text = fetch(ROOT + file, {cache: "no-cache"}).then(response => {
                 if ( !response.ok) {
                     throw new Error(`${response.status}`);
                 }

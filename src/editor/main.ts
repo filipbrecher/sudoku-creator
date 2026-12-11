@@ -810,7 +810,7 @@ class Editor {
 
     private async newFromTemplate(name: string): Promise<void> {
         try {
-            const response = await fetch(`data/templates/${name}`);
+            const response = await fetch(`data/templates/${name}`, {cache: "no-cache"});
             if ( !response.ok) {
                 throw new Error(`${response.status} ${response.statusText}`);
             }
@@ -918,7 +918,7 @@ async function open(): Promise<Editor> {
     }
     let file: PuzzleFile;
     try {
-        file = (await engine.ask({type: "read", text: await (await fetch("data/templates/9x9.json")).text()})).file;
+        file = (await engine.ask({type: "read", text: await (await fetch("data/templates/9x9.json", {cache: "no-cache"})).text()})).file;
     } catch (error) {
         file = emptyFile(9, 9, 9);
     }
