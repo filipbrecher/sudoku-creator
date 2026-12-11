@@ -120,11 +120,6 @@ const ClueTypeData = {
     "starProduct": {label: "Star product", shape: "region", displays: ["starProduct.hint", "starProduct.stars"]},
 } satisfies Record<keyof typeof ConstraintNames, ClueTypeData>;
 
-// more clue types of a constraint: the same clue, placed in another way
-const MoreClueTypes = {
-    "killerRepeat": {constraint: "killer", label: "Killer (numbers may repeat)", shape: "region", displays: ["killer", "line.littleKiller"]},
-} satisfies Record<string, ClueTypeData & {constraint: keyof typeof ConstraintNames}>;
-
 // a clue type as the catalog gives it to a page (plain data)
 export type ClueType = {
     name: string; // the type's own name: the constraint's name, or (another type of the same constraint) a longer one
@@ -164,10 +159,6 @@ export function clueTypes(): ClueType[] {
     };
     for (const name in ClueTypeData) {
         add(name, <keyof typeof ConstraintNames>name, ClueTypeData[<keyof typeof ClueTypeData>name]);
-    }
-    for (const name in MoreClueTypes) {
-        const data = MoreClueTypes[<keyof typeof MoreClueTypes>name];
-        add(name, data.constraint, data);
     }
     return types;
 }

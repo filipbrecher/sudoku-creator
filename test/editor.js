@@ -75,12 +75,12 @@ check("a placed clue: general solve, first display, forced; with a hint not part
     return normal.default && !normal.hasHint ? true : `normal: ${JSON.stringify(normal)}`;
 });
 
-check("killer comes with no repeats, killerRepeat without; both are killer clues", () => {
-    const killer = type("killer"), repeat = type("killerRepeat");
-    if ( !killer.noRepeats || repeat.noRepeats || repeat.constraint !== "killer") {
-        return `${JSON.stringify(killer)} ${JSON.stringify(repeat)}`;
+check("killer comes with no repeats; its clue is killer.digitsRepeat (with a companion)", () => {
+    const killer = type("killer");
+    if ( !killer.noRepeats || catalog.clueTypes.some(type => type.name === "killerRepeat")) {
+        return JSON.stringify(killer);
     }
-    const clue = Clues.newClue(repeat, [0, 1]);
+    const clue = Clues.newClue(killer, [0, 1]);
     return clue.solve === "killer.digitsRepeat" && Clues.typeOf(catalog, clue.solve)?.name === "killer" ? true : JSON.stringify(clue);
 });
 
@@ -378,7 +378,7 @@ check("a clue drawn further out (increaseMargin) draws without a hint too", () =
 check("solutionHints: the hint of every clue for the solution, as building works it out", () => {
     const file = copy(base);
     file.task = undefined;
-    const killer = Clues.addClues(file, [Clues.newClue(type("killerRepeat"), [0, 1, 2])]);
+    const killer = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1, 2])]);
     const built = ask({type: "build", file}).file;
     const hints = ask({type: "solutionHints", file: built}).hints;
     const numbers = built.solution.numbers;

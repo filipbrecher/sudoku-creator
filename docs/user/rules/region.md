@@ -39,12 +39,8 @@ cell's number is how many different numbers its neighbours hold. Hint 0: it isn'
 ## killer
 
 The hint is the sum of the numbers in the cage, and numbers can't repeat in it: a classic killer cage. It is placed
-with **Numbers can't repeat in its cells** ticked (in the clue's properties); untick it to let them repeat.
-
-## killerRepeat
-
-A killer cage in which numbers may repeat (unless something else forbids it, like a row): the hint is the sum of
-the numbers in it. It is the same clue as `killer`, placed with **Numbers can't repeat in its cells** unticked.
+with **Numbers can't repeat in its cells** ticked (in the clue's properties); untick it to let them repeat (unless
+something else forbids it, like a row), as on a little killer's diagonal.
 
 ## mines
 
