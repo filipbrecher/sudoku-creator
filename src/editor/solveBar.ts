@@ -142,8 +142,9 @@ export class SolveBar {
         const select = $<HTMLSelectElement>("candidateLevels");
         select.textContent = "";
         select.append(option("", "the puzzle's levels"));
+        select.append(option("bruteforce", "bruteforce (exact, can be slow)"));
         for (const axis of catalog.levels) {
-            for (const level of axis.order) {
+            for (const level of axis.order.filter(level => !(axis.axis === "solver" && level === "bruteforce"))) {
                 select.append(option(`${axis.axis}:${level}`, `${axis.axis}: ${level}`));
             }
         }
@@ -352,9 +353,10 @@ export class SolveBar {
     private queueCandidates(auto: boolean): void {
         const version = this.host.version;
         const {file, leftOut} = solvable(this.host.file);
-        const levels = this.candidateLevels(file);
+        const exact = this.options.candidateLevels === "bruteforce";
+        const levels = exact ? null : this.candidateLevels(file);
         this.queueJob({kind: "candidates", label: "Finding the candidates", auto, version, run: async () => {
-            const result = await this.engine.ask({type: "candidates", file, levels});
+            const result = await this.engine.ask({type: "candidates", file, levels, exact});
             if (this.host.version === version) {
                 this.candidates = {version, numbers: result.numbers, leftOut};
             }

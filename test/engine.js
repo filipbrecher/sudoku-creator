@@ -115,6 +115,23 @@ check("draw the solution with the task's clues", {type: "draw", file: file("ther
             && result.scene.items.some(item => item.primitive.kind === "text" && item.primitive.text === "12") ? true : "not as it is");
 }
 
+{
+    // exact candidates: what the solutions have (a task with its givens thinned out, so it has many solutions)
+    const loose = file("thermometer-6x6.json");
+    loose.task.numbers = loose.task.numbers.map((number, cell) => cell % 3 === 0 ? number : null);
+    loose.solution = undefined;
+    const all = Engine.handle({id: ++id, type: "validate", file: loose, solutions: 5000}).result;
+    const union = loose.task.numbers.map(() => new Set());
+    all.solutions.forEach(solution => solution.forEach((number, cell) => number !== null && union[cell].add(number)));
+    check("candidates: bruteforce gives what the solutions have", {type: "candidates", file: loose, exact: true}, result => {
+        if (all.atLeast || all.solutions.length < 2) {
+            return `the test task has ${all.solutionCount} solutions`;
+        }
+        const wrong = result.numbers.findIndex((numbers, cell) => numbers !== null && numbers.join() !== [...union[cell]].sort((a, b) => a - b).join());
+        return wrong === -1 ? true : `cell ${wrong}: ${result.numbers[wrong]} but the solutions have ${[...union[wrong]]}`;
+    });
+}
+
 check("write and read a file", {type: "write", file: file("thermometer-6x6.json")},
     result => {
         const back = Engine.handle({id: 99, type: "read", text: result.text});

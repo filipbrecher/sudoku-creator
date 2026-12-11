@@ -42,7 +42,8 @@ import { VariantOptions, addVariantToFile } from "./variantRequest.js";
 export type EngineRequest =
     | {id: number, type: "build", file: PuzzleFile, newTask?: boolean, solutionOnly?: boolean}
     | {id: number, type: "validate", file: PuzzleFile, solutions?: number}
-    | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null}
+    // (exact: every number some solution has, guessing as much as it takes, instead of the levels' strategies)
+    | {id: number, type: "candidates", file: PuzzleFile, levels?: Levels | null, exact?: boolean}
     // (unknownHints: draw the clues whose hint isn't known with a placeholder, see UnknownHints)
     | {id: number, type: "draw", file: PuzzleFile, state: "task" | "solution" | "solutionWithTaskClues", cellSize: number, unknownHints?: boolean}
     | {id: number, type: "generate", recipe: Recipe}
@@ -125,6 +126,9 @@ export class Engine {
                 const sudoku = PuzzleFiles.load(request.file);
                 Repeats.resolve(sudoku);
                 Engine.requireTask(sudoku.hasTask, "Engine.candidates");
+                if (request.exact) {
+                    return {type: "candidates", numbers: Engine.exactCandidates(sudoku.task)};
+                }
                 const state = sudoku.task.deepcopy();
                 Solver.solve(state, request.levels ?? sudoku.levels);
                 return {type: "candidates", numbers: Engine.numbers(state)};
@@ -185,6 +189,29 @@ export class Engine {
         if ( !hasTask) {
             throw new SudokuError("InvalidArgument", where, "The puzzle file has no task.");
         }
+    }
+
+    // the numbers some solution of the task has, in each cell: each number not yet seen in a solution is tried (the
+    // solver guesses until it finds a solution with it, or none), and every solution found shows its numbers. Can be
+    // slow: a number no solution has must be ruled out completely.
+    private static exactCandidates(task: State): (number[] | null)[] {
+        const start = task.deepcopy();
+        Solver.solve(start, {normal: "doubles"}); // (only what no solution can have goes)
+        const seen: number[] = start.board.map(() => 0);
+        start.board.forEach((binary, cell) => {
+            let untried = (binary ?? 0) & ~seen[cell];
+            while (untried !== 0) {
+                const bit = BinaryUtils.getFirstBit(untried);
+                const branch = start.deepcopy();
+                branch.board[cell] = bit;
+                const found = Solver.findSolutions(branch, 1);
+                if (found.length > 0) {
+                    found[0].board.forEach((solved, other) => seen[other] |= solved ?? 0);
+                }
+                untried &= ~bit & ~seen[cell];
+            }
+        });
+        return start.board.map((binary, cell) => binary === null ? null : BinaryUtils.binary32ToNumbers(seen[cell]));
     }
 
     private static numbers(state: State): (number[] | null)[] {
