@@ -50,8 +50,10 @@ let page = null;
 files.forEach((file, i) => {
     const text = fs.readFileSync(path.join(ROOT, file), "utf8");
     let puzzle = Engine.handle({id: i, type: "read", text}).result.file;
-    if ( !puzzle.task) {
-        puzzle = Engine.handle({id: i, type: "build", file: puzzle}).result.file;
+    // (building can give up now and then, as it can in the editor: try again a few times)
+    for (let tries = 0; !puzzle.task && tries < 10; tries++) {
+        const built = Engine.handle({id: i, type: "build", file: puzzle}).result;
+        puzzle = built.built ? built.file : puzzle;
     }
     for (const state of ["task", "solutionWithTaskClues"]) {
         const scene = Engine.handle({id: i, type: "draw", file: puzzle, state, cellSize: 30}).result.scene;
