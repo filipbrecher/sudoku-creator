@@ -3,8 +3,9 @@ import type { ClueShape, ClueType } from "../catalog/clueTypes.js";
 import { escapeHtml, markdown, slug } from "../docs/markdown.js";
 import { describeFormat } from "./clues.js";
 
-// The Help panel: shows the user manual (docs/user, Markdown) over the right side of the editor. Links between the
-// docs open in the panel (Back goes back), links to other sites in a new tab. Two pages get the catalog's facts:
+// The Help panel: shows the user manual (docs/user, Markdown) over the right (or left: ⇤/⇥, remembered) side of the
+// editor. Links between the docs open in the panel (Back goes back), links to other sites in a new tab. Two pages get
+// the catalog's facts:
 //   - rules/<shape>.md: every "## <clue type's name>" heading shows the type's label, and its cells, hint, drawings
 //     and repeats under it (the rule itself is the text under the heading)
 //   - generate.md: "## The generators" gets every generator with its arguments
@@ -35,18 +36,29 @@ export function generatorTarget(name: string): string {
     return `user/generate.md#${slug(name)}`;
 }
 
+const SIDE_KEY = "sudokuEditorHelpSide";
+
 export class Help {
     private catalog: Catalog | null = null;
     private page: string | null = null; // shown, from docs/
     private readonly back: {page: string, scroll: number}[] = [];
     private readonly texts = new Map<string, Promise<string>>();
     private showing = 0;
+    private side: "left" | "right" = "right"; // where the panel is (over that side of the editor)
 
     constructor() {
         $("helpButton").onclick = () => this.isOpen ? this.close() : this.open();
         $("helpClose").onclick = () => this.close();
         $("helpHome").onclick = () => this.open(HELP_HOME);
         $("helpBack").onclick = () => this.goBack();
+        $("helpSide").onclick = () => this.setSide(this.side === "right" ? "left" : "right", true);
+        let side: string | null = null;
+        try {
+            side = localStorage.getItem(SIDE_KEY);
+        } catch (error) {
+            // (the usual side)
+        }
+        this.setSide(side === "left" ? "left" : "right", false);
         $("helpBody").addEventListener("click", event => this.click(event));
         $("help").addEventListener("keydown", event => {
             if (event.key === "Escape") {
@@ -75,6 +87,22 @@ export class Help {
         target = target ?? this.page ?? fallback;
         if (target !== this.page) {
             void this.show(target, this.page !== null);
+        }
+    }
+
+    // puts the panel over the left or the right side of the editor (save: remember it for the next visit)
+    private setSide(side: "left" | "right", save: boolean): void {
+        this.side = side;
+        $("help").classList.toggle("left", side === "left");
+        const button = $("helpSide");
+        button.textContent = side === "right" ? "⇤" : "⇥";
+        button.title = `Show the help on the ${side === "right" ? "left" : "right"} side`;
+        if (save) {
+            try {
+                localStorage.setItem(SIDE_KEY, side);
+            } catch (error) {
+                // (not remembered)
+            }
         }
     }
 

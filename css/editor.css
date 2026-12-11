@@ -232,6 +232,7 @@ legend button.ask{margin-left:2px}
 #helpButton[aria-pressed=true]{background:#e3efe9;border-color:var(--accent)}
 aside.help-panel{position:absolute;top:0;right:0;bottom:0;width:min(640px,92vw);padding:0;z-index:30;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(0,0,0,.12)}
 aside.help-panel[hidden]{display:none}
+aside.help-panel.left{right:auto;left:0;border-left:none;border-right:1px solid var(--line);box-shadow:6px 0 18px rgba(0,0,0,.12)}
 .help-bar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line)}
 #helpWhere{flex:1;min-width:0;font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .help-body{flex:1;overflow-y:auto;padding:4px 22px 40px;font-size:.92rem;line-height:1.55;user-select:text;-webkit-user-select:text;outline:none}
