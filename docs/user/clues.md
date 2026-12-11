@@ -35,10 +35,10 @@ asking; a hand-made task stays.
    again.
 
 A clue is placed with its type's first display (change it in its properties). **Killer** is placed with **Numbers can't
-repeat in its cells** ticked, **Killer (numbers may repeat)** without it.
+repeat in its cells** ticked; untick it in its properties for a cage (or a little killer) whose numbers may repeat.
 
-The **?** next to the picked type opens its rule. **Drawings only** (instead of **Clue types**) places a drawing without
-a rule, for decorations and marks.
+The **?** next to the picked type opens its rule (for a variant, what it puts into the puzzle). **Drawings only**
+(instead of **Clue types**) places a drawing without a rule, for decorations and marks.
 
 ### Sets of clues and variants
 
@@ -101,24 +101,30 @@ for typing and checking numbers; it changes only what the editor shows, not the 
 - **Hint** (a clue that is part of the rules): what the clue says, in its type's format (a number, a choice, a few
   numbers). Several values separated by `|` mean "one of these". Empty: not known; building works it out. The hint of
   any other clue is part of the task: see [Editing the task](#editing-the-task).
-- **Hint cell** (**Use selected cell**, **None**): the hint becomes the number of a cell, like the circle of a sum
-  arrow, or a cell added outside the grid (with the Cells tool) for an outside clue such as a sandwich. It is then
-  solved like that cell's numbers, and building can give or hide it like a given number; in a hand-made task you type it
-  while editing the task, in the clue's properties or in the cell (Board mode, Givens tool). A cell holds numbers from 1
-  to 31 at most, and only the ones it can hold (**Let … hold 1-31** widens them, when the cell is in no other clue), so
-  a larger hint (a long sum, say) can't be in a cell. Without a hint cell (**none**), the drawing shows the hint. An
-  arrow with a circle (sum arrow, mean arrow, skyscraper arrow, count different ones, count the even or odd ones) is
-  drawn from its hint cell: the circle is the hint cell, and the clue's cells are only the arrow's, so place the arrow
-  on its cells without the circle, then select the circle and **Use selected cell** (without a hint cell it isn't drawn
-  at all). For an outside clue whose first cell has a cell before it, **Use … (before it)** puts the hint there; the
-  drawing then no longer needs the clue to start at the edge of the cells (its warning about that suggests it too). Only
-  for hints that can be one number from 1 to 31 (a sum, a count, …; not, say, a first seen odd and even pair), and not
-  for a clue that is part of the rules.
+- **Hint cell** (**Use selected cell**, **None**): where the hint is.
+  - **None**: the clue's drawing shows the hint (a cage's sum in its corner, an outside clue's number beside the grid).
+  - **A hint cell**: the hint is that cell's number instead: the circle of a sum arrow, a cell added beside the grid
+    (with the Cells tool) for an outside clue such as a sandwich, or any other cell. The cell is solved like the others,
+    and building can give or hide it like any given; in a hand-made task you type it while editing the task, in the
+    clue's properties or in the cell (Board mode, Givens tool).
+  - **The hint must be a number the cell can hold** (the Numbers tool; at most 1 to 31). A clue whose hint can be larger
+    (an x-sum on a 9×9 can be up to 45) doesn't work right with its hint in a cell: its larger hints become impossible,
+    unless that is what you want. A cell that is in no other clue (one added just for the hint, which holds no number at
+    first) can be given every number from 1 to 31 with **Let … hold 1-31** (… is the cell).
+  - Only for hints that are one number (a sum, a count, …; not, say, a first seen odd and even pair), and not for a clue
+    that is part of the rules.
+  - An arrow with a circle (sum arrow, mean arrow, skyscraper arrow, count different ones, count the even or odd ones)
+    is drawn from its hint cell: the circle is the hint cell, and the clue's cells are only the arrow's. Place the arrow
+    on its cells without the circle, then select the circle and **Use selected cell** (without a hint cell it isn't
+    drawn at all).
+  - For an outside clue whose first cell has a cell before it, **Use … (before it)** puts the hint there; the drawing
+    then no longer needs the clue to start at the edge of the cells (its warning about that suggests it too).
 - **Cells**: **Change cells** changes its cells: the selection starts as its cells; change it, then **Apply** (or
   **Cancel**).
 - **Advanced**:
   - **Rule (solve)**: the rule it is solved with (see [Repeated numbers](#repeated-numbers)).
-  - **Numbers can't repeat in its cells**: adds a normal ("different numbers") clue on the same cells.
+  - **Numbers can't repeat in its cells**: adds a normal ("different numbers") clue on the same cells (see
+    [Repeated numbers](#repeated-numbers) below).
   - **Part of the rules (default)**: the clue is a rule of the puzzle, like the rows: the solution must obey it (and its
     hint, if you typed one), and the task always shows it.
   - **Must be in the task (forced)**: building never removes the clue from the task. Without it, building removes the
@@ -145,10 +151,13 @@ when its absence would mislead:
 Forcing can't keep a clue that has no hint for the solution (a first seen even clue in a row without an even number):
 building leaves it out even when it is forced. If the rules promise a clue on every row, say what a missing one means.
 
-A clue that is part of the rules is always in the task, so it needs no forcing; but if its drawing shows nothing (a
-normal region drawn as **none**, an anti-knight rule), the solver only knows about it from the rules text. Forced clues
-also count, with the rules, when building and checking decide whether numbers can repeat in a clue (see below); clues
-that building may remove don't.
+A clue that is part of the rules needs no forcing: it is always in the task. If its drawing shows nothing (a normal
+region drawn as **none**, an anti-knight rule), it is still there, but the solver can only learn about it from the
+puzzle's rules text, so say it there.
+
+Forcing also matters for repeated numbers. Whether numbers can repeat in a clue depends on the other clues on its cells
+(a row, a box), and building and checking only count on those that are sure to be in the task: the rules and the forced
+clues. A clue that building may remove doesn't count (see [Repeated numbers](#repeated-numbers)).
 
 ### Repeated numbers
 

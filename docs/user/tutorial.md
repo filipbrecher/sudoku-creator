@@ -80,9 +80,11 @@ building remove them when the task doesn't need them (part 6 does that).
 
 Some clues keep their hint in a cell: the circle of a sum arrow holds the sum of the numbers on its line.
 
-1. Pick **Sum arrow** in the palette. Select the cells of the arrow's line, starting with the one next to the circle
-   (small blue numbers show the order), but not the circle itself. Press **Enter**.
-2. Nothing seems to appear, and the clue list shows a warning: the arrow is drawn from its circle, which it doesn't have
+1. Pick **Sum arrow** in the palette. The **?** that appears next to its name (below the palette) opens its rule,
+   including what its hint means; every clue type has one.
+2. Select the cells of the arrow's line, starting with the one next to the circle (small blue numbers show the order),
+   but not the circle itself. Press **Enter**.
+3. Nothing seems to appear, and the clue list shows a warning: the arrow is drawn from its circle, which it doesn't have
    yet. Select the circle's cell and click **Use selected cell** (under **Hint cell**): the arrow appears.
 
 The circle is now the clue's *hint cell*: its number is the sum, and the solution always obeys the arrow, whether it is
@@ -90,11 +92,16 @@ part of the rules or not.
 
 A hint cell can also be an ordinary cell of the grid, for a strange little killer:
 
-3. Pick **Killer (numbers may repeat)** and select three cells on a diagonal that doesn't start at the edge of the grid,
-   in order away from the edge (r2c4, r3c5, r4c6, say). Press **Enter**.
-4. Change its **Display** to `line.littleKiller` (the second one in the list): a box with a question mark marks where
+4. Pick **Killer** and select three cells on a diagonal that doesn't start at the edge of the grid, in order away from
+   the edge (r2c4, r3c5, r4c6, say). Press **Enter**.
+5. A little killer's numbers may repeat, so under **Advanced**, untick **Numbers can't repeat in its cells**.
+6. Change its **Display** to `line.littleKiller` (the second one in the list): a box with a question mark marks where
    its sum goes, in the cell before its line.
-5. Click **Use r1c3 (before it)** under **Hint cell**: the sum is now that cell's number.
+7. Click **Use r1c3 (before it)** under **Hint cell**: the sum is now that cell's number.
+
+An ordinary little killer would start at the edge of the grid (r1c3, r2c4, r3c5, r4c6) and keep **Hint cell** at
+**none**: its sum is then drawn outside the grid, next to the line's first cell, once there is room there (part 6 shows
+how to make room).
 
 ## 6. Outside clues and placeholders
 
@@ -150,20 +157,51 @@ The builder's task can be changed, or replaced by your own, which the editor che
    skyscraper sees 2 or 3 buildings.
 7. When **Check** finds one solution, **Solve task** keeps it with the task (for the solution pages and pictures).
 
-## 9. Saving, generating and printing
+## 9. Changing the rules under your own task
 
-1. **Save** (top bar) downloads the puzzle as a file; **Export image** saves its task or solution as a PNG or SVG
-   picture. The browser also keeps the open puzzle until next time.
-2. Switch to **Generate** mode. A generator makes a whole puzzle (rules, solution and task) from a few arguments. Pick
-   **Sudoku with variants**, set its size (and **binarySize**, the numbers of the cells), and add variants: untick
-   **default** next to an argument to give it your own value.
-3. **Run** it (**Times** runs it several times; some generators give up now and then). The results appear in the right
-   panel: click one to see it, **Open in the editor** to change it, or **Add to pages**.
-4. Switch to **Pages** mode. The left panel lists what can go on the pages: add puzzle files, images, or **Add the open
-   puzzle**. Drag them onto a page; next to each other they share a row. **Download PDF** saves the pages.
+A built task belongs to its solution: changing the rules removes both. A task without a solution is yours, and it stays
+when the rules change.
+
+1. If you kept a solution with **Solve task**, click **Remove solution** again.
+2. Switch to **Editing: Rules** and change the puzzle: place another killer cage, say. The editor doesn't ask this time,
+   and the givens stay.
+3. Back in **Editing: Task**, the new cage is in the task, with a placeholder for its sum: type the sum in its
+   properties (Clues mode), and **Check** again.
+
+## 10. Saving and pictures
+
+1. **Save** (top bar) downloads the puzzle as a file.
+2. Reload the page (Ctrl+R): the puzzle is still there, since the browser keeps the open puzzle.
+3. Click **New** and pick any template, then **Open** and choose the file you saved: your puzzle is back.
+4. **Export image** saves its task, its solution, or the solution with the task's clues as a PNG or SVG picture. Tick
+   **transparent but the cells** for a picture whose only white is the cells (handy on a colored page), and look at the
+   preview before you save.
+
+## 11. Generating
+
+A generator makes a whole puzzle (rules, solution and task) from a few arguments.
+
+1. Switch to **Generate** mode and pick **Sudoku with variants**. Set its size (and **binarySize**, the numbers of the
+   cells); untick **default** next to an argument to give it your own value.
+2. Add a variant or two. The **?** next to a variant tells what it puts into the puzzle.
+3. **Run** it. The results appear in the right panel: click one to see it, **Open in the editor** to change it, or **Add
+   to pages**.
+4. Now try other generators. Pick **Four connected 6x6** and set **Times** to more than 1 before you **Run**: this
+   generator sometimes gives up. A run that made no puzzle is in the results too: select it and **Retry**.
+5. Try some unusual ones: **Duodoku**, **Halved squares**, **Mokunarabe** and **Japanese arrows**. **Example arguments**
+   fills in arguments that work, and the **?** next to the generator says what they mean.
+
+## 12. Printing
+
+1. Switch to **Pages** mode. The left panel lists what can go on the pages: add puzzle files, images, or **Add the open
+   puzzle** (results from Generate mode are already there if you clicked **Add to pages**).
+2. Drag them onto a page: onto an empty page (or between two rows) for a new row, next to something placed to share its
+   row.
+3. Click a placed puzzle to change its title or what it shows; **Add solution pages** adds the solutions.
+4. **Download PDF** saves the pages.
 
 Next:
 
 - [Board mode](board.md), [Clues mode](clues.md) and [Checking and building](checking-and-building.md) in detail
 - [Controls](controls.md): every key and mouse action
-- [The rules of the clues](rules/README.md) and [Generate mode](generate.md)
+- [The rules of the clues](rules/README.md), [Generate mode](generate.md) and [Pages mode](pages.md)

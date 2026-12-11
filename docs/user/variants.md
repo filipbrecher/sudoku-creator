@@ -7,15 +7,16 @@ random lines, random cages, the edges of the rows and columns, …) and places t
 Clues mode they are at the end of **Sets of clues** (see [Clues mode](clues.md#sets-of-clues-and-variants)): a variant
 puts its clues on the selected cells.
 
-Each variant has a heading by its name, as the generator form shows it in brackets; the Help panel shows its label
-and whether it goes inside the grid or outside it. The text says what the solver of the finished puzzle is told. What
+Each variant has a heading by its name, as the generator form shows it; the Help panel shows its label and whether it
+goes inside the grid or outside it. The text says what the solver of the finished puzzle is told. What
 each clue type means in detail is in [the rules of the clues](rules/README.md).
 
 A few words the texts use:
 
 - **neighbours**: two cells side by side or one above the other (not diagonally).
-- **all shown**: the clue is on every place and stays in the task, so a place without a symbol is a clue too ("no dot:
-  neither"). **Some shown**: building removes the ones the task doesn't need, so a missing symbol says nothing.
+- **all shown**: the clue is on every place and stays in the task, so a place without a symbol is a clue too (no dot in
+  a kropki or a nonconsecutive sudoku). **Some shown**: building removes the ones the task doesn't need, so a missing
+  symbol says nothing (no symbol in a greater than or equal sudoku, or in a difference sudoku).
 - **outside clues** sit at the edges of the rows and columns (and of the diagonals, with `diagonalOutsideClues`);
   with `outsideCluesAreForced` (the usual) all of them are shown.
 
