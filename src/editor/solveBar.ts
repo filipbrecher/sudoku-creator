@@ -182,8 +182,8 @@ export class SolveBar {
     public marks(): OverlayMark[] {
         const file = this.host.file;
         const marks: OverlayMark[] = [];
-        if (this.preview !== null || this.shownState(file) !== "task") {
-            return marks;
+        if (this.preview !== null || this.editing === "rules" || this.shownState(file) !== "task") {
+            return marks; // (editing the rules, the board shows the rules alone)
         }
         const numbers = file.task?.numbers ?? [];
         const empty = (cell: number) => file.definition.cells[cell] !== null && (numbers[cell] ?? null) === null;

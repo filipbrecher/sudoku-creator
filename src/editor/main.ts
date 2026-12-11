@@ -529,7 +529,9 @@ class Editor {
             if (this.plainNumbers && !generating) {
                 shown = {...shown, definition: {...shown.definition, numberDisplays: []}};
             }
-            const state = generating ? this.generate.shownState() : this.solve.shownState(file);
+            // (editing the rules, the board shows the rules whatever the bar's choice says, except a build's preview)
+            const rulesAlone = !generating && !this.solve.previewing && this.editing === "rules";
+            const state = generating ? this.generate.shownState() : rulesAlone ? "task" : this.solve.shownState(file);
             const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state, cellSize, unknownHints: this.hintPlaceholders});
             if (count !== this.drawCount) {
                 return; // a newer drawing is coming
