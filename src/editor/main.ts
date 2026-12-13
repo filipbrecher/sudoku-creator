@@ -167,7 +167,6 @@ class Editor {
             save: async (file, name) => void await this.saveFile(file, name),
             exportImage: (file, name, state) => this.imageExport.open(file, name, state),
             toPages: (file, name) => this.pages.addPuzzle(file, name),
-            queueTask: (label, run) => this.solve.queueTask(label, run),
             setStatus: (text, error) => this.setStatus(text, error),
             redraw: () => this.scheduleDraw(),
         }, engine);

@@ -7,11 +7,13 @@ import type { EngineClient } from "./engineClient.js";
 import type { ShownState } from "./solveBar.js";
 import { option, help } from "./panelParts.js";
 import { variantTarget } from "./help.js";
+import { GenerationQueue, Made } from "./generationQueue.js";
 
 // Generate mode of the editor: runs a generator (a recipe: the generator and its arguments) one or more times and
 // shows what it made. The arguments are filled in a form made from the generator's description in the catalog
 // (catalog/generators.ts); a result is looked at on the board, opened in the editor, saved, or dropped. Results are
-// kept until the page is left. A run that makes no puzzle is reported.
+// kept until the page is left. A run that makes no puzzle (after all its tries) is a result too, to retry or drop.
+// The runs go through a GenerationQueue (on workers of their own); its state is shown at the bottom of the left panel.
 
 export interface GenerateHost {
     readonly openFile: PuzzleFile; // the puzzle open in the editor
@@ -19,12 +21,13 @@ export interface GenerateHost {
     save(file: PuzzleFile, name: string): Promise<void>;
     exportImage(file: PuzzleFile, name: string, state: ShownState): void; // the Export image dialog
     toPages(file: PuzzleFile, name: string): void; // puts a result into the list of Pages mode
-    queueTask(label: string, run: (progress: (label: string) => void) => Promise<void>): void;
     setStatus(text: string, error?: boolean): void;
     redraw(): void;
 }
 
-type Result = {number: number, recipe: Recipe, label: string, seconds: number, file: PuzzleFile | null, thumbnail: string | null};
+// a result (tries: how many tries the run took; error: why the last one failed, if it threw)
+type Result = {number: number, recipe: Recipe, label: string, seconds: number, tries: number, file: PuzzleFile | null, error: string | null,
+    thumbnail: string | null};
 
 // where example arguments come from: the first recipe of a generator in the example collections
 // (data/collections/examples has one for every generator)
@@ -43,6 +46,8 @@ export class GenerateMode {
     private selected: Result | null = null;
     private shown: ShownState = "task";
     private runCount = 0;
+    private readonly queue = new GenerationQueue(made => void this.made(made), () => this.renderQueue());
+    private ticking: number | null = null; // the timer that updates the runs' seconds
 
     constructor(private readonly host: GenerateHost, private readonly engine: EngineClient) {
         $<HTMLSelectElement>("generator").onchange = event => this.pick((<HTMLSelectElement>event.target).value, null);
@@ -60,6 +65,22 @@ export class GenerateMode {
         $("genDrop").onclick = () => this.drop();
         $("genRetry").onclick = () => this.retry();
         $("genToPages").onclick = () => this.selected?.file && this.host.toPages(this.selected.file, `${this.selected.label} ${this.selected.number}`);
+        const threads = $<HTMLInputElement>("genThreads");
+        threads.max = String(Math.max(1, navigator.hardwareConcurrency || 4));
+        threads.onchange = () => this.queue.threads = this.number("genThreads", Number(threads.max));
+        $("genStopAll").onclick = () => this.queue.stopAll();
+        $("genClearQueue").onclick = () => this.queue.clearQueue();
+        $("genShowQueue").onclick = () => {
+            $("genQueueList").hidden = !$("genQueueList").hidden;
+            this.renderQueue();
+        };
+        this.renderQueue();
+        this.renderResults();
+    }
+
+    // a whole number from a field of the form, from 1 to max
+    private number(id: string, max: number): number {
+        return Math.max(1, Math.min(max, Math.round(Number($<HTMLInputElement>(id).value)) || 1));
     }
 
     // the generator of the form
@@ -208,31 +229,83 @@ export class GenerateMode {
             return;
         }
         $("genProblems").textContent = "";
-        const count = Math.max(1, Math.min(100, Math.round(Number($<HTMLInputElement>("genCount").value)) || 1));
         const recipe: Recipe = {generator: this.generator, args: result.args};
         const label = this.catalog!.generators.find(generator => generator.name === this.generator)!.label;
-        this.host.queueTask(`Generating (${label})`, async progress => {
-            let failed = 0;
-            for (let i = 0; i < count; i++) {
-                progress(`Generating ${label}` + (count > 1 ? `, ${i + 1} of ${count}` : ""));
-                const start = performance.now();
-                const answer = await this.engine.ask({type: "generate", recipe: JSON.parse(JSON.stringify(recipe))});
-                const seconds = (performance.now() - start) / 1000;
-                const entry: Result = {number: ++this.runCount, recipe, label, seconds, file: answer.file, thumbnail: null};
-                if (answer.file === null) {
-                    failed++;
-                } else {
-                    entry.thumbnail = await this.thumbnail(answer.file);
-                }
-                this.results.unshift(entry);
-                if (this.selected === null && entry.file !== null) {
-                    this.select(entry);
-                }
-                this.renderResults();
+        this.queue.threads = this.number("genThreads", Number($<HTMLInputElement>("genThreads").max));
+        this.queue.add(label, recipe, this.number("genCount", 100), this.number("genTries", 100));
+    }
+
+    // a run finished: a new result, or (a retry) the failed result it was for
+    private async made(made: Made): Promise<void> {
+        const retried = <Result | null>made.tag;
+        const thumbnail = made.file === null ? null : await this.thumbnail(made.file);
+        if (retried !== null && this.results.indexOf(retried) !== -1) {
+            Object.assign(retried, {seconds: made.seconds, tries: made.tries, file: made.file, error: made.error, thumbnail});
+            if (this.selected === retried) {
+                this.host.redraw();
             }
-            this.host.setStatus(failed === 0 ? `Generated ${count} ${count === 1 ? "puzzle" : "puzzles"}.`
-                : `Generated ${count - failed} of ${count}: ${failed} ${failed === 1 ? "run" : "runs"} made no puzzle.`, failed > 0);
-        });
+        } else {
+            const result: Result = {number: ++this.runCount, recipe: made.recipe, label: made.label, seconds: made.seconds, tries: made.tries,
+                file: made.file, error: made.error, thumbnail};
+            this.results.unshift(result);
+            if (this.selected === null && result.file !== null) {
+                this.select(result);
+                return;
+            }
+        }
+        this.renderResults();
+    }
+
+    // THE QUEUE
+
+    private renderQueue(): void {
+        const running = this.queue.running;
+        const waiting = this.queue.waiting;
+        $("genQueueText").textContent = running.length === 0 && waiting === 0 ? "Nothing is being generated."
+            : `Generating ${running.length} ${running.length === 1 ? "puzzle" : "puzzles"}` + (waiting > 0 ? `, ${waiting} waiting.` : ".");
+        $<HTMLButtonElement>("genStopAll").disabled = running.length === 0 && waiting === 0;
+        $<HTMLButtonElement>("genClearQueue").disabled = waiting === 0;
+        const list = $("genQueueList");
+        $("genShowQueue").classList.toggle("on", !list.hidden);
+        // (the seconds of the runs go on while the list is open)
+        const tick = !list.hidden && running.length > 0;
+        if (tick && this.ticking === null) {
+            this.ticking = window.setInterval(() => this.renderQueue(), 1000);
+        } else if ( !tick && this.ticking !== null) {
+            window.clearInterval(this.ticking);
+            this.ticking = null;
+        }
+        if (list.hidden) {
+            return;
+        }
+        list.textContent = "";
+        const row = (text: string, button: string, title: string, action: () => void, run: boolean) => {
+            const entry = document.createElement("div");
+            entry.className = "gen-q" + (run ? " run" : "");
+            const label = document.createElement("span");
+            label.textContent = text;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "ghost small";
+            remove.textContent = button;
+            remove.title = title;
+            remove.onclick = action;
+            entry.append(label, remove);
+            list.append(entry);
+        };
+        const now = performance.now();
+        for (const run of running) {
+            row(`${run.label}: try ${run.try} of ${run.tries}, ${Math.floor((now - run.started) / 1000)} s`, "Stop", "Stop this run (it makes nothing)",
+                () => this.queue.stop(run.id), true);
+        }
+        for (const queued of this.queue.queued) {
+            const what = queued.tag !== null ? `${queued.label} (retry of run ${(<Result>queued.tag).number})` : queued.label;
+            row(`${what}: ${queued.left} waiting` + (queued.tries > 1 ? `, up to ${queued.tries} tries each` : ""), "Remove",
+                "Remove the runs of this row that haven't started", () => this.queue.remove(queued.id), false);
+        }
+        if (running.length === 0 && this.queue.queued.length === 0) {
+            list.append(help("The queue is empty."));
+        }
     }
 
     private async thumbnail(file: PuzzleFile): Promise<string | null> {
@@ -260,24 +333,13 @@ export class GenerateMode {
         this.select(this.results.find(result => result.file !== null) ?? null);
     }
 
-    // a run that made no puzzle, once more with its recipe: its card gets what it makes
+    // a run that made no puzzle, once more with its recipe (and the form's tries): its card gets what it makes
     private retry(): void {
         const result = this.selected;
         if (result === null || result.file !== null) {
             return;
         }
-        this.host.queueTask(`Retrying run ${result.number}`, async () => {
-            const start = performance.now();
-            const answer = await this.engine.ask({type: "generate", recipe: JSON.parse(JSON.stringify(result.recipe))});
-            result.seconds = (performance.now() - start) / 1000;
-            result.file = answer.file;
-            result.thumbnail = answer.file === null ? null : await this.thumbnail(answer.file);
-            this.host.setStatus(answer.file === null ? `Run ${result.number} made no puzzle again.` : `Run ${result.number} made a puzzle.`, answer.file === null);
-            this.renderResults();
-            if (this.selected === result) {
-                this.host.redraw();
-            }
-        });
+        this.queue.add(result.label, result.recipe, 1, this.number("genTries", 100), result);
     }
 
     public renderResults(): void {
@@ -299,21 +361,25 @@ export class GenerateMode {
             }
             const caption = document.createElement("span");
             caption.className = "gen-caption";
-            caption.textContent = `${result.number}. ${result.label}, ${result.seconds.toFixed(1)} s`;
+            caption.textContent = `${result.number}. ${result.label}, ${result.seconds.toFixed(1)} s` + (result.tries > 1 ? `, ${result.tries} tries` : "");
             card.append(picture, caption);
             card.onclick = () => this.select(result === this.selected ? null : result);
             list.append(card);
         }
-        // a result with a puzzle can be opened or saved; one without can be tried again
+        // a result with a puzzle can be opened or saved; one without can be tried again. The section keeps its look
+        // (what doesn't apply is off), so the list below doesn't move.
         const selected = this.selected;
         const failed = selected !== null && selected.file === null;
-        $("genSelected").hidden = selected === null;
-        $("genShown").hidden = failed;
-        $("genOpen").hidden = failed;
-        $("genSave").hidden = failed;
-        $("genImage").hidden = failed;
-        $("genToPages").hidden = failed;
-        $("genRetry").hidden = !failed;
+        $("genSelectedText").textContent = selected === null ? "None: click a result below."
+            : failed ? `Run ${selected.number} made no puzzle` + (selected.tries > 1 ? ` in ${selected.tries} tries` : "")
+                + (selected.error !== null ? ` (${selected.error})` : "") + ": retry or drop it."
+            : `Run ${selected.number}: ${selected.label}, ${selected.seconds.toFixed(1)} s.`;
+        for (const id of ["genOpen", "genSave", "genImage", "genToPages"]) {
+            $<HTMLButtonElement>(id).disabled = selected === null || failed;
+        }
+        $<HTMLButtonElement>("genRetry").disabled = !failed;
+        $<HTMLButtonElement>("genUseRecipe").disabled = selected === null;
+        $<HTMLButtonElement>("genDrop").disabled = selected === null;
         const shown = $<HTMLSelectElement>("genShown");
         shown.value = this.shown;
         shown.disabled = selected?.file?.solution === undefined;

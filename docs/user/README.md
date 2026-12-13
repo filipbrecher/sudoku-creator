@@ -32,10 +32,11 @@ The page has three parts, chosen in the mode bar: **editing** a puzzle (Board an
 - **The solve bar** (Board and Clues mode): building, checking and the candidates; see
   [Checking and building](checking-and-building.md).
 - **The left panel**: what the mode works with: Board mode's tools, Clues mode's palette of clue types, Generate mode's
-  form, Pages mode's list of puzzles.
+  form and queue, Pages mode's list of puzzles.
 - **The board** (in the middle; in Pages mode, the pages), with **Fit** and a few switches under it.
 - **The right panel**: what is selected and its properties (Clues mode: the clue list too; Generate mode: the results).
-- **The status bar** (at the bottom): what just happened, and the job that is running, with **Cancel**.
+- **The status bar** (at the bottom): what just happened, and the job that is running (building, checking), with
+  **Cancel**. Generate mode shows its runs at the bottom of its left panel instead.
 - **The Help panel**: this manual, over the right or the left side.
 
 ## Words

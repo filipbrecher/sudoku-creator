@@ -187,8 +187,10 @@ A generator makes a whole puzzle (rules, solution and task) from a few arguments
 2. Add a variant or two. The **?** next to a variant tells what it puts into the puzzle.
 3. **Run** it. The results appear in the right panel: click one to see it, **Open in the editor** to change it, or **Add
    to pages**.
-4. Now try other generators. Pick **Four connected 6x6** and set **Times** to more than 1 before you **Run**: this
-   generator sometimes gives up. A run that made no puzzle is in the results too: select it and **Retry**.
+4. Now try other generators. Pick **Four connected 6x6** and set **Tries** to more than 1 before you **Run**: this
+   generator sometimes gives up, and each run then tries again. A run that made no puzzle anyway is in the results too:
+   select it and **Retry**. (**Threads** makes several puzzles at once; **Queue**, at the bottom of the left panel,
+   shows what is being generated.)
 5. Try some unusual ones: **Duodoku**, **Halved squares**, **Mokunarabe** and **Japanese arrows**. **Example arguments**
    fills in arguments that work, and the **?** next to the generator says what they mean.
 

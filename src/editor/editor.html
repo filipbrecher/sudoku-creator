@@ -190,9 +190,22 @@
         <button id="genExample" class="ghost" title="The arguments of its example (data/collections/examples)">Example arguments</button>
         <button id="genFromPuzzle" class="ghost" title="The recipe the open puzzle was generated with">From the open puzzle</button>
       </div>
-      <label class="f">Times<input id="genCount" type="number" min="1" max="100" step="1" value="1"></label>
+      <div class="inl gen-counts">
+        <label class="f" title="How many puzzles to make">Times<input id="genCount" type="number" min="1" max="100" step="1" value="1"></label>
+        <label class="f" title="How many times a run tries before it gives up (some generators fail now and then)">Tries<input id="genTries" type="number" min="1" max="100" step="1" value="1"></label>
+      </div>
+      <label class="f" title="How many runs at most at once (each on a worker of its own)">Threads<input id="genThreads" type="number" min="1" max="16" step="1" value="1"></label>
       <div class="btns"><button id="genRun">Run</button></div>
       <p id="genProblems" class="warn"></p>
+      <div id="genQueue" class="gen-queue">
+        <p id="genQueueText" class="help">Nothing is being generated.</p>
+        <div class="btns">
+          <button id="genStopAll" class="danger small" title="Stop the runs going on and empty the queue">Stop all</button>
+          <button id="genClearQueue" class="ghost small" title="Empty the queue (the runs going on go on)">Clear queue</button>
+          <button id="genShowQueue" class="ghost small toggle" title="The runs going on and the queue, to stop or remove them one by one">Queue</button>
+        </div>
+        <div id="genQueueList" class="gen-queue-list" hidden></div>
+      </div>
     </section>
   </aside>
 
@@ -281,8 +294,9 @@
       </fieldset>
     </div>
     <div id="generateSide" hidden>
-      <section id="genSelected" hidden>
+      <section id="genSelected">
         <h2>Selected result</h2>
+        <p id="genSelectedText" class="help">None: click a result below.</p>
         <select id="genShown" aria-label="What the board shows">
           <option value="task">show the task</option>
           <option value="solution">show the solution</option>
@@ -292,7 +306,7 @@
           <button id="genOpen">Open in the editor</button>
           <button id="genSave" class="ghost">Save</button>
           <button id="genImage" class="ghost" title="Save it as a PNG or SVG picture">Export image</button>
-          <button id="genRetry" hidden title="Run its recipe once more">Retry</button>
+          <button id="genRetry" title="Run its recipe once more (with the tries set in the form)">Retry</button>
           <button id="genToPages" class="ghost" title="Put it into the list of Pages mode">Add to pages</button>
           <button id="genUseRecipe" class="ghost" title="Put its generator and arguments into the form">Use its arguments</button>
           <button id="genDrop" class="danger">Drop</button>

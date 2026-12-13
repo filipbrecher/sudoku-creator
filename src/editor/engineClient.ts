@@ -16,7 +16,7 @@ export class EngineError extends Error {
 
 // One engine worker (build/engine/engineWorker.js): sends requests and resolves each with its answer.
 // cancel() stops whatever it is doing (the worker is replaced) and rejects the waiting requests.
-class EngineWorker {
+export class EngineWorker {
     private worker: Worker;
     private nextId = 1;
     private waiting = new Map<number, {resolve: (answer: EngineAnswer) => void, reject: (error: Error) => void}>();
@@ -45,6 +45,15 @@ class EngineWorker {
         return this.waiting.size > 0;
     }
 
+    // the result of a request, or an EngineError (with the warnings the engine logged in its message)
+    public async ask<R extends Request>(request: R): Promise<ResultOf<R>> {
+        const answer = await this.send(request);
+        if (answer.error) {
+            throw new EngineError(answer.error.kind, answer.error.message);
+        }
+        return <ResultOf<R>>answer.result;
+    }
+
     public send(request: Request): Promise<EngineAnswer> {
         const id = this.nextId++;
         return new Promise((resolve, reject) => {
@@ -69,7 +78,8 @@ class EngineWorker {
 }
 
 // The editor's engine: a quick worker for drawing, reading and writing files and the catalog, and a slow one for
-// building and solving (so the board keeps redrawing while it works, and a long job can be cancelled).
+// building and solving (so the board keeps redrawing while it works, and a long job can be cancelled). Generate mode
+// runs its generators on workers of its own (GenerationQueue).
 export class EngineClient {
     private readonly quick = new EngineWorker();
     private readonly slow = new EngineWorker();
@@ -78,11 +88,7 @@ export class EngineClient {
     public async ask<R extends Request>(request: R): Promise<ResultOf<R>> {
         const worker = request.type === "build" || request.type === "validate" || request.type === "candidates" || request.type === "generate" || request.type === "main"
             || request.type === "addVariant" ? this.slow : this.quick;
-        const answer = await worker.send(request);
-        if (answer.error) {
-            throw new EngineError(answer.error.kind, answer.error.message);
-        }
-        return <ResultOf<R>>answer.result;
+        return worker.ask(request);
     }
 
     public get slowBusy(): boolean {
