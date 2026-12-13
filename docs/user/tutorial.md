@@ -189,8 +189,8 @@ A generator makes a whole puzzle (rules, solution and task) from a few arguments
    to pages**.
 4. Now try other generators. Pick **Four connected 6x6** and set **Tries** to more than 1 before you **Run**: this
    generator sometimes gives up, and each run then tries again. A run that made no puzzle anyway is in the results too:
-   select it and **Retry**. (**Threads** makes several puzzles at once; **Queue**, at the bottom of the left panel,
-   shows what is being generated.)
+   select it and **Retry**. (**Threads**, at the bottom of the left panel, makes several puzzles at once, and **Queue**
+   there shows what is being generated.)
 5. Try some unusual ones: **Duodoku**, **Halved squares**, **Mokunarabe** and **Japanese arrows**. **Example arguments**
    fills in arguments that work, and the **?** next to the generator says what they mean.
 

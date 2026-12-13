@@ -13,9 +13,7 @@ Generate mode runs the generators: each makes whole puzzles of one kind, from a 
 3. Set how often, then **Run** it:
    - **Times**: how many puzzles to make (each is one *run*);
    - **Tries**: how many times a run tries before it gives up (some generators give up now and then; a run that made a
-     puzzle stops trying);
-   - **Threads**: how many runs at most go on at once, each on a worker of its own (up to the number of the computer's
-     processor cores).
+     puzzle stops trying).
 
    The results show up in the right panel as the runs finish.
 
@@ -25,7 +23,9 @@ Generate mode runs the generators: each makes whole puzzles of one kind, from a 
 order, as threads become free, so a second **Run** while the first is still going waits behind it (and can use another
 generator). Generating doesn't stop the editor: the open puzzle can be edited, built and checked meanwhile.
 
-The bottom of the left panel says how many puzzles are being generated and how many are waiting, and has:
+The bottom of the left panel has **Threads**: how many runs at most go on at once, each on a worker of its own (up to
+the number of the computer's processor cores; a change applies as soon as a thread is free, or another can start). Below
+it, it says how many puzzles are being generated and how many are waiting, and has:
 
 - **Stop all**: stops the runs going on and empties the queue (a stopped run makes nothing);
 - **Clear queue**: empties the queue, and lets the runs going on finish;

@@ -194,10 +194,10 @@
         <label class="f" title="How many puzzles to make">Times<input id="genCount" type="number" min="1" max="100" step="1" value="1"></label>
         <label class="f" title="How many times a run tries before it gives up (some generators fail now and then)">Tries<input id="genTries" type="number" min="1" max="100" step="1" value="1"></label>
       </div>
-      <label class="f" title="How many runs at most at once (each on a worker of its own)">Threads<input id="genThreads" type="number" min="1" max="16" step="1" value="1"></label>
       <div class="btns"><button id="genRun">Run</button></div>
       <p id="genProblems" class="warn"></p>
       <div id="genQueue" class="gen-queue">
+        <label class="gen-threads" title="How many runs at most at once (each on a worker of its own)">Threads<input id="genThreads" type="number" min="1" max="16" step="1" value="1"></label>
         <p id="genQueueText" class="help">Nothing is being generated.</p>
         <div class="btns">
           <button id="genStopAll" class="danger small" title="Stop the runs going on and empty the queue">Stop all</button>
