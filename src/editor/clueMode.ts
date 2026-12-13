@@ -4,7 +4,7 @@ import { Patterns, PatternName } from "../catalog/patterns.js";
 import type { PuzzleFile } from "../storage/puzzleFile.js";
 import type { OverlayMark } from "./board.js";
 import { addClues, addDisplay, addGroup, addNumberDisplay, clueProblems, describeFormat, groupRegions, newClue,
-    noRepeatCompanion, numberOverlaps, regenerateGroup, removeClues, removeGroup, setRegion, typeName, typeOf } from "./clues.js";
+    noRepeatClue, noRepeatCompanion, numberOverlaps, regenerateGroup, removeClues, removeGroup, setRegion, typeName, typeOf } from "./clues.js";
 import { CLUE_SETS, squareOf } from "./clueSets.js";
 import type { VariantOptions } from "../engine/variantRequest.js";
 import { EditScope, Editing, isCell } from "./puzzle.js";
@@ -148,7 +148,55 @@ export class ClueMode {
             this.deleteItem();
             return true;
         }
+        const letter = event.key.toLowerCase();
+        if ((letter === "r" || letter === "f" || letter === "g") && this.editing === null && this.item?.kind === "clue") {
+            event.preventDefault();
+            this.toggleFlag(letter, this.item.index);
+            return true;
+        }
         return false;
+    }
+
+    // the R, F and G keys: whether numbers may repeat in the selected clue (editing the rules), whether it is forced and
+    // whether it guides the builder (editing what guides the builder)
+    private toggleFlag(letter: "r" | "f" | "g", index: number): void {
+        const clue = this.file.definition.clues[index];
+        const side = letter === "r" ? "rules" : "builder";
+        if (this.side !== side) {
+            this.host.setStatus(letter === "r" ? "R (numbers may repeat) is changed with Editing: Rules."
+                : `${letter === "f" ? "F (forced)" : "G (guides the builder)"} is changed with Editing: Builder.`, true);
+            return;
+        }
+        if (letter === "r") {
+            const problem = this.properties.setRepeats(index, noRepeatClue(this.file, index) !== -1);
+            if (problem !== null) {
+                this.host.setStatus(problem, true);
+            }
+        } else if (letter === "f") {
+            this.properties.setForced(index, !clue.forced);
+        } else {
+            this.properties.setGuides(index, !clue.default);
+        }
+    }
+
+    // the letters after a clue's label on the board: R (numbers may repeat in its cells), and editing what guides the
+    // builder, F (forced) and G (guides the builder)
+    private flags(index: number): string {
+        const clue = this.file.definition.clues[index];
+        const type = this.catalog === null ? null : typeOf(this.catalog, clue.solve);
+        const flags: string[] = [];
+        if (type?.hasGeneralSolve && noRepeatClue(this.file, index) === -1) {
+            flags.push("R");
+        }
+        if (this.side === "builder") {
+            if (clue.forced) {
+                flags.push("F");
+            }
+            if (clue.default) {
+                flags.push("G");
+            }
+        }
+        return flags.length === 0 ? "" : `: ${flags.join(" ")}`;
     }
 
     // THE BOARD
@@ -172,7 +220,7 @@ export class ClueMode {
             const clue = definition.clues[this.item.index];
             const type = this.catalog === null ? null : typeOf(this.catalog, clue.solve);
             marks.push({kind: "clue", cells: clue.region, ordered: type?.ordered ?? false});
-            labelOn(clue.region, type?.label ?? clue.solve);
+            labelOn(clue.region, (type?.label ?? clue.solve) + this.flags(this.item.index));
             if (clue.hintPos !== null) {
                 marks.push({kind: "text", cell: clue.hintPos, text: "hint", corner: "topLeft", color: "#e8890c"});
             }

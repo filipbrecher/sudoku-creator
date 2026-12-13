@@ -53,7 +53,7 @@ export function emptyTask(file: PuzzleFile): PuzzleState {
 }
 
 // what Board and Clues mode edit: the rules (cells, numbers, clues, drawings), what guides the builder (the Solution
-// and Builder tools, forced clues, possible hints, build settings), or the task (givens, its clues and their hints)
+// and Task tools, forced clues, possible hints, build settings), or the task (givens, its clues and their hints)
 export type Editing = "rules" | "builder" | "task";
 
 // what a change touches, for a solution (see main.ts, edit): the rules (the solution goes; the task stays, fitted to

@@ -189,7 +189,8 @@ export class SolveBar {
             return marks; // (editing the rules or what guides the builder, the board shows the rules alone)
         }
         const numbers = file.task?.numbers ?? [];
-        const empty = (cell: number) => file.definition.cells[cell] !== null && (numbers[cell] ?? null) === null;
+        // (a cell without a given, or with several: its numbers are drawn over them)
+        const empty = (cell: number) => file.definition.cells[cell] !== null && typeof (numbers[cell] ?? null) !== "number";
         const max = maxNumber(file);
         const check = this.check;
         if (check !== null) {

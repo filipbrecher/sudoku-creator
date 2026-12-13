@@ -56,10 +56,10 @@ export class ClueList {
             list.append(details);
             return details;
         };
-        // (the warnings of a side: of the rules, or (the task) a clue in it without a hint)
+        // (the warnings of a side: of the rules, or (the task) a clue in it without a hint, other than in a hint cell)
         const file = this.view.file;
         const bad = definition.clues.map((clue, index) => rules ? clueProblems(catalog, file, index).length > 0
-            : task && clue.hasHint && inTask(file, index) && clueHint(file, index) === null);
+            : task && clue.hasHint && clue.hintPos === null && inTask(file, index) && clueHint(file, index) === null);
         const clueRow = (index: number) => {
             const clue = definition.clues[index];
             const type = typeOf(catalog, clue.solve);

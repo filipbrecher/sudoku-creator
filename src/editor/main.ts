@@ -47,7 +47,7 @@ const TOOL_HELP: Record<Tool, string> = {
     numbers: "The numbers a cell can hold. A digit makes it the cell's only number (the same digit again: no number), Shift + digit adds or removes one, Delete leaves no number (as in an added cell).",
     givens: "The numbers the task shows. A digit sets the given (the same digit again: clears it), Shift + digit adds or removes one more (the cell is one of them), Delete clears.",
     solution: "Numbers a built solution must use in a cell (only building follows them). A digit sets one (the same digit again: clears it), Shift + digit adds or removes one (the cell is one of them), Delete clears.",
-    builder: "For building: G: the task must show the cell's number, H: it must hide it, Delete: building decides. Remove priority: lower is tried first, -1 last.",
+    builder: "How building makes the task: G: the task must show the cell's number, H: it must hide it, Delete: building decides. Remove priority: lower is tried first, -1 last.",
 };
 
 const $ = <T extends HTMLElement>(id: string) => <T>document.getElementById(id);
@@ -454,7 +454,7 @@ class Editor {
     }
 
     // what Board and Clues mode edit: the rules (cells, numbers, clues, ...), what guides the builder (the Solution and
-    // Builder tools, the clues' Forced and possible hints, building), or the task (givens, its clues and hints)
+    // Task tools, the clues' Forced and possible hints, building), or the task (givens, its clues and hints)
     private setEditing(editing: Editing): void {
         if (SIDE_TOOLS[this.editing].indexOf(this.tool) !== -1) {
             this.sideTool[this.editing] = this.tool;
@@ -776,10 +776,16 @@ class Editor {
         if (ctrl || event.altKey) {
             return;
         }
-        // Tab (or Shift+Tab) switches between Board and Clues mode; in the other modes it moves the focus as usual
+        // Tab switches between Board and Clues mode, Shift+Tab between editing the rules, what guides the builder and the
+        // task (not while a build is previewed); in the other modes they move the focus as usual
         if (event.key === "Tab" && puzzleMode) {
             event.preventDefault();
-            this.setMode(this.mode === "board" ? "clues" : "board");
+            if ( !event.shiftKey) {
+                this.setMode(this.mode === "board" ? "clues" : "board");
+            } else if ( !this.solve.previewing) {
+                const sides: Editing[] = ["rules", "builder", "task"];
+                this.setEditing(sides[(sides.indexOf(this.editing) + 1) % sides.length]);
+            }
             return;
         }
         if (this.mode === "generate") {

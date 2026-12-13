@@ -80,13 +80,8 @@ export class ClueProperties {
             value => this.view.host.edit(file => setSolve(file, index, value, typeOf(catalog, value)), "rules")));
         if (type?.hasGeneralSolve) {
             const companion = noRepeatClue(file, index);
-            panel.append(check("Numbers can't repeat in its cells", companion !== -1, on => this.view.host.edit(file => {
-                if (on) {
-                    addClues(file, [noRepeatCompanion(file.definition.clues[index].region)]);
-                } else {
-                    removeClues(file, [noRepeatClue(file, index)]);
-                }
-            }, "rules"), "Adds a normal clue on the same cells. Without it, numbers can repeat unless other clues forbid it."));
+            panel.append(check("Numbers can't repeat in its cells", companion !== -1, on => this.setRepeats(index, !on),
+                "Adds a normal clue on the same cells. Without it, numbers can repeat unless other clues forbid it. (R in the clue's label: they may repeat; the R key changes it.)"));
         }
         panel.append(buttonRow(button("Delete clue", () => this.view.deleteItem(), "danger")));
     }
@@ -103,26 +98,15 @@ export class ClueProperties {
         cells.className = "f";
         cells.append(`Cells: ${this.view.cellsText(clue.region)}`);
         panel.append(cells);
-        panel.append(check("Forced", clue.forced, on => this.view.host.edit(file => void (file.definition.clues[index].forced = on), null),
-            "A built task keeps it. Without it, building leaves the clue out if the task can be solved without it."));
+        panel.append(check("Forced", clue.forced, on => this.setForced(index, on),
+            "A built task keeps it. Without it, building leaves the clue out if the task can be solved without it. (F in the clue's label; the F key changes it.)"));
         if ( !clue.forced && clue.display === "none") {
             panel.append(warning("It isn't drawn: with Forced off, a built task may leave it out, and nothing on the puzzle shows that. "
                 + "Leave it forced unless the puzzle's written rules cover it."));
         }
         const always = !clue.hasHint || clue.hintPos !== null;
-        const guides = check("Guides the builder", clue.default, on => {
-            if ( !on) {
-                this.view.edit(file => setPossibleHints(file, index, null), null);
-                return;
-            }
-            const values = clueHint(this.view.file, index);
-            if (values === null) {
-                this.view.host.setStatus("Type its possible hints first (below).", true);
-                this.view.render();
-                return;
-            }
-            this.view.edit(file => setPossibleHints(file, index, values), null);
-        }, "The solution is built with it, so that it holds (with one of its possible hints).");
+        const guides = check("Guides the builder", clue.default, on => this.setGuides(index, on),
+            "The solution is built with it, so that it holds (with one of its possible hints). (G in the clue's label; the G key changes it.)");
         (<HTMLInputElement>guides.querySelector("input")).disabled = always;
         panel.append(guides);
         if ( !clue.hasHint) {
@@ -217,12 +201,58 @@ export class ClueProperties {
                 const name = this.view.cellsText([clue.hintPos]);
                 panel.append(help(`The hint is ${name}'s number: type it here, or as a given in ${name} (Givens tool in Board mode).`));
             }
-            if (shown && clueHint(file, index) === null) {
-                panel.append(warning(clue.hintPos === null
-                    ? "It is in the task without a hint: give it one (Check and Candidates leave it out, and the picture shows a placeholder)."
-                    : `It is in the task without a hint: its hint cell ${this.view.cellsText([clue.hintPos])} has no given.`));
+            if (shown && clue.hintPos === null && clueHint(file, index) === null) {
+                panel.append(warning("It is in the task without a hint: give it one (Check and Candidates leave it out, and the picture shows a placeholder)."));
             }
         }
+    }
+
+    // whether numbers may repeat in a clue's cells (without them, a normal clue on the same cells forbids it); returns
+    // what is wrong, if it can't (only for a clue whose rule lets numbers repeat)
+    public setRepeats(index: number, repeat: boolean): string | null {
+        const type = typeOf(this.view.catalog, this.view.file.definition.clues[index].solve);
+        if ( !type?.hasGeneralSolve) {
+            return `Numbers never repeat in a ${type?.label ?? "clue"} of this rule.`;
+        }
+        if ((noRepeatClue(this.view.file, index) === -1) === repeat) {
+            return null;
+        }
+        this.view.host.edit(file => {
+            if (repeat) {
+                removeClues(file, [noRepeatClue(file, index)]);
+            } else {
+                addClues(file, [noRepeatCompanion(file.definition.clues[index].region)]);
+            }
+        }, "rules");
+        return null;
+    }
+
+    // whether a built task keeps the clue
+    public setForced(index: number, on: boolean): void {
+        this.view.host.edit(file => void (file.definition.clues[index].forced = on), null);
+    }
+
+    // whether the clue guides the builder: on, it takes the task's hint as its possible hints (they can be changed
+    // below); returns what is wrong, if it can't
+    public setGuides(index: number, on: boolean): string | null {
+        const clue = this.view.file.definition.clues[index];
+        if ( !clue.hasHint || clue.hintPos !== null) {
+            const problem = `${clue.hasHint ? "A clue with a hint cell" : "A clue without a hint"} always guides the builder.`;
+            this.view.host.setStatus(problem, true);
+            return problem;
+        }
+        if (on === clue.default) {
+            return null;
+        }
+        const values = on ? clueHint(this.view.file, index) : null;
+        if (on && values === null) {
+            const problem = "Type its possible hints first (Possible hints, in its properties).";
+            this.view.host.setStatus(problem, true);
+            this.view.render();
+            return problem;
+        }
+        this.view.edit(file => setPossibleHints(file, index, values), null);
+        return null;
     }
 
     // puts a clue in the task or leaves it out. With a solution, a clue put in without a hint gets the solution's hint
@@ -343,7 +373,7 @@ export class ClueProperties {
         }
         const more = document.createElement("span");
         more.className = "help";
-        more.textContent = describeFormat(type.hint) + (single ? "" : ". Several numbers in the cell: separate them by |.") + " Empty: not known (Solve task fills it in).";
+        more.textContent = describeFormat(type.hint) + (single ? "." : ". Several numbers in the cell: separate them by |.") + " Empty: not known (Solve task fills it in).";
         wrap.append(more);
         return wrap;
     }
