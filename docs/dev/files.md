@@ -31,6 +31,11 @@ like this (shortened):
 The `definition` is the grid (`cells`: the numbers each cell can hold, here 1 to 4 in every cell), its clues and the
 build settings. `recipe`, `solution` and `task` are optional.
 
+A clue's `default` and `forced` only guide building: `default` builds the solution with the clue (with `defaultHints`
+as its possible hints; always true for a clue without a hint or with a `hintPos`), `forced` keeps it in a built task.
+The hints a puzzle shows are the task's (`task.hints`, one entry per clue; a hint in a cell is the task's number there).
+A solution's `clues` are those it obeys for sure (see [The model](model.md)).
+
 ## Names
 
 Files name functions by the stable names in `src/storage/registry.ts` (solves and displays) and

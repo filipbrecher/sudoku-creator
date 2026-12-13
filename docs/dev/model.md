@@ -65,23 +65,26 @@ A `Clue` (`src/model/clue.ts`) is one rule placed on the grid. Its fields come f
 | `solveFunction`      | the constraint's solve (`Sum.solve`, `Normal.solve`, …): the rule                                |
 | `displayFunction`    | how it is drawn (`Display.none` draws nothing)                                                   |
 | `levels`             | its own strategy levels (the sudoku's levels win, axis by axis)                                  |
-| `isDefault`          | part of the rules: present in every State, from the empty one on                                 |
-| `isForced`           | must stay in the task (building never removes it)                                                |
+| `isDefault`          | guides the builder: the solution is built with it (always for no hint or a `hintPos`)            |
+| `isForced`           | a built task keeps it (building never removes it); independent of `isDefault`                    |
 | `hasHint`            | whether it says something (a sum, a dot); a clue without a hint must be default (a row, anti-knight) |
-| `hintPos`            | if set, its hint is kept in that cell of the board (see Hint)                                    |
-| `defaultHintValues`  | a default clue's fixed hint values: the solution must fit one of them                            |
+| `hintPos`            | if set, its hint is kept in that cell of the board (see Hint); such a clue is always default     |
+| `defaultHintValues`  | a default clue's possible hints: a built solution fits one of them (the task's hint may differ)  |
 | `removePriority`     | the order building tries to remove clues in (2 unless set; lowest first, `-1` last)              |
 | `group`              | the group that made it, if any                                                                   |
 
-So there are three kinds of clue:
+`isDefault` only guides building; which clues a task has, and their hints, is the task's (`cluesArePresent`, `hints`).
+So there are three kinds of clue, for the builder:
 
-- **Rules without a hint** (default, no hint): rows, columns, boxes (`normal`), anti-knight (`anti` on every knight's
-  move). Always there, never drawn with a value.
-- **Rules with a fixed hint** (default, with `defaultHintValues`, or a hint cell preset in `fullBinaries`): "these
-  two cells sum to 10", or "sum to 5 or 10" with two values. The solution must fit one of the values; building
-  doesn't remove them.
-- **Clues of the task** (not default): killer cages, arrows, outside sums. They are not in the solution's rules; the
-  builder works out their hints from the solution and then removes the ones the task doesn't need (unless forced).
+- **Without a hint** (default): rows, columns, boxes (`normal`), anti-knight (`anti` on every knight's move). The
+  solution is built with them, and the task has them unless it leaves them out.
+- **Guiding with possible hints** (default, with `defaultHintValues`, or a hint cell whose `fullBinaries` are the
+  possible hints): "these two cells sum to 10", or "sum to 5 or 10" with two values. The solution is built so that the
+  clue has one of them; the built task gets the solution's hint.
+- **Not guiding** (not default): killer cages, outside sums without possible hints. The solution is built without them;
+  the builder works out their hints from the solution afterwards.
+
+Any of them can be removed by building unless it is forced.
 
 **When a clue must be forced.** Building removes every clue it can, so a clue that isn't forced may be missing from
 the task, and the solver can't tell a removed clue from one that was never there. That is fine when a missing clue
@@ -101,16 +104,17 @@ Forcing has one limit: a clue with no possible hint for the solution (first seen
 number) is left out of the task by `Builder.task.setState`, forced or not. If the rules say such a clue is on every
 row, they must also say what a missing one means.
 
-A default clue (`isDefault`, part of the rules) is always present, so it needs no forcing; still, its drawing must
-show it, or the solver must be told about it in the rules text (an invisible anti-knight rule). Only default and
-forced clues count when `Repeats` decides whether numbers can repeat, since the others may be removed.
+A clue drawn with nothing (an invisible anti-knight rule) is still in the task, but the solver must be told about it in
+the rules text. Only default and forced clues count when `Repeats` decides whether numbers can repeat, since the
+others may be removed.
 
 ## Hint
 
 A hint is the **list of values a clue can still have** (`HintValues`): numbers (`[15]` for a cage of 15) or texts
-(`["3 1 4"]` for neighbors, whose hint is a few numbers in a row). `null` means "any value" (not known yet), `[]` means none fits (a contradiction), and
-more than one value means it isn't decided yet. The format of the values (a positive number, a choice, a few
-numbers) is the constraint's `hint` (`src/constraints/hintFormat.ts`), which the files and the editor use.
+(`["3 1 4"]` for neighbors, whose hint is a few numbers in a row). `null` means "any value" (not known yet), `[]` means
+none fits (a contradiction), and more than one value means it isn't decided yet. The format of the values (a positive
+number, a choice, a few numbers) is the constraint's `hint` (`src/constraints/hintFormat.ts`), which the files and the
+editor use.
 
 `Hint` (`src/model/hint.ts`) keeps the values in one of two places:
 
@@ -126,15 +130,20 @@ numbers) is the constraint's `hint` (`src/constraints/hintFormat.ts`), which the
 | made in code or read from a definition      | the definition; empty States; `hasSolution` and `hasTask` false                                          |
 | `Builder.solution.getEmptyState`            | a State with every cell at its `fullBinaries` ∩ `defaults.solution`, only the default clues present      |
 | a solution is built                         | `solution`: every cell one number, default clues' hints decided; `hasSolution`                           |
-| the task's start (`Builder.task.setState`)  | every non-default clue added to a copy of the solution, its hint worked out from the solution's numbers  |
+| the task's start (`Builder.task.setState`)  | every other clue with a hint not in a cell added to a copy of the solution, its hint worked out from it  |
 | a task is built                             | `task` with numbers and clues removed, `solutionWithTaskClues`; `hasTask`                                |
-| read from a file with a task but no solution | the hand-made task; its only solution is found (`PuzzleFiles.build`), or it fails                       |
+| read from a file with a task but no solution | the task; its only solution is found (`PuzzleFiles.build`), or it fails                                 |
+
+The clues present in a `solution` are those it obeys for sure: the default clues it was built with, or (found for a
+task) the default clues of that task. The editor uses that to decide whether a clue put back in the task keeps the
+solution (`src/editor/solutionKeep.ts`).
 
 A puzzle file (`src/storage/puzzleFile.ts`) is the same thing on disk: `definition` maps to the definition
 (`cells` to `fullBinaries`, `fixed` to `defaults.solution`, `taskCells` "given"/"hidden" to `defaults.task` 1/0,
 `clues` to `Clue`s by the registry's names), and `solution` and `task` to the States (`numbers`, which `clues` are
 there, their `hints`). `PuzzleFiles.build` builds what a file doesn't have yet: a definition gets a solution and a
-task, a definition with a solution gets a task, a hand-made task gets its solution.
+task, a definition with a solution gets a task, a task without a solution gets its solution (with the task's own hints;
+`defaultHintValues` aren't used).
 
 ## How a clue is solved
 
@@ -203,18 +212,19 @@ again, with a new solution after `builderTries.taskPerSolution` failed tries; it
 **The solution** (`Builder.solution.tryToCreate`):
 
 1. Start from the empty state: `fullBinaries` ∩ `defaults.solution`, default clues present with their
-   `defaultHintValues`, and so are the clues whose hint is in a cell (`hintPos`), default or not: the solution
-   gives that cell a number, which must then be the clue's hint (the task can still leave such a clue out).
+   `defaultHintValues` (a clue whose hint is in a cell, `hintPos`, is always default: the solution gives that cell a
+   number, which must then be the clue's hint; the task can still leave such a clue out).
 2. Give up at once if the rules have no solution at all (solving with singles finds a contradiction).
 3. Solve; then, while some cell isn't solved, give the cell with the fewest numbers one of them at random and solve
    again. A contradiction fails the try; every cell solved is a solution.
 
 **The task** (`Builder.task.tryToCreate`):
 
-1. `setState`: copy the solution, add every non-default clue, and solve once: each works out its hint from the
-   solution (`GET_HINT`). A clue with no possible hint for this solution (first seen even, in a row without an even
-   number) is left out. That is `solutionWithTaskClues`. Then the cells the task must not show (`defaults.task`
-   0) are emptied.
+1. `setState`: copy the solution, add every clue it doesn't have whose hint isn't in a cell, and solve once: each works
+   out its hint from the solution (`GET_HINT`). (A clue without a hint or with a `hintPos` that the solution doesn't
+   have isn't added: the solution might not obey it.) A clue with no possible hint for this solution (first seen even,
+   in a row without an even number) is left out. That is `solutionWithTaskClues`. Then the cells the task must not show
+   (`defaults.task` 0) are emptied.
 2. The task must be solvable as it starts (every number and clue still in, but the hidden cells emptied); otherwise
    the try fails.
 3. The **optional** givens are the cells whose `defaults.task` is `null` and the clues that aren't forced. They are

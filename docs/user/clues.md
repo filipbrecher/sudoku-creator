@@ -7,6 +7,8 @@ the clues of the task (cages, dots, arrows, …). What each clue type means is i
 **Editing** (in the mode bar, see [Words](README.md#words)) decides what Clues mode does:
 
 - [Editing the rules](#editing-the-rules): placing clues, groups and drawings, changing them, removing them;
+- [What guides the builder](#what-guides-the-builder) (Editing: Builder): which clues a built task keeps, which the
+  solution is built with (and their possible hints), and the order building removes them in;
 - [Editing the task](#editing-the-task): which clues the task has, and their hints.
 
 ## Selecting a clue
@@ -19,9 +21,9 @@ orange; a drawing or a number display is marked in orange-red. Its properties ar
 ## Editing the rules
 
 The palette (the left panel) places clues; the clue list (the right panel) has every clue, group, drawing and number
-display, and the selected one's properties are below it. A built solution fits the rules it was built for: changing the
-rules (placing, changing or removing a clue that is part of them) removes the solution and the task built from it, after
-asking; a hand-made task stays.
+display, and the selected one's properties are below it. Changing the rules (placing, changing or removing a clue)
+removes the puzzle's solution; the task stays, and a new clue joins it (see
+[Checking and building](checking-and-building.md#what-removes-the-solution)).
 
 ### Placing a clue
 
@@ -58,8 +60,8 @@ cells (any cells; a few want a whole rectangle, the diagonal a square) the way a
 the selection are its regions. **Tries** says how many times to try until it adds at least one clue (some fail now and
 then); **No givens in its cells** (for the variants that allow it) makes their cells hidden in the task; **Clues on the
 diagonals too** is for outside variants. Outside variants put their hints in a row or column around the selected cells,
-so leave one free (Grid size, in Board mode). The clues come without hints, and building works them out; a hand-made
-task stays as it is.
+so leave one free (Grid size, in Board mode). The clues come without hints, and building works them out; the task stays
+as it is.
 
 ### Groups of clues
 
@@ -69,8 +71,8 @@ piece's move apart (king, knight, camel, …); 2×2 clues on every 2×2 square; 
 one side or from every side. This is how anti-knight, nonconsecutive or "all dots are given" kropki are made.
 
 A group remembers its pattern, its area and its drawing; changing one of them changes all its clues. You can also change
-one clue of a group (its hint, say): it keeps that change when the group changes, as long as the group still puts a clue
-on the same cells. A clue's cells can only be changed through its group.
+one clue of a group (its display, say): it keeps that change when the group changes, as long as the group still puts a
+clue on the same cells. A clue's cells can only be changed through its group.
 
 ### Number displays
 
@@ -98,22 +100,20 @@ for typing and checking numbers; it changes only what the editor shows, not the 
   or it is drawn from its hint cell and has none, or that cell is one of its own cells (see **Hint cell** below). A
   drawing (a display without a rule) gets the warning about its cells too, and a number display the one about
   overlapping another.
-- **Hint** (a clue that is part of the rules): what the clue says, in its type's format (a number, a choice, a few
-  numbers). Several values separated by `|` mean "one of these". Empty: not known; building works it out. The hint of
-  any other clue is part of the task: see [Editing the task](#editing-the-task).
 - **Hint cell** (**Use selected cell**, **None**): where the hint is.
   - **None**: the clue's drawing shows the hint (a cage's sum in its corner, an outside clue's number beside the grid).
   - **A hint cell**: the hint is that cell's number instead: the circle of a sum arrow, a cell added beside the grid
     (with the Cells tool), or any other cell. For example, a **Sum** clue on two cells with one cell between them, drawn
     with `sum.inOneCellGap`, with that middle cell as its hint cell: the middle number is the sum of the other two. The
-    cell is solved like the others, and building can give or hide it like any given; in a hand-made task you type it
-    while editing the task, in the clue's properties or in the cell (Board mode, Givens tool).
+    cell is solved like the others, and building can give or hide it like any given; in the task it is a given there:
+    type it while editing the task, in the clue's properties or in the cell (Board mode, Givens tool).
   - **The hint must be a number the cell can hold** (the Numbers tool; at most 1 to 31). A clue whose hint can be larger
     (an x-sum on a 9×9 can be up to 45) doesn't work right with its hint in a cell: its larger hints become impossible,
     unless that is what you want. A cell that is in no other clue (one added just for the hint, which holds no number at
     first) can be given every number from 1 to 31 with **Let … hold 1-31** (… is the cell).
-  - Only for hints that are one number (a sum, a count, …; not, say, a first seen odd and even pair), and not for a clue
-    that is part of the rules.
+  - Only for hints that are one number (a sum, a count, …; not, say, a first seen odd and even pair).
+  - A clue with a hint cell always guides the builder: the numbers the cell can hold are its possible hints (see
+    [What guides the builder](#what-guides-the-builder)).
   - An arrow with a circle (sum arrow, mean arrow, skyscraper arrow, count different ones, count the even or odd ones)
     is drawn from its hint cell: the circle is the hint cell, and the clue's cells are only the arrow's. Place the arrow
     on its cells without the circle, then select the circle and **Use selected cell** (without a hint cell it isn't
@@ -122,17 +122,43 @@ for typing and checking numbers; it changes only what the editor shows, not the 
     then no longer needs the clue to start at the edge of the cells (its warning about that suggests it too).
 - **Cells**: **Change cells** changes its cells: the selection starts as its cells; change it, then **Apply** (or
   **Cancel**).
-- **Advanced**:
-  - **Rule (solve)**: the rule it is solved with (see [Repeated numbers](#repeated-numbers)).
-  - **Numbers can't repeat in its cells**: adds a normal ("different numbers") clue on the same cells (see
-    [Repeated numbers](#repeated-numbers) below).
-  - **Part of the rules (default)**: the clue is a rule of the puzzle, like the rows: the solution must obey it (and its
-    hint, if you typed one), and the task always shows it.
-  - **Must be in the task (forced)**: building never removes the clue from the task. Without it, building removes the
-    clue if the task can be solved without it. A placed clue starts forced; untick it to let building leave the clue out
-    when the task doesn't need it (see [When to force a clue](#when-to-force-a-clue)).
-  - **Remove priority**: the order building tries to remove clues in, as for the givens (see
-    [Board mode](board.md#the-tools)).
+- **Rule (solve)**: the rule it is solved with (see [Repeated numbers](#repeated-numbers)).
+- **Numbers can't repeat in its cells**: adds a normal ("different numbers") clue on the same cells (see
+  [Repeated numbers](#repeated-numbers) below).
+
+The hint is part of the task ([Editing the task](#editing-the-task)); what guides the builder is set with Editing:
+Builder ([What guides the builder](#what-guides-the-builder)).
+
+### Repeated numbers
+
+A clue's numbers may repeat in its cells, unless something forbids it. When other clues already do (every two of its
+cells are in the same row, column or box, say; only clues that guide the builder or are forced count, since building may
+remove the others), building and checking switch the clue to a stronger version of its rule that knows the numbers are
+different. **Rule (solve)** shows the version stored in the puzzle: a name ending in `.digitsRepeat` allows repeats (and
+is switched as described), one without it always assumes the numbers are different. A new clue gets the version that
+allows repeats, if its type has one. A clue type's facts in [the rules](rules/README.md) say whether its rule can forbid
+repeats itself.
+
+## What guides the builder
+
+With **Editing: Builder**, the left panel has no palette, and the clue list shows whether each clue is forced, and its
+possible hints. The drawings and number displays belong to the rules, so they aren't listed. A clue's properties:
+
+- **Forced**: a built task keeps the clue. Without it, building removes the clue if the task can be solved without it.
+  A placed clue starts forced; untick it to let building leave the clue out when the task doesn't need it (see
+  [When to force a clue](#when-to-force-a-clue)). A group's **Forced (every clue)** changes all its clues. Forced only
+  binds building: while editing the task, any clue can be put in or left out.
+- **Guides the builder**: the solution is built with the clue, so it holds in every built solution. A clue without a
+  hint (a thermometer, a region) and a clue with a hint cell always guide the builder. Another clue (a cage, an outside
+  clue) does when it has **possible hints**: the solution is built so that its hint is one of them.
+- **Possible hints**: in the clue type's format (a number, a choice, a few numbers), several separated by `|`, such as
+  `9|10|11` for a cage. Empty: the clue doesn't guide the builder; the solution is built without it, and the clue gets
+  its hint from the solution afterwards. A clue with a hint cell has the numbers the cell can hold instead.
+- **Remove priority**: the order building tries to remove clues in, as for the givens (see
+  [Board mode](board.md#guides-for-the-builder)).
+
+Possible hints only guide building: the task can give the clue any hint, and **Check** and **Solve task** use the task's
+hints alone. Nothing here removes the solution or the task.
 
 ### When to force a clue
 
@@ -142,7 +168,8 @@ when its absence would mislead:
 
 - **Its drawing can show nothing.** A clue drawn with **none**, or a hint drawn as nothing (kropki's "no dot", hint 0):
   if building kept it, the solver couldn't see it, and if it removed it, nothing would change on the page. Make such a
-  clue forced (and say in the puzzle's rules text that it is there), or part of the rules.
+  clue forced (and say in the puzzle's rules text that it is there). An unforced clue drawn with **none** gets a
+  warning.
 - **The rules talk about the clues that aren't there.** "All dots are given" (no dot: neither), "every row has its
   outside sum": the solver reads something from every missing clue, so every place needs its clue and building may
   remove none of them. Place them as a group and force all of them. (The variants that show all of their clues do
@@ -152,23 +179,12 @@ when its absence would mislead:
 Forcing can't keep a clue that has no hint for the solution (a first seen even clue in a row without an even number):
 building leaves it out even when it is forced. If the rules promise a clue on every row, say what a missing one means.
 
-A clue that is part of the rules needs no forcing: it is always in the task. If its drawing shows nothing (a normal
-region drawn as **none**, an anti-knight rule), it is still there, but the solver can only learn about it from the
-puzzle's rules text, so say it there.
+A clue drawn as **none** (a normal region, an anti-knight rule) is there in the task all the same, but the solver can
+only learn about it from the puzzle's rules text, so say it there.
 
 Forcing also matters for repeated numbers. Whether numbers can repeat in a clue depends on the other clues on its cells
-(a row, a box), and building and checking only count on those that are sure to be in the task: the rules and the forced
-clues. A clue that building may remove doesn't count (see [Repeated numbers](#repeated-numbers)).
-
-### Repeated numbers
-
-A clue's numbers may repeat in its cells, unless something forbids it. When other clues already do (every two of its
-cells are in the same row, column or box, say; only clues that are part of the rules or forced count, since building may
-remove the others), building and checking switch the clue to a stronger version of its rule that knows the numbers are
-different. **Rule (solve)** shows the version stored in the puzzle: a name ending in `.digitsRepeat` allows repeats (and
-is switched as described), one without it always assumes the numbers are different. A new clue gets the version that
-allows repeats, if its type has one. A clue type's facts in [the rules](rules/README.md) say whether its rule can forbid
-repeats itself.
+(a row, a box), and building and checking only count on those that guide the builder or are forced. A clue that
+building may remove and the solution isn't built with doesn't count (see [Repeated numbers](#repeated-numbers)).
 
 ## Editing the task
 
@@ -176,18 +192,20 @@ The left panel has no palette, and the clue list puts a box before every clue: t
 drawings and number displays belong to the rules, so they aren't listed. A clue's properties are whether the task has
 it, and its hint.
 
-- **Which clues the task has**: tick or untick a clue's box (in the list or in its properties). A clue that is part of
-  the rules, or forced, is always in the task: its box is greyed (to leave such a clue out, untick **Part of the rules**
-  or **Must be in the task** while editing the rules). A built task has the clues building kept; ticking a box puts back
-  one it removed. A puzzle without a task has every clue.
-- **A hand-made task** (without a solution): type each clue's hint in its properties, in its type's format (several
-  values separated by `|` mean "one of these"; empty: not known: **Check** leaves the clue out, and the board shows a
-  [placeholder](board.md#hint-placeholders)). A clue with a hint cell takes its hint from that cell: type it here, or as
-  a given in the cell (Board mode, Givens tool).
-- **A task over a solution**: the hints are the solution's, and are only shown. A clue put in the task gets its hint
-  from the solution (a clue that has no hint for the solution can't be put in); the solution stays.
-- The hint of a clue that is part of the rules is only shown: it belongs to the rules. So is where a hint goes (a clue's
-  hint cell): it is set while editing the rules, even for a clue that isn't part of them.
+- **Which clues the task has**: tick or untick any clue's box (in the list or in its properties); Forced doesn't stop
+  it. A built task has the clues building kept; ticking a box puts back one it removed. A puzzle without a task has
+  every clue.
+- **The hint**: type it in its properties, in its type's format: one value (a sum, a choice, a few numbers for a
+  quadruple). Possible hints for building are set with Editing: Builder; the task's hint doesn't have to be one of them.
+  Empty: not known: **Check** and **Candidates** leave the clue out, the board shows a
+  [placeholder](board.md#hint-placeholders), and its properties warn about it while the clue is in the task. A clue
+  that isn't in the task can have a hint too, for when it is put in.
+- **A clue with a hint cell** takes its hint from that cell: type it here, or as a given in the cell (Board mode,
+  Givens tool). There, several numbers can be given, as in any cell.
+- **With a solution**: a change that only makes the task stricter and still fits the solution keeps it: a clue put in
+  with the solution's hint (a clue put in without a hint gets the solution's, once the editor knows it), or a hint
+  typed for a clue that isn't in the task. Leaving a clue out, a hint the solution doesn't have, or emptying a hint
+  removes the solution (see [Checking and building](checking-and-building.md#what-removes-the-solution)).
 
-Placing, changing and removing clues is done while editing the rules. See also
+Placing, changing and removing clues, and where a hint goes (its hint cell), is done while editing the rules. See also
 [When to force a clue](#when-to-force-a-clue) and [Checking and building](checking-and-building.md).

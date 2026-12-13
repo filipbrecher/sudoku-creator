@@ -103,7 +103,8 @@ Right-clicks on the same place go through what is there, then to nothing (unsele
 | Shift + right click, Ctrl + right click | the same, the other way (the smallest number display or drawing first) |
 | right click where there is no clue, or beside the board | unselect                                           |
 
-Editing the task, right clicks go through the clues alone: the drawings and number displays belong to the rules.
+Editing the task or what guides the builder, right clicks go through the clues alone: the drawings and number displays
+belong to the rules.
 
 ## Generate mode
 
