@@ -44,10 +44,10 @@ With **Editing: Builder**, the board shows the rules alone too, and the tools se
 
 - **Solution**: numbers a built solution must have in a cell; building makes a solution that uses them. A digit sets
   one (the same digit again clears it), Shift + digit adds or removes one (the cell must be one of them), Delete clears.
-- **Builder**: settings for building, per cell. G: the task must show the cell's number; H: the task must not show it;
-  Delete: building decides. And the cell's **remove priority**: building tries to remove the givens and clues in the
+- **Task**: how building makes the task, per cell. G: the task must show the cell's number; H: the task must not show
+  it; Delete: building decides. And the cell's **remove priority**: building tries to remove the givens and clues in the
   order of their priority, the lowest first, and -1 after all the others. A cell has 1 and a clue 2 unless changed (a
-  clue's is in its properties).
+  clue's is in its properties). The Solution tool's numbers are shown too.
 
 In the solve bar, **Build** and **Build only solution** make a solution (and a task): see
 [Checking and building](checking-and-building.md#editing-what-guides-the-builder). The clues' guides (Forced, Guides the

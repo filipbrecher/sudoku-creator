@@ -5,7 +5,7 @@ grid puzzles. Make a puzzle by hand and let the builder make its solution and ta
 puzzles; then lay puzzles out on pages for a PDF, or save them as pictures.
 
 - [Tutorial](tutorial.md): a first puzzle, step by step, through the whole editor
-- [Board mode](board.md): the grid, its cells and numbers (editing the rules), the Solution and Builder tools (editing
+- [Board mode](board.md): the grid, its cells and numbers (editing the rules), the Solution and Task tools (editing
   what guides the builder), the givens (editing the task)
 - [Clues mode](clues.md): placing clues, groups of clues, a clue's properties (editing the rules), Forced and possible
   hints (editing what guides the builder), the task's clues and hints (editing the task)
@@ -51,7 +51,7 @@ The page has three parts, chosen in the mode bar: **editing** a puzzle (Board an
   long as the task can still be solved. **Generating** (Generate mode): a generator makes a whole puzzle (its rules,
   solution and task) from a few arguments.
 - **What guides the builder** (**Editing: Builder**): what building follows and nothing else does: the Solution and
-  Builder tools, build settings, and for each clue:
+  Task tools, build settings, and for each clue:
   - **Guides the builder** (in a file, *default*): the solution is built with the clue. Always so for a clue without a
     hint or with a hint cell; another clue does when it has **possible hints** (its hint will be one of them). A clue
     that doesn't guide the builder gets its hint from the solution afterwards.

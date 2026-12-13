@@ -8,11 +8,12 @@ Help panel when it has the focus, keep them away from it.
 
 ## Everywhere
 
-| key or mouse   | what it does                                                                          |
-|----------------|---------------------------------------------------------------------------------------|
-| F1             | opens the help at the page of the current mode                                        |
-| Esc            | closes the help, when it is open                                                      |
-| Tab, Shift+Tab | Board mode ↔ Clues mode (in those two modes; elsewhere Tab moves the focus as usual)  |
+| key or mouse | what it does                                                                                    |
+|--------------|-------------------------------------------------------------------------------------------------|
+| F1           | opens the help at the page of the current mode                                                  |
+| Esc          | closes the help, when it is open                                                                |
+| Tab          | Board mode ↔ Clues mode (in those two modes; elsewhere Tab moves the focus as usual)            |
+| Shift+Tab    | Editing: Rules → Builder → Task → Rules (in Board and Clues mode, not while a build is previewed) |
 
 In the Help panel, ← goes back, **Contents** opens the list of pages, ⇤ / ⇥ moves the panel to the left or the right
 side (the browser remembers it) and × closes it.
@@ -70,8 +71,8 @@ digits (Shift + click adds or removes). In the Numbers tool, whose numbers go up
 |------------------------|------------------------------------------------------------------------------|
 | Delete, Backspace      | Cells tool: remove the cells                                                 |
 | Enter, Insert          | Cells tool: add cells                                                        |
-| G, H                   | Builder tool: the task must show the cell's number, must hide it (also **Must be given**, **Must be hidden**) |
-| Delete, Backspace      | Builder tool: building decides again (also **Either**)                       |
+| G, H                   | Task tool: the task must show the cell's number, must hide it (also **Must be given**, **Must be hidden**) |
+| Delete, Backspace      | Task tool: building decides again (also **Either**)                          |
 
 ## Clues mode
 
@@ -84,6 +85,11 @@ digits (Shift + click adds or removes). In the Numbers tool, whose numbers go up
 | Delete, Backspace | remove the selected clue (editing the rules)                                      |
 | Esc               | unselect the clue (when no cells are selected)                                    |
 | Enter, Esc        | while changing a clue's cells: apply, cancel (also **Apply**, **Cancel**)         |
+| R                 | editing the rules: numbers may repeat in the selected clue, or not (**Numbers can't repeat in its cells**) |
+| F, G              | editing what guides the builder: the selected clue is forced, guides the builder, or not (**Forced**, **Guides the builder**) |
+
+The selected clue's label on the board shows these as letters after its name: R when numbers may repeat in it, and,
+editing what guides the builder, F when it is forced and G when it guides the builder ("Killer: R F G").
 
 ### Selecting clues on the board
 

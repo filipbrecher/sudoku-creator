@@ -124,7 +124,8 @@ for typing and checking numbers; it changes only what the editor shows, not the 
   **Cancel**).
 - **Rule (solve)**: the rule it is solved with (see [Repeated numbers](#repeated-numbers)).
 - **Numbers can't repeat in its cells**: adds a normal ("different numbers") clue on the same cells (see
-  [Repeated numbers](#repeated-numbers) below).
+  [Repeated numbers](#repeated-numbers) below). Unticked, the clue's label on the board ends with R ("Killer: R"), and
+  the **R** key changes it.
 
 The hint is part of the task ([Editing the task](#editing-the-task)); what guides the builder is set with Editing:
 Builder ([What guides the builder](#what-guides-the-builder)).
@@ -143,6 +144,9 @@ repeats itself.
 
 With **Editing: Builder**, the left panel has no palette, and the clue list shows whether each clue is forced, and its
 possible hints. The drawings and number displays belong to the rules, so they aren't listed. A clue's properties:
+
+The selected clue's label on the board ends with F when it is forced and G when it guides the builder (after R, if
+numbers may repeat in it: "Killer: R F G"); the **F** and **G** keys change them.
 
 - **Forced**: a built task keeps the clue. Without it, building removes the clue if the task can be solved without it.
   A placed clue starts forced; untick it to let building leave the clue out when the task doesn't need it (see
@@ -201,7 +205,8 @@ it, and its hint.
   [placeholder](board.md#hint-placeholders), and its properties warn about it while the clue is in the task. A clue
   that isn't in the task can have a hint too, for when it is put in.
 - **A clue with a hint cell** takes its hint from that cell: type it here, or as a given in the cell (Board mode,
-  Givens tool). There, several numbers can be given, as in any cell.
+  Givens tool). There, several numbers can be given, as in any cell. It needs no given: the hint cell is solved like
+  the others.
 - **With a solution**: a change that only makes the task stricter and still fits the solution keeps it: a clue put in
   with the solution's hint (a clue put in without a hint gets the solution's, once the editor knows it), or a hint
   typed for a clue that isn't in the task. Leaving a clue out, a hint the solution doesn't have, or emptying a hint

@@ -15,12 +15,12 @@ The page has three parts, picked in the mode bar:
 - **Generate**: generators that make whole puzzles by themselves.
 - **Pages**: puzzles laid out on pages, for a PDF.
 
-Next to Board and Clues is **Editing**, which says what you edit:
+Next to Board and Clues is **Editing**, which says what you edit (Shift+Tab goes to the next one):
 
 - **Editing: Rules**: the puzzle itself: its cells, their numbers and its clues.
 - **Editing: Builder**: what guides the builder. **Build** (in the solve bar) first makes a solution from the rules,
   then a task: it removes givens and clues from the solution for as long as the task can still be solved.
-- **Editing: Task**: what the solver gets: the givens, which clues are shown, and their hints.
+- **Editing: Task**: what the person solving the puzzle gets: the givens, which clues are shown, and their hints.
 
 ## 2. A first sudoku
 
@@ -41,36 +41,40 @@ The builder can be told more than the rules say: which numbers the solution must
 1. Switch to **Editing: Builder** and **Board** mode. The left panel has the tools.
 2. Pick the **Solution** tool and select a cell. Shift + click **1**, **2** and **3** below the tools (or Shift + the
    digit keys): a built solution must now have one of these three numbers in that cell.
-3. Pick the **Builder** tool, select a few cells and click **Must be given** (or **Must be hidden**): the task will show
+3. Pick the **Task** tool, select a few cells and click **Must be given** (or **Must be hidden**): the task will show
    (or never show) their numbers. **Either** lets the builder decide again.
 4. Click **Build only solution** in the solve bar, then **Build again** a few times: the cell from step 2 only ever gets
    1, 2 or 3. **Keep** one.
 5. With **Editing: Task**, **New task** builds a task for that solution (try it).
 
-These settings guide the builder only: they never remove the solution or the task, and a task you write yourself (part
-8) doesn't have to follow them.
+The settings in **Editing: Builder** guide the builder only: they never remove the solution or the task, and a task you
+write yourself (part 8) doesn't have to follow them.
 
 ## 4. A killer cage
 
 1. Switch to **Editing: Rules** and **Clues** mode. The left panel is now the palette of clue types.
 2. Type `killer` into the search box and pick **Killer**.
 3. Select a few neighbouring cells on the board and press **Enter**: the cage is placed and selected. Changing the rules
-   removes the puzzle's solution (the status bar says so, and Undo brings it back); the task stays.
+   removed the puzzle's solution (the status bar says so, and Undo would bring it back); the task stayed.
 4. Its properties are in the right panel. (If the Help panel covers them, ⇤ at its top moves it to the left.)
    - **Change cells** moves the cage to other cells; **Display** changes how it is drawn (leave it as it is).
    - **Rule (solve)** says `killer.digitsRepeat`: the killer rule alone lets numbers repeat, but **Numbers can't repeat
      in its cells** is ticked, which adds a "different numbers" clue on the same cells.
+   - The orange label above the cage on the board names it: **Killer**. When numbers may repeat in a clue, an R
+     follows ("Killer: R"); the **R** key changes it.
 5. Switch to **Editing: Builder**; the cage stays selected.
    - **Forced** is ticked, as for every clue you place: a built task keeps the cage.
    - **Guides the builder** is unticked: the solution is built without the cage, and the cage gets its sum from the
      solution afterwards.
+   - The label now says **Killer: F**: F for forced, and G would be for guides the builder. The **F** and **G** keys
+     change them.
 6. Click **Build** and **Keep**: the builder made a solution, worked out the cage's sum from it, then built the task.
 
 Now let the cage guide the builder:
 
 7. Back in **Editing: Builder**, select the cage (right-click it on the board, or click it in the clue list).
 8. Type multiple sums into **Possible hints**, such as `9|10|11` (`|` means "one of these"): **Guides the builder** is
-   ticked, and every solution built from now on gives the cage one of these sums.
+   ticked (the label says **Killer: F G**), and every solution built from now on gives the cage one of these sums.
 
 Forced and Guides the builder only bind the builder: with **Editing: Task**, any clue can be taken out of the task, and
 its hint can be any sum. Unticking **Forced** lets building remove a clue when the task doesn't need it (part 6 does
@@ -94,7 +98,8 @@ A hint cell can also be an ordinary cell of the grid, for a strange little kille
 
 4. Pick **Killer** and select three cells on a diagonal that doesn't start at the edge of the grid, in order away from
    the edge (r2c4, r3c5, r4c6, say). Press **Enter**.
-5. A little killer's numbers may repeat, so untick **Numbers can't repeat in its cells**.
+5. A little killer's numbers may repeat, so untick **Numbers can't repeat in its cells** (or press **R**): its label
+   says **Killer: R**.
 6. Change its **Display** to `line.littleKiller` (the second one in the list): a box with a question mark marks where
    its sum goes, in the cell before its line.
 7. Click **Use r1c3 (before it)** under **Hint cell**: the sum is now that cell's number.
@@ -113,8 +118,8 @@ how to make room).
    without cells is added below the grid, and the warnings go.
 4. A box with a question mark now stands below every column: a *placeholder* for a hint that isn't known yet. It becomes
    a number once a task is built. (**Hint placeholders** under the board hides them.)
-5. With **Editing: Builder**, **Build** and **Keep**: every skyscraper clue is in the task, since placed clues are
-   forced.
+5. With **Editing: Builder**, click **Build** and **Keep**: every skyscraper clue is in the task, since placed clues
+   are forced.
 6. Back in **Editing: Builder** and **Clues** mode, select a few of the skyscraper clues and untick **Forced** for each
    (or select the group and untick **Forced (every clue)**). Build again, a few times: the builder now keeps only those
    it needs.
@@ -123,8 +128,8 @@ how to make room).
 
 Next, a 4×4 sudoku with the numbers 2 to 5, sharing two cells with the 6×6.
 
-1. In **Board** mode with the **Cells** tool, use **Grid size** to add three rows at the top and two columns on the
-   right.
+1. With **Editing: Rules**, in **Board** mode with the **Cells** tool, use **Grid size** to add three rows at the top
+   and two columns on the right.
 2. Select the 4×4 square in the top right corner (its bottom row's two left cells are the top right corner of the 6×6)
    and press **Enter**: its places become cells. A new cell holds no number yet (☒).
 3. Pick the **Numbers** tool, select the 16 cells of the square, press **Delete** (no numbers), then Shift + click
@@ -156,7 +161,9 @@ The builder's task can be changed, or replaced by your own, which the editor che
 4. Type givens into a few cells. Shift + digit gives a cell several numbers: one of them is right, like a pencil mark.
 5. In **Clues** mode, the clue list has a box before every clue: tick or untick any clue to put it into the task or
    take it out. A selected clue's **Hint** can be typed too (one value), also while the clue is out of the task.
-6. When **Check** finds one solution, **Solve task** keeps it with the task (for the solution pages and pictures).
+6. Add givens until **Check** finds a single solution, then click **Solve task** (at the right of the solve bar): it
+   keeps that solution with the task, for the solution pages and pictures. (Check only counts the solutions; it keeps
+   none.)
 7. With the solution kept, give a hidden cell its number from the solution (**show the solution with the task's clues**
    tells it): the solution stays, since the task only got stricter. A wrong number, or taking a given away, removes it.
 
@@ -168,7 +175,8 @@ longer hold go, and a new clue joins the task).
 1. Switch to **Editing: Rules** and change the puzzle: place another killer cage, say. The solution goes; the givens
    stay.
 2. Back in **Editing: Task**, the new cage is in the task, with a placeholder for its sum and a warning in its
-   properties (Clues mode): type its sum, **Check** again, and **Solve task**.
+   properties (Clues mode). Either take it out of the task (untick its box), or click **Solve task**: if the task still
+   has a single solution, its sum is filled in from it.
 
 ## 10. Saving and pictures
 

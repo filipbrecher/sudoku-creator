@@ -25,7 +25,7 @@ A solution fits the rules and the task: the task, solved, gives it. So:
   hint typed for a clue that isn't in the task. Taking a given away, adding a number to a cell's givens, leaving a clue
   out, or a hint the solution doesn't have (or none) removes it. (A clue without a hint, or with a hint cell, put back
   in the task keeps the solution only if the solution was built with it, or found for a task that had it.)
-- **What guides the builder** (the Solution and Builder tools, Forced, Guides the builder, possible hints, remove
+- **What guides the builder** (the Solution and Task tools, Forced, Guides the builder, possible hints, remove
   priorities, build settings) removes nothing.
 
 The solution goes without asking: the status bar says so, Undo brings it back, and **Solve task** finds it again. Only a
@@ -46,7 +46,7 @@ builder. It doesn't use the givens or the hints of the task. (See
 2. It works out every clue's hint from that solution.
 3. It starts the task as the full solution with all the clues, and removes given numbers and clues one at a time,
    putting each back if the task can't be solved without it at the puzzle's levels. It never removes a forced clue (see
-   [When to force a clue](clues.md#when-to-force-a-clue)), and follows the Builder tool's settings (a cell's number
+   [When to force a clue](clues.md#when-to-force-a-clue)), and follows the Task tool's settings (a cell's number
    given or hidden, the remove priorities).
 
 So the task it makes can always be solved without guessing, with the strategies of the puzzle's levels.
@@ -85,6 +85,7 @@ or hints entered) there is nothing to check, and Check is off.
 - With one, the choice next to the result can show the solution on the board.
 - With several, **if several, show** says how many of them Check brings back; the choice next to the result shows one of
   them at a time, or the cells where they differ.
+- The numbers it shows are purple, in every cell without a given or with several (there, over the givens).
 - Clues whose hint isn't known yet (no hint typed) can't be checked with, so Check leaves them out; the result says how
   many.
 
@@ -100,13 +101,14 @@ What Check uses, exactly:
   about the result, only the speed.
 
 What it doesn't use: what guides the builder (**Forced**, **Guides the builder** and possible hints, the Solution tool's
-numbers, the Builder tool's must-be-given and remove settings), the clues' **levels** and the puzzle's levels (Check
+numbers, the Task tool's must-be-given and remove settings), the clues' **levels** and the puzzle's levels (Check
 guesses as much as it needs to), the puzzle's solution (Check doesn't compare with it), and the drawings and number
 displays.
 
 ### Candidates
 
-**Candidates** shows the numbers each cell can still be, in purple. The choice next to it says how they are found:
+**Candidates** shows the numbers each cell can still be, in purple (in a cell with several givens, over them). The
+choice next to it says how they are found:
 
 - **the puzzle's levels**, or one axis set to another level (see [Levels](#levels)): the task is solved without
   guessing, with those strategies: what a solver who knows them can work out. A number they leave may still be in no
