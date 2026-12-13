@@ -6,8 +6,8 @@ import { VariantName, Variants } from "../variants/index.js";
 
 // Adds a variant to a puzzle file (the editor's "Sets of clues"): its clues (and drawings) go on an area of the grid,
 // as the generators add them, and come back as ordinary clues of the file. Only the definition is used: the variant
-// may build a solution of its own while it picks its clues, but its hints and that solution are left out, so a
-// hand-made task stays as it is (building works the hints out).
+// may build a solution of its own while it picks its clues, but its hints and that solution are left out, so the
+// task stays as it is (building works the hints out).
 
 export type VariantOptions = {
     tries?: number, // how many times to try until the variant adds a clue (default 1)

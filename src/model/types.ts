@@ -32,8 +32,8 @@ export type ClueOptions = {
     solve: ClueSolve;
     levels?: Levels | null; // strategy levels of this clue (see engine/levels.ts); the sudoku's levels win
     display?: ClueDisplay | null; // default: Display.none
-    isDefault: boolean; // if the solution depends on it, then it needs to be applied to the State for creating solution
-    isForced: boolean; // task must include this clue
+    isDefault: boolean; // guides the builder: the solution is built with it (always for a clue without a hint or with a hintPos)
+    isForced: boolean; // a built task must include this clue (independent of isDefault)
     hasHint?: boolean; // default: false
     hintPos?: number | null; // whether we save hintValues in Hint or on the board
     defaultHintValues?: HintValues; // this MUST BE SET if isDefault === true && hasHint && hintPos === null

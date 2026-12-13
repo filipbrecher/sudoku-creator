@@ -47,7 +47,7 @@ export class Clue {
             this.displayFunction = display;
         }
 
-        this.isDefault = isDefault;
+        this.isDefault = isDefault || hintPos !== null; // (a clue whose hint is a cell's number always guides the builder)
         this.isForced = isForced;
         if (removePriority === null) {
             removePriority = 2;

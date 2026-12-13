@@ -42,11 +42,11 @@ export class Builder {
             state.updateBoard(sudoku.board.fullBinaries);
             state.updateBoard(sudoku.board.defaults.solution);
 
-            // set clues: the default ones, and those whose hint is a cell's number (the solution holds that number, so it
-            // must already be the clue's hint; the task can still leave the clue out)
+            // set clues: the default ones, which guide the builder (with their default hint values; a clue whose hint is
+            // a cell's number is always default); the task can still leave them out unless they are forced
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let clue = sudoku.clues[i];
-                if (clue.isDefault || clue.hintIsSavedInBoard) {
+                if (clue.isDefault) {
                     state.cluesArePresent[i] = true;
                     if (clue.hasHint) {
                         state.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
@@ -89,22 +89,23 @@ export class Builder {
             sudoku.task = sudoku.solution.deepcopy();
 
             // SET CLUES - must be before setBoard because it solves the sudoku for hints
-            // add all non-default clues
+            // the solution has the clues it obeys (the default ones it was built with, or the present ones of the task it
+            // was found for); add every other clue whose hint isn't a cell's number: its hint is worked out from the
+            // solution (a clue without a hint or with a hintPos that the solution doesn't have isn't added: the solution
+            // might not obey it)
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let clue = sudoku.clues[i];
-                if ( !clue.isDefault) {
+                if ( !sudoku.task.cluesArePresent[i] && clue.hasHint && !clue.hintIsSavedInBoard) {
                     sudoku.task.cluesArePresent[i] = true;
-                    if (clue.hasHint) {
-                        sudoku.task.hints[i] = new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues);
-                    }
+                    sudoku.task.hints[i] = new Hint(false, null);
                 }
             }
-            // solve ALL clues (and calculate their hintValues) - non-default ones could have multiple default hintValues
+            // solve ALL clues (and calculate their hintValues)
             Solver.solveOnce(sudoku.task, {normal: "singles"});
             // leave out clues that have no hint for this solution (e.g. firstSeenEven in a row without an even digit)
             for (let i = 0; i < sudoku.clues.length; i++) {
                 let hint = sudoku.task.hints[i];
-                if ( !sudoku.clues[i].isDefault && hint !== null && !hint.isSavedInBoard && hint.getHintValues(sudoku.task.board, null)?.length === 0) {
+                if (hint !== null && !hint.isSavedInBoard && hint.getHintValues(sudoku.task.board, null)?.length === 0) {
                     sudoku.task.cluesArePresent[i] = false;
                     sudoku.task.hints[i] = null;
                 }

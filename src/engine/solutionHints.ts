@@ -17,7 +17,7 @@ export function solutionHints(file: PuzzleFile): HintValues[] {
     const state = sudoku.solution.deepcopy();
     sudoku.clues.forEach((clue, i) => {
         state.cluesArePresent[i] = true;
-        state.hints[i] = clue.hasHint ? new Hint(clue.hintIsSavedInBoard, clue.defaultHintValues) : null;
+        state.hints[i] = clue.hasHint ? new Hint(clue.hintIsSavedInBoard, null) : null; // (the default hint values only guide the builder)
     });
     Solver.solveOnce(state, {normal: "singles"});
     return sudoku.clues.map((clue, i) => {

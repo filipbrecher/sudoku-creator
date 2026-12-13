@@ -280,7 +280,7 @@ export class PuzzleFiles {
     // the sudoku of a puzzle file with what the file doesn't have yet:
     //   only a definition: a solution and a task are built
     //   a definition and a solution: a task is built from the solution (also when newTask is set and there is a task)
-    //   a definition and a task without a solution (a hand-made task): the solution is found, and the task must have
+    //   a definition and a task without a solution: the solution is found, and the task must have
     //     exactly one solution
     //   a definition, a solution and a task: nothing is built
     //   solutionOnly: only a solution is built, from the definition (any solution or task of the file is left out)
@@ -308,16 +308,24 @@ export class PuzzleFiles {
         return sudoku;
     }
 
-    // finds the solution of a hand-made task
+    // finds the solution of a task (one without a solution)
     private static solveTask(sudoku: Sudoku): void {
         const solutions = Solver.findSolutions(sudoku.task, 2);
         if (solutions.length !== 1) {
             throw new SudokuError("InvalidArgument", "PuzzleFiles.build", solutions.length === 0
                 ? "The task has no solution." : "The task has more than one solution.");
         }
-        const solution = Builder.solution.getEmptyState(sudoku);
+        // the solution has the clues it obeys: the default ones the task has (as a built solution has the default ones
+        // it was built with; the default hint values only guide the builder, so the task's hints are used)
+        const solution = sudoku.task.deepcopy();
         solution.board = ArrayUtils.deepcopy(solutions[0].board);
-        Solver.solve(solution, {normal: "doubles"}); // the hints of the default clues
+        sudoku.clues.forEach((clue, i) => {
+            if ( !clue.isDefault) {
+                solution.cluesArePresent[i] = false;
+                solution.hints[i] = null;
+            }
+        });
+        Solver.solve(solution, {normal: "doubles"}); // the hints of its clues
         sudoku.solution = solution;
         sudoku.hasSolution = true;
         sudoku.solutionWithTaskClues = sudoku.task.deepcopy();
