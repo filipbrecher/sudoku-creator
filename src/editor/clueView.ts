@@ -17,8 +17,9 @@ export interface ClueHost {
     edit(apply: (file: PuzzleFile) => string | null | void, scope: EditScope, key?: string): boolean;
     setStatus(text: string, error?: boolean): void;
     refresh(): void; // the overlay and the info panels
-    // the hint of every clue for the file's solution (by the engine; see engine/solutionHints.ts)
-    solutionHints(file: PuzzleFile): Promise<HintValues[]>;
+    // the hint of every clue for the puzzle's solution, if the engine has worked them out yet (see
+    // engine/solutionHints.ts); null: no solution, or not known yet
+    knownSolutionHints(): HintValues[] | null;
     // the file with a variant's clues added on an area (by the engine), or what went wrong
     addVariant(file: PuzzleFile, variant: string, area: number[], options: VariantOptions): Promise<{file: PuzzleFile, added: number, problem: string | null}>;
 }
@@ -32,11 +33,11 @@ export interface ClueView {
     readonly file: PuzzleFile;
     readonly catalog: Catalog; // (set before anything is drawn)
     readonly item: Item | null; // the selected clue, group or display
-    readonly side: Editing; // what is edited: the rules or the task
+    readonly side: Editing; // what is edited: the rules, what guides the builder, or the task
     readonly editing: (Item & {before: number[]}) | null; // changing the cells (or area) of an item
-    readonly open: Set<string>; // the open parts of the list (and "advanced")
+    readonly open: Set<string>; // the open parts of the list
     toggleItem(item: Item): void;
-    toggleInTask(index: number, on: boolean): Promise<void>;
+    toggleInTask(index: number, on: boolean): void;
     startCells(item: Item, cells: number[]): void;
     applyCells(): void;
     cancelCells(): void;

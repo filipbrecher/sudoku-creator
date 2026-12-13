@@ -5,7 +5,8 @@ import { label } from "./clueView.js";
 import { $, bang } from "./panelParts.js";
 
 // The list of Clues mode: the groups, the clues by type, the drawings and the number displays (with a warning mark on
-// those that have a warning); editing the task, a box on each clue says whether the task has it.
+// those that have a warning). Editing the rules, a clue shows its cells; editing what guides the builder, whether it is
+// forced and its possible hints; editing the task, its hint, and a box on it says whether the task has it.
 
 export class ClueList {
     constructor(private readonly view: ClueView) {}
@@ -17,6 +18,7 @@ export class ClueList {
         const definition = this.view.file.definition;
         const catalog = this.view.catalog;
         const task = this.view.side === "task";
+        const rules = this.view.side === "rules";
         const row = (item: Item, label: string, detail: string, bad: boolean = false) => {
             const button = document.createElement("button");
             button.type = "button";
@@ -54,12 +56,22 @@ export class ClueList {
             list.append(details);
             return details;
         };
-        const bad = definition.clues.map((_, index) => !task && clueProblems(catalog, this.view.file, index).length > 0);
+        // (the warnings of a side: of the rules, or (the task) a clue in it without a hint)
+        const file = this.view.file;
+        const bad = definition.clues.map((clue, index) => rules ? clueProblems(catalog, file, index).length > 0
+            : task && clue.hasHint && inTask(file, index) && clueHint(file, index) === null);
         const clueRow = (index: number) => {
             const clue = definition.clues[index];
             const type = typeOf(catalog, clue.solve);
-            const hint = type === null ? "" : hintText(type.hint, clueHint(this.view.file, index));
-            return row({kind: "clue", index}, this.view.cellsText(clue.region), hint === "" ? "" : `hint ${hint}`, bad[index]);
+            let detail = "";
+            if (task) {
+                const hint = type === null ? "" : hintText(type.hint, clueHint(file, index));
+                detail = hint === "" ? "" : `hint ${hint}`;
+            } else if ( !rules) {
+                const hints = type === null || clue.defaultHints === null ? "" : `, hints ${hintText(type.hint, clue.defaultHints)}`;
+                detail = (clue.forced ? "forced" : "not forced") + hints;
+            }
+            return row({kind: "clue", index}, this.view.cellsText(clue.region), detail, bad[index]);
         };
 
         // groups
@@ -89,13 +101,13 @@ export class ClueList {
             byType.get(name)!.forEach(index => details.append(clueRow(index)));
         }
         // custom displays (rules only)
-        if ( !task && definition.displays.length > 0) {
+        if (rules && definition.displays.length > 0) {
             const badDrawings = definition.displays.map((_, index) => displayProblems(catalog, this.view.file, index).length > 0);
             const details = part("displays", "Drawings only", definition.displays.length, badDrawings.some(bad => bad));
             definition.displays.forEach((display, index) => details.append(row({kind: "display", index}, display.display, this.view.cellsText(display.region), badDrawings[index])));
         }
         // number displays (rules only)
-        if ( !task && definition.numberDisplays.length > 0) {
+        if (rules && definition.numberDisplays.length > 0) {
             const badNumbers = definition.numberDisplays.map((_, index) => numberOverlaps(this.view.file, index).length > 0);
             const details = part("numberDisplays", "Number displays", definition.numberDisplays.length, badNumbers.some(bad => bad));
             definition.numberDisplays.forEach((display, index) => details.append(row({kind: "number", index}, display.display, this.view.cellsText(display.region), badNumbers[index])));
@@ -108,19 +120,15 @@ export class ClueList {
 
     // the box of a clue's row (editing the task): is it in the task? Clicking it changes that
     private inTaskBox(index: number): HTMLElement {
-        const clue = this.view.file.definition.clues[index];
         const on = inTask(this.view.file, index);
-        const locked = clue.default || clue.forced;
         const box = document.createElement("span");
-        box.className = "row-check" + (on ? " on" : "") + (locked ? " locked" : "");
+        box.className = "row-check" + (on ? " on" : "");
         box.setAttribute("role", "checkbox");
         box.setAttribute("aria-checked", String(on));
-        box.title = clue.default ? "Part of the rules: always in the task" : clue.forced ? "Forced: always in the task" : on ? "In the task (click: leave it out)" : "Not in the task (click: put it in)";
+        box.title = on ? "In the task (click: leave it out)" : "Not in the task (click: put it in)";
         box.onclick = event => {
             event.stopPropagation();
-            if ( !locked) {
-                void this.view.toggleInTask(index, !on);
-            }
+            this.view.toggleInTask(index, !on);
         };
         return box;
     }

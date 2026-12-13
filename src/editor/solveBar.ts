@@ -6,14 +6,16 @@ import { EngineClient, EngineError } from "./engineClient.js";
 import { Editing, copyFile, emptyTask, maxNumber, taskIsEmpty } from "./puzzle.js";
 import { option } from "./panelParts.js";
 
-// The solve bar of the editor: checking the hand-made task, the candidates, and building.
+// The solve bar of the editor: editing the task, checking it, its candidates, a new task, solving and removing;
+// editing what guides the builder, building; editing the rules, nothing.
 //
 // Every job runs in the engine's slow worker, one at a time, and can be cancelled. A result belongs to the version of
 // the puzzle it was made for: after a change it's gone (Auto runs it again). Clues whose hint isn't known yet are left
 // out of checking and of the candidates.
 //
 // Building uses the definition only (and the solution for a new task); the built puzzle is a preview until it's kept
-// (its solution and task go into the file, the clues stay as they are) or discarded.
+// (its solution and task go into the file, the clues stay as they are; a task it replaces is asked about first) or
+// discarded.
 
 export interface SolveHost {
     readonly file: PuzzleFile;
@@ -125,8 +127,8 @@ export class SolveBar {
         return this.preview !== null;
     }
 
-    // editing the rules: Check counts the solutions of the rules alone, and building is offered; editing the task:
-    // Check and Candidates work on the task, and New task and removing are offered
+    // editing the task: Check and Candidates work on the task, and New task, Solve task and removing are offered;
+    // editing what guides the builder: building; editing the rules: nothing
     public setEditing(editing: Editing): void {
         if (editing !== this.editing) {
             this.editing = editing;
@@ -183,8 +185,8 @@ export class SolveBar {
     public marks(): OverlayMark[] {
         const file = this.host.file;
         const marks: OverlayMark[] = [];
-        if (this.preview !== null || this.editing === "rules" || this.shownState(file) !== "task") {
-            return marks; // (editing the rules, the board shows the rules alone)
+        if (this.preview !== null || this.editing !== "task" || this.shownState(file) !== "task") {
+            return marks; // (editing the rules or what guides the builder, the board shows the rules alone)
         }
         const numbers = file.task?.numbers ?? [];
         const empty = (cell: number) => file.definition.cells[cell] !== null && (numbers[cell] ?? null) === null;
@@ -380,7 +382,7 @@ export class SolveBar {
             return;
         }
         const version = this.host.version;
-        // the definition only (and the solution for a new task): givens and hints are a hand-made task
+        // the definition only (and the solution for a new task): the task's givens and hints aren't used
         const file: PuzzleFile = {format: current.format, version: current.version, name: current.name, definition: current.definition};
         if (current.recipe) {
             file.recipe = current.recipe;
@@ -419,9 +421,9 @@ export class SolveBar {
             this.host.setStatus("The built puzzle doesn't fit the clues any more.", true);
             return;
         }
-        // a solution built from the definition takes the place of any task (a built one too)
-        if (file.task !== undefined && !taskIsEmpty(file.task) && preview.kind !== "task"
-            && !confirm(`Keeping the ${solutionOnly ? "solution removes" : "build replaces"} the puzzle's task (its givens and hints${file.solution === undefined ? ", entered by hand" : ""}). Go on?`)) {
+        // a built solution or task takes the place of the puzzle's task (a task fits only its own solution)
+        if (file.task !== undefined && !taskIsEmpty(file.task)
+            && !confirm(`Keeping the ${solutionOnly ? "solution removes" : "build replaces"} the puzzle's task (its givens and hints). Go on?`)) {
             return;
         }
         this.preview = null;
@@ -431,7 +433,7 @@ export class SolveBar {
             file.solution = built.solution;
             file.task = built.task;
         }, null);
-        this.host.setStatus(solutionOnly ? "Kept the new solution: New task builds a task for it." : "Kept the built solution and task.");
+        this.host.setStatus(solutionOnly ? "Kept the new solution: New task (Editing: Task) builds a task for it." : "Kept the built solution and task.");
         if ( !solutionOnly) {
             this.host.kept(); // (the editor goes on with the task)
         }
@@ -440,9 +442,8 @@ export class SolveBar {
         this.host.redraw();
     }
 
-    // removes the task, or the solution with its task (a hand-made task only after asking: its givens and hints go)
-    // a hand-made task's solution (it must have exactly one), kept with the task: the task's unknown hints come from it
-    // (a clue with no hint for it leaves the task)
+    // the task's solution (it must have exactly one), kept with the task: the task's unknown hints come from it (a clue
+    // with no hint for it leaves the task)
     private solveTask(): void {
         const version = this.host.version;
         const current = this.host.file;
@@ -465,7 +466,7 @@ export class SolveBar {
                 file.solution = solution;
                 const task = file.task!;
                 file.definition.clues.forEach((clue, i) => {
-                    if (task.clues[i] && clue.hasHint && !clue.default && clue.hintPos === null && task.hints[i] === null) {
+                    if (task.clues[i] && clue.hasHint && clue.hintPos === null && task.hints[i] === null) {
                         const hint = hints[i];
                         if (hint !== null && hint.length === 0) {
                             task.clues[i] = false;
@@ -477,18 +478,17 @@ export class SolveBar {
                     }
                 });
             }, null);
-            this.host.setStatus("Solved: the task has one solution, kept with it (the task now only reveals or hides its numbers)."
+            this.host.setStatus("Solved: the task has one solution, kept with it."
                 + (filled > 0 ? ` ${filled} unknown ${filled === 1 ? "hint was" : "hints were"} filled in from it.` : "")
                 + (left > 0 ? ` ${left} ${left === 1 ? "clue has" : "clues have"} no hint for it and left the task.` : ""));
         }});
     }
 
-    // removes the task (the solution stays), or the solution (the task stays, as a hand-made task); a hand-made task
-    // only after asking: its givens and hints go
+    // removes the task (the solution stays; asked first: its givens and hints go), or the solution (the task stays)
     private remove(solution: boolean): void {
         const file = this.host.file;
-        if ( !solution && file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task)
-            && !confirm("This removes the hand-made task: its givens and hints. Go on?")) {
+        if ( !solution && file.task !== undefined && !taskIsEmpty(file.task)
+            && !confirm("This removes the task: its givens and hints. Go on?")) {
             return;
         }
         const hadTask = file.task !== undefined;
@@ -499,8 +499,8 @@ export class SolveBar {
                 file.task = undefined;
             }
         }, null);
-        this.host.setStatus(solution ? (hadTask ? "Removed the solution: the task stays, as a hand-made task." : "Removed the solution.")
-            : file.solution !== undefined ? "Removed the task: New task builds another for the solution." : "Removed the hand-made task.");
+        this.host.setStatus(solution ? (hadTask ? "Removed the solution: the task stays (Solve task finds it again)." : "Removed the solution.")
+            : file.solution !== undefined ? "Removed the task: New task builds another for the solution." : "Removed the task.");
         this.render();
         this.host.redraw();
     }
@@ -566,20 +566,22 @@ export class SolveBar {
         }
         $("buildIdle").hidden = previewing;
         $("buildPreview").hidden = !previewing;
-        const rules = this.editing === "rules";
-        $("build").hidden = !rules;
-        $("newSolution").hidden = !rules;
-        $("buildSettings").hidden = !rules;
-        $("checkGroup").hidden = rules;
-        $("candidatesGroup").hidden = rules;
+        const builder = this.editing === "builder";
+        const task = this.editing === "task";
+        $("build").hidden = !builder;
+        $("newSolution").hidden = !builder;
+        $("buildSettings").hidden = !builder;
+        $("checkGroup").hidden = !task;
+        $("candidatesGroup").hidden = !task;
+        $("buildGroup").hidden = !builder && !task && !previewing;
         $<HTMLButtonElement>("runCheck").disabled = !hasTask(file);
-        $("newTask").hidden = rules || file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task);
-        $("solveTask").hidden = rules || file.solution !== undefined || file.task === undefined || taskIsEmpty(file.task);
+        $("newTask").hidden = !task || file.solution === undefined && file.task !== undefined && !taskIsEmpty(file.task);
+        $("solveTask").hidden = !task || file.solution !== undefined || file.task === undefined || taskIsEmpty(file.task);
         $<HTMLButtonElement>("newTask").disabled = file.solution === undefined;
-        $("removeTask").hidden = rules || file.task === undefined || taskIsEmpty(file.task) && file.solution === undefined;
-        $("removeSolution").hidden = rules || file.solution === undefined;
+        $("removeTask").hidden = !task || file.task === undefined || taskIsEmpty(file.task) && file.solution === undefined;
+        $("removeSolution").hidden = !task || file.solution === undefined;
         const shown = $<HTMLSelectElement>("shown");
-        shown.hidden = (rules && !previewing) || this.shownFile(file).solution === undefined || this.preview?.kind === "solution";
+        shown.hidden = ( !task && !previewing) || this.shownFile(file).solution === undefined || this.preview?.kind === "solution";
         shown.value = this.shownState(file);
 
         // the job
@@ -740,7 +742,7 @@ export class SolveBar {
 
 // the file to check or solve: with a task (an empty one if there is none), and the clues whose hint isn't known left
 // out of it (they can't be solved with)
-// whether the puzzle has a task to check: a built one, or a hand-made one with givens or hints
+// whether the puzzle has a task to check: one with a solution, or with givens or hints
 function hasTask(file: PuzzleFile): boolean {
     return file.task !== undefined && (file.solution !== undefined || !taskIsEmpty(file.task));
 }
@@ -751,7 +753,7 @@ export function solvable(source: PuzzleFile): {file: PuzzleFile, leftOut: number
     const task = file.task;
     let leftOut = 0;
     file.definition.clues.forEach((clue, i) => {
-        if ( !clue.hasHint || clue.default || !task.clues[i]) {
+        if ( !clue.hasHint || !task.clues[i]) {
             return;
         }
         // (a hint in a hint cell is that cell's number, solved like the others: known or not, the clue counts)

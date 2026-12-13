@@ -30,8 +30,9 @@
   <button role="tab" data-mode="clues" aria-selected="false">Clues</button>
   <span id="editingSwitch" class="seg" role="group" aria-label="What Board and Clues mode edit">
     <span class="seg-label">Editing</span>
-    <button type="button" data-editing="rules" aria-pressed="true" title="The puzzle's rules: cells, numbers, clues, drawings, build settings. Build makes a solution and a task from them.">Rules</button>
-    <button type="button" data-editing="task" aria-pressed="false" title="The task: its givens, which clues it has and their hints. Check and Candidates work on it.">Task</button>
+    <button type="button" data-editing="rules" aria-pressed="true" title="The puzzle's rules: cells, the numbers they can hold, clues (their cells, drawings, hint cells), drawings.">Rules</button>
+    <button type="button" data-editing="builder" aria-pressed="false" title="What guides the builder: the Solution and Builder tools, which clues the solution is built with (and their possible hints), forced clues, build settings. Build makes a solution and a task.">Builder</button>
+    <button type="button" data-editing="task" aria-pressed="false" title="The task: its givens, which clues it has and their hints. Check, Candidates and Solve task work on it.">Task</button>
   </span>
   <span class="sep" aria-hidden="true"></span>
   <button role="tab" data-mode="generate" aria-selected="false">Generate</button>
@@ -54,14 +55,14 @@
     <select id="candidateLevels" aria-label="Levels for the candidates"></select>
     <span id="candidatesText" class="mute"></span>
   </div>
-  <div class="grp">
+  <div id="buildGroup" class="grp">
     <span id="buildIdle" class="inl">
       <button id="build" title="Build a solution and a task from the definition">Build</button>
       <button id="newSolution" title="Build a solution alone (another one, if there is one), without a task: New task (Editing: Task) builds one for it">Build only solution</button>
       <button id="newTask" class="ghost" title="Build another task for the solution">New task</button>
-      <button id="solveTask" class="ghost" title="Find the solution of the hand-made task (it must have exactly one) and keep it with the task" hidden>Solve task</button>
+      <button id="solveTask" class="ghost" title="Find the solution of the task (it must have exactly one) and keep it with the task" hidden>Solve task</button>
       <button id="removeTask" class="ghost" title="Remove the task (its givens and hints); the solution stays, and New task builds another" hidden>Remove task</button>
-      <button id="removeSolution" class="ghost" title="Remove the solution: the task stays, as a hand-made task (without a task, the puzzle is its definition again)" hidden>Remove solution</button>
+      <button id="removeSolution" class="ghost" title="Remove the solution: the task stays (without a task, the puzzle is its definition again)" hidden>Remove solution</button>
       <button id="buildSettings" class="ghost">Build settings</button>
     </span>
     <span id="buildPreview" class="inl" hidden>
@@ -118,7 +119,11 @@
     </section>
     <section id="clueTaskTools" hidden>
       <h2>Task <button class="ask" data-help="user/clues.md#editing-the-task" title="Help on editing the task">?</button></h2>
-      <p class="help">Tick which clues the task has, and give the hints of the clues that aren't part of the rules. Clues that are part of the rules, or forced, are always in it. Placing, changing and removing clues is done in <strong>Rules</strong>.</p>
+      <p class="help">Tick which clues the task has, and give them their hints (one value each). Placing, changing and removing clues is done in <strong>Rules</strong>.</p>
+    </section>
+    <section id="clueBuilderTools" hidden>
+      <h2>Builder <button class="ask" data-help="user/clues.md#what-guides-the-builder" title="Help on what guides the builder">?</button></h2>
+      <p class="help">Select a clue: <strong>Forced</strong> (a built task keeps it), <strong>Guides the builder</strong> with its possible hints (the solution is built with it), and its remove priority. Placing, changing and removing clues is done in <strong>Rules</strong>, their hints in <strong>Task</strong>.</p>
     </section>
     <section id="clueTools" hidden>
       <h2>Place <button class="ask" data-help="user/clues.md" title="Help on Clues mode">?</button></h2>

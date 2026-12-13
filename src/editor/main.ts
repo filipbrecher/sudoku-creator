@@ -4,7 +4,6 @@ import { Board, OverlayMark } from "./board.js";
 import { ClueMode } from "./clueMode.js";
 import { GenerateMode } from "./generateMode.js";
 import { PagesMode } from "./pagesMode.js";
-import { dropBuilt } from "./clues.js";
 import { EngineClient, EngineError } from "./engineClient.js";
 import { Help, generatorTarget } from "./help.js";
 import { History } from "./history.js";
@@ -12,8 +11,10 @@ import { ImageExport } from "./imageExport.js";
 import { SolveBar } from "./solveBar.js";
 import { BoardView, resizablePanels } from "./view.js";
 import { whiteCellsOnly } from "./whiteCells.js";
-import { EditScope, Editing, MAX_NUMBER, Side, cellNumbers, compactNumbers, emptyFile, fileToDraw, fileToSave, isCell,
-    maxNumber, rulesTask } from "./puzzle.js";
+import { EditScope, Editing, MAX_NUMBER, Side, cellNumbers, compactNumbers, copyFile, emptyFile, fileToDraw, fileToSave, fitGivens,
+    isCell, maxNumber, rulesTask } from "./puzzle.js";
+import { keepsSolution } from "./solutionKeep.js";
+import type { HintValues } from "../model/types.js";
 import { BoardEdits, Tool } from "./boardEdits.js";
 
 // The editor page (editor.html): Board mode edits the grid (cells, numbers, givens, solution numbers, builder
@@ -21,11 +22,15 @@ import { BoardEdits, Tool } from "./boardEdits.js";
 // generateMode.ts), Pages mode lays puzzles out on pages for a PDF (see pagesMode.ts). The puzzle is a puzzle file,
 // changed through History; the engine runs in workers (EngineClient) and draws the board.
 //
-// A built solution (and the task built from it) fits the rules it was built for: changing the rules removes both,
-// changing the task by hand removes the solution (after asking, see edit).
+// Board and Clues mode edit one of three sides (Editing): the rules, what guides the builder, or the task. A solution
+// fits the rules and the task: changing the rules removes it (the task stays, fitted to the new rules), changing the
+// task removes it unless the task only got stricter and still fits it (see solutionKeep.ts); what guides the builder
+// never touches it. It goes without asking (Undo brings it back, the status bar says so); only a task that would be
+// lost (by building) is asked about.
 
 type Mode = "board" | "clues" | "generate" | "pages";
-const TASK_TOOLS: Tool[] = ["givens"]; // the tools for editing the task; the others edit the rules
+const SIDE_TOOLS: Record<Editing, Tool[]> = {rules: ["cells", "numbers"], builder: ["solution", "builder"], task: ["givens"]};
+const TOOLS_HELP: Record<Editing, string> = {rules: "user/board.md#the-tools", builder: "user/board.md#guides-for-the-builder", task: "user/board.md#the-givens-tool"};
 const MODE_HELP: Record<Mode, string> = {board: "user/board.md", clues: "user/clues.md", generate: "user/generate.md", pages: "user/pages.md"};
 
 const TEMPLATES = [
@@ -40,8 +45,8 @@ const DRAFT_KEY = "sudokuEditorDraft";
 const TOOL_HELP: Record<Tool, string> = {
     cells: "Select places (also where there is no cell yet): Delete removes their cells, Enter adds cells. A removed cell is also taken out of its clues.",
     numbers: "The numbers a cell can hold. A digit makes it the cell's only number (the same digit again: no number), Shift + digit adds or removes one, Delete leaves no number (as in an added cell).",
-    givens: "The numbers a hand-made task shows. A digit sets the given (the same digit again: clears it), Shift + digit adds or removes one more (the cell is one of them), Delete clears.",
-    solution: "Numbers the solution must use in a cell. A digit sets one (the same digit again: clears it), Shift + digit adds or removes one (the cell is one of them), Delete clears.",
+    givens: "The numbers the task shows. A digit sets the given (the same digit again: clears it), Shift + digit adds or removes one more (the cell is one of them), Delete clears.",
+    solution: "Numbers a built solution must use in a cell (only building follows them). A digit sets one (the same digit again: clears it), Shift + digit adds or removes one (the cell is one of them), Delete clears.",
     builder: "For building: G: the task must show the cell's number, H: it must hide it, Delete: building decides. Remove priority: lower is tried first, -1 last.",
 };
 
@@ -84,7 +89,11 @@ class Editor {
     private plainNumbers = false; // the board is drawn without the number displays (Plain numbers)
     private hintPlaceholders = true; // a clue whose hint isn't known shows a placeholder where it goes (Hint placeholders)
     private editing: Editing = "rules"; // what Board and Clues mode edit
-    private rulesTool: Tool = "numbers"; // the tool to go back to when editing the rules again
+    private sideTool: Record<Editing, Tool> = {rules: "numbers", builder: "solution", task: "givens"}; // the tool to go back to on a side
+    // the hint of every clue for the solution (worked out by the engine, for keeping the solution when the task changes):
+    // for the solution and clues of key; asked: the key being worked out
+    private solutionHints: {key: string, hints: HintValues[] | null} = {key: "", hints: null};
+    private removalNote: string | null = null; // the solution was removed by the change just made (see setStatus)
     private readonly boardEdits: BoardEdits;
     private drawCount = 0;
     private drawTimer = 0;
@@ -134,7 +143,7 @@ class Editor {
                 this.updateOverlay();
                 this.updateInfo();
             },
-            solutionHints: async file => (await engine.ask({type: "solutionHints", file})).hints,
+            knownSolutionHints: () => this.knownSolutionHints(this.file),
             addVariant: async (file, variant, area, options) => {
                 const result = await engine.ask({type: "addVariant", file, variant, area, options}); // (the worker gets a copy)
                 return {file: result.file, added: result.added, problem: result.problem};
@@ -200,22 +209,60 @@ class Editor {
         return this.mode === "board" && this.tool === "cells";
     }
 
-    // changes the file (see ClueHost.edit); returns whether it changed
+    // changes the file (see ClueHost.edit); returns whether it changed. A change of the rules removes the solution and
+    // fits the task's givens to the cells; a change of the task removes the solution unless it keeps it (see
+    // solutionKeep.ts); the status bar says when it went.
     private edit(apply: (file: PuzzleFile) => string | null | void, scope: EditScope, key: string | null = null): boolean {
-        if (scope !== null && this.file.solution !== undefined) {
-            const text = scope === "rules"
-                ? "The puzzle has a built solution. Changing the rules removes the solution and the task built from it."
-                : "The puzzle has a built solution. Changing the task by hand removes the solution (the task stays).";
-            if ( !confirm(`${text} Go on?`)) {
-                return false;
-            }
-        }
-        return this.history.change(file => {
+        let removed = false;
+        const changed = this.history.change(file => {
+            const before = scope === "task" && file.solution !== undefined ? copyFile(file) : null;
             const problem = apply(file);
-            if ((problem === undefined || problem === null) && scope !== null && file.solution !== undefined) {
-                dropBuilt(file, scope === "task");
+            if (problem !== undefined && problem !== null) {
+                return;
+            }
+            if (scope === "rules") {
+                fitGivens(file);
+                removed = file.solution !== undefined;
+                delete file.solution;
+            } else if (before !== null && !keepsSolution(before, file, this.knownSolutionHints(before))) {
+                removed = true;
+                delete file.solution;
             }
         }, key);
+        if (changed && removed) {
+            this.removalNote = scope === "rules" ? "Changing the rules removed the solution (Undo brings it back)."
+                : "The solution was removed: the task no longer fits it, or it got looser (Undo brings it back; Solve task finds it again).";
+            this.setStatus("");
+            queueMicrotask(() => this.removalNote = null);
+        }
+        return changed;
+    }
+
+    // the hint of every clue for the file's solution, if the engine has worked them out (see changed)
+    private knownSolutionHints(file: PuzzleFile): HintValues[] | null {
+        return file.solution !== undefined && this.solutionHints.key === solutionKey(file) ? this.solutionHints.hints : null;
+    }
+
+    // asks the engine for the hints of the solution's clues, when the solution (or its clues) changed
+    private updateSolutionHints(): void {
+        const file = this.file;
+        if (file.solution === undefined) {
+            return;
+        }
+        const key = solutionKey(file);
+        if (this.solutionHints.key === key) {
+            return;
+        }
+        this.solutionHints = {key, hints: null};
+        this.engine.ask({type: "solutionHints", file: {...file, task: undefined}})
+            .then(result => {
+                if (this.solutionHints.key === key) {
+                    this.solutionHints = {key, hints: result.hints};
+                }
+            })
+            .catch(() => {
+                // (not known: a change of the task that would need them removes the solution)
+            });
     }
 
     // UI
@@ -368,6 +415,7 @@ class Editor {
         }
         $("boardTools").hidden = mode !== "board";
         $("clueTools").hidden = mode !== "clues" || this.editing !== "rules";
+        $("clueBuilderTools").hidden = mode !== "clues" || this.editing !== "builder";
         $("clueTaskTools").hidden = mode !== "clues" || this.editing !== "task";
         $("clueSide").hidden = mode !== "clues";
         $("generateTools").hidden = mode !== "generate";
@@ -405,23 +453,26 @@ class Editor {
         this.select(this.selection.filter(id => this.cellsTool || isCell(this.file, id)));
     }
 
-    // what Board and Clues mode edit: the rules (cells, numbers, clues, ...) or the task (givens, its clues and hints)
+    // what Board and Clues mode edit: the rules (cells, numbers, clues, ...), what guides the builder (the Solution and
+    // Builder tools, the clues' Forced and possible hints, building), or the task (givens, its clues and hints)
     private setEditing(editing: Editing): void {
+        if (SIDE_TOOLS[this.editing].indexOf(this.tool) !== -1) {
+            this.sideTool[this.editing] = this.tool;
+        }
         this.editing = editing;
-        document.body.classList.toggle("editing-task", editing === "task");
+        document.body.dataset.editing = editing;
         for (const button of document.querySelectorAll<HTMLButtonElement>("#editingSwitch button")) {
             button.setAttribute("aria-pressed", String(button.dataset.editing === editing));
         }
         for (const radio of document.querySelectorAll<HTMLInputElement>("input[name=tool]")) {
-            radio.closest("label")!.hidden = TASK_TOOLS.indexOf(<Tool>radio.value) === -1 ? editing === "task" : editing === "rules";
+            radio.closest("label")!.hidden = SIDE_TOOLS[editing].indexOf(<Tool>radio.value) === -1;
         }
-        if ((TASK_TOOLS.indexOf(this.tool) !== -1) !== (editing === "task")) {
-            if (editing === "task") {
-                this.rulesTool = this.tool;
-            }
-            this.setTool(editing === "task" ? "givens" : this.rulesTool);
+        $("boardTools").querySelector<HTMLElement>("h2 .ask")!.dataset.help = TOOLS_HELP[editing];
+        if (SIDE_TOOLS[editing].indexOf(this.tool) === -1) {
+            this.setTool(this.sideTool[editing]);
         }
         $("clueTools").hidden = this.mode !== "clues" || editing !== "rules";
+        $("clueBuilderTools").hidden = this.mode !== "clues" || editing !== "builder";
         $("clueTaskTools").hidden = this.mode !== "clues" || editing !== "task";
         this.clues.setEditing(editing);
         this.solve.setEditing(editing);
@@ -462,8 +513,10 @@ class Editor {
         this.clues.selectionChanged();
     }
 
+    // (right after a change that removed the solution, the status bar says so too)
     private setStatus(text: string, error: boolean = false): void {
-        $("status").textContent = text;
+        const note = this.removalNote;
+        $("status").textContent = note === null ? text : text === "" ? note : `${text} ${note}`;
         $("status").className = error ? "err" : "";
     }
 
@@ -471,6 +524,7 @@ class Editor {
     private changed(): void {
         const file = this.file;
         this.version++;
+        this.updateSolutionHints();
         const name = $<HTMLInputElement>("name");
         if (document.activeElement !== name) {
             name.value = file.name ?? "";
@@ -520,8 +574,9 @@ class Editor {
         const count = ++this.drawCount;
         try {
             let shown = generating ? file : this.solve.shownFile(file);
-            // editing the rules: the rules alone (every clue, the hints of those of the rules; no givens)
-            if ( !generating && !this.solve.previewing && this.editing === "rules") {
+            // editing the rules (or what guides the builder): the rules alone (every clue, no hints, no givens)
+            const rulesAlone = !generating && !this.solve.previewing && this.editing !== "task";
+            if (rulesAlone) {
                 shown = {...shown, solution: undefined, task: rulesTask(shown)};
             }
             const plain = $("plainNumbers");
@@ -531,7 +586,6 @@ class Editor {
                 shown = {...shown, definition: {...shown.definition, numberDisplays: []}};
             }
             // (editing the rules, the board shows the rules whatever the bar's choice says, except a build's preview)
-            const rulesAlone = !generating && !this.solve.previewing && this.editing === "rules";
             const state = generating ? this.generate.shownState() : rulesAlone ? "task" : this.solve.shownState(file);
             const result = await this.engine.ask({type: "draw", file: fileToDraw(shown), state, cellSize, unknownHints: this.hintPlaceholders});
             if (count !== this.drawCount) {
@@ -927,3 +981,9 @@ async function open(): Promise<Editor> {
 }
 
 start();
+
+// what the hints of a solution's clues depend on: the solution, the cells and the clues
+function solutionKey(file: PuzzleFile): string {
+    const definition = file.definition;
+    return JSON.stringify([file.solution, definition.width, definition.cells, definition.clues.map(clue => [clue.solve, clue.region, clue.hasHint, clue.hintPos])]);
+}

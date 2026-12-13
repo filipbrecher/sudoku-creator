@@ -40,29 +40,61 @@ export function emptyFile(height: number, width: number, numbers: number, withCe
     };
 }
 
-// a task with nothing entered: no givens, every clue there, no hints
+// a task with nothing entered: no givens, every clue there, no hints (except a clue whose possible hints, set to guide
+// the builder, are a single value: it starts with that hint)
 export function emptyTask(file: PuzzleFile): PuzzleState {
+    const clues = file.definition.clues;
+    return {
+        numbers: new Array(file.definition.cells.length).fill(null),
+        clues: clues.map(() => true),
+        hints: clues.map(clue => clue.hasHint && clue.hintPos === null && clue.defaultHints !== null && clue.defaultHints.length === 1
+            ? <number[] | string[]>[...clue.defaultHints] : null),
+    };
+}
+
+// what Board and Clues mode edit: the rules (cells, numbers, clues, drawings), what guides the builder (the Solution
+// and Builder tools, forced clues, possible hints, build settings), or the task (givens, its clues and their hints)
+export type Editing = "rules" | "builder" | "task";
+
+// what a change touches, for a solution (see main.ts, edit): the rules (the solution goes; the task stays, fitted to
+// the new rules), the task (the solution goes, unless the task only got stricter and still fits it: see
+// solutionKeep.ts), or null (what guides the builder, or only how the puzzle looks: the solution stays)
+export type EditScope = "rules" | "task" | null;
+
+// the rules alone as a task: no givens, every clue, no hints
+export function rulesTask(file: PuzzleFile): PuzzleState {
     const clues = file.definition.clues;
     return {numbers: new Array(file.definition.cells.length).fill(null), clues: clues.map(() => true), hints: clues.map(() => null)};
 }
 
-// what Board and Clues mode edit: the rules (the definition) or the task
-export type Editing = "rules" | "task";
-
-// what a change touches, for a built solution (see ClueHost.edit): the rules (the solution and its task go), the task
-// (the solution goes), or null (only how the puzzle looks: they stay)
-export type EditScope = Editing | null;
-
-// the rules alone as a task: no givens, every clue (only those of the rules with their hints; onlyRules: only those)
-export function rulesTask(file: PuzzleFile, onlyRules: boolean = false): PuzzleState {
-    const task = emptyTask(file);
-    file.definition.clues.forEach((clue, i) => {
-        task.clues[i] = !onlyRules || clue.default;
-        if (clue.default && clue.hintPos === null && clue.defaultHints !== null) {
-            task.hints[i] = <number[] | string[]>[...clue.defaultHints];
+// what a clue's "default" means here: it guides the builder (the solution is built with it). A clue without a hint or
+// with a hint cell always does; a clue with another hint does when it has possible hints (and only then). Files made
+// before this was so are fitted to it when opened.
+export function fitClueFlags(file: PuzzleFile): void {
+    for (const clue of file.definition.clues) {
+        if ( !clue.hasHint || clue.hintPos !== null) {
+            clue.default = true;
+            clue.defaultHints = null;
+        } else {
+            clue.default = clue.defaultHints !== null;
         }
+    }
+}
+
+// the task's givens that the cells can't hold any more (after a change of the rules) are taken out
+export function fitGivens(file: PuzzleFile): void {
+    const task = file.task;
+    if (task === undefined) {
+        return;
+    }
+    task.numbers = task.numbers.map((value, id) => {
+        if (value === null) {
+            return null;
+        }
+        const holds = file.definition.cells[id] ?? [];
+        const kept = (Array.isArray(value) ? value : [value]).filter(number => holds.indexOf(number) !== -1);
+        return kept.length === 0 ? null : kept.length === 1 ? kept[0] : kept;
     });
-    return task;
 }
 
 // has the task anything entered?

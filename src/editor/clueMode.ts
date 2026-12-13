@@ -36,7 +36,7 @@ const SHAPE_LABELS: Record<ClueShape, string> = {cell: "One cell", pair: "Two ce
 export class ClueMode {
     private catalog: Catalog | null = null;
     private paletteKind: "clues" | "displays" | "sets" | "numbers" = "clues";
-    private side: Editing = "rules"; // what is edited: the rules (placing and changing clues) or the task
+    private side: Editing = "rules"; // what is edited: the rules (placing and changing clues), what guides the builder, or the task
     private current: string | null = null; // the type (or display) to place
     private item: Item | null = null; // the selected clue, group or display
     private editing: (Item & {before: number[]}) | null = null; // changing the cells (or area) of an item
@@ -82,13 +82,14 @@ export class ClueMode {
         return this.host.file;
     }
 
-    // editing the rules: everything; editing the task: which clues it has and their hints (no placing or removing)
+    // editing the rules: everything; editing what guides the builder: the clues' Forced, possible hints, remove
+    // priority; editing the task: which clues it has and their hints (no placing or removing, no drawings)
     public setEditing(editing: Editing): void {
         if (editing === this.side) {
             return;
         }
         this.side = editing;
-        if (editing === "task" && this.item !== null && (this.item.kind === "display" || this.item.kind === "number")) {
+        if (editing !== "rules" && this.item !== null && (this.item.kind === "display" || this.item.kind === "number")) {
             this.item = null;
         }
         this.editing = null; // (changing a clue's cells stops)
@@ -218,7 +219,7 @@ export class ClueMode {
                 this.cluesOn([cell]).forEach(index => push({kind: "clue", index}));
             }
             const first = items.length; // nothing drawn at the point and no clue: start at "nothing"
-            if (cell !== null && this.side === "rules") { // (editing the task: only clues)
+            if (cell !== null && this.side === "rules") { // (otherwise: only clues)
                 this.displaysOn(cell).reverse().forEach(index => push({kind: "display", index}));
                 this.displaysOn(cell, true).reverse().forEach(index => push({kind: "number", index}));
             }
@@ -397,7 +398,7 @@ export class ClueMode {
 
     // places the current type on the selected cells
     private place(): void {
-        if (this.side === "task") {
+        if (this.side !== "rules") {
             this.host.setStatus("Clues are placed when editing the rules (Editing: Rules).", true);
             return;
         }
@@ -634,8 +635,9 @@ export class ClueMode {
         if (item === null) {
             return;
         }
-        if (this.side === "task") {
-            this.host.setStatus("Clues are removed when editing the rules; here, untick \"In the task\" to leave one out.", true);
+        if (this.side !== "rules") {
+            this.host.setStatus(this.side === "task" ? "Clues are removed when editing the rules; here, untick \"In the task\" to leave one out."
+                : "Clues are removed when editing the rules (Editing: Rules).", true);
             return;
         }
         this.item = null;

@@ -1,9 +1,10 @@
 import type { PuzzleFile } from "../storage/puzzleFile.js";
-import { copyFile } from "./puzzle.js";
+import { copyFile, fitClueFlags } from "./puzzle.js";
 
 // The puzzle being edited and its history. Every change makes a new version of the file (files are small, so a copy
 // per step is cheap); undo and redo move between versions. A change with the same key as the one before it replaces
-// that step instead of adding one (e.g. the second digit of a two-digit number).
+// that step instead of adding one (e.g. the second digit of a two-digit number). A file that comes in is fitted to
+// what the editor expects of its clues (see fitClueFlags).
 export class History {
     private versions: string[];
     private position = 0;
@@ -12,7 +13,7 @@ export class History {
     private savedVersion: string;
 
     constructor(file: PuzzleFile) {
-        this.versions = [JSON.stringify(file)];
+        this.versions = [JSON.stringify(fitted(file))];
         this.savedVersion = this.versions[0];
     }
 
@@ -59,7 +60,7 @@ export class History {
 
     // starts over with another file (New, Open)
     public reset(file: PuzzleFile, saved: boolean): void {
-        this.versions = [JSON.stringify(copyFile(file))];
+        this.versions = [JSON.stringify(fitted(file))];
         this.position = 0;
         this.lastKey = null;
         this.savedVersion = saved ? this.versions[0] : "";
@@ -97,4 +98,10 @@ export class History {
             listener();
         }
     }
+}
+
+function fitted(file: PuzzleFile): PuzzleFile {
+    const copy = copyFile(file);
+    fitClueFlags(copy);
+    return copy;
 }

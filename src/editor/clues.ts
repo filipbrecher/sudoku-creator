@@ -8,9 +8,10 @@ import { MAX_NUMBER, compactNumbers, emptyTask } from "./puzzle.js";
 // Changing the clues, groups and custom displays of a puzzle file in the editor (plain data, no engine).
 //
 // A placed clue gets its type's general solve (numbers may repeat, see engine/repeats.ts: building and checking switch
-// it to the stronger solve when the other clues forbid repeats) and its first display. A clue without a hint is part
-// of the rules (default, forced); a clue with a hint is forced, and its hint comes from the task (a hand-made task) or
-// from building. The task and the solution keep one entry per clue.
+// it to the stronger solve when the other clues forbid repeats) and its first display, and it is forced (a built task
+// keeps it). A clue without a hint, or with a hint cell, always guides the builder (default: the solution is built
+// with it); another clue does when it has possible hints. The hint of a clue is the task's (a given in its hint cell,
+// if it has one). The task and the solution keep one entry per clue.
 
 const REPEAT = ".digitsRepeat";
 
@@ -122,60 +123,63 @@ export function setSolve(file: PuzzleFile, index: number, solve: string, type: C
 
 // THE HINT
 
-// the hint of a clue as entered: its possible values (null: not known). A clue that is part of the rules (default)
-// has its hint in the definition; otherwise it's in the task (in the board if the clue has a hint cell).
+// the hint of a clue in the task: its values (null: not known): the given in its hint cell, if it has one, otherwise
+// the task's hint (a clue that isn't in the task can have one too)
 export function clueHint(file: PuzzleFile, index: number): (number | string)[] | null {
     const clue = file.definition.clues[index];
     if ( !clue.hasHint) {
         return null;
     }
     if (clue.hintPos !== null) {
-        const number = clue.default ? file.definition.cells[clue.hintPos] : file.task?.numbers[clue.hintPos] ?? null;
+        const number = file.task?.numbers[clue.hintPos] ?? null;
         return number === null ? null : Array.isArray(number) ? number : [number];
-    }
-    if (clue.default) {
-        return clue.defaultHints;
     }
     return file.task?.hints[index] ?? null;
 }
 
-// sets the hint of a clue (null: not known); returns what is wrong, if it can't
+// sets the hint of a clue in the task (null: not known); returns what is wrong, if it can't
 export function setClueHint(file: PuzzleFile, index: number, values: (number | string)[] | null): string | null {
     const clue = file.definition.clues[index];
-    if (clue.default && values === null) {
-        return "A clue that is part of the rules needs its hint.";
-    }
     if (clue.hintPos !== null) {
         const numbers = values === null ? null : values.map(Number);
-        const problem = numbers === null ? null : hintCellProblem(file, clue.hintPos, numbers, clue.default);
+        const problem = numbers === null ? null : hintCellProblem(file, clue.hintPos, numbers);
         if (problem !== null) {
             return problem;
         }
-        if (clue.default) {
-            file.definition.cells[clue.hintPos] = numbers;
-        } else {
-            file.task ??= emptyTask(file);
-            file.task.numbers[clue.hintPos] = numbers === null ? null : numbers.length === 1 ? numbers[0] : numbers;
-        }
+        file.task ??= emptyTask(file);
+        file.task.numbers[clue.hintPos] = numbers === null ? null : numbers.length === 1 ? numbers[0] : numbers;
         return null;
-    }
-    if (clue.default) {
-        clue.defaultHints = values === null ? null : <number[] | string[]>values;
     }
     file.task ??= emptyTask(file);
     file.task.hints[index] = values === null ? null : <number[] | string[]>[...values];
     return null;
 }
 
-// what is wrong with these numbers as the hint in a hint cell (a cell holds numbers from 1 to 31, and a hint that
-// isn't part of the rules only numbers its cell can hold), or null
-function hintCellProblem(file: PuzzleFile, cell: number, numbers: number[], isDefault: boolean): string | null {
+// the hints the builder may give a clue (it guides the builder with them: the solution is built so that the clue has
+// one of them); null: it doesn't guide the builder. Only for a clue with a hint and no hint cell (a hint cell's numbers
+// guide it instead).
+export function setPossibleHints(file: PuzzleFile, index: number, values: (number | string)[] | null): string | null {
+    const clue = file.definition.clues[index];
+    if ( !clue.hasHint) {
+        return "A clue without a hint always guides the builder.";
+    }
+    if (clue.hintPos !== null) {
+        return "A clue with a hint cell always guides the builder: the numbers its hint cell can hold are its possible hints.";
+    }
+    clue.defaultHints = values === null ? null : <number[] | string[]>[...values];
+    clue.default = values !== null;
+    return null;
+}
+
+// what is wrong with these numbers as the hint in a hint cell (a cell holds numbers from 1 to 31, and only the
+// numbers it can hold), or null
+function hintCellProblem(file: PuzzleFile, cell: number, numbers: number[]): string | null {
     const wrong = numbers.filter(number => !Number.isInteger(number) || number < 1 || number > MAX_NUMBER);
     if (wrong.length > 0) {
         return `A hint in a cell can only be a number from 1 to ${MAX_NUMBER} (not ${wrong.join(", ")}).`;
     }
     const holds = file.definition.cells[cell] ?? [];
-    const missing = isDefault ? [] : numbers.filter(number => holds.indexOf(number) === -1);
+    const missing = numbers.filter(number => holds.indexOf(number) === -1);
     if (missing.length > 0) {
         return `The hint cell can't hold ${missing.join(", ")} (it holds ${holds.length === 0 ? "no number" : compactNumbers(holds)}): `
             + "let it hold more numbers first (Hint cell, or the Numbers tool in Board mode).";
@@ -240,7 +244,7 @@ export function clueProblems(catalog: Catalog, file: PuzzleFile, index: number):
     const type = typeOf(catalog, clue.solve);
     if (drawn !== null) {
         // (the cell in the way can hold the hint instead, if the hint fits a cell)
-        const before = drawn === EDGE_PROBLEM && clue.hasHint && !clue.default && type !== null && hintFitsCell(type.hint) ? cellBefore(file, clue.region) : null;
+        const before = drawn === EDGE_PROBLEM && clue.hasHint && type !== null && hintFitsCell(type.hint) ? cellBefore(file, clue.region) : null;
         problems.push(`It can't be drawn well: ${drawn}.`
             + (before === null ? "" : ` Its hint can go in that cell instead: Hint cell → Use ${positionText(file, before)} (before it).`));
     }
@@ -335,36 +339,13 @@ export function describeFormat(format: HintFormat): string {
     }
 }
 
-// part of the rules: the hint must be known (it becomes the definition's hint)
-export function setDefault(file: PuzzleFile, index: number, isDefault: boolean): string | null {
-    const clue = file.definition.clues[index];
-    if ( !clue.hasHint) {
-        return isDefault ? null : "A clue without a hint is always part of the rules.";
-    }
-    if (clue.hintPos !== null) {
-        return "A clue with a hint cell can't change this here.";
-    }
-    if (isDefault) {
-        const values = file.task?.hints[index] ?? null;
-        if (values === null) {
-            return "Enter the hint first: a clue that is part of the rules needs its hint.";
-        }
-        clue.defaultHints = <number[] | string[]>[...values];
-    } else {
-        clue.defaultHints = null;
-    }
-    clue.default = isDefault;
-    return null;
-}
-
-// the cell that holds the hint (null: the hint is drawn by the display); the hint is moved there
+// the cell that holds the hint (null: the hint is drawn by the display); the task's hint is moved there. A clue with a
+// hint cell always guides the builder (its cell's numbers are its possible hints); without one, it doesn't until it
+// gets possible hints.
 export function setHintPos(file: PuzzleFile, index: number, cell: number | null): string | null {
     const clue = file.definition.clues[index];
     if ( !clue.hasHint) {
         return "The clue has no hint.";
-    }
-    if (clue.default) {
-        return "A clue that is part of the rules can't change its hint cell here.";
     }
     const values = clueHint(file, index);
     if (cell !== null && values !== null && values.some(value => typeof value === "string")) {
@@ -377,6 +358,8 @@ export function setHintPos(file: PuzzleFile, index: number, cell: number | null)
         file.task.numbers[clue.hintPos] = null;
     }
     clue.hintPos = cell;
+    clue.default = cell !== null;
+    clue.defaultHints = null;
     if (file.task) {
         file.task.hints[index] = null;
     }
@@ -463,15 +446,8 @@ export function addDisplay(file: PuzzleFile, display: string, region: number[]):
 
 // THE TASK'S CLUES
 
-// whether the clue is in the task (refused for a clue of the rules, or a forced one: the task always has those)
+// whether the clue is in the task (any clue: Forced only says that a built task keeps it)
 export function setInTask(file: PuzzleFile, index: number, on: boolean): string | null {
-    const clue = file.definition.clues[index];
-    if ( !on && clue.default) {
-        return "It is part of the rules: the task always has it.";
-    }
-    if ( !on && clue.forced) {
-        return "It is forced: the task always has it (untick Forced when editing the rules to leave it out).";
-    }
     file.task ??= emptyTask(file);
     file.task.clues[index] = on;
     return null;
@@ -520,15 +496,4 @@ export function numberOverlaps(file: PuzzleFile, index: number): {index: number,
     return displays
         .map((other, i) => ({index: i, cells: i === index ? [] : other.region.filter(id => own.has(id))}))
         .filter(entry => entry.cells.length > 0);
-}
-
-// SOLUTION
-
-// a change of the rules makes a built solution (and the task built from it) wrong: they are removed. A change of the
-// task alone keeps the task (it becomes a hand-made one).
-export function dropBuilt(file: PuzzleFile, keepTask: boolean = false): void {
-    delete file.solution;
-    if ( !keepTask) {
-        delete file.task;
-    }
 }

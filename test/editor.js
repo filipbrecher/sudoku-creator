@@ -16,6 +16,7 @@ const sets = await load("editor/clueSets.js");
 const Puzzle = await load("editor/puzzle.js");
 const {removeCells} = await load("editor/puzzle.js");
 const {solvable} = await load("editor/solveBar.js");
+const Keep = await load("editor/solutionKeep.js");
 Log.echo = null;
 
 let failed = 0;
@@ -122,25 +123,70 @@ check("hint text both ways", () => {
     return true;
 });
 
-check("part of the rules: the hint moves to the definition", () => {
+check("possible hints guide the builder; the task's hint is its own", () => {
     const file = copy(base);
     const index = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
-    if (Clues.setDefault(file, index, true) === null) {
-        return "made default without a hint";
+    if (Clues.setPossibleHints(file, index, [7]) !== null || !file.definition.clues[index].default) {
+        return "not guiding";
     }
-    Clues.setClueHint(file, index, [7]);
-    if (Clues.setDefault(file, index, true) !== null || JSON.stringify(file.definition.clues[index].defaultHints) !== "[7]") {
-        return "not default";
-    }
-    if (Clues.setClueHint(file, index, null) === null) {
-        return "a default clue lost its hint";
+    // (the task's hint isn't held to the possible hints)
+    if (Clues.setClueHint(file, index, [5]) !== null || JSON.stringify(Clues.clueHint(file, index)) !== "[5]") {
+        return "the task's hint not set";
     }
     const built = ask({type: "build", file: {...copy(file), task: undefined}});
     if ( !built.built) {
         return "not built";
     }
     const sum = built.file.solution.numbers[0] + built.file.solution.numbers[1];
-    return sum === 7 ? roundTrip(file) : `the solution's sum is ${sum}`;
+    if (sum !== 7 || JSON.stringify(built.file.task.hints[index]) !== "[7]") {
+        return `the solution's sum is ${sum}, the built task's hint ${JSON.stringify(built.file.task.hints[index])}`;
+    }
+    if (Clues.setPossibleHints(file, index, null) !== null || file.definition.clues[index].default || file.definition.clues[index].defaultHints !== null) {
+        return "still guiding";
+    }
+    const arrow = Clues.addClues(file, [Clues.newClue(type("sumArrow"), [5, 6])]);
+    Clues.setHintPos(file, arrow, 4);
+    if ( !file.definition.clues[arrow].default || Clues.setPossibleHints(file, arrow, [3]) === null) {
+        return "a clue with a hint cell doesn't always guide the builder";
+    }
+    return roundTrip(file);
+});
+
+check("a file's clue flags are fitted: a hint cell or no hint guides the builder, another hint only with possible hints", () => {
+    const file = copy(base);
+    const killer = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    const arrow = Clues.addClues(file, [Clues.newClue(type("sumArrow"), [5, 6])]);
+    file.definition.clues[arrow].hintPos = 4;
+    file.definition.clues[killer].default = true; // (without possible hints)
+    Puzzle.fitClueFlags(file);
+    return !file.definition.clues[killer].default && file.definition.clues[arrow].default ? true : "not fitted";
+});
+
+check("a new task: every clue, the hint of a clue with a single possible hint", () => {
+    const file = copy(base);
+    const one = Clues.addClues(file, [Clues.newClue(type("killer"), [0, 1])]);
+    const two = Clues.addClues(file, [Clues.newClue(type("killer"), [2, 3])]);
+    Clues.setPossibleHints(file, one, [5]);
+    Clues.setPossibleHints(file, two, [5, 6]);
+    const task = Puzzle.emptyTask(file);
+    return task.clues.every(on => on) && JSON.stringify(task.hints[one]) === "[5]" && task.hints[two] === null ? true : JSON.stringify(task.hints);
+});
+
+check("any clue can leave the task (forced only binds building)", () => {
+    const file = copy(base);
+    const index = Clues.addClues(file, [Clues.newClue(type("thermometer"), [0, 1, 2])]);
+    return Clues.setInTask(file, index, false) === null && !file.task.clues[index] ? true : "refused";
+});
+
+check("a change of the rules fits the task's givens to the cells", () => {
+    const file = copy(base);
+    file.task = Puzzle.emptyTask(file);
+    file.task.numbers[0] = [1, 2];
+    file.task.numbers[1] = 3;
+    file.definition.cells[0] = [2, 3, 4];
+    file.definition.cells[1] = [1, 2];
+    Puzzle.fitGivens(file);
+    return file.task.numbers[0] === 2 && file.task.numbers[1] === null ? true : JSON.stringify(file.task.numbers.slice(0, 2));
 });
 
 check("a hint cell", () => {
@@ -479,13 +525,90 @@ check("a custom display and removing cells under clues", () => {
     return roundTrip(file);
 });
 
-check("a built solution goes with a change of the rules", () => {
-    const file = ask({type: "build", file: copy(base)}).file;
-    const rules = copy(file);
-    Clues.dropBuilt(rules);
-    const task = copy(file);
-    Clues.dropBuilt(task, true);
-    return !rules.solution && !rules.task && !task.solution && task.task ? true : "not dropped";
+check("a change of the task keeps the solution only if the task got stricter and still fits it", () => {
+    let file;
+    for (let i = 0; i < 20 && file === undefined; i++) {
+        const start = copy(base);
+        start.task = undefined;
+        Clues.addClues(start, [Clues.newClue(type("killer"), [0, 1]), Clues.newClue(type("thermometer"), [4, 5])]);
+        start.definition.clues[start.definition.clues.length - 2].forced = false;
+        const built = ask({type: "build", file: start}).file;
+        if (built.task && built.task.clues[built.definition.clues.length - 2]) {
+            file = built;
+        }
+    }
+    if (file === undefined) {
+        return "no task with the killer built";
+    }
+    const killer = file.definition.clues.length - 2;
+    const thermo = file.definition.clues.length - 1;
+    const hints = ask({type: "solutionHints", file}).hints;
+    const solution = file.solution.numbers;
+    const hidden = file.task.numbers.findIndex((value, id) => value === null && file.definition.cells[id] !== null);
+    const shown = file.task.numbers.findIndex(value => value !== null);
+    const keeps = change => {
+        const after = copy(file);
+        change(after);
+        return Keep.keepsSolution(file, after, hints);
+    };
+    const other = n => n % 4 + 1;
+    const results = {
+        reveal: keeps(f => f.task.numbers[hidden] = solution[hidden]),
+        revealTwo: keeps(f => f.task.numbers[hidden] = [solution[hidden], other(solution[hidden])]),
+        wrongGiven: !keeps(f => f.task.numbers[hidden] = other(solution[hidden])),
+        hideGiven: !keeps(f => f.task.numbers[shown] = null),
+        hideClue: !keeps(f => f.task.clues[killer] = false),
+        wrongHint: !keeps(f => f.task.hints[killer] = [hints[killer][0] + 1]),
+        noHint: !keeps(f => f.task.hints[killer] = null),
+    };
+    // a clue put in again: kept with the solution's hint, not with another
+    const without = copy(file);
+    without.task.clues[killer] = false;
+    const back = copy(without);
+    back.task.clues[killer] = true;
+    results.clueBack = Keep.keepsSolution(without, back, hints);
+    back.task.hints[killer] = [hints[killer][0] + 1];
+    results.clueBackWrong = !Keep.keepsSolution(without, back, hints);
+    results.unknownHints = !Keep.keepsSolution(without, copy(back), null);
+    const otherHint = copy(without);
+    otherHint.task.hints[killer] = [99]; // (a clue that isn't in the task can have any hint)
+    results.hiddenClueHint = Keep.keepsSolution(without, otherHint, hints);
+    // a clue without a hint put in: kept only if the solution has it (built with it)
+    const noThermo = copy(file);
+    noThermo.task.clues[thermo] = false;
+    const thermoBack = copy(noThermo);
+    thermoBack.task.clues[thermo] = true;
+    results.thermoBack = Keep.keepsSolution(noThermo, thermoBack, hints);
+    noThermo.solution.clues[thermo] = false;
+    thermoBack.solution.clues[thermo] = false;
+    results.thermoNotObeyed = !Keep.keepsSolution(noThermo, thermoBack, hints);
+    const wrong = Object.keys(results).filter(key => !results[key]);
+    return wrong.length === 0 ? true : `wrong: ${wrong.join(", ")}`;
+});
+
+check("solving a task: the solution has the task's clues that guide the builder, and ignores the possible hints", () => {
+    const file = copy(base);
+    file.task = undefined;
+    const thermo = Clues.addClues(file, [Clues.newClue(type("thermometer"), [0, 1, 2])]);
+    const killer = Clues.addClues(file, [Clues.newClue(type("killer"), [4, 5])]);
+    const built = ask({type: "build", file}).file;
+    const sum = built.solution.numbers[4] + built.solution.numbers[5];
+    // the task: all of the solution as givens, the thermometer left out, the killer's possible hints not its hint
+    const task = {numbers: [...built.solution.numbers], clues: built.definition.clues.map(() => true), hints: built.definition.clues.map(() => null)};
+    task.clues[thermo] = false;
+    task.hints[killer] = [sum];
+    const definition = copy(built.definition);
+    definition.clues[killer].default = true;
+    definition.clues[killer].defaultHints = [sum === 3 ? 4 : 3];
+    const solved = ask({type: "build", file: {format: built.format, version: built.version, name: null, definition, task}}).file;
+    if (solved.solution === undefined) {
+        return "not solved";
+    }
+    if (solved.solution.clues[thermo] || !solved.solution.clues[killer]) {
+        return `the solution's clues: ${JSON.stringify(solved.solution.clues)}`;
+    }
+    const hints = ask({type: "solutionHints", file: solved}).hints;
+    return JSON.stringify(hints[killer]) === JSON.stringify([sum]) ? true : `the killer's hint ${JSON.stringify(hints[killer])}, sum ${sum}`;
 });
 
 console.log(failed === 0 ? "All passed." : `${failed} failed.`);

@@ -1,11 +1,10 @@
 import type { PuzzleFile } from "../storage/puzzleFile.js";
-import { EditScope, MAX_NUMBER, NumberTool, Side, addCells, cellNumbers, edgeLoss, emptyTask, isCell, maxNumber, removeCells,
+import { EditScope, MAX_NUMBER, NumberTool, Side, addCells, cellNumbers, edgeLoss, isCell, maxNumber, removeCells,
     resizeGrid, setCellNumbers } from "./puzzle.js";
 import { $ } from "./panelParts.js";
 
-// The changes Board mode makes with its tools: typing numbers (and two-digit numbers), clearing, revealing the
-// solution's numbers in a task over a solution, adding and removing cells, growing and shrinking the grid, and the
-// builder's settings of the cells.
+// The changes Board mode makes with its tools: typing numbers (and two-digit numbers), clearing, adding and removing
+// cells, growing and shrinking the grid, and the builder's settings of the cells.
 
 export type Tool = "cells" | NumberTool | "builder";
 
@@ -19,7 +18,7 @@ export interface BoardEditHost {
     select(cells: number[]): void;
     // changes the file (see ClueHost.edit); returns whether it changed
     edit(apply: (file: PuzzleFile) => string | null | void, scope: EditScope, key?: string | null): boolean;
-    // changes the file without asking (the builder's settings don't touch a built solution)
+    // changes the file as it is (the builder's settings don't touch the solution or the task)
     change(apply: (file: PuzzleFile) => void): void;
     setStatus(text: string, error?: boolean): void;
 }
@@ -73,10 +72,6 @@ export class BoardEdits {
         if (tool === "cells" || tool === "builder" || this.host.selection.length === 0) {
             return;
         }
-        if (tool === "givens" && this.host.file.solution !== undefined) {
-            this.reveal(value, key);
-            return;
-        }
         let skipped = 0;
         this.host.edit(file => {
             skipped = 0;
@@ -98,11 +93,6 @@ export class BoardEdits {
             this.removeSelectedCells();
             return;
         }
-        if (this.host.tool === "givens" && this.host.file.solution !== undefined) {
-            // (a task over a solution: the cells are hidden again)
-            this.host.edit(file => this.host.selection.filter(cell => isCell(file, cell)).forEach(cell => void (file.task!.numbers[cell] = null)), null);
-            return;
-        }
         if (this.host.tool === "builder") {
             this.setTaskCells(null);
             return;
@@ -115,25 +105,6 @@ export class BoardEdits {
                 }
             }
         }, scopeOf(tool));
-    }
-
-    // a task over a solution: typing the solution's number of the selected cells makes them givens (again: hides them);
-    // other numbers are refused, since the task can only show the solution's numbers
-    private reveal(value: number, key: string): void {
-        const solution = this.host.file.solution!;
-        const cells = this.host.selection.filter(cell => isCell(this.host.file, cell));
-        const fits = cells.filter(cell => solution.numbers[cell] === value);
-        if (fits.length > 0) {
-            this.host.edit(file => {
-                file.task ??= emptyTask(file);
-                const task = file.task;
-                const shown = fits.every(cell => task.numbers[cell] === value);
-                fits.forEach(cell => task.numbers[cell] = shown ? null : value);
-            }, null, key);
-        }
-        const others = cells.length - fits.length;
-        this.host.setStatus(others === 0 ? "" : `The solution has another number in ${others === 1 ? "that cell" : `${others} of the cells`}: `
-            + "with a solution, the task can only show the solution's numbers (Remove solution to type others).", fits.length === 0);
     }
 
     public removeSelectedCells(): void {
@@ -211,7 +182,8 @@ export class BoardEdits {
     }
 }
 
-// what a built solution thinks of a change by a number tool
+// what a change by a number tool touches (see EditScope): the Numbers tool the rules, the Givens tool the task; the
+// Solution tool only guides the builder
 function scopeOf(tool: NumberTool): EditScope {
-    return tool === "givens" ? "task" : "rules";
+    return tool === "givens" ? "task" : tool === "numbers" ? "rules" : null;
 }
